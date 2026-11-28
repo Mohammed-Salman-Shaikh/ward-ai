@@ -264,7 +264,7 @@ invalid-block-tag = { status = "planned", issue = "#319" }
 invalid-inline-tag = { status = "planned", issue = "#319" }
 invalid-java-time-constant = "implemented"
 invalid-link = { status = "planned", issue = "#319" }
-invalid-param = { status = "planned", issue = "#319" }
+invalid-param = "implemented"
 invalid-pattern-syntax = "implemented"
 invalid-snippet = { status = "planned", issue = "#319" }
 invalid-throws = { status = "planned", issue = "#319" }

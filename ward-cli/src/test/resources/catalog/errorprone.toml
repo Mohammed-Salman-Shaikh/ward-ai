@@ -1412,8 +1412,6 @@ errorprone = ["InvalidLink"]
 
 [[rule]]
 name = "invalid-param"
-presets = ["strict"]
-category = "correctness"
 errorprone = ["InvalidParam"]
 
 [[rule]]

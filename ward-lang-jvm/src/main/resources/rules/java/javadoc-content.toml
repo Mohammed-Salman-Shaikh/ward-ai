@@ -63,3 +63,15 @@ required = "public"
 exempt-annotation = "Generated"
 message = "public type has no Javadoc comment"
 '''
+
+[[rules]]
+id = "ward:java/invalid-param"
+language = "java"
+capability = "SYNTAX"
+severity = "error"
+category = "docs"
+presets = ["strict"]
+body = '''
+check = "invalid-param"
+message = "the @param tag names {value}, which is not a parameter of this method"
+'''
