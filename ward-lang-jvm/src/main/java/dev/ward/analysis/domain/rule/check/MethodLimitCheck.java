@@ -10,8 +10,7 @@ import java.util.stream.Stream;
 
 /**
  * Reports each class or interface that declares more methods than the limit. A getter, setter or
- * is-method with
- * at most one statement is not counted, as PMD's too-many-methods does.
+ * is-method with at most one statement is not counted, as PMD's too-many-methods does.
  */
 public final class MethodLimitCheck implements UnitCheck {
   private static final String INTERFACE = "interfaceDeclaration";
