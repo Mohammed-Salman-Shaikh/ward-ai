@@ -1039,8 +1039,6 @@ errorprone = ["FunctionalInterfaceMethodChanged"]
 
 [[rule]]
 name = "future-return-value-ignored"
-presets = ["strict"]
-category = "correctness"
 errorprone = ["FutureReturnValueIgnored"]
 
 [[rule]]

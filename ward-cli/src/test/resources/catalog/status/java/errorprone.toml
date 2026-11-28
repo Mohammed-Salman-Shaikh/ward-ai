@@ -193,7 +193,7 @@ fragment-not-instantiable = { status = "planned", issue = "#319" }
 from-temporal-accessor = "implemented"
 functional-interface-clash = { status = "planned", issue = "#319" }
 functional-interface-method-changed = "implemented"
-future-return-value-ignored = { status = "planned", issue = "#319" }
+future-return-value-ignored = "implemented"
 future-transform-async = { status = "planned", issue = "#319" }
 futures-get-checked-illegal-exception-type = "implemented"
 fuzzy-equals-should-not-be-used-in-equals-method = "implemented"
