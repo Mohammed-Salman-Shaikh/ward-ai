@@ -11,6 +11,7 @@ import java.util.Set;
  * kinds, counting up to the nearest ancestor in {@code reset}. The user option is {@code max}.
  */
 public final class DepthCheck implements UnitCheck {
+  private static final String ELSE = "else";
   private final NodeFilter filter;
   private final Set<String> reset;
   private final int max;
@@ -40,14 +41,14 @@ public final class DepthCheck implements UnitCheck {
   @Override
   public List<RuleMatch> check(final SyntaxNode root, final SourceFile file) {
     return filter.select(root, file).stream()
-        .filter(visit -> depth(visit.ancestors()) > max)
+        .filter(visit -> depth(visit.ancestors(), visit.node()) > max)
         .map(
             visit ->
                 CheckSupport.at(
                     visit.node().span(),
                     CheckSupport.fill(
                         message,
-                        String.valueOf(depth(visit.ancestors())),
+                        String.valueOf(depth(visit.ancestors(), visit.node())),
                         String.valueOf(max)
                     )
                 )
@@ -55,15 +56,25 @@ public final class DepthCheck implements UnitCheck {
         .toList();
   }
 
-  private int depth(final List<SyntaxNode> ancestors) {
+  private int depth(final List<SyntaxNode> ancestors, final SyntaxNode node) {
     int depth = 0;
     for (int index = ancestors.size() - 1; index >= 0; index--) {
-      final String kind = ancestors.get(index).kind();
-      if (reset.contains(kind)) {
+      final SyntaxNode outer = ancestors.get(index);
+      if (reset.contains(outer.kind())) {
         break;
       }
-      depth += filter.isKind(ancestors.get(index)) ? 1 : 0;
+      final SyntaxNode inner = index + 1 < ancestors.size() ? ancestors.get(index + 1) : node;
+      depth += filter.isKind(outer) && !continuesChain(outer, inner) ? 1 : 0;
     }
     return depth;
+  }
+
+  /** Tells whether {@code inner} is the statement right after an {@code else} of {@code outer}. */
+  private boolean continuesChain(final SyntaxNode outer, final SyntaxNode inner) {
+    final List<SyntaxNode> parts = outer.children();
+    final int position = parts.indexOf(inner);
+    return position > 0
+        && filter.isKind(inner)
+        && ELSE.equals(SyntaxWalk.text(parts.get(position - 1)));
   }
 }

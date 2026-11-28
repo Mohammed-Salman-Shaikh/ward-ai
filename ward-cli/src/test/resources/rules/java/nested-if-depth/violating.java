@@ -8,4 +8,16 @@ final class Nested {
       }
     }
   }
+
+  void chainWithInner(final boolean a, final boolean b, final boolean c) {
+    if (a) {
+      one();
+    } else if (b) {
+      if (c) {
+        if (a) {
+          return;
+        }
+      }
+    }
+  }
 }
