@@ -11,9 +11,10 @@ import java.util.Set;
 
 /**
  * Reports literals (the filter's kinds) whose text is not in {@code ignore} and that have no
- * ancestor in {@code ignoreContexts}. With a repeat limit, a literal that occurs more often than the limit is
- * reported once, at its first occurrence, with the number of occurrences as {@code {count}}. The user options are {@code ignore}, {@code ignore-contexts},
- * {@code max-repeats} and {@code min-length}.
+ * ancestor in {@code ignoreContexts}. With a repeat limit, a literal that occurs more often than
+ * the limit is reported once, at its first occurrence, with the number of occurrences as
+ * {@code {count}}. The user options are {@code ignore}, {@code ignore-contexts}, {@code
+ * max-repeats} and {@code min-length}.
  */
 public final class LiteralCheck implements UnitCheck {
   /** The repeat limit that turns repeat counting off. */
