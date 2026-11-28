@@ -261,7 +261,7 @@ interrupted-exception-swallowed = { status = "planned", issue = "#319" }
 interrupted-in-catch-block = { status = "planned", issue = "#319" }
 interruption = { status = "planned", issue = "#319" }
 invalid-block-tag = { status = "planned", issue = "#319" }
-invalid-inline-tag = { status = "planned", issue = "#319" }
+invalid-inline-tag = "implemented"
 invalid-java-time-constant = "implemented"
 invalid-link = { status = "planned", issue = "#319" }
 invalid-param = "implemented"

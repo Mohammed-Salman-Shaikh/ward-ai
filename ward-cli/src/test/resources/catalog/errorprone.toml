@@ -1396,8 +1396,6 @@ errorprone = ["InvalidBlockTag"]
 
 [[rule]]
 name = "invalid-inline-tag"
-presets = ["strict"]
-category = "correctness"
 errorprone = ["InvalidInlineTag"]
 
 [[rule]]

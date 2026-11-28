@@ -1,0 +1,14 @@
+final class Doubler {
+  /**
+   * Doubles {@param n}, see {@link #other} and {@code n}.
+   *
+   * <p>Also {@todo later} is unknown.
+   */
+  int twoTimes(int n) {
+    return 2 * n;
+  }
+
+  int other() {
+    return 0;
+  }
+}

@@ -75,3 +75,15 @@ body = '''
 check = "invalid-param"
 message = "the @param tag names {value}, which is not a parameter of this method"
 '''
+
+[[rules]]
+id = "ward:java/invalid-inline-tag"
+language = "java"
+capability = "SYNTAX"
+severity = "error"
+category = "docs"
+presets = ["strict"]
+body = '''
+check = "invalid-inline-tag"
+message = "{value} is not a standard inline Javadoc tag; use {@code ...} for code and names"
+'''
