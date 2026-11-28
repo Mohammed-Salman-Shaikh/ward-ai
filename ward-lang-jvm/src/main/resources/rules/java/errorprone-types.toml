@@ -283,3 +283,18 @@ kinds = ["statement"]
 text = '^new(?:java\.lang\.)?Thread\((?:[^;()]|\([^;()]*\))*\);?$'
 message = "thread created but never started; call start() on it or remove the statement"
 '''
+
+[[rules]]
+id = "ward:java/string-splitter"
+language = "java"
+capability = "TYPES"
+severity = "error"
+category = "correctness"
+presets = ["strict"]
+body = '''
+check = "call-match"
+declaring-types = ["java.lang.String", "java.util.regex.Pattern"]
+names = ["split"]
+text = '\.split\((?:"[^"]*"|[^,()"]*(?:\([^()]*\))?[^,()"]*)\)$'
+message = "split with no limit drops trailing empty strings and has other surprises; pass a limit of -1 or use a Splitter"
+'''

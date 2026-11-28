@@ -2762,8 +2762,6 @@ errorprone = ["StringJoin"]
 
 [[rule]]
 name = "string-splitter"
-presets = ["strict"]
-category = "correctness"
 errorprone = ["StringSplitter"]
 
 [[rule]]

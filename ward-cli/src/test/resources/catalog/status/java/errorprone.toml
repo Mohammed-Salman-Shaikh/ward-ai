@@ -519,7 +519,7 @@ string-charset = { status = "planned", issue = "#319" }
 string-concat-to-text-block = { status = "planned", issue = "#319" }
 string-format-with-literal = { status = "planned", issue = "#319" }
 string-join = "implemented"
-string-splitter = { status = "planned", issue = "#319" }
+string-splitter = "implemented"
 strongly-type-byte-string = { status = "planned", issue = "#319" }
 strongly-type-time = { status = "planned", issue = "#319" }
 substring-of-zero = "implemented"
