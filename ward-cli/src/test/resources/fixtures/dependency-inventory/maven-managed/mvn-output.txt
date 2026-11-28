@@ -1,0 +1,77 @@
+[INFO] Scanning for projects...
+[INFO] Loaded 24668 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[INFO] 
+[INFO] ------------------------< dev.example:managed >-------------------------
+[INFO] Building managed 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- dependency:3.11.0:tree (default-cli) @ managed ---
+[INFO] 273531298 dev.example:managed:jar:1.0.0
+[INFO] 1741892180 org.springframework.boot:spring-boot-starter:jar:4.1.2:compile
+[INFO] 826945968 org.springframework.boot:spring-boot-starter-logging:jar:4.1.2:compile
+[INFO] 659763564 ch.qos.logback:logback-classic:jar:1.5.38:compile
+[INFO] 1508750581 ch.qos.logback:logback-core:jar:1.5.38:compile
+[INFO] 1303187181 org.slf4j:slf4j-api:jar:2.0.17:compile
+[INFO] 2142052682 org.apache.logging.log4j:log4j-to-slf4j:jar:2.25.5:compile
+[INFO] 373703332 org.apache.logging.log4j:log4j-api:jar:2.25.5:compile
+[INFO] 1976503781 (org.slf4j:slf4j-api:jar:2.0.17:compile - omitted for duplicate)
+[INFO] 1353756631 org.slf4j:jul-to-slf4j:jar:2.0.20:compile
+[INFO] 1182888954 (org.slf4j:slf4j-api:jar:2.0.20:compile - omitted for conflict with 2.0.17)
+[INFO] 1651923692 org.springframework.boot:spring-boot-autoconfigure:jar:4.1.2:compile
+[INFO] 1868288866 org.springframework.boot:spring-boot:jar:4.1.2:compile
+[INFO] 977278793 org.springframework:spring-core:jar:7.0.10:compile
+[INFO] 2006166872 commons-logging:commons-logging:jar:1.3.5:compile
+[INFO] 669132924 org.jspecify:jspecify:jar:1.0.1:compile
+[INFO] 370356001 org.springframework:spring-context:jar:7.0.10:compile
+[INFO] 752060661 org.springframework:spring-aop:jar:7.0.10:compile
+[INFO] 1178605914 (org.springframework:spring-beans:jar:7.0.10:compile - omitted for duplicate)
+[INFO] 1893169190 (org.springframework:spring-core:jar:7.0.10:compile - omitted for duplicate)
+[INFO] 2133998394 org.springframework:spring-beans:jar:7.0.10:compile
+[INFO] 1326878729 (org.springframework:spring-core:jar:7.0.10:compile - omitted for duplicate)
+[INFO] 165337720 (org.springframework:spring-core:jar:7.0.10:compile - omitted for duplicate)
+[INFO] 1107789101 org.springframework:spring-expression:jar:7.0.10:compile
+[INFO] 746757564 (org.springframework:spring-core:jar:7.0.10:compile - omitted for duplicate)
+[INFO] 1475331837 io.micrometer:micrometer-observation:jar:1.16.8:compile
+[INFO] 138010466 (org.jspecify:jspecify:jar:1.0.1:compile - omitted for duplicate)
+[INFO] 1994984869 io.micrometer:micrometer-commons:jar:1.16.8:compile
+[INFO] 1312690617 (org.jspecify:jspecify:jar:1.0.1:compile - omitted for duplicate)
+[INFO] 1741684397 jakarta.annotation:jakarta.annotation-api:jar:3.0.0:compile
+[INFO] 558624761 org.yaml:snakeyaml:jar:1.30:compile (version managed from 2.6)
+[INFO] #
+[INFO] 659763564 1508750581 compile
+[INFO] 659763564 1303187181 compile
+[INFO] 826945968 659763564 compile
+[INFO] 2142052682 373703332 compile
+[INFO] 2142052682 1976503781 compile
+[INFO] 826945968 2142052682 compile
+[INFO] 1353756631 1182888954 compile
+[INFO] 826945968 1353756631 compile
+[INFO] 1741892180 826945968 compile
+[INFO] 977278793 2006166872 compile
+[INFO] 977278793 669132924 compile
+[INFO] 1868288866 977278793 compile
+[INFO] 752060661 1178605914 compile
+[INFO] 752060661 1893169190 compile
+[INFO] 370356001 752060661 compile
+[INFO] 2133998394 1326878729 compile
+[INFO] 370356001 2133998394 compile
+[INFO] 370356001 165337720 compile
+[INFO] 1107789101 746757564 compile
+[INFO] 370356001 1107789101 compile
+[INFO] 1475331837 138010466 compile
+[INFO] 1994984869 1312690617 compile
+[INFO] 1475331837 1994984869 compile
+[INFO] 370356001 1475331837 compile
+[INFO] 1868288866 370356001 compile
+[INFO] 1651923692 1868288866 compile
+[INFO] 1741892180 1651923692 compile
+[INFO] 1741892180 1741684397 compile
+[INFO] 1741892180 558624761 compile
+[INFO] 273531298 1741892180 compile
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  0.584 s
+[INFO] Finished at: 2026-11-29T00:21:44+01:00
+[INFO] ------------------------------------------------------------------------
