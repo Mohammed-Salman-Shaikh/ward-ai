@@ -12,3 +12,13 @@ public class Documented {
   public class Skipped {
   }
 }
+
+/** Documented. */
+public interface Events {
+  /** Documented. */
+  record Created(String id) {}
+}
+
+interface Hidden {
+  record Quiet(String id) {}
+}
