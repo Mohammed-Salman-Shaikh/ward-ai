@@ -6,4 +6,16 @@ final class Nested {
       }
     }
   }
+
+  void chain(final int c) {
+    if (c == 1) {
+      one();
+    } else if (c == 2) {
+      two();
+    } else if (c == 3) {
+      three();
+    } else if (c == 4) {
+      four();
+    }
+  }
 }
