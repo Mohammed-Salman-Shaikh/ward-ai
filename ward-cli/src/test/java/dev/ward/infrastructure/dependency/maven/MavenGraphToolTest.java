@@ -102,6 +102,19 @@ class MavenGraphToolTest {
   }
 
   @Test
+  void aTransitiveVersionThatDependencyManagementSetsIsAnEntry() throws IOException {
+    final Path dir = InventoryFixtures.fixture("maven-managed").toAbsolutePath();
+    final FakeCommandExecutor executor =
+        new FakeCommandExecutor(0, Files.readString(dir.resolve("mvn-output.txt")), "");
+
+    final DependencyInventory inventory =
+        new MavenGraphTool(executor, false)
+            .resolve(new Project(dir, Language.JAVA, BuildTool.MAVEN, Framework.NONE, false));
+
+    InventoryFixtures.assertMatches(inventory, dir, "expected.txt");
+  }
+
+  @Test
   void offlineAddsTheOfflineFlag() throws IOException {
     final FakeCommandExecutor executor = ok();
 
