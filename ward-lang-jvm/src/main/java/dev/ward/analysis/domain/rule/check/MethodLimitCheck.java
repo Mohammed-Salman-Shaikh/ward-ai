@@ -6,12 +6,18 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /**
- * Reports each class that declares more methods than the limit. A getter, setter or is-method with
+ * Reports each class or interface that declares more methods than the limit. A getter, setter or
+ * is-method with
  * at most one statement is not counted, as PMD's too-many-methods does.
  */
 public final class MethodLimitCheck implements UnitCheck {
+  private static final String INTERFACE = "interfaceDeclaration";
+  private static final String INTERFACE_BODY = "interfaceBody";
+  private static final String INTERFACE_MEMBER = "interfaceBodyDeclaration";
+  private static final String INTERFACE_METHOD_BODY = "interfaceCommonBodyDeclaration";
   private static final String BLOCK = "block";
   private static final String BLOCK_STATEMENT = "blockStatement";
   private static final List<String> ACCESSOR_PREFIXES = List.of("get", "set", "is");
@@ -33,21 +39,14 @@ public final class MethodLimitCheck implements UnitCheck {
 
   @Override
   public List<RuleMatch> check(final SyntaxNode root, final SourceFile file) {
-    return SyntaxWalk.visits(root, Set.of(MemberDeclarations.CLASS)).stream()
+    return SyntaxWalk.visits(root, Set.of(MemberDeclarations.CLASS, INTERFACE)).stream()
         .map(SyntaxWalk.Visit::node)
         .flatMap(clazz -> reportOf(clazz).stream())
         .toList();
   }
 
   private List<RuleMatch> reportOf(final SyntaxNode clazz) {
-    final long count =
-        MemberDeclarations.body(clazz).stream()
-            .flatMap(body -> MemberDeclarations.members(body).stream())
-            .map(MemberDeclarations::declaration)
-            .flatMap(Optional::stream)
-            .filter(declaration -> MemberDeclarations.METHOD.equals(declaration.kind()))
-            .filter(method -> !isAccessor(method))
-            .count();
+    final long count = methods(clazz).filter(method -> !isAccessor(method)).count();
     if (count <= max) {
       return List.of();
     }
@@ -57,6 +56,31 @@ public final class MethodLimitCheck implements UnitCheck {
             CheckSupport.fill(message, String.valueOf(count), String.valueOf(max))
         )
     );
+  }
+
+  private static Stream<SyntaxNode> methods(final SyntaxNode type) {
+    if (INTERFACE.equals(type.kind())) {
+      return interfaceMethods(type);
+    }
+    return MemberDeclarations.body(type).stream()
+        .flatMap(body -> MemberDeclarations.members(body).stream())
+        .map(MemberDeclarations::declaration)
+        .flatMap(Optional::stream)
+        .filter(declaration -> MemberDeclarations.METHOD.equals(declaration.kind()));
+  }
+
+  /** The nodes that carry the name and the body of each method of an interface. */
+  private static Stream<SyntaxNode> interfaceMethods(final SyntaxNode type) {
+    return children(type, INTERFACE_BODY)
+        .flatMap(body -> children(body, INTERFACE_MEMBER))
+        .flatMap(member -> member.children().stream())
+        .flatMap(wrapper -> wrapper.children().stream())
+        .flatMap(method -> Stream.concat(Stream.of(method), method.children().stream()))
+        .filter(node -> INTERFACE_METHOD_BODY.equals(node.kind()));
+  }
+
+  private static Stream<SyntaxNode> children(final SyntaxNode node, final String kind) {
+    return node.children().stream().filter(child -> kind.equals(child.kind()));
   }
 
   private static boolean isAccessor(final SyntaxNode method) {
