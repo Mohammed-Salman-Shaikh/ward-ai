@@ -12,9 +12,12 @@ import java.util.Set;
 /**
  * Reports each type reference written with its package when the simple name would resolve to the
  * same type: the type is imported, lies in {@code java.lang}, or lies in the unit's own package.
+ * Also reports a member read through the name of a type that encloses it, such as {@code Req.MAX}
+ * inside {@code Req}.
  */
 public final class UnnecessaryFullyQualifiedTypeCheck implements RuleCheck {
   private static final String TYPE_KIND = "classType";
+  private static final String EXPRESSION_KIND = "expression";
   private static final String PACKAGE_KIND = "packageName";
   private static final String TYPE_NAME_KIND = "typeIdentifier";
   private static final String JAVA_LANG = "java.lang";
@@ -43,7 +46,22 @@ public final class UnnecessaryFullyQualifiedTypeCheck implements RuleCheck {
         );
       }
     }
+    matches.addAll(ownMemberAccesses(root));
     return List.copyOf(matches);
+  }
+
+  private List<RuleMatch> ownMemberAccesses(final SyntaxNode root) {
+    final List<RuleMatch> matches = new ArrayList<>();
+    for (final SyntaxWalk.Visit visit : SyntaxWalk.visits(root, Set.of(EXPRESSION_KIND))) {
+      OwnMemberQualification.qualifiedAccess(visit)
+          .ifPresent(
+              access ->
+                  matches.add(
+                      CheckSupport.at(visit.node().span(), CheckSupport.fill(message, access, ""))
+                  )
+          );
+    }
+    return matches;
   }
 
   private static Set<String> importedClasses(final SyntaxNode root) {
