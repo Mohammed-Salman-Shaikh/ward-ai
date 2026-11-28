@@ -27,3 +27,28 @@ class WithConstructor {
 class Generated {
   private final @NonNull String name;
 }
+
+@NullMarked
+class ClientTest {
+  private String client;
+  private String shared;
+  private String legacy;
+  @Autowired private String wired;
+  @Mock private String mocked;
+  @InjectMocks private String subject;
+
+  @BeforeEach
+  void setUp() {
+    client = "c";
+  }
+
+  @BeforeAll
+  void init() {
+    shared = "s";
+  }
+
+  @Before
+  void old() {
+    this.legacy = "l";
+  }
+}

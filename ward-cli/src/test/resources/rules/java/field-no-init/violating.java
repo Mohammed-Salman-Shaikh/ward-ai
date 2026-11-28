@@ -8,3 +8,13 @@ class Plain {
   private String ready = "";
   private int count;
 }
+
+@NullMarked
+class OnlyInTest {
+  private String late;
+
+  @Test
+  void run() {
+    late = "x";
+  }
+}

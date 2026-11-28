@@ -9,7 +9,8 @@ import java.util.function.BiConsumer;
 /** The rules about fields that must not be null and are not set by every constructor. */
 final class NullInitFinders {
   private static final Set<String> NULLNESS = Set.of("NonNull", "Nonnull", "NotNull");
-  private static final String INITIALIZER = "Initializer";
+  private static final Set<String> INITIALIZERS =
+      Set.of("Initializer", "BeforeEach", "BeforeAll", "Before", "BeforeClass");
 
   private NullInitFinders() {}
 
@@ -85,7 +86,7 @@ final class NullInitFinders {
         type.initializers().stream().anyMatch(init -> NullFlow.assigns(init, name, Set.of()));
     return block
         || type.methods().stream()
-            .filter(method -> method.notes().has(INITIALIZER))
+            .filter(method -> INITIALIZERS.stream().anyMatch(method.notes()::has))
             .anyMatch(method -> NullFlow.assigns(method.body(), name, Set.of()));
   }
 
