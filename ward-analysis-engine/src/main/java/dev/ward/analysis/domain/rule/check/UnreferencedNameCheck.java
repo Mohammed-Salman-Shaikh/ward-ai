@@ -8,16 +8,24 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
- * Fails each import whose last name appears nowhere else in the unit. A word in a comment counts as
- * a reference, so a name used only in Javadoc is not reported. A star import is not checked.
+ * Fails each import whose last name is never used by its simple name in the unit. A name after a
+ * dot (as in {@code Outer.Inner}) is not a use, and a plain comment is not a reference; only a
+ * Javadoc {@code {@link}}, {@code @see} or {@code @throws} names a type. A star import is not
+ * checked.
  */
 public final class UnreferencedNameCheck implements RuleCheck {
   private static final String IMPORT_KIND = "importDeclaration";
   private static final String NAME_KIND = "identifier";
   private static final String STAR = "*";
   private static final String WORD_SEPARATOR = "\\W+";
+  private static final String DOT = ".";
+  private static final String JAVADOC_START = "/**";
+  private static final Pattern JAVADOC_REFERENCE =
+      Pattern.compile("(?:\\{@(?:link|linkplain|value)|@see|@throws|@exception)\\s+([\\w.$]+)");
 
   private final String message;
 
@@ -61,21 +69,50 @@ public final class UnreferencedNameCheck implements RuleCheck {
         .anyMatch(leaf -> STAR.equals(leaf.fields().get("text")));
   }
 
-  /** Collects the token texts and comment words outside import declarations. */
-  private static void collectUsed(final SyntaxNode node, final Set<String> used) {
+  /**
+   * Collects the names used outside import declarations: identifier tokens that do not follow a
+   * dot (a qualified name only uses its first part) and the names in Javadoc references.
+   */
+  private static void collectUsed(final SyntaxNode root, final Set<String> used) {
+    boolean afterDot = false;
+    for (final SyntaxNode node : tokens(root)) {
+      final String text = node.fields().getOrDefault("text", "");
+      if (SyntaxWalk.COMMENT_KIND.equals(node.kind())) {
+        collectJavadocNames(text, used);
+        continue;
+      }
+      if (!afterDot) {
+        used.add(text);
+      }
+      afterDot = DOT.equals(text);
+    }
+  }
+
+  private static void collectJavadocNames(final String comment, final Set<String> used) {
+    if (!comment.startsWith(JAVADOC_START)) {
+      return;
+    }
+    final Matcher matcher = JAVADOC_REFERENCE.matcher(comment);
+    while (matcher.find()) {
+      used.addAll(List.of(matcher.group(1).split(WORD_SEPARATOR)));
+    }
+  }
+
+  /** The leaves and comments below {@code node} in source order, imports left out. */
+  private static List<SyntaxNode> tokens(final SyntaxNode node) {
+    final List<SyntaxNode> out = new ArrayList<>();
+    collectTokens(node, out);
+    return out;
+  }
+
+  private static void collectTokens(final SyntaxNode node, final List<SyntaxNode> out) {
     if (IMPORT_KIND.equals(node.kind())) {
       return;
     }
-    if (SyntaxWalk.COMMENT_KIND.equals(node.kind())) {
-      for (final String word : node.fields().get("text").split(WORD_SEPARATOR)) {
-        used.add(word);
-      }
-      return;
-    }
     if (node.children().isEmpty()) {
-      used.add(node.fields().getOrDefault("text", ""));
+      out.add(node);
       return;
     }
-    node.children().forEach(child -> collectUsed(child, used));
+    node.children().forEach(child -> collectTokens(child, out));
   }
 }
