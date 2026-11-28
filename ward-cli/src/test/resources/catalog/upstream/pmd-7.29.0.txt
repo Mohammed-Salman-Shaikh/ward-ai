@@ -1,6 +1,7 @@
 # PMD 7.29.0 Java rules.
 # Generated with: unzip pmd-java-7.29.0.jar "category/java/*.xml" and grep every <rule name="..."> per category file.
 # format: <rule id><TAB><group>
+# ControlFlowInTest is new in PMD 7.30.0 (not in the 7.29.0 jar); added by hand until regenerated.
 AbstractClassWithoutAbstractMethod	bestpractices
 AbstractClassWithoutAnyMethod	design
 AccessorClassGeneration	bestpractices
@@ -86,6 +87,7 @@ ConsecutiveAppendsShouldReuse	performance
 ConsecutiveLiteralAppends	performance
 ConstantsInInterface	bestpractices
 ConstructorCallsOverridableMethod	errorprone
+ControlFlowInTest	bestpractices
 ControlStatementBraces	codestyle
 CouplingBetweenObjects	design
 CyclomaticComplexity	design

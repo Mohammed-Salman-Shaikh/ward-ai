@@ -408,6 +408,18 @@ message = "test method '{value}' calls no assertion"
 '''
 
 [[rules]]
+id = "ward:java/control-flow-in-test"
+language = "java"
+capability = "SYNTAX"
+severity = "error"
+category = "style"
+presets = ["strict"]
+body = '''
+check = "control-flow-in-test"
+message = "control flow in a test method; split it into separate tests"
+'''
+
+[[rules]]
 id = "ward:java/unit-test-contains-too-many-asserts"
 language = "java"
 capability = "SYNTAX"

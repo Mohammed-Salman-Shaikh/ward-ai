@@ -46,10 +46,14 @@ class RepositoryWardRulesTest {
    * Mapped rules that the repository deliberately leaves out. PMD added
    * LocalVariableDeclarationShouldBeAtStartOfBlock in 7.29.0; the Maven build still runs PMD 7.17.0
    * (maven-pmd-plugin 3.28.0), which never enforced it, and the tree has about 17,000 sites that
-   * declare a local with an initializer in mid-block.
+   * declare a local with an initializer in mid-block. PMD added ControlFlowInTest in 7.30.0, which
+   * the build never ran either.
    */
   private static final Set<String> NOT_ENFORCED_BY_PMD_IN_BUILD =
-      Set.of("ward:java/local-variable-declaration-should-be-at-start-of-block");
+      Set.of(
+          "ward:java/local-variable-declaration-should-be-at-start-of-block",
+          "ward:java/control-flow-in-test"
+      );
 
   /** The {@code build-policy} rules share the file and are not Java rules. */
   private static final String BUILD_RULES = "build.";

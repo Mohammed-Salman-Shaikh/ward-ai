@@ -344,6 +344,10 @@ category = "correctness"
 pmd = ["ConstructorCallsOverridableMethod"]
 
 [[rule]]
+name = "control-flow-in-test"
+pmd = ["ControlFlowInTest"]
+
+[[rule]]
 name = "control-statement-braces"
 presets = ["standard", "strict"]
 category = "style"
