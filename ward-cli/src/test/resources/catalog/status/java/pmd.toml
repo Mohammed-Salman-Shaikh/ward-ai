@@ -69,6 +69,7 @@ consecutive-appends-should-reuse = "implemented"
 consecutive-literal-appends = "implemented"
 constants-in-interface = "implemented"
 constructor-calls-overridable-method = "implemented"
+control-flow-in-test = "implemented"
 control-statement-braces = "implemented"
 dangling-javadoc = { status = "planned", issue = "#313" }
 data-class = "implemented"

@@ -4,6 +4,7 @@ import static java.util.Map.entry;
 
 import dev.ward.analysis.application.rule.CheckFactory;
 import dev.ward.analysis.application.rule.TomlValues;
+import dev.ward.analysis.domain.rule.check.ControlFlowInTestCheck;
 import dev.ward.analysis.domain.rule.check.UnitTestAssertCountCheck;
 import dev.ward.analysis.domain.rule.check.UnitTestLifecycleCheck;
 import dev.ward.analysis.domain.rule.check.UnitTestMissingAnnotationCheck;
@@ -22,6 +23,10 @@ final class UnitTestChecks {
   /** The checks this class provides, by name. */
   static Map<String, CheckFactory> checks() {
     return Map.ofEntries(
+        entry(
+            "control-flow-in-test",
+            toml -> new ControlFlowInTestCheck(TomlValues.required(toml, MESSAGE))
+        ),
         entry(
             "unit-test-without-assert",
             toml -> new UnitTestWithoutAssertCheck(TomlValues.required(toml, MESSAGE))
