@@ -34,7 +34,8 @@ public final class ForbiddenNodeCheck implements UnitCheck {
           "else",
           "super"
       );
-  private static final String FUNCTION = "funcdef";
+  private static final Set<String> FUNCTIONS =
+      Set.of("funcdef", "methodDeclaration", "constructorDeclaration");
   private static final String NAME_PLACEHOLDER = "%name%";
   private static final Pattern FIRST_NAME = Pattern.compile("^[\\w.]+");
   private static final char ESCAPE = '\\';
@@ -322,7 +323,7 @@ public final class ForbiddenNodeCheck implements UnitCheck {
       }
       final SyntaxNode scope =
           up.reversed().stream()
-              .filter(ancestor -> FUNCTION.equals(ancestor.kind()))
+              .filter(ancestor -> FUNCTIONS.contains(ancestor.kind()))
               .findFirst()
               .orElse(up.get(0));
       return Pattern.compile(regex.replace(NAME_PLACEHOLDER, Pattern.quote(first.group())))

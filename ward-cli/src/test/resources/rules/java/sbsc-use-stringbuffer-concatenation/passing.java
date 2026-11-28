@@ -7,3 +7,16 @@ class ConcatOk {
     return s.toString();
   }
 }
+class SumOk {
+  long sum(java.util.List<Item> items, java.util.Map<String, Long> m) {
+    long total = 0;
+    for (Item i : items) {
+      total += m.get("count");
+    }
+    int n = 0;
+    while (n < 3) {
+      n += "abc".length();
+    }
+    return total + n;
+  }
+}

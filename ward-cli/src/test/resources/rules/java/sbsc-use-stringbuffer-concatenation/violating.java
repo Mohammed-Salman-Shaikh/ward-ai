@@ -7,3 +7,13 @@ class Concat {
     return s;
   }
 }
+class ConcatMixed {
+  String bad(java.util.List<String> xs) {
+    long total = 0;
+    String s = "";
+    for (String x : xs) {
+      s += x + "-";
+    }
+    return s + total;
+  }
+}
