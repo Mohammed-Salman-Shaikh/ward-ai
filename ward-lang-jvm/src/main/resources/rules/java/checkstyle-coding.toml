@@ -194,7 +194,7 @@ body = '''
 check = "forbidden-node"
 kinds = ["statement"]
 # shortcut: a label named assert* is not reported, since the text of a statement has no spaces
-text = '^(?!assert)[A-Za-z_$][\w$]*:'
+text = '^(?!assert)[A-Za-z_$][\w$]*:(?!:)'
 message = "labeled statement is illegal; restructure the code without a label"
 '''
 
