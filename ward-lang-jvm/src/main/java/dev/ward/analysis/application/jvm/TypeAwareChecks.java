@@ -16,6 +16,7 @@ import dev.ward.analysis.domain.rule.check.ConstantOverflowCheck;
 import dev.ward.analysis.domain.rule.check.EnumComparisonCheck;
 import dev.ward.analysis.domain.rule.check.ExhaustiveSwitchHasDefaultCheck;
 import dev.ward.analysis.domain.rule.check.GuardLogStatementCheck;
+import dev.ward.analysis.domain.rule.check.IgnoredPureCallCheck;
 import dev.ward.analysis.domain.rule.check.IncompatibleArgumentCheck;
 import dev.ward.analysis.domain.rule.check.LoopAllocationCheck;
 import dev.ward.analysis.domain.rule.check.NonExhaustiveSwitchCheck;
@@ -115,6 +116,10 @@ final class TypeAwareChecks {
   private static Map<String, CheckFactory> calls() {
     return Map.ofEntries(
         entry("call-match", TypeAwareChecks::callMatch),
+        entry(
+            "ignored-pure-call",
+            toml -> new IgnoredPureCallCheck(callMatch(toml), TomlValues.required(toml, MESSAGE))
+        ),
         entry("incompatible-argument", TypeAwareChecks::incompatibleArgument),
         entry(
             "conditional-promotion",

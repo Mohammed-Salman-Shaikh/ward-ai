@@ -11,5 +11,53 @@
         "primitive": true
       }
     }
+  },
+  "7:5-7:20": {
+    "call": {
+      "declaring": {
+        "name": "Order"
+      },
+      "name": "currency",
+      "params": [],
+      "returns": {
+        "name": "java.lang.String"
+      }
+    }
+  },
+  "11:5-11:20": {
+    "call": {
+      "declaring": {
+        "name": "Holder"
+      },
+      "name": "getName",
+      "params": [],
+      "returns": {
+        "name": "java.lang.String"
+      }
+    }
+  },
+  "12:5-12:18": {
+    "call": {
+      "declaring": {
+        "name": "Counter"
+      },
+      "name": "next",
+      "params": [],
+      "returns": {
+        "name": "int"
+      }
+    }
+  },
+  "16:5-16:16": {
+    "call": {
+      "declaring": {
+        "name": "Loud"
+      },
+      "name": "label",
+      "params": [],
+      "returns": {
+        "name": "java.lang.String"
+      }
+    }
   }
 }
