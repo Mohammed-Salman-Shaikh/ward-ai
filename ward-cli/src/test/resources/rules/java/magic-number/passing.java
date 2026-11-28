@@ -11,3 +11,7 @@ class Passing {
     return a + 1 - 0 * 2 + (-1) + scaled + numbers.size();
   }
 }
+
+@interface Limit {
+  int max() default 2048;
+}
