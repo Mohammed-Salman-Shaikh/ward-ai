@@ -102,8 +102,6 @@ errorprone = ["ArrayHashCode"]
 
 [[rule]]
 name = "array-record-component"
-presets = ["strict"]
-category = "correctness"
 errorprone = ["ArrayRecordComponent"]
 
 [[rule]]

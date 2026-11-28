@@ -17,7 +17,7 @@ argument-selection-defect-checker = { status = "planned", issue = "#319" }
 array-equals = "implemented"
 array-fill-incompatible-type = "implemented"
 array-hash-code = "implemented"
-array-record-component = { status = "planned", issue = "#319" }
+array-record-component = "implemented"
 array-to-string = "implemented"
 arrays-as-list-primitive-array = "implemented"
 assert-equals-argument-order-checker = { status = "planned", issue = "#319" }
