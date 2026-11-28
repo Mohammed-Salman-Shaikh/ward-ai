@@ -10,8 +10,9 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * Reports a trace, debug, info, warn or error call on a logger whose message is built by string concatenation outside
- * any {@code if}, which builds the message even when the level is off. Guarding is approximated by
+ * Reports a trace, debug, info, warn or error call on a logger whose message is built by string
+ * concatenation outside any {@code if}, which builds the message even when the level is off. A
+ * message built inside a lambda supplier is lazy and is not reported. Guarding is approximated by
  * an enclosing {@code if}, since the tree does not read the guard's condition.
  */
 public final class GuardLogStatementCheck implements RuleCheck {
@@ -77,7 +78,9 @@ public final class GuardLogStatementCheck implements RuleCheck {
   private static boolean concatenates(final SyntaxNode call) {
     return SyntaxWalk.descendants(call).stream()
         .filter(node -> ARGUMENTS.equals(node.kind()))
-        .anyMatch(args -> SyntaxWalk.text(args).contains("+"));
+        .map(SyntaxWalk::text)
+        // shortcut: any lambda in the arguments counts as a lazy supplier
+        .anyMatch(args -> args.contains("+") && !args.contains("->"));
   }
 
   private static boolean hasIf(final SyntaxNode node) {

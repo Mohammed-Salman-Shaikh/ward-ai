@@ -14,5 +14,9 @@
   "11:5": {
     "call": {"declaring": {"name": "org.slf4j.Logger"}, "name": "error", "params": [{"name": "java.lang.String"}, {"name": "java.lang.Object"}],
              "returns": {"name": "void", "primitive": true}}
+  },
+  "15:5": {
+    "call": {"declaring": {"name": "org.slf4j.Logger"}, "name": "info", "params": [{"name": "java.util.function.Supplier"}],
+             "returns": {"name": "void", "primitive": true}}
   }
 }
