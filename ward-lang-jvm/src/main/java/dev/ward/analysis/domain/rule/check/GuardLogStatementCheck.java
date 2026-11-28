@@ -10,7 +10,7 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * Reports a debug or trace call on a logger whose message is built by string concatenation outside
+ * Reports a trace, debug, info, warn or error call on a logger whose message is built by string concatenation outside
  * any {@code if}, which builds the message even when the level is off. Guarding is approximated by
  * an enclosing {@code if}, since the tree does not read the guard's condition.
  */
@@ -20,7 +20,7 @@ public final class GuardLogStatementCheck implements RuleCheck {
   private static final String IF = "'if'";
   private static final Set<String> LOGGERS =
       Set.of("org.slf4j.Logger", "org.apache.logging.log4j.Logger", "java.util.logging.Logger");
-  private static final Set<String> LEVELS = Set.of("debug", "trace");
+  private static final Set<String> LEVELS = Set.of("trace", "debug", "info", "warn", "error");
 
   private final String message;
 
