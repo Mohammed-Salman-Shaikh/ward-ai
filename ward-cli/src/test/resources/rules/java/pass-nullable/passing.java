@@ -21,3 +21,11 @@ class Calls {
 
   void other(@Nullable String value) {}
 }
+
+@NullMarked
+class Remote {
+  void run() {
+    Helpers.send("/x", null);
+    Library.send("/x", null);
+  }
+}

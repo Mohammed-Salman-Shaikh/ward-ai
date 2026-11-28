@@ -1,12 +1,18 @@
 package dev.ward.analysis.domain.rule.check;
 
 import dev.ward.analysis.domain.ir.SyntaxNode;
+import dev.ward.analysis.domain.types.CallTarget;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
 /** Resolves a call or an object creation to the method of this file that it runs. */
 final class NullCallees {
+  private static final String MARKED = "org.jspecify.annotations.NullMarked";
+  private static final String UNMARKED = "org.jspecify.annotations.NullUnmarked";
+  private static final Set<String> PRIMITIVES =
+      Set.of("boolean", "byte", "char", "short", "int", "long", "float", "double");
+
   private NullCallees() {}
 
   /** The method or constructor a call resolves to in this file, and the type that holds it. */
@@ -66,6 +72,37 @@ final class NullCallees {
       final NullModel.Param param = params.get(index);
       if (!param.varargs()
           && NullFlow.nonNull(param.notes(), callee.owner().marked(), param.primitive())
+          && NullFlow.nullish(args.get(index), names, calls)) {
+        hits.add(NullHit.at(args.get(index), SyntaxWalk.text(args.get(index))));
+      }
+    }
+  }
+
+  /**
+   * Reports a null passed for a parameter of a callee declared in another file, when that callee's
+   * type is {@code @NullMarked} and the parameter is not {@code @Nullable}. A callee without
+   * nullness information is never reported.
+   */
+  static void passesForeign(
+      final CallTarget target,
+      final List<SyntaxNode> args,
+      final Set<String> names,
+      final Set<String> calls,
+      final List<NullHit> hits
+  ) {
+    if (!target.declaringAnnotations().contains(MARKED)
+        || target.declaringAnnotations().contains(UNMARKED)
+        || target.isVarargs()
+        || target.parameters().size() != args.size()
+        || target.parameterAnnotations().size() != args.size()) {
+      return;
+    }
+    for (int index = 0; index < args.size(); index++) {
+      final boolean nullable =
+          target.parameterAnnotations().get(index).stream()
+              .anyMatch(note -> note.endsWith(".Nullable") || note.endsWith(".CheckForNull"));
+      if (!nullable
+          && !PRIMITIVES.contains(target.parameters().get(index).name())
           && NullFlow.nullish(args.get(index), names, calls)) {
         hits.add(NullHit.at(args.get(index), SyntaxWalk.text(args.get(index))));
       }

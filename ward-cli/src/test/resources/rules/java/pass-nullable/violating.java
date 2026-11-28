@@ -13,3 +13,10 @@ class Calls {
     new Calls(null);
   }
 }
+
+@NullMarked
+class Remote {
+  void run() {
+    Helpers.send("/x", null);
+  }
+}

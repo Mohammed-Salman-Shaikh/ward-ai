@@ -1,4 +1,96 @@
 {
-  "3:1": {"scopes": ["org.jspecify.annotations.NullMarked"]},
-  "4:1": {"scopes": ["org.jspecify.annotations.NullMarked"]}
+  "3:1": {
+    "scopes": [
+      "org.jspecify.annotations.NullMarked"
+    ]
+  },
+  "4:1": {
+    "scopes": [
+      "org.jspecify.annotations.NullMarked"
+    ]
+  },
+  "20:5-20:28": {
+    "call": {
+      "declaring": {
+        "name": "app.Helpers"
+      },
+      "name": "send",
+      "params": [
+        {
+          "name": "java.lang.String"
+        },
+        {
+          "name": "java.lang.String"
+        }
+      ],
+      "returns": {
+        "name": "java.lang.String"
+      },
+      "static": true,
+      "varargs": false,
+      "paramAnnotations": [
+        [],
+        []
+      ],
+      "declaringAnnotations": [
+        "org.jspecify.annotations.NullMarked"
+      ]
+    }
+  },
+  "28:5-28:28": {
+    "call": {
+      "declaring": {
+        "name": "app.Helpers"
+      },
+      "name": "send",
+      "params": [
+        {
+          "name": "java.lang.String"
+        },
+        {
+          "name": "java.lang.String"
+        }
+      ],
+      "returns": {
+        "name": "java.lang.String"
+      },
+      "static": true,
+      "varargs": false,
+      "paramAnnotations": [
+        [],
+        [
+          "org.jspecify.annotations.Nullable"
+        ]
+      ],
+      "declaringAnnotations": [
+        "org.jspecify.annotations.NullMarked"
+      ]
+    }
+  },
+  "29:5-29:28": {
+    "call": {
+      "declaring": {
+        "name": "app.Helpers"
+      },
+      "name": "send",
+      "params": [
+        {
+          "name": "java.lang.String"
+        },
+        {
+          "name": "java.lang.String"
+        }
+      ],
+      "returns": {
+        "name": "java.lang.String"
+      },
+      "static": true,
+      "varargs": false,
+      "paramAnnotations": [
+        [],
+        []
+      ],
+      "declaringAnnotations": []
+    }
+  }
 }
