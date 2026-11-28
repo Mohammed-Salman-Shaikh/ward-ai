@@ -164,7 +164,9 @@ public final class JvmClasses {
         LOGGER.fine("event=jvm-source-class-read language=" + unit.language());
       }
       if (unit.language() == AnalysisLanguage.JAVA) {
-        return JavaUnitModel.of(frontend.parse(unit).tree(), this::externalExists).declared();
+        final JavaUnitModel model =
+            JavaUnitModel.of(frontend.parse(unit).tree(), this::externalExists);
+        return PackageNullness.inherit(model.declared(), packageAnnotations(model.packageName()));
       }
       if (unit.language() == AnalysisLanguage.KOTLIN) {
         return KotlinUnitModel.of(frontend.parse(unit).tree(), this::externalExists).declared();

@@ -29,10 +29,22 @@ final class NullCallFinders {
           final Set<String> calls = NullFlow.nullableCalls(type);
           for (final SyntaxNode expression : NullSyntax.expressions(method.body())) {
             final Optional<NullCallees.Callee> callee = NullCallees.resolve(unit, type, expression);
-            callee.ifPresent(
-                target ->
-                    NullCallees.passes(target, NullFlow.arguments(expression), names, calls, hits)
-            );
+            if (callee.isPresent()) {
+              NullCallees.passes(callee.get(), NullFlow.arguments(expression), names, calls, hits);
+            } else {
+              unit.targets()
+                  .apply(expression.span())
+                  .ifPresent(
+                      target ->
+                          NullCallees.passesForeign(
+                              target,
+                              NullFlow.arguments(expression),
+                              names,
+                              calls,
+                              hits
+                          )
+                  );
+            }
           }
         }
     );
