@@ -87,3 +87,15 @@ body = '''
 check = "invalid-inline-tag"
 message = "{value} is not a standard inline Javadoc tag; use {@code ...} for code and names"
 '''
+
+[[rules]]
+id = "ward:java/inherit-doc"
+language = "java"
+capability = "SYNTAX"
+severity = "error"
+category = "docs"
+presets = ["strict"]
+body = '''
+check = "inherit-doc"
+message = "{@inheritDoc} has nothing to inherit here; the declaration overrides no method and extends no type"
+'''

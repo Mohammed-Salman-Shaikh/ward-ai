@@ -235,7 +235,7 @@ increment-in-for-loop-and-header = { status = "planned", issue = "#319" }
 index-of-char = "implemented"
 inexact-varargs-conditional = "implemented"
 infinite-recursion = "implemented"
-inherit-doc = { status = "planned", issue = "#319" }
+inherit-doc = "implemented"
 initialize-inline = { status = "planned", issue = "#319" }
 inject-invalid-targeting-on-scoping-annotation = { status = "planned", issue = "#319" }
 inject-more-than-one-scope-annotation-on-class = "implemented"

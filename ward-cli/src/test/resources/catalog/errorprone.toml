@@ -1250,8 +1250,6 @@ errorprone = ["InfiniteRecursion"]
 
 [[rule]]
 name = "inherit-doc"
-presets = ["strict"]
-category = "correctness"
 errorprone = ["InheritDoc"]
 
 [[rule]]
