@@ -8,3 +8,7 @@ async function d() {
 export async function * items(source: AsyncIterable<number>) {
   yield * source;
 }
+
+export const noop = async () => {};
+async function empty() {}
+const anonymous = async function () {};

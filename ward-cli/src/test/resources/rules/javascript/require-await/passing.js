@@ -8,3 +8,7 @@ async function d() {
   };
   return f();
 }
+const noop = async () => {};
+async function empty() {}
+const anonymous = async function () {};
+const o = { async m() {} };

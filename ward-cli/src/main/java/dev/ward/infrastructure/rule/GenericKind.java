@@ -53,7 +53,11 @@ enum GenericKind {
       ),
       List.of(option("text", RuleOptionType.REGEX))
   ),
-  REQUIRED_NODE("required-node", List.of("child", "descendant", "skip", "sibling"), List.of()),
+  REQUIRED_NODE(
+      "required-node",
+      List.of("child", "descendant", "skip", "sibling", "empty-body"),
+      List.of()
+  ),
   COMPANION_NODE("companion-node", List.of("node", "match", "companion"), List.of()),
   COUNT("count", List.of("counted", "skip", "max"), List.of(option("max", RuleOptionType.INTEGER))),
   DEPTH("depth", List.of("reset", "max"), List.of(option("max", RuleOptionType.INTEGER))),

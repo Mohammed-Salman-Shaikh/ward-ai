@@ -1774,6 +1774,7 @@ check = "required-node"
 kinds = ["functionDeclaration>'async'", "arrowFunctionDeclaration>'async'", "propertyMemberDeclaration>propertyMemberBase>'async'"]
 descendant = ["'await'", "yieldStatement"]
 skip = ["functionDeclaration", "anonymousFunction", "arrowFunctionDeclaration"]
+empty-body = ["functionBody"]
 message = "async function has no 'await' expression"
 '''
 
@@ -1789,6 +1790,7 @@ check = "required-node"
 kinds = ["functionDeclaration>'async'", "anonymousFunction>'async'", "arrowFunctionDeclaration>'async'", "methodDefinition>'async'"]
 descendant = ["'await'", "yieldStatement"]
 skip = ["functionDeclaration", "anonymousFunction", "arrowFunctionDeclaration"]
+empty-body = ["functionBody", "arrowFunctionBody>singleExpression>objectLiteral"]
 message = "async function has no 'await' expression"
 '''
 

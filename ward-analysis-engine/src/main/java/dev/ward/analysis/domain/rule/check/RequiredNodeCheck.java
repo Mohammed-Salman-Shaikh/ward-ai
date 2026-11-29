@@ -41,12 +41,15 @@ public final class RequiredNodeCheck implements UnitCheck {
    * @param descendant kinds of which a descendant must exist, if not empty
    * @param skip kinds whose subtrees the descendant search does not enter
    * @param sibling kinds of which a sibling must exist, if not empty
+   * @param emptyBody kind paths ({@code a>b}, from a descendant down) of body nodes that, when
+   *     found without statements outside the skipped subtrees, exempt the node from the other parts
    */
   public record Requirement(
       Set<String> child,
       Set<String> descendant,
       Set<String> skip,
-      Set<String> sibling
+      Set<String> sibling,
+      Set<String> emptyBody
   ) {
     /**
      * Copies the sets.
@@ -58,6 +61,7 @@ public final class RequiredNodeCheck implements UnitCheck {
       descendant = Set.copyOf(descendant);
       skip = Set.copyOf(skip);
       sibling = Set.copyOf(sibling);
+      emptyBody = Set.copyOf(emptyBody);
       if (child.isEmpty() && descendant.isEmpty() && sibling.isEmpty()) {
         throw new IllegalArgumentException("a requirement needs a child, descendant or sibling");
       }
@@ -65,7 +69,35 @@ public final class RequiredNodeCheck implements UnitCheck {
 
     boolean met(final SyntaxWalk.Visit visit) {
       final SyntaxNode node = visit.node();
-      return childMet(node) && descendantMet(node) && siblingMet(visit);
+      return hasEmptyBody(node)
+          || childMet(node) && descendantMet(node) && siblingMet(visit);
+    }
+
+    /** A body is empty when only punctuation tokens, written as 'x' kinds, remain in it. */
+    private static boolean isEmpty(final SyntaxNode body) {
+      return body.children().stream().allMatch(c -> c.kind().startsWith("'"));
+    }
+
+    private boolean hasEmptyBody(final SyntaxNode node) {
+      return node.children().stream()
+          .anyMatch(c -> isEmptyBodyAt(c) || !skip.contains(c.kind()) && hasEmptyBody(c));
+    }
+
+    private boolean isEmptyBodyAt(final SyntaxNode node) {
+      return emptyBody.stream().anyMatch(path -> followsEmptyPath(node, path.split(">"), 0));
+    }
+
+    private static boolean followsEmptyPath(
+        final SyntaxNode node,
+        final String[] path,
+        final int index
+    ) {
+      if (!node.kind().equals(path[index])) {
+        return false;
+      }
+      return index == path.length - 1
+          ? isEmpty(node)
+          : node.children().stream().anyMatch(c -> followsEmptyPath(c, path, index + 1));
     }
 
     private boolean childMet(final SyntaxNode node) {
