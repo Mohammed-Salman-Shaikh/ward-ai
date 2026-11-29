@@ -12,6 +12,7 @@ import dev.ward.analysis.domain.swift.SwiftDuplicateImportsCheck;
 import dev.ward.analysis.domain.swift.SwiftDuplicatedDictionaryKeyCheck;
 import dev.ward.analysis.domain.swift.SwiftForWhereCheck;
 import dev.ward.analysis.domain.swift.SwiftGenericTypeNameCheck;
+import dev.ward.analysis.domain.swift.SwiftMissingDocsCheck;
 import dev.ward.analysis.domain.swift.SwiftNsobjectPreferIsEqualCheck;
 import dev.ward.analysis.domain.swift.SwiftOrphanedDocCommentCheck;
 import dev.ward.analysis.domain.swift.SwiftRedundantSendableCheck;
@@ -84,6 +85,10 @@ public final class SwiftLintCheckProvider implements CheckProvider {
     checks.put(
         "swift-generic-type-name",
         toml -> new SwiftGenericTypeNameCheck(TomlValues.required(toml, MESSAGE))
+    );
+    checks.put(
+        "swift-missing-docs",
+        toml -> new SwiftMissingDocsCheck(TomlValues.required(toml, MESSAGE))
     );
     checks.put(
         "swift-nsobject-prefer-isequal",

@@ -184,6 +184,18 @@ message = "public type has no documentation comment"
 '''
 
 [[rules]]
+id = "ward:swift/missing-docs"
+language = "swift"
+capability = "SYNTAX"
+severity = "error"
+category = "docs"
+presets = ["strict"]
+body = '''
+check = "swift-missing-docs"
+message = "public declaration has no documentation comment"
+'''
+
+[[rules]]
 id = "ward:swift/line-length"
 language = "swift"
 capability = "SYNTAX"
