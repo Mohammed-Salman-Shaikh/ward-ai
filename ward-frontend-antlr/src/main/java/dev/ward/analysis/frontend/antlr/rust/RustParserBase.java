@@ -21,12 +21,16 @@ package dev.ward.analysis.frontend.antlr.rust;
 
 import org.antlr.v4.runtime.Parser;
 import org.antlr.v4.runtime.TokenStream;
+import org.antlr.v4.runtime.atn.ParserATNSimulator;
 
 /**
  * Base class of the generated Rust parser. The lexer has no {@code <<} and {@code >>} tokens, so a
- * shift is two adjacent angle brackets that the parser joins by looking at the next token.
+ * shift is two adjacent angle brackets that the parser joins by looking at the next token. Some
+ * decisions are answered by {@link RustQuickPrediction}.
  */
 public abstract class RustParserBase extends Parser {
+  private RustQuickSimulator quick;
+
   /**
    * Creates the parser over the given tokens.
    *
@@ -53,5 +57,22 @@ public abstract class RustParserBase extends Parser {
   /** Returns whether the next token is {@code <}. */
   public boolean nextLt() {
     return _input.LA(1) == RustParser.LT;
+  }
+
+  /**
+   * Returns the simulator of the generated parser behind the quick prediction of the decisions that
+   * {@link RustQuickPrediction} names. A profiling run replaces the simulator, and is then wrapped
+   * too.
+   */
+  @Override
+  public ParserATNSimulator getInterpreter() {
+    final ParserATNSimulator generated = super.getInterpreter();
+    if (generated == null) {
+      return null;
+    }
+    if (quick == null || quick.adaptive() != generated) {
+      quick = new RustQuickSimulator(this, generated);
+    }
+    return quick;
   }
 }
