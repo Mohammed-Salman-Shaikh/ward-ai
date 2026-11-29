@@ -67,9 +67,17 @@ macroInvocationSemi
     ;
 
 // The arguments of a macro such as format! or vec!, read as expressions: the frontend parses the
-// tokens of a call of one of those macros again with this rule.
+// tokens of a call of one of those macros again with this rule. A named format argument such as
+// `div = div` is not an assignment; it comes first so that it wins over one.
 macroArguments
-    : (expression (SEMI expression | (COMMA expression)* COMMA?))?
+    : ((macroNamedArgument | expression) (
+        SEMI expression
+        | (COMMA (macroNamedArgument | expression))* COMMA?
+    ))?
+    ;
+
+macroNamedArgument
+    : identifier EQ expression
     ;
 
 // 3.1

@@ -55,6 +55,16 @@ class RustMacroArgumentsTest {
   }
 
   @Test
+  void aNamedFormatArgumentIsNotAnAssignment() {
+    final SyntaxNode root = parse("fn f() {\n    println!(\"{div}\", div = div);\n}\n");
+
+    assertThat(all(root, "macroNamedArgument")).hasSize(1);
+    assertThat(all(root, "expression").stream().map(RustMacroArgumentsTest::leaves))
+        .contains("div")
+        .doesNotContain("div=div");
+  }
+
+  @Test
   void theTextOfTheCallAndItsCommentsAreKept() {
     final SyntaxNode root = parse("fn f() {\n    vec![1, /* two */ 2 /* end */];\n}\n");
 
