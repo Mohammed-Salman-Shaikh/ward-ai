@@ -28,6 +28,18 @@ message = "local variable '{value}' is never read"
 '''
 
 [[rules]]
+id = "ward:python/unused-unpacked-variable"
+language = "python"
+capability = "SCOPES"
+severity = "error"
+category = "correctness"
+presets = ["strict"]
+body = '''
+check = "unused-unpacked-binding"
+message = "unpacked variable '{value}' is never read"
+'''
+
+[[rules]]
 id = "ward:python/single-string-used-for-slots"
 language = "python"
 capability = "SYNTAX"

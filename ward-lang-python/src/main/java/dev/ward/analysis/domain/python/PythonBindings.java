@@ -48,15 +48,20 @@ final class PythonBindings {
 
   /** Declares the targets of an assignment, a loop header or a {@code with} item. */
   void target(final SyntaxNode node, final boolean destructured) {
+    target(node, destructured, !destructured);
+  }
+
+  /** {@code unpacking} is false below a loop header, whose names are not unpacked names. */
+  private void target(final SyntaxNode node, final boolean destructured, final boolean unpacking) {
     final SyntaxNode inner = PythonNames.unwrap(node);
     if (PythonNames.NAME.equals(inner.kind())) {
-      assign(inner, destructured);
+      assign(inner, destructured, destructured && unpacking);
     } else if (PythonNames.isList(inner)) {
-      PythonNames.elements(inner).forEach(element -> target(element, true));
+      PythonNames.elements(inner).forEach(element -> target(element, true, unpacking));
     } else if (STAR_EXPR.equals(inner.kind())) {
-      target(inner.children().get(1), true);
+      target(inner.children().get(1), true, unpacking);
     } else if (isBracketed(inner)) {
-      target(inner.children().get(1), destructured);
+      target(inner.children().get(1), destructured, unpacking);
     } else {
       expression.accept(inner);
     }
@@ -71,6 +76,10 @@ final class PythonBindings {
 
   /** Assigns {@code name}: declares it in this scope unless a binding or alias covers it. */
   void assign(final SyntaxNode name, final boolean destructured) {
+    assign(name, destructured, false);
+  }
+
+  private void assign(final SyntaxNode name, final boolean destructured, final boolean unpacked) {
     final String identifier = PythonNames.identifier(name);
     final Optional<Binding> here = builder.declared(builder.current(), identifier);
     if (here.isPresent() && here.get().has(BindingFlag.GLOBAL)) {
@@ -87,6 +96,9 @@ final class PythonBindings {
       final Set<BindingFlag> flags = flags(identifier);
       if (destructured) {
         flags.add(BindingFlag.DESTRUCTURED);
+      }
+      if (unpacked) {
+        flags.add(BindingFlag.UNPACKED);
       }
       builder.declare(identifier, BindingKind.VARIABLE, name.span(), flags);
     }

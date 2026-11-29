@@ -43792,6 +43792,25 @@
         }
       }
     },
+    "ward:python/unused-unpacked-variable": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "severity": {
+          "type": "string",
+          "enum": [
+            "error",
+            "warning"
+          ]
+        },
+        "exclude-paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
     "ward:python/use-implicit-booleaness-not-comparison": {
       "type": "object",
       "additionalProperties": false,
@@ -64800,6 +64819,7 @@
               "python.unused-method",
               "python.unused-private-member",
               "python.unused-property",
+              "python.unused-unpacked-variable",
               "python.use-implicit-booleaness-not-comparison",
               "python.use-implicit-booleaness-not-len",
               "python.use-maxsplit-arg",
@@ -67933,6 +67953,7 @@
               "python.unused-method",
               "python.unused-private-member",
               "python.unused-property",
+              "python.unused-unpacked-variable",
               "python.use-implicit-booleaness-not-comparison",
               "python.use-implicit-booleaness-not-len",
               "python.use-maxsplit-arg",
@@ -75524,6 +75545,9 @@
             },
             "unused-property": {
               "$ref": "#/$defs/ward:python~1unused-property"
+            },
+            "unused-unpacked-variable": {
+              "$ref": "#/$defs/ward:python~1unused-unpacked-variable"
             },
             "use-implicit-booleaness-not-comparison": {
               "$ref": "#/$defs/ward:python~1use-implicit-booleaness-not-comparison"
