@@ -100,6 +100,18 @@ message = "the first block tag must follow an empty line"
 '''
 
 [[rules]]
+id = "ward:kotlin/undocumented-public-property"
+language = "kotlin"
+capability = "SYNTAX"
+severity = "error"
+category = "docs"
+presets = ["strict"]
+body = '''
+check = "kotlin-undocumented-property"
+message = "public property has no KDoc comment"
+'''
+
+[[rules]]
 id = "ward:kotlin/single-line-javadoc"
 language = "kotlin"
 capability = "SYNTAX"

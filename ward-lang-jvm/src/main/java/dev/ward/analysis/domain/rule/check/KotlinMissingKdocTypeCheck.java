@@ -14,8 +14,6 @@ import java.util.Set;
  */
 public final class KotlinMissingKdocTypeCheck implements UnitCheck {
   private static final Set<String> TYPES = Set.of("classDeclaration", "objectDeclaration");
-  private static final Set<String> NOT_PUBLIC = Set.of("private", "protected", "internal");
-  private static final String MODIFIERS = "modifierList";
 
   private final String message;
 
@@ -34,17 +32,10 @@ public final class KotlinMissingKdocTypeCheck implements UnitCheck {
     final List<RuleMatch> matches = new ArrayList<>();
     for (final SyntaxWalk.Visit visit : SyntaxWalk.visits(root, TYPES)) {
       final SyntaxNode type = visit.node();
-      if (isPublic(type) && docs.documenting(type).isEmpty()) {
+      if (KotlinDocs.isPublic(type) && docs.documenting(type).isEmpty()) {
         matches.add(CheckSupport.at(type.span(), message));
       }
     }
     return List.copyOf(matches);
-  }
-
-  private static boolean isPublic(final SyntaxNode type) {
-    return KotlinDocs.childrenOf(type, MODIFIERS).stream()
-        .flatMap(modifiers -> SyntaxWalk.leaves(modifiers).stream())
-        .map(KotlinDocs::text)
-        .noneMatch(NOT_PUBLIC::contains);
   }
 }

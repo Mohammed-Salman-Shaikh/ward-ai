@@ -41,6 +41,8 @@ final class KotlinDocs {
           "classParameter"
       );
   private static final Set<String> KEYWORDS_BEFORE_DECLARATIONS = Set.of("package", "import");
+  private static final Set<String> NOT_PUBLIC = Set.of("private", "protected", "internal");
+  private static final String MODIFIERS = "modifierList";
   private static final String TEXT = "text";
   private static final String SIMPLE_IDENTIFIER = "simpleIdentifier";
   private static final String KDOC_OPEN = "/**";
@@ -150,6 +152,19 @@ final class KotlinDocs {
   private static boolean isBlank(final SyntaxNode leaf) {
     final String text = text(leaf);
     return text.isBlank() || SEMICOLON.equals(text);
+  }
+
+  /** Returns whether no modifier of {@code declaration} narrows its visibility. */
+  static boolean isPublic(final SyntaxNode declaration) {
+    return hasNoModifier(declaration, NOT_PUBLIC);
+  }
+
+  /** Returns whether {@code declaration} has none of the modifier keywords in {@code words}. */
+  static boolean hasNoModifier(final SyntaxNode declaration, final Set<String> words) {
+    return childrenOf(declaration, MODIFIERS).stream()
+        .flatMap(modifiers -> SyntaxWalk.leaves(modifiers).stream())
+        .map(KotlinDocs::text)
+        .noneMatch(words::contains);
   }
 
   /** Returns the children of {@code node} of {@code kind}, as a new list. */
