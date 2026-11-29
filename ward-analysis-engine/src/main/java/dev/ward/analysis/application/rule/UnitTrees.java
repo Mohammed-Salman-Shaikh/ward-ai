@@ -57,9 +57,8 @@ final class UnitTrees {
     try {
       final ParseResult result = support.get(unit.language()).frontend().parse(unit);
       if (!result.diagnostics().isEmpty()) {
-        collector.recordError(
-            new RuleExecutionError(null, unit.path(), "the unit has syntax errors")
-        );
+        // One diagnostic per unit: the other units are still analysed.
+        collector.finding(result.diagnostics().getFirst());
         return Optional.empty();
       }
       return Optional.of(result.tree());

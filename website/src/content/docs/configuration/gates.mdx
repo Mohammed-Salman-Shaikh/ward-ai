@@ -53,6 +53,12 @@ defines the actual tool invocation. Ward does not install gate tools during `che
 | | `android-coverage` | AGP JaCoCo | Fail below a `minimum` line coverage of the debug unit tests. |
 | Custom | `command` | — | Run an arbitrary configured project check. |
 
+## Files that do not parse
+
+The `ward` gate reports a file with a syntax error as one `syntax` finding that names the file and
+the position of the first error, and fails. Ward does not check that file, and it still analyses
+every other file and reports their findings.
+
 ## Choosing gates
 
 `ward init` offers every gate but selects none unless you choose a preset.
