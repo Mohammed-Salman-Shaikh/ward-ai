@@ -14,3 +14,27 @@ class Counter {
     var name: String = ""
         private set
 }
+
+fun bound(n: Navigator) {
+    val nav = n.current()
+    screen(navigateUp = nav::pop)
+}
+
+fun boundTopLevel(n: Navigator) {
+    val nav = n.current()
+    val action = nav::pop
+    action()
+}
+
+class Shadow {
+    val state by lazy { 1 }
+
+    fun read() = when (val state = state) {
+        else -> state
+    }
+
+    fun init() {
+        val state = state
+        println(state)
+    }
+}
