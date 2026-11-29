@@ -52260,6 +52260,25 @@
         }
       }
     },
+    "ward:swift/explicit-type-interface": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "severity": {
+          "type": "string",
+          "enum": [
+            "error",
+            "warning"
+          ]
+        },
+        "exclude-paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
     "ward:swift/fallthrough": {
       "type": "object",
       "additionalProperties": false,
@@ -65459,6 +65478,7 @@
               "swift.empty-xctest-method",
               "swift.explicit-enum-raw-value",
               "swift.explicit-top-level-acl",
+              "swift.explicit-type-interface",
               "swift.fallthrough",
               "swift.fatal-error-message",
               "swift.file-length",
@@ -68603,6 +68623,7 @@
               "swift.empty-xctest-method",
               "swift.explicit-enum-raw-value",
               "swift.explicit-top-level-acl",
+              "swift.explicit-type-interface",
               "swift.fallthrough",
               "swift.fatal-error-message",
               "swift.file-length",
@@ -77029,6 +77050,9 @@
             },
             "explicit-top-level-acl": {
               "$ref": "#/$defs/ward:swift~1explicit-top-level-acl"
+            },
+            "explicit-type-interface": {
+              "$ref": "#/$defs/ward:swift~1explicit-type-interface"
             },
             "fallthrough": {
               "$ref": "#/$defs/ward:swift~1fallthrough"

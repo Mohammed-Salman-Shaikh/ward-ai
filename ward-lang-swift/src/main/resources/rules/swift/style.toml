@@ -200,3 +200,18 @@ tab-width = 8
 ignore-pattern = '^import.*|https?://'
 message = "line is {value} characters long; the limit is {max}"
 '''
+
+# shortcut: reads the binding's text, so a backticked name is not matched.
+[[rules]]
+id = "ward:swift/explicit-type-interface"
+language = "swift"
+capability = "SYNTAX"
+severity = "warning"
+category = "style"
+presets = ["strict"]
+body = '''
+check = "forbidden-node"
+kinds = ["pattern_initializer"]
+text = '^(?!_=)\w+='
+message = "declare the type of this property or variable explicitly"
+'''

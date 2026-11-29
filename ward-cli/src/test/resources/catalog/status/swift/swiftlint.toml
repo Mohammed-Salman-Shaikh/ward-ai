@@ -52,7 +52,7 @@ explicit-acl = { status = "planned", issue = "#338" }
 explicit-enum-raw-value = "implemented"
 explicit-init = { status = "planned", issue = "#338" }
 explicit-top-level-acl = "implemented"
-explicit-type-interface = { status = "planned", issue = "#338" }
+explicit-type-interface = "implemented"
 extension-access-modifier = { status = "planned", issue = "#338" }
 fallthrough = "implemented"
 fatal-error-message = "implemented"
