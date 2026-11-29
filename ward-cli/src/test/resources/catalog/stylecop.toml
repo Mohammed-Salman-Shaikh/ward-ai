@@ -119,7 +119,7 @@ stylecop = ["SA1122"]
 [[rule]]
 name = "stylecop-documentation"
 category = "docs"
-stylecop = ["SA1600", "SA1601", "SA1602", "SA1603", "SA1604", "SA1605", "SA1606", "SA1607", "SA1608", "SA1609", "SA1610", "SA1611", "SA1612", "SA1613", "SA1614", "SA1615", "SA1616", "SA1617", "SA1618", "SA1619", "SA1620", "SA1621", "SA1622", "SA1623", "SA1624", "SA1625", "SA1626", "SA1627", "SA1628", "SA1629", "SA1630", "SA1631", "SA1632", "SA1633", "SA1634", "SA1635", "SA1636", "SA1637", "SA1638", "SA1639", "SA1640", "SA1641", "SA1642", "SA1643", "SA1644", "SA1645", "SA1646", "SA1647", "SA1648", "SA1649", "SA1650", "SA1651"]
+stylecop = ["SA1600", "SA1601", "SA1602", "SA1603", "SA1604", "SA1605", "SA1606", "SA1607", "SA1608", "SA1609", "SA1610", "SA1611", "SA1612", "SA1613", "SA1614", "SA1615", "SA1616", "SA1617", "SA1618", "SA1619", "SA1620", "SA1621", "SA1622", "SA1623", "SA1624", "SA1625", "SA1626", "SA1627", "SA1628", "SA1629", "SA1630", "SA1631", "SA1632", "SA1633", "SA1634", "SA1635", "SA1636", "SA1637", "SA1638", "SA1639", "SA1640", "SA1641", "SA1642", "SA1643", "SA1644", "SA1645", "SA1646", "SA1647", "SA1648", "SA1649", "SA1650", "SA1651", "SA1653", "SA1654"]
 
 [[rule]]
 name = "stylecop-maintainability"
@@ -129,7 +129,7 @@ stylecop = ["SA1119", "SA1400", "SA1404", "SA1405", "SA1406", "SA1407", "SA1408"
 [[rule]]
 name = "stylecop-naming"
 category = "naming"
-stylecop = ["SA1301", "SA1304", "SA1305", "SA1307", "SA1308", "SA1310", "SA1311", "SA1314", "SA1316"]
+stylecop = ["SA1301", "SA1304", "SA1305", "SA1307", "SA1308", "SA1310", "SA1311", "SA1314", "SA1315", "SA1316", "SA1317"]
 
 [[rule]]
 name = "stylecop-ordering"
@@ -139,7 +139,7 @@ stylecop = ["SA1201", "SA1202", "SA1203", "SA1204", "SA1205", "SA1206", "SA1207"
 [[rule]]
 name = "stylecop-readability"
 category = "style"
-stylecop = ["SA1100", "SA1101", "SA1102", "SA1103", "SA1104", "SA1105", "SA1106", "SA1107", "SA1108", "SA1109", "SA1110", "SA1111", "SA1112", "SA1113", "SA1114", "SA1115", "SA1116", "SA1117", "SA1118", "SA1123", "SA1126", "SA1127", "SA1128", "SA1129", "SA1132", "SA1134", "SA1135", "SA1136", "SA1137", "SA1139", "SA1141", "SA1142", "SA1414"]
+stylecop = ["SA1100", "SA1101", "SA1102", "SA1103", "SA1104", "SA1105", "SA1106", "SA1107", "SA1108", "SA1109", "SA1110", "SA1111", "SA1112", "SA1113", "SA1114", "SA1115", "SA1116", "SA1117", "SA1118", "SA1123", "SA1126", "SA1127", "SA1128", "SA1129", "SA1132", "SA1134", "SA1135", "SA1136", "SA1137", "SA1139", "SA1141", "SA1142", "SA1143", "SA1414"]
 
 [[rule]]
 name = "type-name-pascal-case"

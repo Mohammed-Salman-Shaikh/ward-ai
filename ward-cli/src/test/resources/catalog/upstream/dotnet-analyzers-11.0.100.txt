@@ -1,4 +1,4 @@
-# Microsoft.CodeAnalysis.NetAnalyzers 9.0.0 rule identifiers (group = category).
+# Microsoft.CodeAnalysis.NetAnalyzers 11.0.100 rule identifiers (group = category).
 # Generated with: dotnet-rules-generator.py: every CAxxxx rule of documentation/Microsoft.CodeAnalysis.NetAnalyzers.sarif in the nupkg
 # format: <rule id><TAB><group>
 CA1000	Design
@@ -79,6 +79,8 @@ CA1512	Maintainability
 CA1513	Maintainability
 CA1514	Maintainability
 CA1515	Maintainability
+CA1516	Maintainability
+CA1517	Maintainability
 CA1700	Naming
 CA1707	Naming
 CA1708	Naming
@@ -156,6 +158,11 @@ CA1869	Performance
 CA1870	Performance
 CA1871	Performance
 CA1872	Performance
+CA1873	Performance
+CA1874	Performance
+CA1875	Performance
+CA1876	Performance
+CA1877	Performance
 CA2000	Reliability
 CA2002	Reliability
 CA2007	Reliability
@@ -173,6 +180,12 @@ CA2019	Reliability
 CA2020	Reliability
 CA2021	Reliability
 CA2022	Reliability
+CA2023	Reliability
+CA2024	Reliability
+CA2025	Reliability
+CA2026	Reliability
+CA2027	Reliability
+CA2028	Reliability
 CA2100	Security
 CA2101	Globalization
 CA2119	Security
@@ -222,6 +235,8 @@ CA2262	Usage
 CA2263	Usage
 CA2264	Usage
 CA2265	Usage
+CA2266	Usage
+CA2267	Usage
 CA2300	Security
 CA2301	Security
 CA2302	Security

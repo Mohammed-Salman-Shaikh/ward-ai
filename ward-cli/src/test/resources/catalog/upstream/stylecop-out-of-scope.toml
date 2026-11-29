@@ -1,4 +1,4 @@
-# Rules of stylecop-1.2.0.556 that Ward does not implement, with the reason for each group.
+# Rules of stylecop-1.3.180 that Ward does not implement, with the reason for each group.
 
 [[group]]
 reason = "analyzer configuration diagnostics, not a source rule"
