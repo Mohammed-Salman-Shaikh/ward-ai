@@ -3,6 +3,7 @@ package dev.ward.analysis.application.rule;
 import dev.ward.analysis.domain.ir.AnalysisLanguage;
 import dev.ward.analysis.domain.port.ControlFlowLowering;
 import dev.ward.analysis.domain.port.ControlFlowResult;
+import dev.ward.analysis.domain.port.FindingSuppression;
 import dev.ward.analysis.domain.port.LanguageFrontend;
 import dev.ward.analysis.domain.port.ScopeAnalysis;
 import dev.ward.analysis.domain.port.TypeFacts;
@@ -27,6 +28,8 @@ import java.util.Set;
  *     language's project checks read; empty when none
  * @param projectLanguages the other languages whose files the language's project checks read too,
  *     as a TypeScript workspace's checks read its JavaScript files; empty when none
+ * @param suppression what the language's source declares acceptable, which hides nothing for a
+ *     language without such declarations
  */
 public record FrontendSupport(
     AnalysisLanguage language,
@@ -36,7 +39,8 @@ public record FrontendSupport(
     ScopeAnalysis scopes,
     Optional<TypeFacts> types,
     Set<String> manifests,
-    Set<AnalysisLanguage> projectLanguages
+    Set<AnalysisLanguage> projectLanguages,
+    FindingSuppression suppression
 ) {
   /** A lowering for a language that has no control-flow graphs yet. */
   private static final ControlFlowLowering NO_GRAPHS =
@@ -57,7 +61,8 @@ public record FrontendSupport(
         scopes,
         types,
         names,
-        projectLanguages
+        projectLanguages,
+        suppression
     );
   }
 
@@ -76,7 +81,28 @@ public record FrontendSupport(
         scopes,
         types,
         manifests,
-        languages
+        languages,
+        suppression
+    );
+  }
+
+  /**
+   * Returns this frontend with what its source declares acceptable.
+   *
+   * @param declared the suppression of the language
+   * @throws NullPointerException if the suppression is missing
+   */
+  public FrontendSupport withSuppression(final FindingSuppression declared) {
+    return new FrontendSupport(
+        language,
+        frontend,
+        capabilities,
+        lowering,
+        scopes,
+        types,
+        manifests,
+        projectLanguages,
+        declared
     );
   }
 
@@ -97,6 +123,41 @@ public record FrontendSupport(
       final ScopeAnalysis scopes
   ) {
     this(language, frontend, capabilities, lowering, scopes, Optional.empty(), Set.of(), Set.of());
+  }
+
+  /**
+   * Creates a frontend with no declared suppression.
+   *
+   * @param language the language the frontend parses
+   * @param frontend the parser
+   * @param capabilities the capabilities the frontend provides
+   * @param lowering the control-flow lowering
+   * @param scopes the scope analysis
+   * @param types the native type-fact source
+   * @param manifests the manifest names
+   * @param projectLanguages the other languages whose files the project checks read
+   */
+  public FrontendSupport(
+      final AnalysisLanguage language,
+      final LanguageFrontend frontend,
+      final Set<RuleCapability> capabilities,
+      final ControlFlowLowering lowering,
+      final ScopeAnalysis scopes,
+      final Optional<TypeFacts> types,
+      final Set<String> manifests,
+      final Set<AnalysisLanguage> projectLanguages
+  ) {
+    this(
+        language,
+        frontend,
+        capabilities,
+        lowering,
+        scopes,
+        types,
+        manifests,
+        projectLanguages,
+        FindingSuppression.NONE
+    );
   }
 
   /**
@@ -144,6 +205,7 @@ public record FrontendSupport(
     Objects.requireNonNull(types, "types");
     Objects.requireNonNull(manifests, "manifests");
     Objects.requireNonNull(projectLanguages, "projectLanguages");
+    Objects.requireNonNull(suppression, "suppression");
     capabilities = Set.copyOf(capabilities);
     manifests = Set.copyOf(manifests);
     projectLanguages = Set.copyOf(projectLanguages);

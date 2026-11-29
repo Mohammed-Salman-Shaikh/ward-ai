@@ -19,6 +19,7 @@ import dev.ward.analysis.domain.rule.RuleCapability;
 import dev.ward.analysis.domain.rule.check.NodeImplicitUse;
 import dev.ward.analysis.domain.rust.RustControlFlow;
 import dev.ward.analysis.domain.rust.RustScopeAnalysis;
+import dev.ward.analysis.domain.rust.RustSuppression;
 import dev.ward.analysis.domain.scope.CachedScopes;
 import dev.ward.analysis.domain.swift.SwiftControlFlow;
 import dev.ward.analysis.domain.swift.SwiftScopeAnalysis;
@@ -110,7 +111,8 @@ public final class GateFrontends {
             graphs,
             new RustControlFlow(),
             new CachedScopes(new RustScopeAnalysis(ClasspathBuiltinNames.forLanguage("rust")))
-        ),
+        )
+            .withSuppression(new RustSuppression()),
         new FrontendSupport(
             AnalysisLanguage.CSHARP,
             frontend,

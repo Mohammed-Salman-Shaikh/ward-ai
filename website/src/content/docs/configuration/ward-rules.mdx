@@ -192,6 +192,13 @@ Ward has no inline ignore comment, no annotation and no suppression file. `@Supp
 stop a finding, change an option, lower the severity, exclude paths for that rule, or deselect the
 rule, all in this file.
 
+Rust is the one exception, because the attributes belong to the language. A Rust rule that follows a
+lint of the same name (`ward:rust/too-many-arguments` follows `too_many_arguments`) reports nothing
+on an item that carries `#[allow(...)]` or `#[expect(...)]` for that lint, nor inside a module or
+file whose inner attribute `#![allow(...)]` names it. The rules `unwrap-used`, `expect-used`,
+`panic`, `dbg-macro`, `print-stdout`, `print-stderr` and `indexing-slicing` also report nothing in
+test code: `#[cfg(test)]` items, `#[test]` functions and files under a `tests` directory.
+
 ## Cache
 
 The result cache key includes each rule's resolved options and severity, so changing a value re-runs
