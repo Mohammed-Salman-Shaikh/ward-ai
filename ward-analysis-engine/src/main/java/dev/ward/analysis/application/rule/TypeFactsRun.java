@@ -47,7 +47,8 @@ public final class TypeFactsRun {
         support.scopes(),
         facts(support.language()),
         support.manifests(),
-        support.projectLanguages()
+        support.projectLanguages(),
+        support.suppression()
     );
   }
 }

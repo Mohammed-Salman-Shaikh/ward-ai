@@ -4,11 +4,13 @@ import dev.ward.analysis.domain.ir.AnalysisLanguage;
 import dev.ward.analysis.domain.ir.SourceUnit;
 import dev.ward.analysis.domain.ir.SyntaxNode;
 import dev.ward.analysis.domain.port.AnalysisFailedException;
+import dev.ward.analysis.domain.port.FindingSuppression;
 import dev.ward.analysis.domain.port.TypeFacts;
 import dev.ward.analysis.domain.rule.CompiledRule;
 import dev.ward.analysis.domain.rule.DependencyView;
 import dev.ward.analysis.domain.rule.FactNeed;
 import dev.ward.analysis.domain.rule.RuleExecutionError;
+import dev.ward.analysis.domain.rule.RuleMatch;
 import dev.ward.analysis.domain.rule.UnitViews;
 import java.util.List;
 import java.util.Map;
@@ -106,8 +108,8 @@ final class UnitRuns {
               trees.types(rule, unit, root.get(), collector),
               work.nodes().of(rule, unit, root.get())
           );
-      rule.matches(root.get(), dependencies, views, unit)
-          .forEach(match -> collector.finding(RuleFindings.of(rule.definition(), unit, match)));
+      final List<RuleMatch> matches = rule.matches(root.get(), dependencies, views, unit);
+      report(rule, unit, root.get(), matches, collector);
     } catch (final AnalysisFailedException exception) {
       collector.recordError(
           new RuleExecutionError(rule.definition().id(), unit.path(), "the rule could not run")
@@ -124,6 +126,25 @@ final class UnitRuns {
     }
   }
 
+  /** Records the matches that the unit's own declarations do not hide, as findings of the rule. */
+  private void report(
+      final CompiledRule rule,
+      final SourceUnit unit,
+      final SyntaxNode root,
+      final List<RuleMatch> matches,
+      final RuleRunCollector collector
+  ) {
+    if (matches.isEmpty()) {
+      return;
+    }
+    final FindingSuppression.Declared declared =
+        support.get(unit.language()).suppression().read(unit, root);
+    final String id = rule.definition().id();
+    matches.stream()
+        .filter(match -> !declared.hides(id, match.span()))
+        .forEach(match -> collector.finding(RuleFindings.of(rule.definition(), unit, match)));
+  }
+
   /** Returns {@code frontend} with a type-fact source that answers only while it holds the lock. */
   private static FrontendSupport withLockedTypes(final FrontendSupport frontend, final Lock lock) {
     return new FrontendSupport(
@@ -134,7 +155,8 @@ final class UnitRuns {
         frontend.scopes(),
         frontend.types().map(facts -> locked(facts, lock)),
         frontend.manifests(),
-        frontend.projectLanguages()
+        frontend.projectLanguages(),
+        frontend.suppression()
     );
   }
 
