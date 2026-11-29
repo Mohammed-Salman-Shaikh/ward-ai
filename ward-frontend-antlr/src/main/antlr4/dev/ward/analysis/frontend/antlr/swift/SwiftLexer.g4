@@ -98,7 +98,6 @@ T__54 : 'final' ;
 T__55 : 'for' ;
 T__56 : 'func' ;
 T__57 : 'get' ;
-T__58 : 'getter:' ;
 T__59 : 'green' ;
 T__60 : 'guard' ;
 T__61 : 'higherThan' ;
@@ -148,7 +147,6 @@ T__104 : 'right' ;
 T__105 : 'safe' ;
 T__106 : 'self' ;
 T__107 : 'set' ;
-T__108 : 'setter:' ;
 T__109 : 'static' ;
 T__110 : 'struct' ;
 T__111 : 'subscript' ;
@@ -175,20 +173,23 @@ T__131 : 'willSet' ;
 T__132 : 'x86_64' ;
 T__133 : '#fileID' ;
 T__134 : '#filePath' ;
+T__135 : '#unavailable' ;
 
 Platform_name_platform_version
     : Platform_name WS Platform_version
     ;
 
 fragment Platform_name
-    : 'iOS'
-    | 'iOSApplicationExtension'
-    | 'macOS'
-    | 'macOSApplicationExtension'
-    | 'watchOS'
-    | 'tvOS'
-    | 'visionOS'
-    | 'macCatalyst'
+    : (
+        'iOS'
+        | 'macOS'
+        | 'OSX'
+        | 'watchOS'
+        | 'tvOS'
+        | 'visionOS'
+        | 'macCatalyst'
+    ) 'ApplicationExtension'?
+    | 'DriverKit'
     ;
 
 fragment Platform_version

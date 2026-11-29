@@ -36,11 +36,11 @@ final class SwiftMagicNumberScan {
           "resource",
           "patternImage"
       );
-  private static final Set<String> COLOR_LITERAL_LABELS = Set.of("red", "green", "blue", "alpha");
+  private static final String PLAYGROUND_LITERAL = "playground_literal";
+  private static final String COLOR_LITERAL = "#colorLiteral";
   private static final Set<String> PLAIN_LITERALS =
       Set.of(NUMERIC, "string_literal", "boolean_literal");
   private static final int CALL_DEPTH = 4;
-  private static final int LITERAL_TUPLE_DEPTH = 6;
 
   private final Set<Double> allowed;
   private final String message;
@@ -170,14 +170,10 @@ final class SwiftMagicNumberScan {
         && ("UIColor".equals(callee) || "UIColor.init".equals(callee));
   }
 
+  /** A component of {@code #colorLiteral(red:green:blue:alpha:)}, whose labels are fixed. */
   private boolean colorLiteralComponent() {
-    if (!isKind(1, TUPLE_ELEMENT) || !isKind(LITERAL_TUPLE_DEPTH, EXPRESSION)) {
-      return false;
-    }
-    final SyntaxNode first = ancestor(LITERAL_TUPLE_DEPTH).children().get(0);
-    return "error".equals(first.kind())
-        && "#colorLiteral".equals(first.fields().get("text"))
-        && COLOR_LITERAL_LABELS.contains(label(ancestor(1)));
+    return isKind(1, PLAYGROUND_LITERAL)
+        && COLOR_LITERAL.equals(SwiftTrees.compact(ancestor(1).children().get(0)));
   }
 
   private static String label(final SyntaxNode argument) {

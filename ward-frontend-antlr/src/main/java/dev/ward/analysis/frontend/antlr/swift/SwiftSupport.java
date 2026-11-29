@@ -205,11 +205,12 @@ public final class SwiftSupport {
   public static boolean isBinaryOp(final TokenStream tokens) {
     fillUp(tokens);
     final int stop = getLastOpTokenIndex(tokens);
-    if (stop == -1) {
+    final int start = tokens.index();
+    // a lone `?` is reserved punctuation: the conditional operator, never a binary operator
+    if (stop == -1 || stop == start && tokens.get(start).getType() == SwiftParser.QUESTION) {
       return false;
     }
 
-    final int start = tokens.index();
     final Token prevToken = previousToken(tokens, start); // includes hidden-channel tokens
     final Token nextToken = tokens.get(stop + 1);
     final boolean prevIsWS = isLeftOperatorWS(prevToken);

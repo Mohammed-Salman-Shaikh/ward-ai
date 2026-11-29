@@ -345,13 +345,9 @@ compilation_condition
 platform_condition
     : 'os' '(' operating_system ')'
     | 'arch' '(' architecture ')'
-    | 'swift' '(' compilation_condition_GE swift_version ')'
-    // canImport(Module), targetEnvironment(simulator), compiler(>=5.9), hasFeature(Name)
+    // swift(>=5.9), swift(<6), canImport(Module), targetEnvironment(simulator), compiler(>=5.9)
+    | 'swift' '(' balanced_tokens ')'
     | Identifier '(' balanced_tokens ')'
-    ;
-
-swift_version
-    : Pure_decimal_digits '.' Pure_decimal_digits
     ;
 
 // Rule from docs:
@@ -405,7 +401,7 @@ file_name
 // GRAMMAR OF AN AVAILABILITY CONDITION
 
 availability_condition
-    : '#available' '(' availability_arguments ')'
+    : ('#available' | '#unavailable') '(' availability_arguments ')'
     ;
 
 availability_arguments
@@ -418,7 +414,7 @@ availability_argument
     ;
 
 generic_parameter_clause
-    : '<' generic_parameter_list '>'
+    : '<' generic_parameter_list ','? '>'
     ;
 
 generic_parameter_list
@@ -467,7 +463,7 @@ self_requirement_type
 // GRAMMAR OF A GENERIC ARGUMENT CLAUSE
 
 generic_argument_clause
-    : '<' generic_argument_list '>'
+    : '<' generic_argument_list ','? '>'
     ;
 
 generic_argument_list
@@ -524,7 +520,7 @@ code_block
 // GRAMMAR OF AN IMPORT DECLARATION
 
 import_declaration
-    : attributes? 'import' import_kind? import_path
+    : attributes? access_level_modifier? 'import' import_kind? import_path
     ;
 
 import_kind
@@ -674,7 +670,7 @@ function_body
 
 parameter_clause
     : '(' ')'
-    | '(' parameter_list ')'
+    | '(' parameter_list ','? ')'
     ;
 
 parameter_list
@@ -828,7 +824,7 @@ class_member
 // GRAMMAR OF A PROTOCOL DECLARATION
 
 protocol_declaration
-    : attributes? access_level_modifier? 'protocol' protocol_name generic_parameter_clause? type_inheritance_clause? protocol_body
+    : attributes? access_level_modifier? 'protocol' protocol_name generic_parameter_clause? type_inheritance_clause? generic_where_clause? protocol_body
     ;
 
 protocol_name
@@ -881,7 +877,7 @@ protocol_subscript_declaration
 // GRAMMAR OF A PROTOCOL ASSOCIATED TYPE DECLARATION
 
 protocol_associated_type_declaration
-    : attributes? access_level_modifier? 'associatedtype' typealias_name type_inheritance_clause? typealias_assignment?
+    : attributes? access_level_modifier? 'associatedtype' typealias_name type_inheritance_clause? typealias_assignment? generic_where_clause?
     ;
 
 // GRAMMAR OF AN INITIALIZER DECLARATION
@@ -1079,7 +1075,7 @@ pattern__binding
     ;
 
 tuple_pattern__binding
-    : '(' tuple_pattern_element_list__binding? ')'
+    : '(' (tuple_pattern_element_list__binding ','?)? ')'
     ;
 
 tuple_pattern_element_list__binding
@@ -1112,7 +1108,7 @@ value_binding_pattern
 // GRAMMAR OF A TUPLE PATTERN
 
 tuple_pattern
-    : '(' tuple_pattern_element_list? ')'
+    : '(' (tuple_pattern_element_list ','?)? ')'
     ;
 
 tuple_pattern_element_list
@@ -1153,8 +1149,9 @@ attribute
     : '@' attribute_name generic_argument_clause? attribute_argument_clause?
     ;
 
+// `@SwiftUI.Environment`: an attribute may name the module that declares it
 attribute_name
-    : declaration_identifier
+    : declaration_identifier ('.' declaration_identifier)*
     ;
 
 attribute_argument_clause
@@ -1256,8 +1253,9 @@ binary_expressions
 
 // GRAMMAR OF A CONDITIONAL OPERATOR
 
+// the `?` of `a ?? b` is not a conditional operator
 conditional_operator
-    : '?' try_operator? expression ':'
+    : {SwiftLookahead.isConditionalMark(_input)}? '?' try_operator? expression ':'
     ;
 
 // GRAMMAR OF A TYPE_CASTING OPERATOR
@@ -1297,6 +1295,7 @@ literal_expression
     : literal
     | array_literal
     | dictionary_literal
+    | playground_literal
     | '#file'
     | '#fileID'
     | '#filePath'
@@ -1382,7 +1381,7 @@ closure_signature
 
 closure_parameter_clause
     : '(' ')'
-    | '(' closure_parameter_list ')'
+    | '(' closure_parameter_list ','? ')'
     | closure_parameter_clause_identifier_list
     ;
 
@@ -1405,7 +1404,7 @@ closure_parameter_name
     ;
 
 capture_list
-    : '[' capture_list_items ']'
+    : '[' capture_list_items ','? ']'
     ;
 
 capture_list_items
@@ -1433,13 +1432,15 @@ implicit_member_expression
 
 parenthesized_expression
     : '(' expression ')'
+    // a reference to an operator function, as in `= (+)`
+    | '(' operator_ ')'
     ;
 
 // GRAMMAR OF A TUPLE EXPRESSION
 
 tuple_expression
     : '(' ')'
-    | '(' tuple_element (',' tuple_element)+ ')'
+    | '(' tuple_element (',' tuple_element)+ ','? ')'
     ;
 
 tuple_element
@@ -1457,8 +1458,8 @@ wildcard_expression
 
 selector_expression
     : '#selector' '(' expression ')'
-    | '#selector' '(' 'getter:' expression ')'
-    | '#selector' '(' 'setter:' expression ')'
+    // #selector(getter: name) and #selector(setter: name)
+    | '#selector' '(' Identifier ':' expression ')'
     ;
 
 // GRAMMAR OF A KEY-PATH EXPRESSION
@@ -1474,12 +1475,12 @@ key_path_literal
 
 // \.self, \.first?.name and \.items[0]
 key_path_component
-    : '.' (declaration_identifier | 'self') key_path_postfix*
+    : '.' (declaration_identifier | 'self' | Pure_decimal_digits | Decimal_literal) key_path_postfix*
     ;
 
 key_path_postfix
     : {SwiftSupport.isPostfixOp(_input)}? ('?' | '!')
-    | {SwiftLookahead.isOnSameLine(_input)}? '[' expression_list ']'
+    | {SwiftLookahead.isOnSameLine(_input)}? '[' expression_list ','? ']'
     ;
 
 // GRAMMAR OF A POSTFIX EXPRESSION (inlined many rules from spec to avoid indirect left-recursion)
@@ -1501,8 +1502,8 @@ postfix_expression
     | postfix_expression '.' keyword_member_name # explicit_member_expression_keyword
     | postfix_expression {SwiftLookahead.isPostfixDirective(_input)}? postfix_directive # postfix_directive_expression
     | dynamic_type_expression                    # dynamic_type
-    | postfix_expression {SwiftLookahead.isOnSameLine(_input)}? '[' expression_list ']' # subscript_expression
-    | postfix_expression {SwiftPatternLookahead.isLabeledSubscript(_input)}? '[' function_call_argument_list ']' # labeled_subscript_expression
+    | postfix_expression {SwiftLookahead.isOnSameLine(_input)}? '[' expression_list ','? ']' # subscript_expression
+    | postfix_expression {SwiftPatternLookahead.isLabeledSubscript(_input)}? '[' function_call_argument_list ','? ']' # labeled_subscript_expression
     | postfix_expression {SwiftLookahead.isOnSameLine(_input)}? '[' operator_ ']' # operator_subscript_expression
     // ! is a postfix operator already
     // | postfix_expression '!'                                            # forced_value_expression
@@ -1578,8 +1579,8 @@ postfix_expression__next
     | postfix_expression__next '.' keyword_member_name # explicit_member_expression_keyword_next
     | postfix_expression__next {SwiftLookahead.isPostfixDirective(_input)}? postfix_directive # postfix_directive_expression_next
     | dynamic_type_expression                    # dynamic_type_next
-    | postfix_expression__next {SwiftLookahead.isOnSameLine(_input)}? '[' expression_list ']' # subscript_expression_next
-    | postfix_expression__next {SwiftPatternLookahead.isLabeledSubscript(_input)}? '[' function_call_argument_list ']' # labeled_subscript_expression_next
+    | postfix_expression__next {SwiftLookahead.isOnSameLine(_input)}? '[' expression_list ','? ']' # subscript_expression_next
+    | postfix_expression__next {SwiftPatternLookahead.isLabeledSubscript(_input)}? '[' function_call_argument_list ','? ']' # labeled_subscript_expression_next
     | postfix_expression__next {SwiftLookahead.isOnSameLine(_input)}? '[' operator_ ']' # operator_subscript_expression_next
     // ! is a postfix operator already
     // | postfix_expression__next '!'                                            # forced_value_expression_next
@@ -1652,8 +1653,8 @@ postfix_expression__condition
     | postfix_expression__condition '.' keyword_member_name # explicit_member_expression_keyword_condition
     | postfix_expression__condition {SwiftLookahead.isPostfixDirective(_input)}? postfix_directive # postfix_directive_expression_condition
     | dynamic_type_expression                    # dynamic_type_condition
-    | postfix_expression__condition {SwiftLookahead.isOnSameLine(_input)}? '[' expression_list ']' # subscript_expression_condition
-    | postfix_expression__condition {SwiftPatternLookahead.isLabeledSubscript(_input)}? '[' function_call_argument_list ']' # labeled_subscript_expression_condition
+    | postfix_expression__condition {SwiftLookahead.isOnSameLine(_input)}? '[' expression_list ','? ']' # subscript_expression_condition
+    | postfix_expression__condition {SwiftPatternLookahead.isLabeledSubscript(_input)}? '[' function_call_argument_list ','? ']' # labeled_subscript_expression_condition
     // ! is a postfix operator already
     // | postfix_expression__condition '!'                                            # forced_value_expression_condition
     // ? is a postfix operator already
@@ -1680,7 +1681,7 @@ postfix_directive
 
 function_call_argument_clause
     : '(' ')'
-    | '(' function_call_argument_list ')'
+    | '(' function_call_argument_list ','? ')'
     ;
 
 function_call_argument_list
@@ -1772,7 +1773,7 @@ declaration_identifier__type
 // GRAMMAR OF A TUPLE TYPE
 
 tuple_type
-    : '(' tuple_type_element_list? ')'
+    : '(' (tuple_type_element_list ','?)? ')'
     ;
 
 tuple_type_element_list
@@ -1804,7 +1805,7 @@ function_type
 
 function_type_argument_clause
     : '(' ')'
-    | '(' function_type_argument_list range_operator? ')'
+    | '(' function_type_argument_list range_operator? ','? ')'
     ;
 
 function_type_argument_list
@@ -2197,10 +2198,6 @@ compilation_condition_AND
 
 compilation_condition_OR
     : {SwiftSupport.isOperator(_input,"||")}? '|' '|'
-    ;
-
-compilation_condition_GE
-    : {SwiftSupport.isOperator(_input,">=")}? '>' '='
     ;
 
 arrow_operator
