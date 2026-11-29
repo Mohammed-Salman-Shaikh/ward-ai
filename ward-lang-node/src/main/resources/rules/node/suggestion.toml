@@ -1053,8 +1053,8 @@ presets = ["standard", "strict"]
 body = '''
 check = "forbidden-node"
 kinds = ["catchProduction"]
-text = '^catch\(([\w$]+)\)\{throw\1;?\}$'
-message = "the catch clause only rethrows the error; remove the catch clause"
+text = '^catch\(([\w$]+)\)\{(throw\1;?|(?!.*(?<![\w$.])\1(?![\w$])).*)\}$'
+message = "the catch binding is never read; use catch without a binding or read the error"
 '''
 
 [[rules]]
@@ -1067,8 +1067,8 @@ presets = ["standard", "strict"]
 body = '''
 check = "forbidden-node"
 kinds = ["catchProduction"]
-text = '^catch\(([\w$]+)\)\{throw\1;?\}$'
-message = "the catch clause only rethrows the error; remove the catch clause"
+text = '^catch\(([\w$]+)\)\{(throw\1;?|(?!.*(?<![\w$.])\1(?![\w$])).*)\}$'
+message = "the catch binding is never read; use catch without a binding or read the error"
 '''
 
 [[rules]]
