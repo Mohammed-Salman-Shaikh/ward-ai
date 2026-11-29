@@ -302,7 +302,7 @@ presets = ["standard", "strict"]
 body = '''
 check = "forbidden-node"
 kinds = ["expression"]
-text = '^([A-Za-z_][\w.]*)>=\w+&&\1<=?\w+$|^([A-Za-z_][\w.]*)<\w+\|\|\2>=?\w+$'
+text = '^([A-Za-z_][\w.]*)>=(?:-?\d[\w.]*|[A-Z][A-Z0-9_]*(?:::[A-Z][A-Z0-9_]*)*)&&\1<=?(?:-?\d[\w.]*|[A-Z][A-Z0-9_]*(?:::[A-Z][A-Z0-9_]*)*)$|^([A-Za-z_][\w.]*)<(?:-?\d[\w.]*|[A-Z][A-Z0-9_]*(?:::[A-Z][A-Z0-9_]*)*)\|\|\2>=?(?:-?\d[\w.]*|[A-Z][A-Z0-9_]*(?:::[A-Z][A-Z0-9_]*)*)$'
 message = "use the contains method of a range"
 '''
 
