@@ -15,6 +15,7 @@ import dev.ward.analysis.domain.rule.check.KotlinFunctionNameCheck;
 import dev.ward.analysis.domain.rule.check.KotlinMatchingDeclarationNameCheck;
 import dev.ward.analysis.domain.rule.check.KotlinMemberNameCheck;
 import dev.ward.analysis.domain.rule.check.KotlinNameShadowingCheck;
+import dev.ward.analysis.domain.rule.check.KotlinNestingDepthCheck;
 import dev.ward.analysis.domain.rule.check.KotlinObjectPropertyCheck;
 import dev.ward.analysis.domain.rule.check.KotlinPackageDirectoryCheck;
 import dev.ward.analysis.domain.rule.check.KotlinPropertyNameCheck;
@@ -110,6 +111,14 @@ final class KotlinDeclarationChecks {
             toml ->
                 new KotlinClassLinesCheck(
                     TomlValues.strings(toml, KINDS),
+                    TomlValues.integer(toml, MAX),
+                    TomlValues.required(toml, MESSAGE)
+                )
+        ),
+        entry(
+            "kotlin-nesting-depth",
+            toml ->
+                new KotlinNestingDepthCheck(
                     TomlValues.integer(toml, MAX),
                     TomlValues.required(toml, MESSAGE)
                 )
