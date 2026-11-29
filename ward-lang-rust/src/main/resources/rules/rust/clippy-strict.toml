@@ -278,6 +278,7 @@ presets = ["strict"]
 body = '''
 check = "forbidden-node"
 kinds = ["useDeclaration"]
-text = '^use(?!super::\*;)(?!.*prelude::\*;)(?!(.*::)?[A-Z]\w*::\*;).*::\*;$'
+text = '(?:^use|[{,])(?!(?:\w+::)*(?:\w*prelude\w*|[A-Z]\w*)::\*)(?:\w+::)*\*'
+not-parent-text = '^pub'
 message = "import the names that are used instead of a wildcard"
 '''
