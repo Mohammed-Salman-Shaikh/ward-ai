@@ -121,7 +121,7 @@ check = "forbidden-node"
 kinds = ["statement"]
 text = '^;$'
 previous-of = "statement"
-not-previous-text = '^[\w:]+!\{.*\}$'
+not-previous-text = '^[\w:]+!\{[\s\S]*\}$'
 message = "the semicolon is redundant"
 '''
 
