@@ -1,7 +1,10 @@
 package dev.ward.analysis.domain.rule.check;
 
+import dev.ward.analysis.domain.ir.SourceUnit;
 import dev.ward.analysis.domain.ir.SyntaxNode;
+import dev.ward.analysis.domain.rule.FlowView;
 import dev.ward.analysis.domain.rule.RuleMatch;
+import dev.ward.analysis.domain.rule.ScopeView;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -58,11 +61,23 @@ public final class PythonDocstringCheck implements RuleCheck {
   }
 
   @Override
+  public List<RuleMatch> matches(
+      final SyntaxNode root,
+      final FlowView flow,
+      final ScopeView scopes,
+      final SourceUnit unit
+  ) {
+    return problem == Problem.MISSING_FUNCTION
+        ? missingFunctions(root, ExternalClasses.of(scopes))
+        : matches(root);
+  }
+
+  @Override
   public List<RuleMatch> matches(final SyntaxNode root) {
     return switch (problem) {
       case MISSING_MODULE -> missingModule(root);
       case MISSING_CLASS -> missingIn(root, "classdef");
-      case MISSING_FUNCTION -> missingFunctions(root);
+      case MISSING_FUNCTION -> missingFunctions(root, Map.of());
       case EMPTY -> atEach(DocstringText.docstrings(root), DocstringText::isBlankBody);
       case TRAILING_PERIOD -> atEach(DocstringText.docstrings(root), DocstringText::missingPeriod);
       case UNDOCUMENTED_PARAM -> undocumentedParams(root);
@@ -90,10 +105,14 @@ public final class PythonDocstringCheck implements RuleCheck {
 
   /**
    * Public functions without a docstring, except functions nested in a function and methods that
-   * override a method of a base class of this module. Shortcut: a base class of another module is
-   * unknown, so an override of it is reported; upgrade when type facts reach this check.
+   * override a method of a base class of this module or of one it imports from another module of
+   * the project. A base the project does not hold is unknown, so an override of it is reported.
    */
-  private List<RuleMatch> missingFunctions(final SyntaxNode root) {
+  private List<RuleMatch> missingFunctions(
+      final SyntaxNode root,
+      final Map<String,
+      PythonClassModel.ClassInfo> imported
+  ) {
     final Map<String, ClassIndex.Info> classes = ClassIndex.classes(root);
     final List<RuleMatch> found = new ArrayList<>();
     for (final SyntaxWalk.Visit visit : SyntaxWalk.visits(root, Set.of(FUNCDEF))) {
@@ -101,7 +120,7 @@ public final class PythonDocstringCheck implements RuleCheck {
       if (!isPrivate(node)
           && DocstringText.docstring(node).isEmpty()
           && !nestedInFunction(visit.ancestors())
-          && !overrides(node, visit.ancestors(), classes)) {
+          && !overrides(node, visit.ancestors(), classes, imported)) {
         found.add(new RuleMatch(node.span(), message));
       }
     }
@@ -116,12 +135,14 @@ public final class PythonDocstringCheck implements RuleCheck {
       final SyntaxNode function,
       final List<SyntaxNode> ancestors,
       final Map<String,
-      ClassIndex.Info> classes
+      ClassIndex.Info> classes,
+      final Map<String,
+      PythonClassModel.ClassInfo> imported
   ) {
     final String owner = ClassIndex.enclosingClass(ancestors);
     final ClassIndex.Info info = classes.get(owner);
     final String name = SyntaxWalk.text(SyntaxWalk.leaves(function).get(NAME_INDEX));
-    return info != null && inheritsMember(info, name, classes, new HashSet<>());
+    return info != null && inheritsMember(info, name, classes, imported, new HashSet<>());
   }
 
   private static boolean inheritsMember(
@@ -129,18 +150,32 @@ public final class PythonDocstringCheck implements RuleCheck {
       final String member,
       final Map<String,
       ClassIndex.Info> classes,
+      final Map<String,
+      PythonClassModel.ClassInfo> imported,
       final Set<String> seen
   ) {
     for (final String base : info.bases()) {
       final String simple = base.replaceAll("\\[.*", "").replaceAll(".*\\.", "").strip();
       final ClassIndex.Info parent = classes.get(simple);
-      if (parent != null
-          && seen.add(simple)
-          && (parent.members().contains(member) || inheritsMember(parent, member, classes, seen))) {
+      if (parent == null
+          ? base.equals(simple) && importedMember(imported, simple, member)
+          : seen.add(simple)
+              && (parent.members().contains(member)
+                  || inheritsMember(parent, member, classes, imported, seen))) {
         return true;
       }
     }
     return false;
+  }
+
+  private static boolean importedMember(
+      final Map<String,
+      PythonClassModel.ClassInfo> imported,
+      final String name,
+      final String member
+  ) {
+    final PythonClassModel.ClassInfo base = imported.get(name);
+    return base != null && base.methods().containsKey(member);
   }
 
   private List<RuleMatch> undocumentedParams(final SyntaxNode root) {

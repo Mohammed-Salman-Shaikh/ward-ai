@@ -28,7 +28,7 @@ message = "abstract method is not overridden in the concrete class that inherits
 [[rules]]
 id = "ward:python/arguments-differ"
 language = "python"
-capability = "SYNTAX"
+capability = "SCOPES"
 severity = "error"
 category = "correctness"
 presets = ["standard", "strict"]
@@ -40,7 +40,7 @@ message = "overriding method has a different signature from the method it overri
 [[rules]]
 id = "ward:python/arguments-renamed"
 language = "python"
-capability = "SYNTAX"
+capability = "SCOPES"
 severity = "error"
 category = "correctness"
 presets = ["standard", "strict"]

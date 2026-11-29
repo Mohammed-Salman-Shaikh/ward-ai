@@ -231,7 +231,7 @@ message = "class has no docstring"
 [[rules]]
 id = "ward:python/missing-function-docstring"
 language = "python"
-capability = "SYNTAX"
+capability = "SCOPES"
 severity = "error"
 category = "style"
 presets = ["standard", "strict"]

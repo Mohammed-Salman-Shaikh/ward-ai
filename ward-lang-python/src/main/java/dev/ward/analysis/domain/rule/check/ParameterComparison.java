@@ -170,8 +170,7 @@ final class ParameterComparison {
   }
 
   private static MethodSignature signature(final PythonClassModel.Method method) {
-    return MethodSignature.of(method.node())
-        .orElse(new MethodSignature(List.of(), List.of(), false, false));
+    return method.signature();
   }
 
   private static boolean lostVariadics(

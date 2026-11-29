@@ -120,6 +120,8 @@ final class AnalysisCacheKey {
     summary.imports().stream().map(Reference::specifier).sorted().forEach(parts::add);
     parts.add("declared");
     summary.declared().stream().map(Symbol::name).sorted().forEach(parts::add);
+    parts.add("details");
+    summary.declared().stream().map(Symbol::detail).sorted().forEach(parts::add);
     return digest(parts);
   }
 
