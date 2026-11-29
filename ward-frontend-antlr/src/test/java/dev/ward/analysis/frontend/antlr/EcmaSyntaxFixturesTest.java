@@ -125,6 +125,7 @@ class EcmaSyntaxFixturesTest {
           Map.entry("conditional-function-type.ts", List.of("conditionalType", "functionType")),
           Map.entry("empty-tuple-type.ts", List.of("tupleElementTypes", "typeParameters")),
           Map.entry("indexed-access-index-key.ts", List.of("indexSignature")),
+          Map.entry("switch-case-identifier.ts", List.of("caseClause", "labelledStatement")),
           Map.entry("parameter-properties.ts", List.of("formalParameterArg", "decorator"))
       );
 
@@ -144,6 +145,7 @@ class EcmaSyntaxFixturesTest {
           Map.entry("static-accessors.js", List.of("getter", "setter")),
           Map.entry("template-escapes.js", List.of("TemplateStringEscapeAtom")),
           Map.entry("using.js", List.of("usingDeclaration")),
+          Map.entry("switch-case-identifier.js", List.of("caseClause", "labelledStatement")),
           Map.entry("decorated-export-class.js", List.of("decorator", "exportStatement"))
       );
 
@@ -219,6 +221,37 @@ class EcmaSyntaxFixturesTest {
     assertThat(textOf(safety.formatSafely(formatter, options, formatted), formatted))
         .as("second format")
         .isEqualTo(formatted);
+  }
+
+  @ParameterizedTest(name = "case identifier {0}")
+  @MethodSource("caseIdentifierFixtures")
+  void caseIdentifierIsNeverALabel(final AnalysisLanguage language, final Path fixture)
+      throws IOException {
+    final ParseResult parsed =
+        new AntlrLanguageFrontend()
+            .parse(
+                new SourceUnit(
+                    "fixture",
+                    language,
+                    Files.readString(fixture, StandardCharsets.UTF_8)
+                )
+            );
+    final List<String> kindsOfTree = new ArrayList<>();
+    collectKinds(parsed.tree(), kindsOfTree);
+    assertThat(kindsOfTree).filteredOn("labelledStatement"::equals).hasSize(1);
+  }
+
+  static Stream<org.junit.jupiter.params.provider.Arguments> caseIdentifierFixtures() {
+    return Stream.of(
+        org.junit.jupiter.params.provider.Arguments.of(
+            AnalysisLanguage.TYPESCRIPT,
+            TYPESCRIPT.resolve("switch-case-identifier.ts")
+        ),
+        org.junit.jupiter.params.provider.Arguments.of(
+            AnalysisLanguage.JAVASCRIPT,
+            JAVASCRIPT.resolve("switch-case-identifier.js")
+        )
+    );
   }
 
   private static void collectKinds(final SyntaxNode node, final List<String> kinds) {

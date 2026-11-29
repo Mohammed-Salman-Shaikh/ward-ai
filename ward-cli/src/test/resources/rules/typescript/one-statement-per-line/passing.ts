@@ -8,3 +8,16 @@ export function pair(a: number): number {
 // A comment; it may hold a semicolon.
 type Pair = {left: string; right: number};
 export const text: Pair = {left: 'a; b', right: 1};
+
+const CASE_U = 1, CASE_R = 2, CASE_D = 3;
+export const caseIdentifiers = (h: number, a: number, b: number): number[] => {
+  switch (h) {
+    case CASE_U:
+      return [a, b];
+    case CASE_R:
+      return [b, a];
+    case CASE_D:
+      return [b, b];
+  }
+  return [a, a];
+};
