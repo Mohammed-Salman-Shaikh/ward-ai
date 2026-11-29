@@ -17,6 +17,7 @@ import dev.ward.analysis.domain.swift.SwiftOrphanedDocCommentCheck;
 import dev.ward.analysis.domain.swift.SwiftRedundantSendableCheck;
 import dev.ward.analysis.domain.swift.SwiftRedundantVoidReturnCheck;
 import dev.ward.analysis.domain.swift.SwiftStaticOverFinalClassCheck;
+import dev.ward.analysis.domain.swift.SwiftTypeContentsOrderCheck;
 import dev.ward.analysis.domain.swift.SwiftTypesafeArrayInitCheck;
 import dev.ward.analysis.domain.swift.SwiftUnneededOverrideCheck;
 import dev.ward.analysis.domain.swift.SwiftUnneededSynthesizedInitializerCheck;
@@ -110,6 +111,10 @@ public final class SwiftLintCheckProvider implements CheckProvider {
     checks.put(
         "swift-static-over-final-class",
         toml -> new SwiftStaticOverFinalClassCheck(TomlValues.required(toml, MESSAGE))
+    );
+    checks.put(
+        "swift-type-contents-order",
+        toml -> new SwiftTypeContentsOrderCheck(TomlValues.required(toml, MESSAGE))
     );
     checks.put(
         "swift-typesafe-array-init",
