@@ -17,3 +17,9 @@ public struct Point
 {
     public int X;
 }
+public class Region
+{
+#pragma warning disable SA1401
+    public int Count;
+#pragma warning restore SA1401
+}
