@@ -8,7 +8,7 @@
 okio | files 313 | not analysed 0
 spring-petclinic-kotlin | files 38 | not analysed 0
 ktor-samples | files 151 | not analysed 0
-rules 168 | not run (need type facts) 10 | findings 8042
+rules 168 | not run (need type facts) 10 | findings 6672
 ward:kotlin/array-primitive | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:kotlin/avoid-referential-equality | not run
 ward:kotlin/backing-property-naming | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
@@ -85,7 +85,7 @@ ward:kotlin/map-get-with-not-null-assertion-operator | not run
 ward:kotlin/matching-declaration-name | findings 11 | labelled 3 | tp 3 | fp 0 | un 0
 ward:kotlin/may-be-const | findings 40 | labelled 3 | tp 3 | fp 0 | un 0
 ward:kotlin/member-name-equals-class-name | findings 1 | labelled 1 | tp 0 | fp 0 | un 1
-ward:kotlin/missing-javadoc-method | findings 2298 | labelled 3 | tp 3 | fp 0 | un 0
+ward:kotlin/missing-javadoc-method | findings 974 | labelled 3 | tp 3 | fp 0 | un 0
 ward:kotlin/missing-javadoc-type | findings 272 | labelled 3 | tp 3 | fp 0 | un 0
 ward:kotlin/multiline-comment-leading-asterisk-presence | findings 72 | labelled 3 | tp 3 | fp 0 | un 0
 ward:kotlin/multiple-variable-declarations | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
@@ -138,7 +138,7 @@ ward:kotlin/todo-comment | findings 3 | labelled 2 | tp 2 | fp 0 | un 0
 ward:kotlin/too-many-functions | findings 115 | labelled 3 | tp 3 | fp 0 | un 0
 ward:kotlin/trailing-whitespace | findings 4 | labelled 0 | tp 0 | fp 0 | un 0
 ward:kotlin/type-name | findings 2 | labelled 2 | tp 2 | fp 0 | un 0
-ward:kotlin/undocumented-public-property | findings 218 | labelled 3 | tp 3 | fp 0 | un 0
+ward:kotlin/undocumented-public-property | findings 172 | labelled 3 | tp 3 | fp 0 | un 0
 ward:kotlin/unnecessary-abstract-class | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:kotlin/unnecessary-apply | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:kotlin/unnecessary-filter | findings 0 | labelled 0 | tp 0 | fp 0 | un 0

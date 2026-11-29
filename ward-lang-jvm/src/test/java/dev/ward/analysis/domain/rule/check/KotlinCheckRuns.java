@@ -11,7 +11,11 @@ final class KotlinCheckRuns {
   private KotlinCheckRuns() {}
 
   static List<RuleMatch> run(final UnitCheck check, final String source) {
-    final SourceUnit unit = new SourceUnit("m.kt", AnalysisLanguage.KOTLIN, source);
+    return run(check, "m.kt", source);
+  }
+
+  static List<RuleMatch> run(final UnitCheck check, final String path, final String source) {
+    final SourceUnit unit = new SourceUnit(path, AnalysisLanguage.KOTLIN, source);
     return check.check(new AntlrLanguageFrontend().parse(unit).tree(), SourceFile.of(unit));
   }
 
