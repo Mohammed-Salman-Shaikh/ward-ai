@@ -171,10 +171,7 @@ final class KeptPairs {
               "ward:typescript/cookie-missing-http-only + ward:typescript/cookie-missing-secure",
               "a cookie can lack each flag independently; each flag is its own fix"
           ),
-          Map.entry(
-              "ward:swift/explicit-acl + ward:swift/type-contents-order",
-              KeptPairs.OTHER
-          ),
+          Map.entry("ward:swift/explicit-acl + ward:swift/type-contents-order", KeptPairs.OTHER),
           Map.entry(
               "ward:swift/explicit-acl + ward:swift/let-var-whitespace",
               "a declaration can lack both an access modifier and a blank line; adding the modifier and"

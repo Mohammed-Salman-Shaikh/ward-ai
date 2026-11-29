@@ -75,7 +75,9 @@ class JuiceShopBenchmarkSmokeTest {
     // The code-fix fragments that do not parse are counted as files not analysed, not labelled.
     final List<Place> found =
         CorpusLabels.places(
-            result.findings().stream().filter(finding -> !"syntax".equals(finding.ruleId())).toList()
+            result.findings().stream().filter(
+                finding -> !"syntax".equals(finding.ruleId())
+            ).toList()
         );
     assertThat(labels.keySet()).as("findings without a label").containsAll(found);
     assertThat(found).as("labels without a finding").containsAll(labels.keySet());
