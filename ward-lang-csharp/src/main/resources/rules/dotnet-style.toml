@@ -107,7 +107,8 @@ options.text = { type = "regex" }
 body = '''
 check = "forbidden-node"
 kinds = ["member_declaration>member_body>field_declaration"]
-text = '^(?:\[[^\]]*\])*(?:static|readonly|new|volatile|unsafe|required)*+(?:public|protected|internal)'
+not-parent-path = "class_body>struct_declaration"
+text = '^(?:\[[^\]]*\])*(?!(?:new|volatile|unsafe|required|public|protected|internal)*+(?:staticreadonly|readonlystatic))(?:static|readonly|new|volatile|unsafe|required)*+(?:public|protected|internal)'
 message = "field should be private"
 '''
 
