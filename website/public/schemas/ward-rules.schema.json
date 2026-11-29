@@ -740,6 +740,29 @@
         }
       }
     },
+    "ward:csharp/record-parameter-name-pascal-case": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "severity": {
+          "type": "string",
+          "enum": [
+            "error",
+            "warning"
+          ]
+        },
+        "exclude-paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "pattern": {
+          "type": "string",
+          "description": "A regular expression."
+        }
+      }
+    },
     "ward:csharp/region-directive": {
       "type": "object",
       "additionalProperties": false,
@@ -62601,6 +62624,7 @@
               "csharp.parameter-name-camel-case",
               "csharp.path-injection",
               "csharp.prefer-predefined-type",
+              "csharp.record-parameter-name-pascal-case",
               "csharp.region-directive",
               "csharp.reserved-exception-type",
               "csharp.single-line-comment-spacing",
@@ -65733,6 +65757,7 @@
               "csharp.parameter-name-camel-case",
               "csharp.path-injection",
               "csharp.prefer-predefined-type",
+              "csharp.record-parameter-name-pascal-case",
               "csharp.region-directive",
               "csharp.reserved-exception-type",
               "csharp.single-line-comment-spacing",
@@ -68941,6 +68966,9 @@
             },
             "prefer-predefined-type": {
               "$ref": "#/$defs/ward:csharp~1prefer-predefined-type"
+            },
+            "record-parameter-name-pascal-case": {
+              "$ref": "#/$defs/ward:csharp~1record-parameter-name-pascal-case"
             },
             "region-directive": {
               "$ref": "#/$defs/ward:csharp~1region-directive"
