@@ -195,6 +195,7 @@ check = "lines"
 kinds = ["function_"]
 max = 100
 count-empty = false
+body-kind = "blockExpression"
 message = "the function has {value} lines; at most {max} are allowed"
 '''
 

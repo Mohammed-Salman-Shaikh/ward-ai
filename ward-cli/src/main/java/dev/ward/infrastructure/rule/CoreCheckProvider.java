@@ -56,7 +56,8 @@ public final class CoreCheckProvider implements CheckProvider {
                     TomlValues.strings(toml, KINDS),
                     TomlValues.integer(toml, MAX),
                     TomlValues.required(toml, MESSAGE),
-                    Optional.ofNullable(toml.getBoolean(COUNT_EMPTY)).orElse(true)
+                    Optional.ofNullable(toml.getBoolean(COUNT_EMPTY)).orElse(true),
+                    Optional.ofNullable(toml.getString("body-kind")).orElse("")
                 )
         ),
         entry("descendant-count", CoreCheckProvider::descendantCount),
