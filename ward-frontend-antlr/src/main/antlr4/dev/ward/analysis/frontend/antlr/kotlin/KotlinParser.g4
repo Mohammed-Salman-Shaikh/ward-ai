@@ -65,7 +65,7 @@ topLevelObject
     ;
 
 classDeclaration
-    : modifierList? (CLASS | INTERFACE) NL* simpleIdentifier (NL* typeParameters)? (
+    : modifierList? (CLASS | INTERFACE | FUN NL* INTERFACE) NL* simpleIdentifier (NL* typeParameters)? (
         NL* primaryConstructor
     )? (NL* COLON NL* delegationSpecifiers)? (NL* typeConstraints)? (
         NL* classBody
@@ -194,7 +194,7 @@ companionObject
     ;
 
 propertyDeclaration
-    : modifierList? (VAL | VAR) (NL* typeParameters)? (NL* type NL* DOT)? (
+    : contextModifier? modifierList? (VAL | VAR) (NL* typeParameters)? (NL* type NL* DOT)? (
         NL* (multiVariableDeclaration | variableDeclaration)
     ) (NL* typeConstraints)? (NL* (BY | ASSIGNMENT) NL* expression)? (
         (NL* getter (semi setter)?
@@ -204,7 +204,7 @@ propertyDeclaration
     ;
 
 explicitBackingField
-    : FIELD COLON type ASSIGNMENT NL* expression
+    : FIELD (COLON type)? ASSIGNMENT NL* expression
     ;
 
 multiVariableDeclaration
@@ -370,7 +370,7 @@ prefixUnaryExpression
     ;
 
 postfixUnaryExpression
-    : (atomicExpression | callableReference (NL* (COLONCOLON | Q_COLONCOLON) NL* (identifier | CLASS))*) postfixUnaryOperation*
+    : (callableReference (NL* (COLONCOLON | Q_COLONCOLON) NL* (identifier | CLASS))* | atomicExpression) postfixUnaryOperation*
     ;
 
 atomicExpression
@@ -597,7 +597,7 @@ jumpExpression
 
 callableReference
     : (userType (QUEST NL*)*)? NL* (COLONCOLON | Q_COLONCOLON) NL* (identifier | CLASS)
-    | THIS NL* COLONCOLON NL* CLASS
+    | THIS NL* COLONCOLON NL* (identifier | CLASS)
     ;
 
 assignmentOperator
@@ -667,6 +667,7 @@ postfixUnaryOperation
     | callSuffix
     | arrayAccess
     | NL* memberAccessOperator postfixUnaryExpression
+    | (COLONCOLON | Q_COLONCOLON) NL* (identifier | CLASS)
     ;
 
 memberAccessOperator
