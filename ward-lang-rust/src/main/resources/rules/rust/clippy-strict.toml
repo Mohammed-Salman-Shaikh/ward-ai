@@ -108,7 +108,7 @@ presets = ["strict"]
 body = '''
 check = "forbidden-node"
 kinds = ["expression"]
-text = '^(\"\"\.(to_string|to_owned|into)\(\)|String::from\(\"\"\))$'
+text = '^(\"\"\.(to_string|to_owned)\(\)|String::from\(\"\"\))$'
 message = "use String::new for an empty string"
 '''
 

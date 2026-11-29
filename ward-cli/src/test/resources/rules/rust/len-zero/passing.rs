@@ -13,3 +13,16 @@ impl Bag {
         self.len() == 0
     }
 }
+
+pub fn exact(it: impl ExactSizeIterator<Item = u8>) -> bool {
+    it.len() > 0
+}
+
+pub fn range(r: std::ops::Range<usize>) -> bool {
+    r.len() > 0
+}
+
+pub fn unknown(source: Source) -> bool {
+    let found = source.load();
+    found.len() == 0
+}
