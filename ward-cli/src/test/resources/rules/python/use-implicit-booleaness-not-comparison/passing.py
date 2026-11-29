@@ -18,3 +18,11 @@ def update(spec):
     elif spec.channels == "":
         return []
     return spec.channels
+
+
+def test_values(client):
+    response = client.fetch()
+    assert response["errors"] == []
+    assert client.settings == {}
+    assert response.name == ""
+    assert response.rows() != []
