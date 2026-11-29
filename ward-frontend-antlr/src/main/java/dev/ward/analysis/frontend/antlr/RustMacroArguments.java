@@ -137,6 +137,7 @@ final class RustMacroArguments implements ChildRewriter {
     final List<Token> copies = new ArrayList<>(inner.size());
     inner.forEach(token -> copies.add(new CommonToken(token)));
     final RustParser parser = new RustParser(new CommonTokenStream(new ListTokenSource(copies)));
+    SharedPrediction.prepare(parser);
     parser.removeErrorListeners();
     parser.setErrorHandler(new BailErrorStrategy());
     try {

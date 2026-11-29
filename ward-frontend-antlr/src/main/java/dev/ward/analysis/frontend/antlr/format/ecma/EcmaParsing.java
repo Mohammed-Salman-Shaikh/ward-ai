@@ -1,5 +1,6 @@
 package dev.ward.analysis.frontend.antlr.format.ecma;
 
+import dev.ward.analysis.frontend.antlr.SharedPrediction;
 import dev.ward.analysis.domain.format.FormatRule;
 import dev.ward.analysis.frontend.antlr.javascript.JavaScriptLexer;
 import dev.ward.analysis.frontend.antlr.javascript.JavaScriptParser;
@@ -73,6 +74,7 @@ final class EcmaParsing {
     lexer.removeErrorListeners();
     parser.removeErrorListeners();
     parser.setErrorHandler(errors);
+    SharedPrediction.prepare(parser);
     final ParserRuleContext tree = start.apply(parser);
     final CommonTokenStream stream = (CommonTokenStream)parser.getTokenStream();
     stream.fill();

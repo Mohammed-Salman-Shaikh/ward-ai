@@ -1,5 +1,6 @@
 package dev.ward.analysis.frontend.antlr.format.csharp;
 
+import dev.ward.analysis.frontend.antlr.SharedPrediction;
 import dev.ward.analysis.domain.format.FormatRule;
 import dev.ward.analysis.domain.format.FormatToken;
 import dev.ward.analysis.frontend.antlr.csharp.CSharpLexer;
@@ -63,6 +64,7 @@ final class CSharpParse {
             errors[0] = Math.min(errors[0], offending == null ? FIRST_LINE : offending.getLine());
           }
         };
+    SharedPrediction.prepare(parser);
     final ParserRuleContext root = parser.prog();
     stream.fill();
     lexer.findings().forEach(finding -> errors[0] = Math.min(errors[0], finding.line()));
