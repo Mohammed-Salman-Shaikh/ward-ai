@@ -63,14 +63,14 @@ class TypedChecksTest {
   }
 
   @Test
-  void aNonDebugLevelOrANonLoggerCallIsNotReported() {
+  void aNonLevelMethodOrANonLoggerCallIsNotReported() {
     final Layout infoLayout = new Layout();
-    final SyntaxNode info = trees.logCall(infoLayout, "info", true);
+    final SyntaxNode info = trees.logCall(infoLayout, "getName", true);
     assertThat(
         run(
             new GuardLogStatementCheck(MESSAGE),
             node(COMPILATION_UNIT, info),
-            trees.at(info, trees.callOf(LOGGER, "info"))
+            trees.at(info, trees.callOf(LOGGER, "getName"))
         )
     )
         .isEmpty();
