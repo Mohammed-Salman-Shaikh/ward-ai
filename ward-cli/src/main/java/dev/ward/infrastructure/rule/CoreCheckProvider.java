@@ -66,7 +66,11 @@ public final class CoreCheckProvider implements CheckProvider {
         entry("text-pattern", CoreCheckProvider::textPattern),
         entry(
             "unreferenced-name",
-            toml -> new UnreferencedNameCheck(TomlValues.required(toml, MESSAGE))
+            toml ->
+                new UnreferencedNameCheck(
+                    TomlValues.required(toml, MESSAGE),
+                    Optional.ofNullable(toml.getString("dialect")).orElse("java")
+                )
         ),
         entry(
             "unused-assignment",
