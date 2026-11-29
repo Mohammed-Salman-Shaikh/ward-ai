@@ -43,7 +43,7 @@ package-declaration = "not-applicable"
 parameter-assignment = { status = "planned", issue = "#294" }
 pattern-variable-assignment = "not-applicable"
 require-this = { status = "planned", issue = "#294" }
-return-count = { status = "planned", issue = "#294" }
+return-count = "implemented"
 simplify-boolean-expression = { status = "planned", issue = "#294" }
 simplify-boolean-return = { status = "planned", issue = "#294" }
 string-literal-equality = { status = "planned", issue = "#294" }
