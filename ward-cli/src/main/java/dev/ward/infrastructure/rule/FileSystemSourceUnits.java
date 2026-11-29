@@ -26,8 +26,8 @@ import javax.inject.Inject;
 
 /**
  * Reads source files from the project working tree, skipping build output, hidden folders, files
- * that Git ignores, and JVM files under a Maven or Gradle resource folder, which the build never
- * compiles.
+ * that Git ignores, generated C# files, and JVM files under a Maven or Gradle resource folder,
+ * which the build never compiles.
  */
 public final class FileSystemSourceUnits implements AnalysisSourceUnits {
   private static final Map<String, AnalysisLanguage> LANGUAGES_BY_EXTENSION =
@@ -147,7 +147,9 @@ public final class FileSystemSourceUnits implements AnalysisSourceUnits {
           && !isMinified(nameOf(file))
           && !isJvmResource(language, path)) {
         final String text = Files.readString(file, StandardCharsets.UTF_8);
-        units.add(new SourceUnit(path, language, text));
+        if (!isGeneratedCSharp(language, nameOf(file), text)) {
+          units.add(new SourceUnit(path, language, text));
+        }
       }
       return FileVisitResult.CONTINUE;
     }
@@ -164,6 +166,14 @@ public final class FileSystemSourceUnits implements AnalysisSourceUnits {
 
   private static boolean isMinified(final String name) {
     return MINIFIED.matcher(name).find();
+  }
+
+  private static boolean isGeneratedCSharp(
+      final AnalysisLanguage language,
+      final String name,
+      final String text
+  ) {
+    return language == AnalysisLanguage.CSHARP && GeneratedCSharp.is(name, text);
   }
 
   /** Java or Kotlin under {@code src/<set>/resources} is data for the build, not a source file. */
