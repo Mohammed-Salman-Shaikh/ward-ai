@@ -91,7 +91,7 @@ class OrderLiteralDuplicateTest {
   }
 
   @Test
-  void literalWithARepeatLimitReportsOnlyTheRepeats() {
+  void literalWithARepeatLimitReportsOnceAtTheFirstOccurrence() {
     final SyntaxNode root =
         gen.node(
             UNIT,
@@ -101,7 +101,7 @@ class OrderLiteralDuplicateTest {
             gen.leaf(NUMBER, "8")
         );
 
-    assertThat(magic(1).matches(root)).hasSize(2);
+    assertThat(magic(1).matches(root)).hasSize(1);
   }
 
   @Test
