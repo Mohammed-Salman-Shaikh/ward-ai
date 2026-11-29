@@ -329,7 +329,7 @@ options.text = { type = "regex" }
 body = '''
 check = "forbidden-node"
 kinds = ["operator_expression"]
-text = '^(?:\d[\w.]*|"(?:[^"\\]++|\\.)*+"|null|true|false)(?:==|!=|<=|>=|<|>)(?!.*(?:&&|\|\|))'
+text = '^(?:\d[\w.]*|"(?:[^"\\]++|\\.)*+"|null|true|false)(?:==|!=|<=|>=|<(?!<)|>(?!>))(?!.*(?:&&|\|\|))'
 message = "put the constant on the right-hand side of the comparison"
 '''
 
