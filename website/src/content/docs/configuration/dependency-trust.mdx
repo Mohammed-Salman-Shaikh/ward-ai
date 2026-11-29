@@ -16,9 +16,9 @@ minimum-age-days = 2          # 0 turns the age rule off
 internal = ["@company/*", "corp-tools"]
 ```
 
-It has no `command` and starts no process. A check named `dependency-trust` needs no `uses`. No
-preset enables it, because it needs the network. It is meant for `pre-push` and `ci`, not for the
-edit hook.
+It has no `command` and starts no process. A check named `dependency-trust` needs no `uses`. Only
+the [`agent` preset](/commands/init/#the-agent-preset) enables it, because it needs the network; init
+offers it to the others as an opt-in gate. It is meant for `pre-push` and `ci`, not for the edit hook.
 
 ## Rules
 

@@ -2,7 +2,7 @@
 
 Lint is Ward's own rules for every language: Java, Kotlin, TypeScript, JavaScript, Python and
 Swift. `ward-rules.toml` at the project root selects them, and the `ward` check applies them. Init
-writes the file with the project's languages and the preset (`standard` or `strict`). There is no
+writes the file with the project's languages and the preset (`standard`, `strict` or `agent`). There is no
 separate lint tool gate to tune, for any language.
 
 ## Where the configuration lives
