@@ -17,3 +17,9 @@ fun deep(a: Int, b: Int): Int {
     }
     return 0
 }
+
+// Counting difference from detekt CognitiveComplexMethod (#841): every && adds one here, so a
+// chain of 16 operands scores 15 and one more operand makes 16. detekt scores a run of the same operator once.
+fun longAndChain(a: Boolean): Boolean {
+    return a && a && a && a && a && a && a && a && a && a && a && a && a && a && a && a && a
+}
