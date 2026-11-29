@@ -302,3 +302,19 @@ body = '''
 check = "swift-switch-case-on-newline"
 message = "the statements of a case should start on their own line"
 '''
+
+[[rules]]
+id = "ward:swift/no-magic-numbers"
+language = "swift"
+capability = "SYNTAX"
+severity = "warning"
+category = "style"
+presets = ["strict"]
+options.ignore-numbers = { type = "string-list" }
+options.test-parent-classes = { type = "string-list" }
+body = '''
+check = "swift-no-magic-numbers"
+ignore-numbers = []
+test-parent-classes = []
+message = "magic number {value}; name it with a constant"
+'''
