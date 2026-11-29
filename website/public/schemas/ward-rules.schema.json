@@ -51371,6 +51371,25 @@
         }
       }
     },
+    "ward:swift/anonymous-argument-in-multiline-closure": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "severity": {
+          "type": "string",
+          "enum": [
+            "error",
+            "warning"
+          ]
+        },
+        "exclude-paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
     "ward:swift/array-init": {
       "type": "object",
       "additionalProperties": false,
@@ -65434,6 +65453,7 @@
               "secrets.zendesk-secret-key",
               "swift.abbreviation-as-word-in-name",
               "swift.annotation-location",
+              "swift.anonymous-argument-in-multiline-closure",
               "swift.array-init",
               "swift.assign-only-property",
               "swift.async-without-await",
@@ -68579,6 +68599,7 @@
               "secrets.zendesk-secret-key",
               "swift.abbreviation-as-word-in-name",
               "swift.annotation-location",
+              "swift.anonymous-argument-in-multiline-closure",
               "swift.array-init",
               "swift.assign-only-property",
               "swift.async-without-await",
@@ -76918,6 +76939,9 @@
             },
             "annotation-location": {
               "$ref": "#/$defs/ward:swift~1annotation-location"
+            },
+            "anonymous-argument-in-multiline-closure": {
+              "$ref": "#/$defs/ward:swift~1anonymous-argument-in-multiline-closure"
             },
             "array-init": {
               "$ref": "#/$defs/ward:swift~1array-init"
