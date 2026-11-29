@@ -36,7 +36,9 @@ enum GenericKind {
           "spaced-text",
           "last-in",
           "not-previous-text",
-          "previous-of"
+          "previous-of",
+          "every-ancestor-kinds",
+          "every-ancestor-text"
       ),
       List.of(option("text", RuleOptionType.REGEX))
   ),
