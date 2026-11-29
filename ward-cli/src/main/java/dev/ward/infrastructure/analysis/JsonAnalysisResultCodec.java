@@ -21,7 +21,7 @@ import org.apache.fory.json.annotation.JsonType;
  * miss.
  */
 public final class JsonAnalysisResultCodec implements AnalysisResultCodec {
-  static final int FORMAT_VERSION = 6;
+  static final int FORMAT_VERSION = 7;
   private final JsonCodec codec;
   private final JsonDependencyCodec dependencies;
 

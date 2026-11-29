@@ -1,7 +1,10 @@
 package dev.ward.analysis.domain.rule.check;
 
+import dev.ward.analysis.domain.ir.SourceUnit;
 import dev.ward.analysis.domain.ir.SyntaxNode;
+import dev.ward.analysis.domain.rule.FlowView;
 import dev.ward.analysis.domain.rule.RuleMatch;
+import dev.ward.analysis.domain.rule.ScopeView;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -11,7 +14,7 @@ import java.util.regex.Pattern;
 /**
  * Reports a method that overrides a method of this module with a different signature, like Pylint
  * {@code arguments-differ} and {@code arguments-renamed}. Only overrides whose every ancestor is a
- * class of this module are compared; the comparison itself is in {@link ParameterComparison}.
+ * class of this module, or one it imports from another module of the project, are compared; the comparison itself is in {@link ParameterComparison}.
  */
 public final class SignatureOverrideCheck implements RuleCheck {
   /** The mistakes the check tells apart, one per rule. */
@@ -43,10 +46,26 @@ public final class SignatureOverrideCheck implements RuleCheck {
 
   @Override
   public List<RuleMatch> matches(final SyntaxNode root) {
-    final PythonClassModel model = PythonClassModel.of(root);
+    return matches(PythonClassModel.of(root));
+  }
+
+  @Override
+  public List<RuleMatch> matches(
+      final SyntaxNode root,
+      final FlowView flow,
+      final ScopeView scopes,
+      final SourceUnit unit
+  ) {
+    return matches(PythonClassModel.of(root, ExternalClasses.of(scopes)));
+  }
+
+  private List<RuleMatch> matches(final PythonClassModel model) {
     final List<RuleMatch> found = new ArrayList<>();
     for (final PythonClassModel.ClassInfo info : model.classes().values()) {
-      if (model.order(info.name()).status() == PythonClassModel.Status.KNOWN) {
+      // a class of another module has no node: its own file checks it
+      if (info.node() != null && model.order(
+          info.name()
+      ).status() == PythonClassModel.Status.KNOWN) {
         for (final PythonClassModel.Method method : info.methods().values()) {
           found.addAll(checkMethod(model, info, method));
         }
