@@ -140,6 +140,10 @@ final class KeptPairs {
           ),
           Map.entry("ward:python/path-injection + ward:python/path-traversal", KeptPairs.OTHER),
           Map.entry(
+              "ward:python/sql-built-from-parameter + ward:python/sql-string-formatting",
+              "the literal rule reads the text at the call; the parameter rule follows a parameter into a query variable"
+          ),
+          Map.entry(
               "ward:python/subprocess-run-check + ward:python/subprocess-without-shell-equals-true",
               KeptPairs.OTHER
           ),

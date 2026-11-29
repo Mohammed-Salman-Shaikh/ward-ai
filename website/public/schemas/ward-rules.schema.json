@@ -41224,6 +41224,32 @@
         }
       }
     },
+    "ward:python/sql-built-from-parameter": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "severity": {
+          "type": "string",
+          "enum": [
+            "error",
+            "warning"
+          ]
+        },
+        "exclude-paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "min-confidence": {
+          "type": "string",
+          "enum": [
+            "proven",
+            "possible"
+          ]
+        }
+      }
+    },
     "ward:python/sql-injection": {
       "type": "object",
       "additionalProperties": false,
@@ -64688,6 +64714,7 @@
               "python.six-py3",
               "python.sorted-min-max",
               "python.split-static-string",
+              "python.sql-built-from-parameter",
               "python.sql-injection",
               "python.sql-string-formatting",
               "python.star-arg-unpacking-after-keyword-arg",
@@ -67822,6 +67849,7 @@
               "python.six-py3",
               "python.sorted-min-max",
               "python.split-static-string",
+              "python.sql-built-from-parameter",
               "python.sql-injection",
               "python.sql-string-formatting",
               "python.star-arg-unpacking-after-keyword-arg",
@@ -75152,6 +75180,9 @@
             },
             "split-static-string": {
               "$ref": "#/$defs/ward:python~1split-static-string"
+            },
+            "sql-built-from-parameter": {
+              "$ref": "#/$defs/ward:python~1sql-built-from-parameter"
             },
             "sql-injection": {
               "$ref": "#/$defs/ward:python~1sql-injection"

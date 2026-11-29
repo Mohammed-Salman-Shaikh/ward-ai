@@ -17,6 +17,21 @@ message = "untrusted data from {source} is part of the SQL text that {sink} runs
 '''
 
 [[rules]]
+id = "ward:python/sql-built-from-parameter"
+language = "python"
+capability = "TAINT"
+severity = "error"
+category = "security"
+presets = ["strict"]
+options.min-confidence = { type = "enum", values = ["proven", "possible"] }
+body = '''
+check = "taint"
+min-confidence = "proven"
+specs = ["taint/python/ward-parameters.toml", "taint/python/ward-sql-injection.toml"]
+message = "a function parameter is part of the SQL text that {sink} runs; pass it as a bound parameter instead"
+'''
+
+[[rules]]
 id = "ward:python/command-injection"
 language = "python"
 capability = "TAINT"

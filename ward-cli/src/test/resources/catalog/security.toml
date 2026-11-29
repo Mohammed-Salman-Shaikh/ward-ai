@@ -253,6 +253,11 @@ cwe = ["CWE-78"]
 sources = ["https://nodejs.org/docs/latest-v22.x/api/child_process.html#child_processspawncommand-args-options", "https://cwe.mitre.org/data/definitions/78.html"]
 
 [[rule]]
+name = "sql-built-from-parameter"
+cwe = ["CWE-89"]
+sources = ["https://peps.python.org/pep-0249/#paramstyle", "https://docs.python.org/3/library/sqlite3.html#sqlite3-placeholders", "https://cwe.mitre.org/data/definitions/89.html", "https://bandit.readthedocs.io/en/latest/plugins/b608_hardcoded_sql_expressions.html"]
+
+[[rule]]
 name = "sql-string-formatting"
 cwe = ["CWE-89"]
 sources = ["https://docs.python.org/3/library/sqlite3.html#sqlite3-placeholders", "https://peps.python.org/pep-0249/#paramstyle", "https://docs.djangoproject.com/en/5.1/topics/db/sql/#passing-parameters-into-raw", "https://cwe.mitre.org/data/definitions/89.html"]
