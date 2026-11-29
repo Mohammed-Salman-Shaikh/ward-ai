@@ -8,6 +8,7 @@ import dev.ward.analysis.domain.port.ControlFlowLowering;
 import dev.ward.analysis.domain.port.ControlFlowResult;
 import dev.ward.analysis.domain.scope.UnitScopes;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -38,20 +39,40 @@ public final class RustControlFlow implements ControlFlowLowering {
   @Override
   public ControlFlowResult lower(final SourceUnit unit, final SyntaxNode tree) {
     final UnitScopes scopes = new RustScopeAnalysis(environments -> Set.of()).analyze(unit, tree);
-    final Collector collector = new Collector(scopes, RustWriteEnds.of(tree));
+    final Collector collector = new Collector(scopes, RustWriteEnds.of(tree), neverFunctions(tree));
     collector.visit(tree, "");
     return new ControlFlowResult(collector.graphs, List.of());
+  }
+
+  /** The names of the functions of the file declared with the return type {@code !}. */
+  private static Set<String> neverFunctions(final SyntaxNode tree) {
+    final Set<String> names = new HashSet<>();
+    for (final SyntaxNode function : RustTrees.all(tree, RustKinds.FUNCTION)) {
+      final SyntaxNode result = RustTrees.child(function, "functionReturnType");
+      final SyntaxNode name = RustTrees.child(function, RustKinds.IDENTIFIER);
+      if (result != null && name != null && "->!".equals(RustTrees.text(result))) {
+        names.add(RustTrees.name(name));
+      }
+    }
+    return names;
   }
 
   /** Walks the tree once, lowering each body and keeping the owner in scope. */
   private static final class Collector {
     private final UnitScopes scopes;
     private final Map<Integer, Integer> writeEnds;
+    private final Set<String> neverFunctions;
     private final List<ControlFlowGraph> graphs = new ArrayList<>();
 
-    Collector(final UnitScopes scopes, final Map<Integer, Integer> writeEnds) {
+    Collector(
+        final UnitScopes scopes,
+        final Map<Integer,
+        Integer> writeEnds,
+        final Set<String> neverFunctions
+    ) {
       this.scopes = scopes;
       this.writeEnds = writeEnds;
+      this.neverFunctions = neverFunctions;
     }
 
     void visit(final SyntaxNode node, final String owner) {
@@ -78,7 +99,11 @@ public final class RustControlFlow implements ControlFlowLowering {
       final RustAccesses accesses =
           new RustAccesses(scopes, node.span(), nested(body), writeEnds);
       graphs.add(
-          new RustBodyLowering(accesses, new RustFlowSites(RustReceivers.locals(parameters, body)))
+          new RustBodyLowering(
+              accesses,
+              new RustFlowSites(RustReceivers.locals(parameters, body)),
+              neverFunctions
+          )
               .lower(
                   graph,
                   parameters == null
@@ -107,7 +132,11 @@ public final class RustControlFlow implements ControlFlowLowering {
       final RustAccesses accesses =
           new RustAccesses(scopes, node.span(), nested(body), writeEnds);
       graphs.add(
-          new RustBodyLowering(accesses, new RustFlowSites(RustReceivers.locals(parameters, body)))
+          new RustBodyLowering(
+              accesses,
+              new RustFlowSites(RustReceivers.locals(parameters, body)),
+              neverFunctions
+          )
               .lowerDeferred(
                   graph,
                   parameters == null
