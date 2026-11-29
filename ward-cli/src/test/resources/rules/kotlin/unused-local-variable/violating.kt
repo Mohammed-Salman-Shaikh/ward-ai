@@ -4,3 +4,8 @@ fun work(path: String): String {
     counter = 2
     return path
 }
+
+fun neverRead(other: Navigator) {
+    val unusedBeside = other.current()
+    screen(navigateUp = other::pop)
+}
