@@ -23,3 +23,41 @@ pub fn serve() {
         Ok::<(), String>(())
     });
 }
+
+fn helper() {}
+
+pub fn returns() {
+    helper();
+    println!("x");
+}
+
+pub fn arms(c: bool) -> u8 {
+    match c {
+        true => unreachable!(),
+        false => 1,
+    }
+}
+
+fn never() -> ! {
+    loop {}
+}
+
+pub fn conditional(c: bool) {
+    if c {
+        never();
+    }
+    cleanup();
+}
+
+pub fn exits_last(c: bool) {
+    cleanup();
+    if c {
+        std::process::exit(1);
+    }
+}
+
+pub fn quiet() {
+    panic!("boom");
+    #[allow(unreachable_code)]
+    cleanup();
+}

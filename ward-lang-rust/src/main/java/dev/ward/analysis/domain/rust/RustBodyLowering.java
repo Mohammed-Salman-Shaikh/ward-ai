@@ -7,6 +7,7 @@ import dev.ward.analysis.domain.ir.Span;
 import dev.ward.analysis.domain.ir.SyntaxNode;
 import dev.ward.analysis.domain.ir.VariableAccess;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Lowers the statements of one Rust body into a control-flow graph. A block, {@code if}, {@code
@@ -33,10 +34,15 @@ final class RustBodyLowering {
    *
    * @param accesses the finder of the variable accesses of the body
    * @param sites the finder of the calls of the body
+   * @param neverFunctions the names of the functions of the file that return {@code !}
    */
-  RustBodyLowering(final RustAccesses accesses, final FlowSites sites) {
+  RustBodyLowering(
+      final RustAccesses accesses,
+      final FlowSites sites,
+      final Set<String> neverFunctions
+  ) {
     this.flow = new ControlFlowBuilder(accesses, sites);
-    this.jumps = new RustJumpLowering(flow);
+    this.jumps = new RustJumpLowering(flow, neverFunctions);
     this.loops = new RustLoopLowering(flow, this::block);
     this.branches = new RustBranchLowering(flow, this::block, this::expression);
     this.lets = new RustLetLowering(flow, jumps, this::block, this::expression);
@@ -105,7 +111,7 @@ final class RustBodyLowering {
     switch (inner.kind()) {
       case "letStatement" -> lets.letStatement(inner);
       case "expressionStatement" -> expression(inner.children().get(0));
-      case "macroInvocationSemi" -> flow.add(inner, false);
+      case "macroInvocationSemi" -> jumps.macroStatement(inner, inner);
       case RustKinds.ITEM -> item(inner);
       default -> {
         // An empty statement.
@@ -114,8 +120,9 @@ final class RustBodyLowering {
   }
 
   private void item(final SyntaxNode item) {
-    if (RustTrees.child(item, MACRO_ITEM) != null) {
-      flow.add(item, false);
+    final SyntaxNode macro = RustTrees.child(item, MACRO_ITEM);
+    if (macro != null) {
+      jumps.macroStatement(item, RustTrees.child(macro, "macroInvocationSemi"));
     }
   }
 
