@@ -32932,6 +32932,25 @@
         }
       }
     },
+    "ward:kotlin/unused-imports": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "severity": {
+          "type": "string",
+          "enum": [
+            "error",
+            "warning"
+          ]
+        },
+        "exclude-paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
     "ward:kotlin/unused-local-variable": {
       "type": "object",
       "additionalProperties": false,
@@ -64393,6 +64412,7 @@
               "kotlin.unsafe-reflection",
               "kotlin.untrusted-deserialization",
               "kotlin.untrusted-redirect",
+              "kotlin.unused-imports",
               "kotlin.unused-local-variable",
               "kotlin.unused-parameter",
               "kotlin.unused-private-class",
@@ -67533,6 +67553,7 @@
               "kotlin.unsafe-reflection",
               "kotlin.untrusted-deserialization",
               "kotlin.untrusted-redirect",
+              "kotlin.unused-imports",
               "kotlin.unused-local-variable",
               "kotlin.unused-parameter",
               "kotlin.unused-private-class",
@@ -73993,6 +74014,9 @@
             },
             "untrusted-redirect": {
               "$ref": "#/$defs/ward:kotlin~1untrusted-redirect"
+            },
+            "unused-imports": {
+              "$ref": "#/$defs/ward:kotlin~1unused-imports"
             },
             "unused-local-variable": {
               "$ref": "#/$defs/ward:kotlin~1unused-local-variable"
