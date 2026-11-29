@@ -22,7 +22,7 @@ final class Plain {
   }
 
   Object anonymous() {
-    return new Object() {
+    return new Runnable() {
       /** {@inheritDoc} */
       public void run() {}
     };
