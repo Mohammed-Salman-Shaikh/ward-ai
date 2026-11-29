@@ -181,7 +181,8 @@ final class GenericChecks {
         TomlValues.optionalStrings(toml, "child"),
         TomlValues.optionalStrings(toml, "descendant"),
         TomlValues.optionalStrings(toml, SKIP),
-        TomlValues.optionalStrings(toml, "sibling")
+        TomlValues.optionalStrings(toml, "sibling"),
+        TomlValues.optionalStrings(toml, "empty-body")
     );
   }
 
