@@ -608,6 +608,7 @@ presets = ["standard", "strict"]
 body = '''
 check = "forbidden-node"
 kinds = ["constantItem", "staticItem"]
+not-parent-path = "associatedItem"
 text = '^(const|static)[^=]*:&\x27static'
 message = "constants and statics are already 'static; drop the lifetime"
 '''
