@@ -17,5 +17,7 @@ public enum BindingFlag {
   /** Visible to other files: listed in {@code __all__} or exported. */
   EXPORTED,
   /** Bound by unpacking, a loop header or a pattern, rather than by a plain declaration. */
-  DESTRUCTURED
+  DESTRUCTURED,
+  /** A TypeScript constructor parameter property, which also declares a class property. */
+  PARAMETER_PROPERTY
 }
