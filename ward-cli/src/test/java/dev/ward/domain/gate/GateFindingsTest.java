@@ -47,6 +47,23 @@ class GateFindingsTest {
   }
 
   @Test
+  void aConfiguredLimitCapsTheVisibleFindingsAndZeroKeepsAll() {
+    final List<Finding> all =
+        IntStream.rangeClosed(1, REPORTED).mapToObj(GateFindingsTest::finding).toList();
+    final GateFindings findings = GateFindings.of(all);
+
+    final GateFindings.Visible ten = findings.withLimit(10).visible(SeverityThreshold.ERROR);
+    final GateFindings.Visible every = findings.withLimit(0).visible(SeverityThreshold.ERROR);
+
+    assertThat(ten.items()).hasSize(10);
+    assertThat(ten.truncated()).isTrue();
+    assertThat(ten.total()).isEqualTo(REPORTED);
+    assertThat(every.items()).hasSize(REPORTED);
+    assertThat(every.truncated()).isFalse();
+    assertThatThrownBy(() -> findings.withLimit(-1)).isInstanceOf(IllegalArgumentException.class);
+  }
+
+  @Test
   void smallListsAreNotTruncated() {
     final GateFindings findings = GateFindings.of(List.of(finding(3)));
 

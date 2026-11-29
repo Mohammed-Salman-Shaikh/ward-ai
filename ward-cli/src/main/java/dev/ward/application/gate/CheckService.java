@@ -44,6 +44,24 @@ public class CheckService {
     this.partialPorts = partialPorts;
   }
 
+  /**
+   * Caps the findings each gate of {@code report} lists: {@code requested} when given (0 lists
+   * all), otherwise {@code max-findings} of {@code ward.toml}.
+   */
+  public CheckReport limitFindings(final CheckReport report, final Integer requested) {
+    final int limit =
+        requested != null
+            ? requested
+            : configurationReader
+                .read(report.project().root().resolve(WardConfiguration.FILE_NAME))
+                .maxFindings();
+    return report.withResults(
+        report.results().stream()
+            .map(result -> result.withFindings(result.findings().withLimit(limit)))
+            .toList()
+    );
+  }
+
   /** Runs the {@code default} profile gates of the project containing {@code start}. */
   public CheckReport check(final Path start) {
     return check(start, List.of());

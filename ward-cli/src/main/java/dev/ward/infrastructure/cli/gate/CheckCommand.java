@@ -122,6 +122,15 @@ public class CheckCommand implements Callable<Integer> {
   )
   private Path outputFile;
 
+  @Option(
+      names = "--max-findings",
+      paramLabel = "<n>",
+      converter = MaxFindingsConverter.class,
+      description =
+          "List at most n findings per gate; 0 lists all (default: max-findings of ward.toml, or 50)."
+  )
+  private Integer maxFindings;
+
   private final CheckService service;
   private final TextReportRenderer textRenderer;
   private final JsonReportRenderer jsonRenderer;
@@ -172,6 +181,17 @@ public class CheckCommand implements Callable<Integer> {
     }
   }
 
+  static final class MaxFindingsConverter implements ITypeConverter<Integer> {
+    @Override
+    public Integer convert(final String value) {
+      final int max = Integer.parseInt(value);
+      if (max < 0) {
+        throw new IllegalArgumentException("expected 0 (no limit) or a positive number");
+      }
+      return max;
+    }
+  }
+
   static final class SeverityCandidates implements Iterable<String> {
     @Override
     public Iterator<String> iterator() {
@@ -201,7 +221,7 @@ public class CheckCommand implements Callable<Integer> {
     validateOptions();
     collaborators.runMode().useOffline(offline);
     profiles = profiles.stream().map(String::trim).toList();
-    final CheckReport report = runChecks();
+    final CheckReport report = service.limitFindings(runChecks(), maxFindings);
     final LearningOutcome learning =
         learnAfter == null ? null : collaborators.learning().learn(report, learnAfter);
     if (learning != null) {
