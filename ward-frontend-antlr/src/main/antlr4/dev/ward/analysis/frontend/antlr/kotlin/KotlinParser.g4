@@ -488,7 +488,7 @@ functionLiteral
     ;
 
 lambdaParameters
-    : lambdaParameter? (NL* COMMA NL* lambdaParameter)*
+    : lambdaParameter? (NL* COMMA NL* lambdaParameter)* (NL* COMMA)?
     ;
 
 lambdaParameter
