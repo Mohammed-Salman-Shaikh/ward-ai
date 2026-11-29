@@ -1,1 +1,2 @@
 # rule | file:line | reason | open issue. A finding labelled fp fails RustCorpusSmokeTest unless it is listed here.
+ward:rust/wildcard-imports | tokio/tokio/src/fs/mocks.rs:177 | the parent module declares the file as #[cfg(test)] mod mocks;, which a per-file run does not see, so the file is not known as test code | #901

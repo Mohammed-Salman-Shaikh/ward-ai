@@ -19,7 +19,6 @@ ward:javascript/no-process-env | documentation/examples/gh-got.js:23 | tp | proc
 ward:javascript/no-unused-function-parameters | documentation/examples/h2c.js:42 | tp | the first parameter of the callback is not used
 ward:javascript/no-use-before-define | documentation/examples/uppercase-headers.js:58 | tp | the name is used in a function that is written above the declaration of the name
 ward:javascript/no-use-before-define | documentation/examples/uppercase-headers.js:70 | tp | the name is used in a function that is written above the declaration of the name
-ward:typescript/array-callback-return | test/https.ts:4747 | un | the callback of map is an async function with no return, so the array holds promises that Promise.all awaits
 ward:typescript/cleartext-transport | test/abort.ts:494 | un | a plain HTTP URL of a host that the test never reaches or that does not exist
 ward:typescript/cleartext-transport | test/abort.ts:516 | un | a plain HTTP URL of a host that the test never reaches or that does not exist
 ward:typescript/cleartext-transport | test/abort.ts:629 | un | a plain HTTP URL of a host that the test never reaches or that does not exist

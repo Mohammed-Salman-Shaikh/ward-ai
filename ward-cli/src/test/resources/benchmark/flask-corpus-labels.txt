@@ -260,11 +260,7 @@ ward:python/unused-loop-control-variable | populate.py:201 | tp | the loop varia
 ward:python/unused-loop-control-variable | populate.py:214 | tp | the loop variable is not read in the body
 ward:python/unused-loop-control-variable | populate.py:219 | tp | the loop variable is not read in the body
 ward:python/unused-loop-control-variable | populate.py:348 | tp | the loop variable is not read in the body
-ward:python/use-implicit-booleaness-not-comparison | CTFd/api/v1/teams.py:367 | tp | a list compared with an empty list
-ward:python/use-implicit-booleaness-not-comparison | CTFd/api/v1/teams.py:368 | tp | a list compared with an empty list
-ward:python/use-implicit-booleaness-not-comparison | CTFd/api/v1/teams.py:369 | tp | a list compared with an empty list
-ward:python/use-implicit-booleaness-not-comparison | CTFd/api/v1/teams.py:370 | tp | a list compared with an empty list
-ward:python/use-implicit-booleaness-not-comparison | CTFd/api/v1/teams.py:371 | tp | a list compared with an empty list
+ward:python/use-implicit-booleaness-not-comparison | tests/admin/test_challenges.py:53 | tp | a value is compared with an empty list
 ward:python/use-implicit-booleaness-not-len | CTFd/admin/statistics.py:69 | tp | len() used as a condition
 ward:python/use-maxsplit-arg | CTFd/utils/exports/__init__.py:165 | tp | only one end of the split result is read
 ward:python/use-maxsplit-arg | tests/users/test_auth.py:669 | tp | only one end of the split result is read
@@ -411,3 +407,7 @@ ward:python/unused-function | CTFd/utils/decorators/modes.py:19 | tp | the decor
 ward:python/unused-function | CTFd/utils/security/passwords.py:13 | tp | no file calls the function
 ward:python/unused-function | tests/helpers.py:330 | tp | no test calls the helper
 ward:python/unused-property | CTFd/constants/plugins.py:50 | tp | no Python file or template reads the property
+ward:python/sql-built-from-parameter | migrations/versions/1093835a1051_add_default_email_templates.py:43 | fp | the parameters are keyword arguments of a SQLAlchemy insert().values(), which binds them; no SQL text is built from them
+ward:python/unused-unpacked-variable | CTFd/utils/email/__init__.py:128 | tp | local_id is never read in the function
+ward:python/unused-unpacked-variable | CTFd/utils/email/__init__.py:156 | tp | local_id is never read in the function
+ward:python/unused-unpacked-variable | CTFd/utils/initialization/__init__.py:354 | tp | token_type is never read

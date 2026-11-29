@@ -137,3 +137,31 @@ ward:kotlin/lateinit-usage | okio/okio-testing-support/src/jvmMain/kotlin/okio/T
 ward:kotlin/lateinit-usage | okio/samples/src/jvmMain/kotlin/okio/samples/SocksProxyServer.kt:50 | tp | a private lateinit property in main code, assigned in a start method
 ward:kotlin/lateinit-usage | spring-petclinic-kotlin/src/test/kotlin/org/springframework/samples/petclinic/owner/OwnerControllerTest.kt:44 | tp | a private lateinit property of a test class, assigned in a setup method
 ward:kotlin/require-empty-line-before-block-tag-group | spring-petclinic-kotlin/src/main/kotlin/org/springframework/samples/petclinic/owner/OwnerRepository.kt:48 | tp | the first block tag follows a text line
+ward:kotlin/illegal-catch | okio/okio-nodefilesystem/src/commonMain/kotlin/okio/NodeJsFileSystem.kt:100 | tp | catches Throwable
+ward:kotlin/illegal-catch | okio/okio-nodefilesystem/src/commonMain/kotlin/okio/NodeJsFileSystem.kt:168 | tp | catches Throwable
+ward:kotlin/illegal-catch | okio/okio-nodefilesystem/src/commonMain/kotlin/okio/NodeJsFileSystem.kt:176 | tp | catches Throwable
+ward:kotlin/labeled-expression | okio/okio-testing-support/src/commonMain/kotlin/okio/AbstractFileSystemTest.kt:1806 | tp | a labeled return from a lambda
+ward:kotlin/labeled-expression | okio/okio-testing-support/src/commonMain/kotlin/okio/AbstractFileSystemTest.kt:1823 | tp | a labeled return from a lambda
+ward:kotlin/labeled-expression | okio/okio-testing-support/src/commonMain/kotlin/okio/AbstractFileSystemTest.kt:762 | tp | a labeled return from a lambda
+ward:kotlin/line-length | okio/okio-wasifilesystem/src/wasmWasiMain/kotlin/okio/internal/preview1/Fdflags.kt:25 | tp | a KDoc line longer than 120 characters
+ward:kotlin/line-length | okio/okio-wasifilesystem/src/wasmWasiMain/kotlin/okio/internal/preview1/Preview1.kt:82 | tp | a KDoc line longer than 120 characters
+ward:kotlin/line-length | okio/okio-wasifilesystem/src/wasmWasiMain/kotlin/okio/internal/preview1/Rights.kt:121 | tp | a KDoc line longer than 120 characters
+ward:kotlin/missing-javadoc-method | okio/build-support/src/main/kotlin/BuildSupport.kt:56 | tp | a public function without KDoc
+ward:kotlin/missing-javadoc-method | okio/build-support/src/main/kotlin/binaryCompatibilityValidator.kt:23 | tp | a public function without KDoc
+ward:kotlin/missing-javadoc-method | okio/build-support/src/main/kotlin/dokka.kt:27 | tp | a public function without KDoc
+ward:kotlin/nesting-depth | okio/okio/src/commonMain/kotlin/okio/Options.kt:109 | tp | the code at the line is what the rule describes
+ward:kotlin/nesting-depth | okio/okio/src/commonMain/kotlin/okio/internal/Buffer.kt:1153 | tp | while, if, if, and an if expression in the last condition
+ward:kotlin/nesting-depth | okio/okio/src/commonMain/kotlin/okio/internal/Buffer.kt:144 | tp | the code at the line is what the rule describes
+ward:kotlin/return-count | okio/okio-fakefilesystem/src/commonMain/kotlin/okio/fakefilesystem/FakeFileSystem.kt:298 | tp | three returns
+ward:kotlin/return-count | okio/okio-testing-support/src/commonMain/kotlin/okio/AbstractFileSystemTest.kt:1479 | tp | four guard returns
+ward:kotlin/return-count | okio/okio-testing-support/src/commonMain/kotlin/okio/AbstractFileSystemTest.kt:2686 | tp | three returns
+ward:kotlin/serial-version-uid-in-serializable-class | okio/samples/src/jvmMain/kotlin/okio/samples/GoldenValue.kt:59 | tp | a Serializable class without serialVersionUID
+ward:kotlin/serial-version-uid-in-serializable-class | spring-petclinic-kotlin/src/main/kotlin/org/springframework/samples/petclinic/model/BaseEntity.kt:32 | tp | a Serializable class without serialVersionUID
+ward:kotlin/string-literal-duplication | okio/build-support/src/main/kotlin/dokka.kt:33 | tp | the code at the line is what the rule describes
+ward:kotlin/string-literal-duplication | okio/okio-assetfilesystem/src/androidTest/kotlin/okio/assetfilesystem/AssetFileSystemTest.kt:206 | tp | the code at the line is what the rule describes
+ward:kotlin/string-literal-duplication | okio/okio-assetfilesystem/src/androidTest/kotlin/okio/assetfilesystem/AssetFileSystemTest.kt:233 | tp | the code at the line is what the rule describes
+ward:kotlin/undocumented-public-property | okio/build-support/src/main/kotlin/BuildSupport.kt:53 | tp | a public property without KDoc
+ward:kotlin/undocumented-public-property | okio/build-support/src/main/kotlin/dokka.kt:25 | tp | a public property without KDoc
+ward:kotlin/undocumented-public-property | okio/build-support/src/main/kotlin/jvm.kt:17 | tp | a public property without KDoc
+ward:kotlin/unused-imports | spring-petclinic-kotlin/src/test/kotlin/org/springframework/samples/petclinic/system/CrashControllerTest.kt:14 | tp | the name appears only in its import
+ward:kotlin/unused-imports | spring-petclinic-kotlin/src/test/kotlin/org/springframework/samples/petclinic/system/CrashControllerTest.kt:15 | tp | the name appears only in its import

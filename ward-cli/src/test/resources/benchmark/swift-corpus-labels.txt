@@ -152,9 +152,6 @@ ward:swift/discouraged-optional-collection | alamofire/Example/Source/AppDelegat
 ward:swift/discouraged-optional-collection | alamofire/Tests/RequestTests.swift:1131 | tp | an optional array variable
 ward:swift/discouraged-optional-collection | sample-food-truck/FoodTruckKit/Sources/Order/OrderGenerator.swift:76 | tp | an optional dictionary variable
 ward:swift/empty-string | alamofire/Tests/RequestTests.swift:1364 | tp | a comparison with an empty string literal
-ward:swift/explicit-top-level-acl | alamofire/Example/Source/AppDelegate.swift:27 | tp | a top-level class without an access modifier
-ward:swift/explicit-top-level-acl | alamofire/Tests/TestHelpers.swift:528 | tp | a top-level struct without an access modifier
-ward:swift/explicit-top-level-acl | sample-food-truck/Widgets/Widgets.swift:11 | tp | a top-level struct without an access modifier
 ward:swift/fallthrough | sample-food-truck/FoodTruckKit/Sources/Store/StoreProductController.swift:60 | tp | a fallthrough statement
 ward:swift/fatal-error-message | sample-food-truck/App/Truck/SalesHistoryView.swift:97 | tp | fatalError without a message
 ward:swift/fatal-error-message | sample-food-truck/FoodTruckKit/Sources/Model/FoodTruckModel.swift:93 | tp | fatalError without a message
@@ -180,3 +177,33 @@ ward:swift/unneeded-throws-rethrows | sample-food-truck/App/Donut/ShowTopDonutsI
 ward:swift/untyped-error-in-catch | sample-food-truck/App/Orders/OrderDetailView.swift:107 | tp | catch let error without a cast
 ward:swift/discouraged-none-name | alamofire/Tests/BaseTestCase.swift:32 | tp | an enum case declared with the name none
 ward:swift/private-swiftui-state | sample-food-truck/App/Navigation/DetailColumn.swift:22 | tp | a @State property that is not private
+ward:swift/anonymous-argument-in-multiline-closure | alamofire/Source/Core/DownloadRequest.swift:174 | tp | $0 in a closure of several lines
+ward:swift/anonymous-argument-in-multiline-closure | alamofire/Source/Core/DownloadRequest.swift:175 | tp | $0 in a closure of several lines
+ward:swift/anonymous-argument-in-multiline-closure | alamofire/Source/Core/SessionDelegate.swift:81 | tp | $0 in a closure of several lines
+ward:swift/explicit-acl | alamofire/Example/Source/AppDelegate.swift:28 | tp | a class without an access modifier
+ward:swift/explicit-acl | alamofire/Example/Source/AppDelegate.swift:31 | tp | a property without an access modifier
+ward:swift/explicit-acl | alamofire/Example/Source/AppDelegate.swift:35 | tp | a method without an access modifier
+ward:swift/explicit-type-interface | alamofire/Example/Source/AppDelegate.swift:37 | tp | a local constant without a type annotation
+ward:swift/explicit-type-interface | alamofire/Example/Source/AppDelegate.swift:38 | tp | a local constant without a type annotation
+ward:swift/explicit-type-interface | alamofire/Example/Source/DetailViewController.swift:121 | tp | a local constant without a type annotation
+ward:swift/implicit-return | sample-food-truck/App/Truck/Cards/TruckWeatherCard.swift:178 | tp | a getter of one expression that writes return
+ward:swift/implicit-return | sample-food-truck/App/Truck/Cards/TruckWeatherCard.swift:182 | tp | a getter of one expression that writes return
+ward:swift/implicit-return | sample-food-truck/FoodTruckKit/Sources/Store/Subscription.swift:52 | tp | a getter of one expression that writes return
+ward:swift/let-var-whitespace | sample-food-truck/App/Donut/DonutGalleryGrid.swift:18 | un | the property follows an #if block that holds only another property; whether SwiftLint separates them was not checked
+ward:swift/let-var-whitespace | sample-food-truck/App/Donut/TopFiveDonutsChart.swift:33 | tp | a property right after the closing brace of a nested type
+ward:swift/let-var-whitespace | sample-food-truck/App/Donut/TopFiveDonutsView.swift:56 | tp | a property right after the closing brace of a nested type
+ward:swift/missing-docs | alamofire/Source/Core/ParameterEncoding.swift:333 | tp | a public property without a documentation comment
+ward:swift/missing-docs | alamofire/Source/Core/WebSocketRequest.swift:517 | tp | a public method without a documentation comment
+ward:swift/missing-docs | alamofire/Source/Extensions/URLRequest+Alamofire.swift:34 | tp | a public method without a documentation comment
+ward:swift/no-magic-numbers | alamofire/Example/Source/DetailViewController.swift:182 | tp | a literal 2 as the number of sections
+ward:swift/no-magic-numbers | alamofire/Example/Source/DetailViewController.swift:201 | tp | a literal 300 as a row height
+ward:swift/no-magic-numbers | alamofire/Example/Source/MasterViewController.swift:88 | tp | a literal 3 compared with a section index
+ward:swift/sorted-enum-cases | alamofire/Example/Source/DetailViewController.swift:30 | tp | headers comes before body
+ward:swift/sorted-enum-cases | alamofire/Source/Core/AFError.swift:102 | tp | the cases of the enum are not in alphabetical order, customValidationFailed comes later
+ward:swift/sorted-enum-cases | alamofire/Source/Core/AFError.swift:104 | tp | the cases of the enum are not in alphabetical order, customValidationFailed comes later
+ward:swift/switch-case-on-newline | alamofire/Source/Core/DownloadRequest.swift:188 | tp | the statement starts on the line of the case
+ward:swift/switch-case-on-newline | alamofire/Source/Core/DownloadRequest.swift:189 | tp | the statement starts on the line of the case
+ward:swift/switch-case-on-newline | alamofire/Source/Core/ParameterEncoder.swift:133 | tp | the statement starts on the line of the case
+ward:swift/type-contents-order | alamofire/Example/Source/DetailViewController.swift:33 | tp | an instance property before the type property numberFormatter
+ward:swift/type-contents-order | alamofire/Example/Source/DetailViewController.swift:49 | tp | an instance property before the type property numberFormatter
+ward:swift/type-contents-order | alamofire/Example/Source/DetailViewController.swift:50 | tp | an instance property before the type property numberFormatter

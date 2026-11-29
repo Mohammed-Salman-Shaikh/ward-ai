@@ -21,9 +21,9 @@ ward:csharp/empty-single-line-comment | newtonsoft-json/Src/Newtonsoft.Json/Writ
 ward:csharp/field-name-camel-case | eshop/src/ClientApp/Services/FixUri/FixUriService.cs:16 | tp | an instance field whose name does not start with a lowercase letter
 ward:csharp/field-name-camel-case | newtonsoft-json/Src/Newtonsoft.Json.Tests/LinqToSql/LinqToSqlClasses.designer.cs:314 | tp | an instance field whose name does not start with a lowercase letter
 ward:csharp/field-name-camel-case | newtonsoft-json/Src/Newtonsoft.Json.Tests/TestObjects/VersionOld.cs:37 | tp | an instance field whose name does not start with a lowercase letter
-ward:csharp/field-not-private | eshop/src/ClientApp/Animations/Base/AnimationBase.cs:11 | un | a public static readonly BindableProperty, the framework idiom; whether the rule covers static readonly fields was not decided
+ward:csharp/field-not-private | eshop/src/ClientApp/Services/Common/Common.cs:11 | tp | a public static mutable field
+ward:csharp/field-not-private | eshop/src/ClientApp/Services/Common/Common.cs:12 | tp | a public static mutable field
 ward:csharp/field-not-private | newtonsoft-json/Src/Newtonsoft.Json.Tests/TestObjects/MethodExecutorObject.cs:31 | tp | a field that is not private
-ward:csharp/field-not-private | newtonsoft-json/Src/Newtonsoft.Json/Utilities/StructMultiKey.cs:33 | tp | a field that is not private
 ward:csharp/field-underscore-prefix | eshop/src/Basket.API/Repositories/RedisBasketRepository.cs:8 | tp | a private field whose name starts with an underscore
 ward:csharp/field-underscore-prefix | newtonsoft-json/Src/Newtonsoft.Json.Tests/Serialization/DefaultValueHandlingTests.cs:428 | tp | a private field whose name starts with an underscore
 ward:csharp/field-underscore-prefix | newtonsoft-json/Src/Newtonsoft.Json/Utilities/ThreadSafeStore.cs:47 | tp | a private field whose name starts with an underscore
@@ -33,7 +33,7 @@ ward:csharp/file-scoped-namespace | newtonsoft-json/Src/Newtonsoft.Json/WriteSta
 ward:csharp/general-exception-catch | eshop/src/Catalog.API/IntegrationEvents/CatalogIntegrationEventService.cs:21 | tp | a catch of the general exception type that does not rethrow
 ward:csharp/general-exception-catch | eshop/src/WebhookClient/Services/HooksRepository.cs:20 | tp | a catch of the general exception type that does not rethrow
 ward:csharp/general-exception-catch | newtonsoft-json/Src/Newtonsoft.Json/Utilities/ExpressionReflectionDelegateFactory.cs:219 | tp | a catch of the general exception type that does not rethrow
-ward:csharp/identifier-underscore | eshop/src/ClientApp/App.xaml.cs:86 | tp | a method name with an underscore
+ward:csharp/identifier-underscore | eshop/tests/Ordering.UnitTests/Application/IdentifiedCommandHandlerTest.cs:18 | tp | a test method name with underscores
 ward:csharp/identifier-underscore | newtonsoft-json/Src/Newtonsoft.Json.Tests/JsonValidatingReaderTests.cs:706 | tp | a method name with an underscore
 ward:csharp/identifier-underscore | newtonsoft-json/Src/Newtonsoft.Json.Tests/Utilities/ExpressionReflectionDelegateFactoryTests.cs:269 | tp | a method name with an underscore
 ward:csharp/local-name-camel-case | eshop/tests/ClientApp.UnitTests/ViewModels/CatalogItemViewModelTests.cs:36 | tp | a local variable whose name starts with an uppercase letter
@@ -67,7 +67,7 @@ ward:csharp/single-line-comment-spacing | newtonsoft-json/Src/Newtonsoft.Json/Li
 ward:csharp/string-empty-literal | eshop/src/Identity.API/Quickstart/Extensions.cs:18 | tp | an empty string literal where string.Empty is preferred
 ward:csharp/string-empty-literal | newtonsoft-json/Src/Newtonsoft.Json.Tests/JsonValidatingReaderTests.cs:327 | tp | an empty string literal where string.Empty is preferred
 ward:csharp/string-empty-literal | newtonsoft-json/Src/Newtonsoft.Json/Utilities/ReflectionUtils.cs:177 | tp | an empty string literal where string.Empty is preferred
-ward:csharp/type-name-pascal-case | eshop/src/ClientApp/Services/Basket/Protos/BasketGrpc.cs:16 | tp | a member or type name that starts with a lowercase letter or underscores
+ward:csharp/type-name-pascal-case | eshop/tests/Ordering.UnitTests/Domain/BuyerAggregateTest.cs:35 | tp | a member or type name that starts with a lowercase letter or underscores
 ward:csharp/type-name-pascal-case | newtonsoft-json/Src/Newtonsoft.Json.Tests/TestObjects/Events/Event.cs:143 | tp | a member or type name that starts with a lowercase letter or underscores
 ward:csharp/type-name-pascal-case | newtonsoft-json/Src/Newtonsoft.Json.Tests/TestObjects/StaticTestClass.cs:38 | tp | a member or type name that starts with a lowercase letter or underscores
 ward:csharp/untrusted-deserialization | newtonsoft-json/Src/Newtonsoft.Json.Tests/Benchmarks/DeserializeComparisonBenchmarks.cs:83 | tp | a formatter created or a TypeNameHandling that builds the types the data names
@@ -77,5 +77,5 @@ ward:csharp/using-outside-namespace | eshop/src/OrderProcessor/Events/GracePerio
 ward:csharp/using-outside-namespace | newtonsoft-json/Src/Newtonsoft.Json.Tests/LinqToSql/LinqToSqlClasses.designer.cs:20 | tp | a using directive inside a namespace block
 ward:csharp/using-outside-namespace | newtonsoft-json/Src/Newtonsoft.Json.Tests/LinqToSql/LinqToSqlClasses.designer.cs:24 | tp | a using directive inside a namespace block
 ward:csharp/visible-instance-field | newtonsoft-json/Src/Newtonsoft.Json.Tests/Converters/DiscriminatedUnionConverterTests.cs:183 | tp | a public instance field
+ward:csharp/visible-instance-field | newtonsoft-json/Src/Newtonsoft.Json.Tests/Converters/DiscriminatedUnionConverterTests.cs:189 | tp | a public instance field
 ward:csharp/visible-instance-field | newtonsoft-json/Src/Newtonsoft.Json.Tests/TestObjects/GeoCoding/AddressDetails.cs:30 | tp | a public instance field
-ward:csharp/visible-instance-field | newtonsoft-json/Src/Newtonsoft.Json/Utilities/StructMultiKey.cs:33 | tp | a public instance field

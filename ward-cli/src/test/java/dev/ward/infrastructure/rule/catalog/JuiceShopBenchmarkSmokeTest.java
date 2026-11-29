@@ -72,9 +72,13 @@ class JuiceShopBenchmarkSmokeTest {
             .run(units, frontends, rules, corpus.snapshot(units, frontends));
     final Map<Place, String> labels =
         CorpusLabels.read(Path.of("src/test/resources").resolve(LABELS));
-    final List<Place> found = CorpusLabels.places(result.findings());
-    assertThat(labels.keySet()).as("labels without a finding").containsAll(found);
-    assertThat(found).as("findings without a label").containsAll(labels.keySet());
+    // The code-fix fragments that do not parse are counted as files not analysed, not labelled.
+    final List<Place> found =
+        CorpusLabels.places(
+            result.findings().stream().filter(finding -> !"syntax".equals(finding.ruleId())).toList()
+        );
+    assertThat(labels.keySet()).as("findings without a label").containsAll(found);
+    assertThat(found).as("labels without a finding").containsAll(labels.keySet());
     final String report = report(rules, result, units.size(), found, labels);
     final Path file = Path.of("src/test/resources").resolve(REPORT);
     if (Boolean.getBoolean("ward.benchmark.write")) {
