@@ -619,3 +619,15 @@ not-inside = ["class_body", "struct_body", "extension_body", "protocol_body", "u
 text = '^(?:@\w+(?:\([^)]*\))?|[a-z]+(?:\([^)]*\))?)*func[/=\-+!*%<>&|^~?.]'
 message = "operator should be declared as a static function in its type"
 '''
+
+[[rules]]
+id = "ward:swift/implicit-return"
+language = "swift"
+capability = "SYNTAX"
+severity = "warning"
+category = "style"
+presets = ["strict"]
+body = '''
+check = "swift-implicit-return"
+message = "a body of a single expression returns it implicitly, so drop the return"
+'''

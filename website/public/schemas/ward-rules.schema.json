@@ -52751,6 +52751,25 @@
         }
       }
     },
+    "ward:swift/implicit-return": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "severity": {
+          "type": "string",
+          "enum": [
+            "error",
+            "warning"
+          ]
+        },
+        "exclude-paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
     "ward:swift/inclusive-language": {
       "type": "object",
       "additionalProperties": false,
@@ -65579,6 +65598,7 @@
               "swift.identifier-name",
               "swift.implicit-getter",
               "swift.implicit-optional-initialization",
+              "swift.implicit-return",
               "swift.inclusive-language",
               "swift.invalid-swiftlint-command",
               "swift.invisible-character",
@@ -68728,6 +68748,7 @@
               "swift.identifier-name",
               "swift.implicit-getter",
               "swift.implicit-optional-initialization",
+              "swift.implicit-return",
               "swift.inclusive-language",
               "swift.invalid-swiftlint-command",
               "swift.invisible-character",
@@ -77209,6 +77230,9 @@
             },
             "implicit-optional-initialization": {
               "$ref": "#/$defs/ward:swift~1implicit-optional-initialization"
+            },
+            "implicit-return": {
+              "$ref": "#/$defs/ward:swift~1implicit-return"
             },
             "inclusive-language": {
               "$ref": "#/$defs/ward:swift~1inclusive-language"

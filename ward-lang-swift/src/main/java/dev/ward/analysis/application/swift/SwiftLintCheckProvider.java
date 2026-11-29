@@ -14,6 +14,7 @@ import dev.ward.analysis.domain.swift.SwiftExplicitAclCheck;
 import dev.ward.analysis.domain.swift.SwiftForWhereCheck;
 import dev.ward.analysis.domain.swift.SwiftGenericTypeNameCheck;
 import dev.ward.analysis.domain.swift.SwiftMissingDocsCheck;
+import dev.ward.analysis.domain.swift.SwiftImplicitReturnCheck;
 import dev.ward.analysis.domain.swift.SwiftNsobjectPreferIsEqualCheck;
 import dev.ward.analysis.domain.swift.SwiftOrphanedDocCommentCheck;
 import dev.ward.analysis.domain.swift.SwiftRedundantSendableCheck;
@@ -94,6 +95,10 @@ public final class SwiftLintCheckProvider implements CheckProvider {
     checks.put(
         "swift-missing-docs",
         toml -> new SwiftMissingDocsCheck(TomlValues.required(toml, MESSAGE))
+    );
+    checks.put(
+        "swift-implicit-return",
+        toml -> new SwiftImplicitReturnCheck(TomlValues.required(toml, MESSAGE))
     );
     checks.put(
         "swift-nsobject-prefer-isequal",
