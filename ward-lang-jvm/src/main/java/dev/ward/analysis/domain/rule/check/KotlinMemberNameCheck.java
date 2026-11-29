@@ -146,7 +146,8 @@ public final class KotlinMemberNameCheck implements RuleCheck {
     return child(function, FUNCTION_BODY).flatMap(body -> child(body, BLOCK)).isEmpty();
   }
 
-  private static boolean isOverride(final SyntaxNode declaration) {
+  /** Tells whether the declaration has the {@code override} modifier. */
+  static boolean isOverride(final SyntaxNode declaration) {
     return declaration.children().stream()
         .filter(c -> MODIFIERS.contains(c.kind()))
         .anyMatch(c -> SyntaxWalk.text(c).contains(OVERRIDE));
