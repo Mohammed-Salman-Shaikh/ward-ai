@@ -398,7 +398,7 @@ presets = ["standard", "strict"]
 body = '''
 check = "forbidden-node"
 kinds = ["ifExpression"]
-text = '^if[^{}]*\{(true\}else\{false|false\}else\{true)\}$'
+text = '^if[^{}]*\{(?:(?:true|false)\}else\{(?:true|false)|return(?:true|false);?\}else\{return(?:true|false);?)\}$'
 message = "the condition can be returned instead of the two literals"
 '''
 
