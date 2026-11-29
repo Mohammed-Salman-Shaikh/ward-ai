@@ -20,6 +20,7 @@ import dev.ward.analysis.domain.rule.check.RedefinitionCheck;
 import dev.ward.analysis.domain.rule.check.RuleCheck;
 import dev.ward.analysis.domain.rule.check.StarImportUsageCheck;
 import dev.ward.analysis.domain.rule.check.UnusedImportBindingCheck;
+import dev.ward.analysis.domain.rule.check.UnusedUnpackedBindingCheck;
 import dev.ward.analysis.domain.scope.ScopeKind;
 import java.util.List;
 import java.util.Locale;
@@ -61,6 +62,10 @@ final class PythonScopeChecks {
         entry(
             "unused-import-binding",
             toml -> new UnusedImportBindingCheck(TomlValues.required(toml, MESSAGE))
+        ),
+        entry(
+            "unused-unpacked-binding",
+            toml -> new UnusedUnpackedBindingCheck(TomlValues.required(toml, MESSAGE))
         ),
         entry(
             "positional-parameter-count",
