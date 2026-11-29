@@ -83,8 +83,9 @@ LeftShiftArithmetic        : '<<';
 // RightShiftArithmetic       : '>>';
 // RightShiftLogical          : '>>>';
 JsxOpenLt                  : [<] {this.isJsxStart()}? -> pushMode(JSX_TAG);
-LessThan                   : '<';
-MoreThan                   : '>';
+LessThan                   : '<' {this.jsxAngleOpened();};
+JsxTypeArgumentsEnd        : {this.atJsxTypeArgumentsEnd()}? '>' {this.leaveJsxTypeArguments();} -> type(MoreThan), popMode;
+MoreThan                   : '>' {this.jsxAngleClosed();};
 LessThanEquals             : '<=';
 GreaterThanEquals          : '>=';
 Equals_                    : '==';
@@ -275,12 +276,16 @@ mode JSX_TAG;
 JsxTagEnd             : [>] -> popMode, pushMode(JSX_CHILD);
 JsxSelfCloseEnd       : '/>' -> popMode;
 JsxTagOpenBrace       : [{] {this.processJsxOpenBrace();} -> type(OpenBrace), pushMode(DEFAULT_MODE);
+JsxTagTypeArguments   : [<] {this.enterJsxTypeArguments();} -> type(LessThan), pushMode(DEFAULT_MODE);
 JsxTagDot             : [.] -> type(Dot);
 JsxTagColon           : [:] -> type(Colon);
 JsxTagAssign          : [=] -> type(Assign);
 JsxStringLiteral      : '"' ~["]* '"' | '\'' ~[']* '\'';
 JsxIdentifier         : [\p{L}$_] [\p{L}\p{Nd}$_\-]*;
 JsxTagWhiteSpaces     : [ \t\r\n\f]+ -> channel(HIDDEN);
+// A tag is JavaScript between its attributes, so comments may stand there
+JsxTagMultiLineComment  : '/*' .*? '*/' -> type(MultiLineComment), channel(HIDDEN);
+JsxTagSingleLineComment : '//' ~[\r\n  ]* -> type(SingleLineComment), channel(HIDDEN);
 
 mode JSX_CHILD;
 

@@ -119,6 +119,10 @@ class EcmaSyntaxFixturesTest {
           Map.entry("type-parameters-trailing-comma.ts", List.of("typeParameterList")),
           Map.entry("type-predicates.ts", List.of("primaryType", "callSignature")),
           Map.entry(
+              "type-predicate-leading-operator.ts",
+              List.of("primaryType", "arrowFunctionDeclaration", "functionDeclaration")
+          ),
+          Map.entry(
               "type-arguments-on-values.ts",
               List.of("importType", "decoratorCallExpression")
           ),

@@ -56,6 +56,81 @@ class JsxSyntaxTest {
   }
 
   @Test
+  void tsxCommentsBetweenAttributesParse() throws IOException {
+    final ParseResult result = parse(AnalysisLanguage.TYPESCRIPT, "jsx-attribute-comments.tsx");
+
+    assertThat(result.diagnostics()).isEmpty();
+    assertThat(kindsOf(result.tree())).contains("jsxAttribute", "jsxSelfClosingElement");
+  }
+
+  @Test
+  void jsxCommentsBetweenAttributesParse() {
+    final ParseResult result =
+        parseText(
+            AnalysisLanguage.JAVASCRIPT,
+            "card.jsx",
+            "const v = (\n  <div\n    // note\n    id=\"x\" /* last */\n  />\n);\n"
+        );
+
+    assertThat(result.diagnostics()).isEmpty();
+    assertThat(kindsOf(result.tree())).contains("jsxAttribute");
+  }
+
+  @Test
+  void tsxElementTypeArgumentsParse() throws IOException {
+    final ParseResult result = parse(AnalysisLanguage.TYPESCRIPT, "jsx-type-arguments.tsx");
+
+    assertThat(result.diagnostics()).isEmpty();
+    assertThat(kindsOf(result.tree()))
+        .contains("typeArguments", "jsxSelfClosingElement", "jsxClosingElement");
+  }
+
+  @Test
+  void formatterKeepsTypeArgumentsOfJsxElements() throws IOException {
+    final String text =
+        Files.readString(
+            SYNTAX.resolve("tsx").resolve("jsx-type-arguments.tsx"),
+            StandardCharsets.UTF_8
+        );
+    final TypeScriptFormatter formatter = new TypeScriptFormatter();
+
+    final FormatResult result = formatter.format(text, FormatOptions.defaults(formatter.options()));
+
+    final String printed =
+        result instanceof FormatResult.Formatted formatted ? formatted.text() : text;
+    assertThat(result).isNotInstanceOf(FormatResult.Refused.class);
+    assertThat(printed)
+        .contains("<Picker<\"left\" | \"right\"> value=\"left\" />", "<Picker<string> value");
+  }
+
+  @Test
+  void tsxKeywordMemberWithTypeArgumentsIsACall() throws IOException {
+    final ParseResult result =
+        parse(AnalysisLanguage.TYPESCRIPT, "keyword-member-type-arguments.tsx");
+
+    assertThat(result.diagnostics()).isEmpty();
+    assertThat(kindsOf(result.tree())).contains("typeArguments", "arguments", "jsxElement");
+  }
+
+  @Test
+  void formatterKeepsCommentsBetweenJsxAttributes() throws IOException {
+    final String text =
+        Files.readString(
+            SYNTAX.resolve("tsx").resolve("jsx-attribute-comments.tsx"),
+            StandardCharsets.UTF_8
+        );
+    final TypeScriptFormatter formatter = new TypeScriptFormatter();
+
+    final FormatResult result = formatter.format(text, FormatOptions.defaults(formatter.options()));
+
+    final String printed =
+        result instanceof FormatResult.Formatted formatted ? formatted.text() : text;
+    assertThat(result).isNotInstanceOf(FormatResult.Refused.class);
+    assertThat(printed)
+        .contains("// the landmark name", "/* keeps the layout */", "// trailing note");
+  }
+
+  @Test
   void jsxComponentParsesWithEveryJsxNodeKind() throws IOException {
     final ParseResult result = parse(AnalysisLanguage.JAVASCRIPT, "component.jsx");
 
