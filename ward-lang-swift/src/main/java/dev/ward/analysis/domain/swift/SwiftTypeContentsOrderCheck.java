@@ -13,8 +13,11 @@ import java.util.Set;
  * type_contents_order} with its default order: cases, type aliases, nested types, type properties,
  * instance properties, inspectable and outlet properties, initializers, type methods, view
  * life-cycle methods, actions, other methods, subscripts and the deinitializer. A member is
- * reported when a member of an earlier kind follows it. Members inside a conditional compilation
- * block are not read. The {@code {kind}} in the message is the kind of the misplaced member.
+ * reported when a member of an earlier kind follows it. The {@code {kind}} in the message is the
+ * kind of the misplaced member.
+ *
+ * <p>Shortcut: members inside a conditional compilation block ({@code #if}) are not read, while
+ * SwiftLint flattens and checks them; read them when a corpus shows real misses there.
  */
 public final class SwiftTypeContentsOrderCheck implements RuleCheck {
   private static final Set<String> BODIES =
