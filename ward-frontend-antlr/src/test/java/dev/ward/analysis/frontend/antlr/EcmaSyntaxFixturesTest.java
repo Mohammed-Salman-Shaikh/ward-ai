@@ -122,6 +122,9 @@ class EcmaSyntaxFixturesTest {
               "type-arguments-on-values.ts",
               List.of("importType", "decoratorCallExpression")
           ),
+          Map.entry("conditional-function-type.ts", List.of("conditionalType", "functionType")),
+          Map.entry("empty-tuple-type.ts", List.of("tupleElementTypes", "typeParameters")),
+          Map.entry("indexed-access-index-key.ts", List.of("indexSignature")),
           Map.entry("parameter-properties.ts", List.of("formalParameterArg", "decorator"))
       );
 

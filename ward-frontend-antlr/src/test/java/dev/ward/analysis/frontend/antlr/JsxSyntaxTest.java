@@ -47,6 +47,15 @@ class JsxSyntaxTest {
   }
 
   @Test
+  void tsxGenericFunctionExpressionParses() throws IOException {
+    final ParseResult result =
+        parse(AnalysisLanguage.TYPESCRIPT, "generic-function-expression.tsx");
+
+    assertThat(result.diagnostics()).isEmpty();
+    assertThat(kindsOf(result.tree())).contains("jsxSelfClosingElement", "typeParameters");
+  }
+
+  @Test
   void jsxComponentParsesWithEveryJsxNodeKind() throws IOException {
     final ParseResult result = parse(AnalysisLanguage.JAVASCRIPT, "component.jsx");
 

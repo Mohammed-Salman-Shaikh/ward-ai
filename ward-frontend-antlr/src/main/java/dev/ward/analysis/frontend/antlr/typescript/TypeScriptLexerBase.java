@@ -52,6 +52,9 @@ public abstract class TypeScriptLexerBase extends WardLexerBase {
 
   private Optional<Token> lastToken = Optional.empty();
 
+  /** The default-channel token before {@link #lastToken}, to tell {@code function* <T>}. */
+  private Optional<Token> previousToken = Optional.empty();
+
   /** Default value of strict mode Can be defined externally by setUseStrictDefault */
   private boolean useStrictDefault;
 
@@ -112,7 +115,16 @@ public abstract class TypeScriptLexerBase extends WardLexerBase {
   }
 
   private boolean isJsxExpressionPosition() {
-    return lastToken.isEmpty() || !NO_JSX_AFTER.contains(lastToken.get().getType());
+    return lastToken.isEmpty()
+        || !NO_JSX_AFTER.contains(lastToken.get().getType()) && !afterFunctionKeyword();
+  }
+
+  /** A {@code <} after {@code function} or {@code function*} opens type parameters, not JSX. */
+  private boolean afterFunctionKeyword() {
+    final int last = lastToken.get().getType();
+    return last == TypeScriptLexer.Function_
+        || last == TypeScriptLexer.Multiply
+        && previousToken.map(token -> token.getType() == TypeScriptLexer.Function_).orElse(false);
   }
 
   /**
@@ -166,6 +178,7 @@ public abstract class TypeScriptLexerBase extends WardLexerBase {
 
     if (next.getChannel() == Token.DEFAULT_CHANNEL) {
       // Keep track of the last token on the default channel.
+      this.previousToken = lastToken;
       this.lastToken = Optional.of(next);
     }
 
@@ -194,6 +207,7 @@ public abstract class TypeScriptLexerBase extends WardLexerBase {
   public void reset() {
     scopeStrictModes.clear();
     lastToken = Optional.empty();
+    previousToken = Optional.empty();
     useStrictDefault = false;
     useStrictCurrent = false;
     templates.reset();
