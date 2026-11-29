@@ -42,7 +42,9 @@ kinds = ["structStruct", "tupleStruct", "enumeration", "union_", "trait_", "type
 name = "identifier"
 skip = ["outerAttribute"]
 exempt-attribute = '^#!?\[(allow|expect)\(.*non_camel_case_types'
-pattern = '_*[A-Z][A-Za-z0-9]*_*'
+# rustc is_camel_case: trimmed name does not start lowercase, has no "__", and no underscore
+# touches a cased letter, so an underscore between two digits (V1_1) is accepted.
+pattern = '_*(?:[^_\p{Ll}](?:[^_]|(?<=[^_\p{Lu}\p{Ll}\p{Lt}])_(?=[^_\p{Lu}\p{Ll}\p{Lt}]))*)?_*'
 message = "type name '{value}' is not in camel case"
 '''
 
