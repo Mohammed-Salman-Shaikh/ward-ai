@@ -70,6 +70,8 @@ presets = ["strict"]
 body = '''
 check = "forbidden-node"
 kinds = ["LabelDefinition", "RETURN_AT", "CONTINUE_AT", "BREAK_AT"]
+# this@Outer and super@Outer lex as a label definition but qualify a receiver
+text = '^(?!(?:this|super)@)'
 message = "labeled jump or label; restructure the code so it needs no label"
 '''
 

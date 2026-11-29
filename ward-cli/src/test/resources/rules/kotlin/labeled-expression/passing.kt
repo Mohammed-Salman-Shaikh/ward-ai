@@ -15,4 +15,8 @@ class Counter {
 
   @Deprecated("old")
   fun old() = Unit
+
+  inner class Inner {
+    fun outerName() = super@Counter.toString()
+  }
 }
