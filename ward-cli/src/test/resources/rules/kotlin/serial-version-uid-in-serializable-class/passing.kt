@@ -9,3 +9,9 @@ class Payload(val id: Int) : Serializable {
 }
 
 interface Subclassable : Serializable
+
+data class Record(val a: Int) : Serializable {
+    companion object {
+        private const val serialVersionUID: Long = 1L
+    }
+}

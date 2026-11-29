@@ -173,7 +173,7 @@ presets = ["standard", "strict"]
 body = '''
 check = "forbidden-node"
 kinds = ["classDeclaration", "objectDeclaration"]
-text = '^(?![\s\S]*serialVersionUID)[^{]*?(?<![A-Za-z0-9_])(?:class|object)[^{]*:[^{]*Serializable'
+text = '^(?![\s\S]*serialVersionUID)(?:@\w+(?:\([^)]*\))?\s*)*(?:(?:public|private|protected|internal|data|open|abstract|sealed|final|inner|enum|annotation|value|inline|companion)\s*)*(?:class|object)[^{]*:[^{]*Serializable'
 message = "class implements Serializable and should define a private constant serialVersionUID"
 '''
 
