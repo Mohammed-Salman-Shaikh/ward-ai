@@ -122,6 +122,16 @@ final class PythonBindings {
     builder.declare(identifier, kind, name.span(), flags(identifier));
   }
 
+  /** Declares a function or class name in {@code scope}, which may not be the current one. */
+  void defineIn(final int scope, final SyntaxNode name, final BindingKind kind) {
+    final String identifier = PythonNames.identifier(name);
+    if (scope == builder.current()) {
+      define(name, kind);
+    } else {
+      builder.declareIn(scope, identifier, kind, name.span(), flagsIn(scope, identifier));
+    }
+  }
+
   private Set<BindingFlag> flags(final String name) {
     return flagsIn(builder.current(), name);
   }
