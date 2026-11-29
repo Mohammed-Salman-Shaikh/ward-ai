@@ -9,9 +9,7 @@ severity = "warning"
 category = "style"
 presets = ["standard", "strict"]
 body = '''
-check = "text-pattern"
-target = "lines"
-pattern = '^(?!\s*for\b)\s*[\w, ]+\s+in\s*$'
+check = "swift-closure-parameter-position"
 message = "closure parameters should be on the same line as the opening brace"
 '''
 
