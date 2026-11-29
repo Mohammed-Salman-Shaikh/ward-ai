@@ -443,9 +443,11 @@ letStatement
     : outerAttribute* KW_LET patternNoTopAlt (COLON type_)? (EQ expression (KW_ELSE blockExpression)?)? SEMI
     ;
 
+// A block-like expression first: when it can also be the left operand of an operator, rustc ends
+// the statement after it, so `if c {} *x = 1;` is two statements. A `.` or `?` still continues it.
 expressionStatement
-    : expression SEMI
-    | expressionWithBlock SEMI?
+    : expressionWithBlock SEMI?
+    | expression SEMI
     ;
 
 // 8.2

@@ -34,6 +34,7 @@ final class RustAccesses implements VariableAccesses {
   private final Span body;
   private final List<Span> nested;
   private final Map<Integer, Integer> writeEnds;
+  private final List<Span> lowered = new ArrayList<>();
 
   /**
    * Creates the finder of one body.
@@ -77,6 +78,16 @@ final class RustAccesses implements VariableAccesses {
     return found.stream().map(Keyed::access).toList();
   }
 
+  /**
+   * Marks a block-like expression inside a step as lowered already: the step that holds it no
+   * longer records the writes inside it, and still records its reads, the value of the step.
+   *
+   * @param span the span of the lowered expression
+   */
+  void lowered(final Span span) {
+    lowered.add(span);
+  }
+
   /** An access and the offset at which it happens. */
   private record Keyed(int key, VariableAccess access) {}
 
@@ -111,6 +122,9 @@ final class RustAccesses implements VariableAccesses {
     final List<Span> around =
         closures.stream().filter(closure -> contains(closure, reference.span())).toList();
     final boolean captured = !around.isEmpty();
+    if (write && lowered.stream().anyMatch(span -> contains(span, reference.span()))) {
+      return Optional.empty();
+    }
     if (captured
         && (write || around.stream().anyMatch(
             closure -> contains(closure, binding.declaration())
