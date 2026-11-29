@@ -57,3 +57,62 @@ export class Cache {
     this.lookup = lookup;
   }
 }
+
+export class Overloads {
+  on(a: string): number;
+  on(a: number): string;
+  on(a: string | number): number | string {
+    return a;
+  }
+}
+export interface Listener {
+  on(a: string): number;
+  on(a: number): string;
+}
+export class B { on(a: string): number; on(a: number): string; on(a: string | number): number | string { return a; } }
+
+class Plain {
+  on(a: string): number;
+  on(a: number): string;
+  on(a: string | number): number | string {
+    return a;
+  }
+  static make(a: string): number;
+  static make(a: number): string;
+  static make(a: string | number): number | string {
+    return a;
+  }
+  constructor(a: string);
+  constructor(a: number);
+  constructor(a: string | number) {}
+}
+
+export class Emitter<T> {
+  on(event: 'open', listener: (value: T) => void): this;
+  on(event: 'close', listener: (code: number) => void): this;
+  on(event: string, listener: (...args: any[]) => void): this {
+    return this;
+  }
+  get(key?: string): T | undefined;
+  get(key: number, fallback?: T): T;
+  get(key?: string | number, fallback?: T) {
+    return fallback;
+  }
+  public async load(id: string): Promise<T>;
+  public async load(id: number): Promise<T>;
+  public async load(id: string | number): Promise<T> {
+    return null as T;
+  }
+}
+export default class {
+  open(a: string): void;
+  open(a: number): void;
+  open(a: string | number) {}
+}
+function wrap() {
+  return class {
+    open(a: string): void;
+    open(a: number): void;
+    open(a: string | number) {}
+  };
+}
