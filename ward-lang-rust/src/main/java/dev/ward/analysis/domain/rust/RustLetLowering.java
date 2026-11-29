@@ -15,6 +15,7 @@ final class RustLetLowering {
   private final RustJumpLowering jumps;
   private final Consumer<SyntaxNode> blocks;
   private final Consumer<SyntaxNode> expressions;
+  private final Consumer<SyntaxNode> nested;
 
   /**
    * Creates the lowering of the {@code let} statements of one body.
@@ -23,17 +24,20 @@ final class RustLetLowering {
    * @param jumps the lowering of jumps, for a {@code ?} in the initializer
    * @param blocks lowers the statements of a block
    * @param expressions lowers an expression of the body
+   * @param nested lowers the block-like expressions nested in an initializer
    */
   RustLetLowering(
       final ControlFlowBuilder flow,
       final RustJumpLowering jumps,
       final Consumer<SyntaxNode> blocks,
-      final Consumer<SyntaxNode> expressions
+      final Consumer<SyntaxNode> expressions,
+      final Consumer<SyntaxNode> nested
   ) {
     this.flow = flow;
     this.jumps = jumps;
     this.blocks = blocks;
     this.expressions = expressions;
+    this.nested = nested;
   }
 
   /** Lowers a {@code letStatement}. */
@@ -43,6 +47,8 @@ final class RustLetLowering {
     final boolean control = value != null && isControl(value);
     if (control) {
       expressions.accept(value);
+    } else if (value != null) {
+      nested.accept(value);
     }
     flow.add(control ? RustTrees.child(node, RustKinds.PATTERN_NO_ALT) : node, false);
     jumps.propagates(value);

@@ -98,4 +98,30 @@ class RustControlFlowBranchTest {
     assertThat(reachesExit(graph, first.id())).isTrue();
     assertThat(first.successors()).hasSizeGreaterThan(1);
   }
+
+  @Test
+  void aBlockPassedAsAnArgumentIsLoweredBeforeTheCall() {
+    final ControlFlowGraph graph =
+        graph(
+            "fn f(o: Option<u8>) { keep({ let mut v = 0; if let Some(n) = o { v = n; } v }); }",
+            ONE_PARAMETER
+        );
+
+    assertThat(edges(graph, FlowEdgeKind.TRUE)).isEqualTo(1);
+    assertThat(edges(graph, FlowEdgeKind.FALSE)).isEqualTo(1);
+  }
+
+  @Test
+  void aStatementThatStartsWithAStarAfterAnIfIsAStatementOfItsOwn() {
+    final ControlFlowGraph graph =
+        graph("fn f(out: &mut u8, c: bool) { let mut v = 0; if c { v = 1; } *out = v; }", "f(2)");
+
+    assertThat(edges(graph, FlowEdgeKind.TRUE)).isEqualTo(1);
+    assertThat(graph.blocks().stream().filter(block -> !block.accesses().isEmpty()).toList())
+        .last()
+        .satisfies(
+            block -> assertThat(block.accesses())
+                .anyMatch(access -> "v".equals(access.name()) && access.kind() == AccessKind.READ)
+        );
+  }
 }

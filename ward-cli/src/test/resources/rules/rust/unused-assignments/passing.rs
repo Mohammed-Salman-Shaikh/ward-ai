@@ -290,3 +290,83 @@ pub fn match_loop(items: &[u8]) {
         };
     }
 }
+
+pub fn block_argument(given: Option<u32>, out: &mut Vec<u32>) {
+    out.push({
+        let mut picked = 0;
+        if let Some(n) = given {
+            picked = n;
+        }
+        picked
+    });
+}
+
+pub fn block_call_argument(given: Option<u32>) {
+    record("total", {
+        let mut sum = 1;
+        if let Some(n) = given {
+            sum = n;
+        }
+        sum
+    });
+}
+
+pub fn store_through(slot: &mut Option<u32>, ready: bool) {
+    let mut found = None;
+    if ready {
+        found = Some(7);
+    }
+    *slot = found;
+}
+
+pub struct Holder {
+    tail: Option<u32>,
+}
+
+pub fn store_struct(slot: &mut Holder, ready: bool) {
+    let mut tail = None;
+    if ready {
+        tail = Some(3);
+    }
+    *slot = Holder { tail };
+}
+
+pub fn store_wrapped(slot: &mut Holder, ready: bool) {
+    let mut kept = None;
+    match ready {
+        true => kept = Some(4),
+        false => {}
+    }
+    *slot = Holder { tail: wrap(kept) };
+}
+
+impl Holder {
+    pub fn reset(&mut self, ready: bool) {
+        let mut tail = None;
+        if ready {
+            tail = Some(1);
+        }
+        *self = Self { tail };
+    }
+}
+
+pub fn scan_state(bytes: &[u8], pos: &mut usize) -> usize {
+    let mut fresh = true;
+    let mut last = None;
+    let mut count = 0;
+    while let Some(&b) = bytes.get(*pos) {
+        if let Some(prev) = last && prev == b {
+            *pos += 1;
+            continue;
+        } else if fresh && b == b' ' {
+            count += 1;
+        } else if b == b'\n' {
+            fresh = true;
+        } else {
+            fresh = false;
+        }
+        *pos += 1;
+        last = Some(b);
+    }
+    count
+}

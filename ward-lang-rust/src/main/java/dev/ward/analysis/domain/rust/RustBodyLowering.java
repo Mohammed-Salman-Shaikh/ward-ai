@@ -2,7 +2,6 @@ package dev.ward.analysis.domain.rust;
 
 import dev.ward.analysis.domain.ir.ControlFlowBuilder;
 import dev.ward.analysis.domain.ir.ControlFlowGraph;
-import dev.ward.analysis.domain.ir.FlowSites;
 import dev.ward.analysis.domain.ir.Span;
 import dev.ward.analysis.domain.ir.SyntaxNode;
 import dev.ward.analysis.domain.ir.VariableAccess;
@@ -12,18 +11,26 @@ import java.util.Set;
 /**
  * Lowers the statements of one Rust body into a control-flow graph. A block, {@code if}, {@code
  * match}, loop, labeled block and the jumps are lowered when they are a statement, the tail of a
- * block, an arm, or the initializer of a {@code let}; one nested deeper in an expression, and a
- * closure or an {@code async} block, is part of the step that holds it. A nested function or type
- * is another body. The branches, loops, jumps and {@code let} statements are lowered by their own
+ * block, an arm, or the initializer of a {@code let}. One nested deeper in a statement, such as a
+ * block passed as an argument, is lowered just before the step that holds it, and that step keeps
+ * only its reads. A closure or an {@code async} block is part of the step that holds it. A nested
+ * function or type is another body. The branches, loops, jumps and {@code let} statements are lowered by their own
  * classes, which share this body's builder. shortcut: the conditions of a let chain are one step
  * that does not short-circuit, and a guard that fails does not fall to the next arm; upgrade by
- * lowering each operand.
+ * lowering each operand. shortcut: a block-like expression nested in a condition, a guard or a
+ * {@code match} subject stays part of that step; upgrade when such a shape is reported.
  */
 final class RustBodyLowering {
   private static final String MACRO_ITEM = "macroItem";
   private static final String LOOP = "loopExpression";
+  private static final Set<String> STRUCTURED =
+      Set.of(RustKinds.BLOCK, LOOP, "ifExpression", "matchExpression", "unsafeBlockExpression");
+  private static final Set<String> OPAQUE =
+      Set.of(RustKinds.BLOCK, "closureExpression", "asyncBlockExpression", "constBlockExpression");
 
   private final ControlFlowBuilder flow;
+  private final RustAccesses accesses;
+  private final RustFlowSites sites;
   private final RustLoopLowering loops;
   private final RustBranchLowering branches;
   private final RustJumpLowering jumps;
@@ -38,14 +45,16 @@ final class RustBodyLowering {
    */
   RustBodyLowering(
       final RustAccesses accesses,
-      final FlowSites sites,
+      final RustFlowSites sites,
       final Set<String> neverFunctions
   ) {
     this.flow = new ControlFlowBuilder(accesses, sites);
+    this.accesses = accesses;
+    this.sites = sites;
     this.jumps = new RustJumpLowering(flow, neverFunctions);
     this.loops = new RustLoopLowering(flow, this::block);
     this.branches = new RustBranchLowering(flow, this::block, this::expression);
-    this.lets = new RustLetLowering(flow, jumps, this::block, this::expression);
+    this.lets = new RustLetLowering(flow, jumps, this::block, this::expression, this::nested);
   }
 
   /**
@@ -137,8 +146,34 @@ final class RustBodyLowering {
     } else if (parts.isEmpty()) {
       flow.add(node, false);
     } else {
+      nested(node);
       jumps.jumpOrStep(node);
     }
+  }
+
+  /**
+   * Lowers the block-like expressions nested in the step {@code node}, outermost first, before the
+   * step itself.
+   */
+  private void nested(final SyntaxNode node) {
+    for (final SyntaxNode child : node.children()) {
+      if (structured(child)) {
+        withBlock(child);
+        accesses.lowered(child.span());
+        sites.lowered(child.span());
+      } else if (!OPAQUE.contains(child.kind())) {
+        nested(child);
+      }
+    }
+  }
+
+  /** Whether {@code node} is a block-like expression that {@link #withBlock} lowers as flow. */
+  private static boolean structured(final SyntaxNode node) {
+    if (!RustKinds.WITH_BLOCK.equals(node.kind())) {
+      return false;
+    }
+    final SyntaxNode last = node.children().get(node.children().size() - 1);
+    return STRUCTURED.contains(last.kind()) || structured(last);
   }
 
   private void withBlock(final SyntaxNode node) {

@@ -3,6 +3,7 @@ package dev.ward.analysis.domain.rust;
 import dev.ward.analysis.domain.ir.FlowSite;
 import dev.ward.analysis.domain.ir.FlowSiteKind;
 import dev.ward.analysis.domain.ir.FlowSites;
+import dev.ward.analysis.domain.ir.Span;
 import dev.ward.analysis.domain.ir.SyntaxNode;
 import java.util.ArrayList;
 import java.util.List;
@@ -38,6 +39,7 @@ final class RustFlowSites implements FlowSites {
       );
 
   private final Map<String, String> types;
+  private final List<Span> lowered = new ArrayList<>();
 
   /**
    * Creates the finder of one body.
@@ -48,6 +50,16 @@ final class RustFlowSites implements FlowSites {
     this.types = Map.copyOf(types);
   }
 
+  /**
+   * Marks a block-like expression inside a step as lowered already, so the step that holds it does
+   * not list its calls again.
+   *
+   * @param span the span of the lowered expression
+   */
+  void lowered(final Span span) {
+    lowered.add(span);
+  }
+
   @Override
   public List<FlowSite> of(final SyntaxNode node) {
     final List<FlowSite> found = new ArrayList<>();
@@ -56,7 +68,8 @@ final class RustFlowSites implements FlowSites {
   }
 
   private void walk(final SyntaxNode node, final List<FlowSite> found) {
-    if (OTHER_BODIES.contains(node.kind())) {
+    if (OTHER_BODIES.contains(node.kind())
+        || lowered.stream().anyMatch(span -> RustAccesses.contains(span, node.span()))) {
       return;
     }
     node.children().forEach(child -> walk(child, found));
