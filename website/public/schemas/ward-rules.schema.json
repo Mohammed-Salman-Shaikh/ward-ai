@@ -54565,6 +54565,25 @@
         }
       }
     },
+    "ward:swift/type-contents-order": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "severity": {
+          "type": "string",
+          "enum": [
+            "error",
+            "warning"
+          ]
+        },
+        "exclude-paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
     "ward:swift/type-name": {
       "type": "object",
       "additionalProperties": false,
@@ -65595,6 +65614,7 @@
               "swift.toggle-bool",
               "swift.trailing-semicolon",
               "swift.type-body-length",
+              "swift.type-contents-order",
               "swift.type-name",
               "swift.typesafe-array-init",
               "swift.unavailable-condition",
@@ -68740,6 +68760,7 @@
               "swift.toggle-bool",
               "swift.trailing-semicolon",
               "swift.type-body-length",
+              "swift.type-contents-order",
               "swift.type-name",
               "swift.typesafe-array-init",
               "swift.unavailable-condition",
@@ -77401,6 +77422,9 @@
             },
             "type-body-length": {
               "$ref": "#/$defs/ward:swift~1type-body-length"
+            },
+            "type-contents-order": {
+              "$ref": "#/$defs/ward:swift~1type-contents-order"
             },
             "type-name": {
               "$ref": "#/$defs/ward:swift~1type-name"

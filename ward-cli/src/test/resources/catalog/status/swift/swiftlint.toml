@@ -179,7 +179,7 @@ test-case-accessibility = { status = "planned", issue = "#338" }
 toggle-bool = "implemented"
 trailing-closure = { status = "planned", issue = "#298" }
 trailing-semicolon = "implemented"
-type-contents-order = { status = "planned", issue = "#298" }
+type-contents-order = "implemented"
 typesafe-array-init = "implemented"
 unavailable-condition = "implemented"
 unavailable-function = "implemented"
