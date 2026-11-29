@@ -159,7 +159,10 @@ final class SwiftGaps {
     final String prev = previous.getText();
     final String text = token.getText();
     if (DOT.equals(text)) {
-      return afterDot(prev, operandEnd);
+      // `a .~ b`: a dot that starts an operator keeps the space before it
+      return !between.isEmpty() && SwiftTokens.startsDotOperator(token)
+          ? Spacing.SPACE
+          : afterDot(prev, operandEnd);
     }
     if (DOT.equals(prev)) {
       return Spacing.NONE;

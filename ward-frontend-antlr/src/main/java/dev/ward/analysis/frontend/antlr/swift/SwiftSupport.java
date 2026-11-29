@@ -161,6 +161,10 @@ public final class SwiftSupport {
     return stop != -1;
   }
 
+  private static boolean continuesDotOperator(final Token next) {
+    return next.getType() == SwiftParser.DOT || isOperatorCharacter(next);
+  }
+
   /** Finds the stop token index of the next operator; returns -1 if there is no operator. */
   public static int getLastOpTokenIndex(final TokenStream tokens) {
     fillUp(tokens);
@@ -169,9 +173,9 @@ public final class SwiftSupport {
 
     // operator → dot-operator-head­ dot-operator-characters
     if (currentToken.getType() == SwiftParser.DOT
-        && tokens.get(currentTokenIndex + 1).getType() == SwiftParser.DOT) {
-      // dot-operator
-      currentTokenIndex += 2; // point at token after ".."
+        && continuesDotOperator(tokens.get(currentTokenIndex + 1))) {
+      // dot-operator: a dot followed by dots or operator characters, such as "..", ".~" or ".+."
+      currentTokenIndex += 2; // point at token after the dot and its first continuation
       currentToken = tokens.get(currentTokenIndex);
 
       // dot-operator-character → .­ | operator-character­
