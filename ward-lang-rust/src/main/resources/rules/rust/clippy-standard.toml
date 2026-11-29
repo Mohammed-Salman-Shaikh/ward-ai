@@ -724,7 +724,7 @@ presets = ["standard", "strict"]
 body = '''
 check = "forbidden-node"
 kinds = ["macroInvocation", "macroInvocationSemi"]
-text = '^format!\(\"(?:[^\"{}\\]++|\\.)*+\"\);?$'
+text = '^format!\((?:\"(?:[^\"{}\\]++|\\.|\{\{|\}\})*+\"|r(#*)\"(?:(?!\"\1)[^{}]|\{\{|\}\})*+\"\1)\);?$'
 message = "formatting a literal without arguments; use to_string or to_owned"
 '''
 
