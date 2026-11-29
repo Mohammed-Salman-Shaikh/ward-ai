@@ -102,7 +102,7 @@ type_
     | typeGeneric
     ;
 conditionalType
-    : unionOrIntersectionOrPrimaryType 'extends' unionOrIntersectionOrPrimaryType '?' type_ ':' type_
+    : unionOrIntersectionOrPrimaryType 'extends' (unionOrIntersectionOrPrimaryType | functionType | constructorType) '?' type_ ':' type_
     ;
 unionOrIntersectionOrPrimaryType
     : unionOrIntersectionOrPrimaryType '|' unionOrIntersectionOrPrimaryType # Union
@@ -127,7 +127,7 @@ primaryType
     | mappedType                                 # MappedPrimType
     | objectType                                 # ObjectPrimType
     | primaryType {this.notLineTerminator()}? '[' primaryType? ']' # ArrayPrimType
-    | '[' tupleElementTypes ']'                  # TuplePrimType
+    | '[' tupleElementTypes? ']'                 # TuplePrimType
     | typeQuery                                  # QueryPrimType
     | This                                       # ThisPrimType
     | ReadOnly primaryType                       # ReadonlyPrimType
@@ -216,7 +216,7 @@ arrayType
     ;
 
 tupleType
-    : '[' tupleElementTypes ']'
+    : '[' tupleElementTypes? ']'
     ;
 
 // Tuples can have a trailing comma. See https://github.com/Microsoft/TypeScript/issues/28893
@@ -309,7 +309,7 @@ constructSignature
     ;
 
 indexSignature
-    : ReadOnly? '[' identifier ':' (Number | String) ']' typeAnnotation
+    : ReadOnly? '[' identifier ':' type_ ']' typeAnnotation
     ;
 
 methodSignature
