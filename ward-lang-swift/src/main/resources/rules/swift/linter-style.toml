@@ -249,11 +249,11 @@ severity = "warning"
 category = "correctness"
 body = '''
 check = "identifier-pattern"
-kinds = ["constant_declaration", "variable_declaration", "function_declaration", "enum_case_name"]
+kinds = ["identifier_pattern", "variable_declaration", "function_declaration", "enum_case_name", "local_parameter_name", "closure_parameter_name", "closure_parameter_clause_identifier_list"]
 not-inside = ["enum_case_pattern"]
-name = "declaration_identifier"
+name = "Identifier"
 skip = ["attributes", "type_annotation", "function_signature", "generic_parameter_clause", "default_argument_clause"]
-pattern = '`?(?:id|URL|GlobalAPIKey|_|[a-z][A-Za-z0-9_]{2,39})`?'
+pattern = '`?(?:id|URL|GlobalAPIKey|_|[a-z][A-Za-z0-9]{2,39})`?'
 message = "name '{value}' must start with a lowercase letter and be 3 to 40 characters long"
 '''
 
