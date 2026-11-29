@@ -13,6 +13,8 @@ final class KotlinDeclarations {
   private static final char AT = '@';
   private static final String FUN_KEYWORD = "(?<![\\w$])fun(?![\\w$])";
 
+  private static final Pattern ANNOTATION = Pattern.compile("@([\\w.]+)");
+
   private KotlinDeclarations() {}
 
   /** The text from the start of the line of {@code name} up to the name. */
@@ -47,6 +49,32 @@ final class KotlinDeclarations {
                 .trim()
                 .startsWith(String.valueOf(AT));
     return prefix.indexOf(AT) >= 0 || previousAnnotated;
+  }
+
+  /**
+   * Tells whether the declaration has an annotation other than {@code except}, on its line or on
+   * the consecutive annotation lines before it. A function that only {@code except} marks is
+   * still an ordinary function.
+   */
+  static boolean annotatedBesides(final String text, final Span name, final String except) {
+    final StringBuilder written = new StringBuilder(prefixOnLine(text, name));
+    int start = lineStart(text, name.startOffset());
+    while (start > 0) {
+      final int previous = lineStart(text, start - 1);
+      final String line = text.substring(previous, start);
+      if (!line.trim().startsWith(String.valueOf(AT))) {
+        break;
+      }
+      written.append(line);
+      start = previous;
+    }
+    final Matcher annotation = ANNOTATION.matcher(written);
+    while (annotation.find()) {
+      if (!annotation.group(1).equals(except)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   /** Tells whether the identifier occurs anywhere in the text outside the declaration itself. */
