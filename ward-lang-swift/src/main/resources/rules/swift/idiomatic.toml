@@ -595,7 +595,6 @@ language = "swift"
 capability = "SYNTAX"
 severity = "warning"
 category = "style"
-presets = ["strict"]
 body = '''
 check = "forbidden-node"
 kinds = ["class_declaration", "struct_declaration", "enum_declaration", "protocol_declaration", "function_declaration", "variable_declaration", "constant_declaration", "typealias_declaration"]

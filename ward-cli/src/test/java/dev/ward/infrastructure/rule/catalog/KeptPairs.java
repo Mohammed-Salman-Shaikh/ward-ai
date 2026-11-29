@@ -172,6 +172,10 @@ final class KeptPairs {
               "a cookie can lack each flag independently; each flag is its own fix"
           ),
           Map.entry(
+              "ward:swift/explicit-acl + ward:swift/type-contents-order",
+              KeptPairs.OTHER
+          ),
+          Map.entry(
               "ward:typescript/javadoc-method + ward:typescript/require-empty-line-before-block-tag-group",
               KeptPairs.OTHER
           ),
