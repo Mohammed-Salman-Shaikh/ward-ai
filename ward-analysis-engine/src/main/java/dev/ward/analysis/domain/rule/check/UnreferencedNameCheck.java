@@ -26,6 +26,7 @@ public final class UnreferencedNameCheck implements RuleCheck {
   private static final String STAR = "*";
   private static final String WORD_SEPARATOR = "\\W+";
   private static final String DOT = ".";
+  private static final String AT = "@";
   private static final String JAVADOC_START = "/**";
   private static final Pattern JAVADOC_REFERENCE =
       Pattern.compile("(?:\\{@(?:link|linkplain|value)|@see|@throws|@exception)\\s+([\\w.$]+)");
@@ -118,7 +119,8 @@ public final class UnreferencedNameCheck implements RuleCheck {
         continue;
       }
       if (kotlin || !afterDot) {
-        used.add(text);
+        // Kotlin's lexer reads an annotation such as @Test as one token.
+        used.add(text.startsWith(AT) ? text.substring(1) : text);
       }
       afterDot = DOT.equals(text);
     }
