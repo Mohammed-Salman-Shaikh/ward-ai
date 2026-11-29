@@ -25,3 +25,13 @@ use tools::prelude::*;
 mod tests {
   use super::*;
 }
+
+#[cfg(all(test, not(loom)))]
+mod loom_free_tests {
+  use super::*;
+}
+
+#[cfg(all(not(loom), test))]
+mod other_tests {
+  use super::*;
+}

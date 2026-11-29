@@ -44,3 +44,11 @@ pub fn stops(code: i32) {
         cleanup();
     }
 }
+
+pub fn configured_fails() {
+    #[cfg(unix)]
+    {
+        panic!("boom");
+        let after = 1;
+    }
+}

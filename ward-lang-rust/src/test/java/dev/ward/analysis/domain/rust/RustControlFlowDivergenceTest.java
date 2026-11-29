@@ -65,6 +65,20 @@ class RustControlFlowDivergenceTest {
     assertThat(deadReachable(graph)).isTrue();
   }
 
+  @Test
+  void aDivergingBlockOrMacroUnderCfgEndsNoLaterCode() {
+    final ControlFlowGraph block =
+        RustFlowFixtures.graph(
+            "fn f() { #[cfg(not(unix))] { panic!(\"x\"); } let dead = 2; }",
+            "f(0)"
+        );
+    final ControlFlowGraph macro =
+        RustFlowFixtures.graph("fn f() { #[cfg(not(unix))] panic!(\"x\"); let dead = 2; }", "f(0)");
+
+    assertThat(deadReachable(block)).isTrue();
+    assertThat(deadReachable(macro)).isTrue();
+  }
+
   private static boolean deadReachable(final ControlFlowGraph graph) {
     final List<Integer> dead =
         graph.blocks().stream()

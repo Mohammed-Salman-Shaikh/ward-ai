@@ -7,9 +7,10 @@
 # Regenerate: ./mvnw -pl ward-cli -am -Dtest=SwiftCorpusSmokeTest -Dward.corpus.swift=<dir> -Djacoco.skip=true -Dward.benchmark.write=true -Dsurefire.failIfNoSpecifiedTests=false test
 alamofire | files 101 | not analysed 0
 sample-food-truck | files 82 | not analysed 0
-rules 183 | not run (need type facts) 1 | findings 9456
+rules 192 | not run (need type facts) 1 | findings 17531
 ward:swift/abbreviation-as-word-in-name | findings 453 | labelled 3 | tp 3 | fp 0 | un 0
 ward:swift/annotation-location | findings 51 | labelled 3 | tp 3 | fp 0 | un 0
+ward:swift/anonymous-argument-in-multiline-closure | findings 126 | labelled 3 | tp 3 | fp 0 | un 0
 ward:swift/array-init | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:swift/assign-only-property | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:swift/async-without-await | findings 6 | labelled 6 | tp 6 | fp 0 | un 0
@@ -50,8 +51,9 @@ ward:swift/empty-enum-arguments | findings 4 | labelled 3 | tp 3 | fp 0 | un 0
 ward:swift/empty-parameters | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:swift/empty-string | findings 1 | labelled 1 | tp 1 | fp 0 | un 0
 ward:swift/empty-xctest-method | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
+ward:swift/explicit-acl | findings 2438 | labelled 3 | tp 3 | fp 0 | un 0
 ward:swift/explicit-enum-raw-value | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
-ward:swift/explicit-top-level-acl | findings 307 | labelled 3 | tp 3 | fp 0 | un 0
+ward:swift/explicit-type-interface | findings 4157 | labelled 3 | tp 3 | fp 0 | un 0
 ward:swift/fallthrough | findings 1 | labelled 1 | tp 1 | fp 0 | un 0
 ward:swift/fatal-error-message | findings 3 | labelled 3 | tp 3 | fp 0 | un 0
 ward:swift/file-length | findings 32 | labelled 3 | tp 3 | fp 0 | un 0
@@ -71,6 +73,7 @@ ward:swift/ibinspectable-in-extension | findings 0 | labelled 0 | tp 0 | fp 0 | 
 ward:swift/identical-operands | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:swift/implicit-getter | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:swift/implicit-optional-initialization | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
+ward:swift/implicit-return | findings 3 | labelled 3 | tp 3 | fp 0 | un 0
 ward:swift/inclusive-language | findings 2 | labelled 2 | tp 1 | fp 0 | un 1
 ward:swift/invalid-swiftlint-command | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:swift/invisible-character | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
@@ -90,11 +93,13 @@ ward:swift/legacy-nsgeometry-functions | findings 0 | labelled 0 | tp 0 | fp 0 |
 ward:swift/legacy-random | findings 1 | labelled 1 | tp 1 | fp 0 | un 0
 ward:swift/legacy-swiftui-aspect-ratio | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:swift/legacy-uigraphics-function | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
+ward:swift/let-var-whitespace | findings 11 | labelled 3 | tp 2 | fp 0 | un 1
 ward:swift/line-length | findings 2984 | labelled 3 | tp 3 | fp 0 | un 0
 ward:swift/local-final-variable-name | findings 16 | labelled 3 | tp 3 | fp 0 | un 0
 ward:swift/local-variable-name | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:swift/magic-number | findings 885 | labelled 3 | tp 3 | fp 0 | un 0
 ward:swift/mark | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
+ward:swift/missing-docs | findings 181 | labelled 3 | tp 3 | fp 0 | un 0
 ward:swift/missing-javadoc-type | findings 26 | labelled 3 | tp 3 | fp 0 | un 0
 ward:swift/modifier-order | findings 4 | labelled 3 | tp 3 | fp 0 | un 0
 ward:swift/multiline-comment-leading-asterisk-presence | findings 82 | labelled 3 | tp 3 | fp 0 | un 0
@@ -104,6 +109,7 @@ ward:swift/nesting | findings 14 | labelled 3 | tp 3 | fp 0 | un 0
 ward:swift/nimble-operator | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:swift/no-extension-access-modifier | findings 26 | labelled 3 | tp 3 | fp 0 | un 0
 ward:swift/no-fallthrough-only | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
+ward:swift/no-magic-numbers | findings 871 | labelled 3 | tp 3 | fp 0 | un 0
 ward:swift/non-empty-atclause-description | findings 1 | labelled 1 | tp 1 | fp 0 | un 0
 ward:swift/non-optional-string-data-conversion | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:swift/notification-center-detachment | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
@@ -147,17 +153,20 @@ ward:swift/regexp-singleline | findings 582 | labelled 3 | tp 3 | fp 0 | un 0
 ward:swift/self-in-property-initialization | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:swift/shorthand-operator | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:swift/shorthand-optional-binding | findings 12 | labelled 3 | tp 3 | fp 0 | un 0
+ward:swift/sorted-enum-cases | findings 177 | labelled 3 | tp 3 | fp 0 | un 0
 ward:swift/sorted-first-last | findings 1 | labelled 1 | tp 1 | fp 0 | un 0
 ward:swift/static-operator | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:swift/static-over-final-class | findings 1 | labelled 1 | tp 0 | fp 0 | un 1
 ward:swift/static-variable-name | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:swift/strong-iboutlet | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:swift/summary-javadoc | findings 3 | labelled 3 | tp 3 | fp 0 | un 0
+ward:swift/switch-case-on-newline | findings 84 | labelled 3 | tp 3 | fp 0 | un 0
 ward:swift/syntactic-sugar | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:swift/todo-comment | findings 8 | labelled 3 | tp 3 | fp 0 | un 0
 ward:swift/toggle-bool | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:swift/trailing-semicolon | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:swift/type-body-length | findings 32 | labelled 3 | tp 3 | fp 0 | un 0
+ward:swift/type-contents-order | findings 334 | labelled 3 | tp 3 | fp 0 | un 0
 ward:swift/type-name | findings 49 | labelled 3 | tp 3 | fp 0 | un 0
 ward:swift/typesafe-array-init | not run
 ward:swift/unavailable-condition | findings 0 | labelled 0 | tp 0 | fp 0 | un 0

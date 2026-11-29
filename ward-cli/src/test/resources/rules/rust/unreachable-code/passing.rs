@@ -61,3 +61,34 @@ pub fn quiet() {
     #[allow(unreachable_code)]
     cleanup();
 }
+
+pub fn configured(handle: u8) -> u8 {
+    #[cfg(not(feature = "rt"))]
+    {
+        let _ = handle;
+        panic!("runtime disabled");
+    }
+
+    #[cfg(feature = "rt")]
+    {
+        handle + 1
+    }
+}
+
+pub fn configured_statement(handle: u8) {
+    #[cfg(not(feature = "rt"))]
+    {
+        panic!("runtime disabled");
+    }
+    #[cfg(feature = "rt")]
+    {
+        let _ = handle;
+    }
+    cleanup();
+}
+
+pub fn configured_macro() {
+    #[cfg(not(unix))]
+    unimplemented!("unix only");
+    cleanup();
+}

@@ -39,6 +39,19 @@ class RustSuppressionTest {
   }
 
   @Test
+  void aCfgAllThatRequiresTestIsTestCodeAndACfgAnyIsNot() {
+    final String all = "#[cfg(all(test, not(loom)))]\nmod t { fn f() { x.unwrap(); } }\n";
+    final String last = "#[cfg(all(not(loom), test))]\nmod t { fn f() { x.unwrap(); } }\n";
+    final String any = "#[cfg(any(test, loom))]\nmod t { fn f() { x.unwrap(); } }\n";
+    final String nested = "#[cfg(all(not(test), loom))]\nmod t { fn f() { x.unwrap(); } }\n";
+
+    assertThat(hides(LIB, all, UNWRAP)).isTrue();
+    assertThat(hides(LIB, last, UNWRAP)).isTrue();
+    assertThat(hides(LIB, any, UNWRAP)).isFalse();
+    assertThat(hides(LIB, nested, UNWRAP)).isFalse();
+  }
+
+  @Test
   void anotherLintOrAnotherItemIsNotHidden() {
     final String other = "#[allow(clippy::panic)]\nfn f() { x.unwrap(); }\n";
     final String sibling = "#[allow(clippy::unwrap_used)]\nfn f() {}\nfn g() { x.unwrap(); }\n";
@@ -76,6 +89,8 @@ class RustSuppressionTest {
     assertThat(hides(LIB, module, UNWRAP)).isTrue();
     assertThat(hides(LIB, function, "ward:rust/panic")).isTrue();
     assertThat(hides("tests/api.rs", library, UNWRAP)).isTrue();
+    assertThat(hides("src/fs/file/tests.rs", library, UNWRAP)).isTrue();
+    assertThat(hides("src/fs/file/contests.rs", library, UNWRAP)).isFalse();
     assertThat(hides(LIB, library, UNWRAP)).isFalse();
   }
 

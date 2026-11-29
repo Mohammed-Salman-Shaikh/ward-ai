@@ -25,3 +25,9 @@ export const marker: unique symbol = Symbol('marker');
 
 export type Keep<O> = {[Key in keyof O as Key extends 'a' ? Key : never]: O[Key]};
 export type Same<O> = {[K in keyof O]: O[K]};
+
+export async function loadLater() {
+  const lru = (await import('quick-lru')).default;
+  const {Readable: readable} = await import('node:stream');
+  return [lru, readable, import.meta.url];
+}

@@ -258,8 +258,19 @@ public final class SwiftSupport {
     final boolean prevIsWS = isLeftOperatorWS(prevToken);
     final boolean nextIsWS = isRightOperatorWS(nextToken);
     final int next = nextToken.getType();
-    // `value?[...]` and `value?.name` continue the expression after the optional chain
-    return !prevIsWS && (nextIsWS || next == SwiftParser.DOT || next == SwiftParser.LBRACK);
+    // `value?[...]` and `value?.name` continue the expression after the optional chain, and
+    // `handler?()` and `handler!()` call it
+    return !prevIsWS
+        && (nextIsWS
+            || next == SwiftParser.DOT
+            || next == SwiftParser.LBRACK
+            || next == SwiftParser.LPAREN && isChainMark(tokens.get(start), start == stop));
+  }
+
+  /** Whether {@code token} is a lone {@code ?} or {@code !}, the marks of an optional chain. */
+  private static boolean isChainMark(final Token token, final boolean lone) {
+    return lone
+        && (token.getType() == SwiftParser.QUESTION || token.getType() == SwiftParser.BANG);
   }
 
   /** Tells whether the operator at the current position has the given text. */

@@ -1053,7 +1053,7 @@ presets = ["standard", "strict"]
 body = '''
 check = "forbidden-node"
 kinds = ["catchProduction"]
-text = '^catch\(([\w$]+)\)\{(throw\1;?|(?!.*(?<![\w$.])\1(?![\w$])).*)\}$'
+text = '(?s)^catch\(([\w$]+)\)\{(throw\1;?|(?!.*(?:(?<![\w$.])|(?<=throw|return|typeof|await|void|delete|yield|case|new|in|of))\1(?:(?![\w$])|(?=as|satisfies|instanceof|in|of))).*)\}$'
 message = "the catch binding is never read; use catch without a binding or read the error"
 '''
 
@@ -1067,7 +1067,7 @@ presets = ["standard", "strict"]
 body = '''
 check = "forbidden-node"
 kinds = ["catchProduction"]
-text = '^catch\(([\w$]+)\)\{(throw\1;?|(?!.*(?<![\w$.])\1(?![\w$])).*)\}$'
+text = '(?s)^catch\(([\w$]+)\)\{(throw\1;?|(?!.*(?:(?<![\w$.])|(?<=throw|return|typeof|await|void|delete|yield|case|new|in|of))\1(?:(?![\w$])|(?=as|satisfies|instanceof|in|of))).*)\}$'
 message = "the catch binding is never read; use catch without a binding or read the error"
 '''
 

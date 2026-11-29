@@ -665,9 +665,6 @@ ward:java/missing-serial-version-uid | spring-data-examples/jpa/multiple-datasou
 ward:java/modifier-order | spring-data-examples/cassandra/example/src/test/java/example/springdata/cassandra/basic/BasicUserRepositoryTests.java:48 | tp | the line is a real instance of what the rule names
 ward:java/modifier-order | spring-data-examples/cassandra/vector-search/src/main/java/example/springdata/vector/Comment.java:32 | tp | the line is a real instance of what the rule names
 ward:java/modifier-order | spring-data-examples/couchbase/example/src/main/java/example/springdata/couchbase/model/Airline.java:36 | tp | the line is a real instance of what the rule names
-ward:java/multiple-string-literals | commons-lang/src/main/java/org/apache/commons/lang3/AnnotationUtils.java:234 | tp | the line is a real instance of what the rule names
-ward:java/multiple-string-literals | commons-lang/src/main/java/org/apache/commons/lang3/ArrayUtils.java:1189 | tp | the line is a real instance of what the rule names
-ward:java/multiple-string-literals | commons-lang/src/main/java/org/apache/commons/lang3/BooleanUtils.java:1208 | tp | the line is a real instance of what the rule names
 ward:java/multiple-variable-declarations | spring-data-examples/cassandra/example/src/main/java/example/springdata/cassandra/streamoptional/Person.java:36 | tp | the line is a real instance of what the rule names
 ward:java/multiple-variable-declarations | spring-data-examples/cassandra/example/src/main/java/example/springdata/cassandra/udt/Person.java:37 | tp | the line is a real instance of what the rule names
 ward:java/multiple-variable-declarations | spring-data-examples/cassandra/example/src/test/java/example/springdata/cassandra/projection/CustomerRepositoryIntegrationTest.java:42 | tp | the line is a real instance of what the rule names
@@ -837,3 +834,9 @@ ward:java/reflc-reflection-may-increase-accessibility-of-class | ruoyi/ruoyi-qua
 ward:java/reflf-reflection-may-increase-accessibility-of-field | ruoyi/ruoyi-common/src/main/java/com/ruoyi/common/utils/poi/ExcelUtil.java:1567 | tp | the declared field is read and then made accessible with setAccessible
 ward:java/reflf-reflection-may-increase-accessibility-of-field | ruoyi/ruoyi-common/src/main/java/com/ruoyi/common/utils/reflect/ReflectUtils.java:243 | tp | the declared field is read and then made accessible with setAccessible
 ward:java/dp-do-inside-do-privileged | mall/mall-common/src/main/java/com/macro/mall/common/config/BaseSwaggerConfig.java:108 | un | setAccessible outside doPrivileged matters only where a security manager runs, which the application does not install
+ward:java/control-flow-in-test | commons-lang/src/test/java/org/apache/commons/lang3/AnnotationUtilsTest.java:503 | un | the if is in an InvocationHandler lambda that the test builds, not in the test's own steps; whether the rule covers such a lambda was not decided
+ward:java/control-flow-in-test | commons-lang/src/test/java/org/apache/commons/lang3/AnnotationUtilsTest.java:506 | un | the if is in an InvocationHandler lambda that the test builds, not in the test's own steps; whether the rule covers such a lambda was not decided
+ward:java/control-flow-in-test | commons-lang/src/test/java/org/apache/commons/lang3/AnnotationUtilsTest.java:509 | un | the if is in an InvocationHandler lambda that the test builds, not in the test's own steps; whether the rule covers such a lambda was not decided
+ward:java/multiple-string-literals | commons-lang/src/main/java/org/apache/commons/lang3/ArrayUtils.java:681 | tp | the literal is repeated 13 times in the file
+ward:java/multiple-string-literals | commons-lang/src/main/java/org/apache/commons/lang3/ArrayUtils.java:689 | tp | the literal is repeated 12 times in the file
+ward:java/multiple-string-literals | commons-lang/src/main/java/org/apache/commons/lang3/BooleanUtils.java:106 | tp | the literal is repeated 7 times in the file

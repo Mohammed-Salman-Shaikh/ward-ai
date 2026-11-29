@@ -4,7 +4,7 @@
 # The cost of the run is in nodediff-corpus-cost.txt.
 # Regenerate: ./mvnw -pl ward-cli -am -Dtest=NodeDiffCorpusSmokeTest -Dward.corpus.nodediff=<dir> -Djacoco.skip=true -Dward.benchmark.write=true -Dsurefire.failIfNoSpecifiedTests=false test
 nest | files 2366 | not analysed 0
-rules 671 | not run (need type facts) 19 | findings 25358
+rules 671 | not run (need type facts) 19 | findings 23752
 ward:javascript/array-callback-return | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:javascript/catch-parameter-name | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:javascript/cleartext-transport | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
@@ -306,7 +306,7 @@ ward:javascript/wildcard-post-message | findings 0 | labelled 0 | tp 0 | fp 0 | 
 ward:javascript/xml-external-entities | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:javascript/xss | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/adjacent-overload-signatures | findings 79 | labelled 0 | tp 0 | fp 0 | un 0
-ward:typescript/array-callback-return | findings 10 | labelled 0 | tp 0 | fp 0 | un 0
+ward:typescript/array-callback-return | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/await-thenable | not run
 ward:typescript/ban-ts-comment | findings 19 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/catch-parameter-name | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
@@ -319,7 +319,7 @@ ward:typescript/cleartext-transport | findings 0 | labelled 0 | tp 0 | fp 0 | un
 ward:typescript/command-injection | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/complexity | findings 13 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/consistent-type-exports | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
-ward:typescript/consistent-type-imports | findings 1856 | labelled 0 | tp 0 | fp 0 | un 0
+ward:typescript/consistent-type-imports | findings 1853 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/constructor-super | findings 21 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/constructors-declaration-grouping | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/contextual-lifecycle | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
@@ -339,7 +339,7 @@ ward:typescript/function-length | findings 1686 | labelled 0 | tp 0 | fp 0 | un 
 ward:typescript/getter-return | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/hard-coded-secret | findings 1 | labelled 1 | tp 1 | fp 0 | un 0
 ward:typescript/header-injection | findings 2 | labelled 2 | tp 0 | fp 0 | un 2
-ward:typescript/hidden-field | findings 250 | labelled 0 | tp 0 | fp 0 | un 0
+ward:typescript/hidden-field | findings 264 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/illegal-token-text | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/insecure-cookie | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/insecure-random | findings 16 | labelled 16 | tp 0 | fp 0 | un 16
@@ -495,7 +495,7 @@ ward:typescript/no-process-env | findings 63 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/no-proto | findings 6 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/no-prototype-builtins | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/no-re-export-all | findings 310 | labelled 0 | tp 0 | fp 0 | un 0
-ward:typescript/no-redeclare | findings 223 | labelled 0 | tp 0 | fp 0 | un 0
+ward:typescript/no-redeclare | findings 1 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/no-redundant-alt | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/no-redundant-roles | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/no-redundant-type-constituents | findings 1 | labelled 0 | tp 0 | fp 0 | un 0
@@ -523,7 +523,7 @@ ward:typescript/no-this-before-super | findings 0 | labelled 0 | tp 0 | fp 0 | u
 ward:typescript/no-this-in-static | findings 20 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/no-throw-literal | findings 3 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/no-unassigned-vars | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
-ward:typescript/no-undef | findings 599 | labelled 0 | tp 0 | fp 0 | un 0
+ward:typescript/no-undef | findings 440 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/no-undef-init | findings 15 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/no-unexpected-multiline | findings 3 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/no-unnecessary-type-assertion | not run
@@ -545,22 +545,22 @@ ward:typescript/no-unsafe-optional-chaining | findings 0 | labelled 0 | tp 0 | f
 ward:typescript/no-unsafe-return | not run
 ward:typescript/no-unsafe-unary-minus | not run
 ward:typescript/no-unused-expressions | findings 82 | labelled 0 | tp 0 | fp 0 | un 0
-ward:typescript/no-unused-function-parameters | findings 1726 | labelled 0 | tp 0 | fp 0 | un 0
+ward:typescript/no-unused-function-parameters | findings 993 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/no-unused-instantiation | findings 21 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/no-unused-labels | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/no-unused-private-class-members | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
-ward:typescript/no-unused-template-literal | findings 703 | labelled 0 | tp 0 | fp 0 | un 0
+ward:typescript/no-unused-template-literal | findings 478 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/no-use-before-define | findings 201 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/no-useless-backreference | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/no-useless-call | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/no-useless-catch | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
-ward:typescript/no-useless-catch-binding | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
+ward:typescript/no-useless-catch-binding | findings 14 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/no-useless-constructor | findings 20 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/no-useless-continue | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/no-useless-empty-export | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/no-useless-escape | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/no-useless-fragments | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
-ward:typescript/no-useless-lone-block-statements | findings 1 | labelled 0 | tp 0 | fp 0 | un 0
+ward:typescript/no-useless-lone-block-statements | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/no-useless-rename | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/no-useless-string-raw | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/no-useless-switch-case | findings 1 | labelled 0 | tp 0 | fp 0 | un 0
@@ -593,11 +593,11 @@ ward:typescript/prefer-spread | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/prefer-standalone | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/prefer-template | findings 90 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/preserve-caught-error | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
-ward:typescript/prototype-pollution | findings 1 | labelled 1 | tp 0 | fp 0 | un 1
+ward:typescript/prototype-pollution | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/radix | findings 2 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/regex-injection | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/regexp-singleline | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
-ward:typescript/require-await | findings 774 | labelled 0 | tp 0 | fp 0 | un 0
+ward:typescript/require-await | findings 740 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/require-empty-line-before-block-tag-group | findings 258 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/require-yield | findings 7 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/restrict-plus-operands | not run
@@ -622,7 +622,7 @@ ward:typescript/unsafe-framework-trust | findings 0 | labelled 0 | tp 0 | fp 0 |
 ward:typescript/untrusted-deserialization | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/untrusted-redirect | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/unused-assignment | findings 6 | labelled 0 | tp 0 | fp 0 | un 0
-ward:typescript/unused-local-variable | findings 274 | labelled 0 | tp 0 | fp 0 | un 0
+ward:typescript/unused-local-variable | findings 28 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/use-alt-text | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/use-anchor-content | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/use-aria-activedescendant-with-tabindex | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
