@@ -250,6 +250,7 @@ category = "correctness"
 body = '''
 check = "identifier-pattern"
 kinds = ["constant_declaration", "variable_declaration", "function_declaration", "enum_case_name"]
+not-inside = ["enum_case_pattern"]
 name = "declaration_identifier"
 skip = ["attributes", "type_annotation", "function_signature", "generic_parameter_clause", "default_argument_clause"]
 pattern = '`?(?:id|URL|GlobalAPIKey|_|[a-z][A-Za-z0-9_]{2,39})`?'
