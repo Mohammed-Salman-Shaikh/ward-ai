@@ -81,7 +81,7 @@ presets = ["standard", "strict"]
 body = '''
 check = "text-pattern"
 target = "lines"
-pattern = '\bfunc\s{2,}\S|\bfunc\s+[^\s(<]+\s+[(<]'
+pattern = '\bfunc\s{2,}\S|\bfunc\s+(?![/=\-+!*%<>&|^~?.])[^\s(<]+\s+[(<]'
 message = "function name should be followed directly by its parameters and preceded by one space"
 '''
 
