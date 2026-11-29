@@ -11,8 +11,8 @@ import java.util.Set;
 
 /**
  * Reports each numeric literal other than -1, 0, 1 and 2, as Checkstyle's MagicNumber does with its
- * default ignored numbers. Literals in a {@code const val}, in an annotation and in {@code
- * hashCode} are not reported.
+ * default ignored numbers. Literals in a {@code const val}, and in {@code hashCode} are
+ * not reported, nor are a literal receiver ({@code 16.dp}) and a named argument value.
  *
  * <p>Shortcut: a sign is only read from a unary minus that applies to the literal alone, so {@code
  * -(5)} is reported as {@code 5}.
@@ -23,7 +23,8 @@ public final class KotlinMagicNumberCheck implements UnitCheck {
   private static final Set<BigDecimal> IGNORED =
       Set.of(BigDecimal.valueOf(-1), BigDecimal.ZERO, BigDecimal.ONE, BigDecimal.valueOf(2));
   private static final String CONST = "const";
-  private static final String ANNOTATION = "annotation";
+  private static final String ARGUMENT = "valueArgument";
+  private static final String POSTFIX = "postfixUnaryExpression";
   private static final String PROPERTY = "propertyDeclaration";
   private static final String FUNCTION = "functionDeclaration";
   private static final String MODIFIERS = "modifierList";
@@ -67,7 +68,10 @@ public final class KotlinMagicNumberCheck implements UnitCheck {
         report(node, KotlinDocs.text(node), inside, matches);
       }
     } else {
-      node.children().forEach(child -> visit(child, inside, matches));
+      final boolean receiver = hasLiteralReceiver(node);
+      for (int i = 0; i < node.children().size(); i++) {
+        visit(node.children().get(i), inside || receiver && i == 0, matches);
+      }
     }
   }
 
@@ -83,8 +87,8 @@ public final class KotlinMagicNumberCheck implements UnitCheck {
   }
 
   private static boolean isExempt(final SyntaxNode node) {
-    if (ANNOTATION.equals(node.kind())) {
-      return true;
+    if (ARGUMENT.equals(node.kind())) {
+      return isNamedArgument(node);
     }
     if (PROPERTY.equals(node.kind())) {
       return KotlinDocs.childrenOf(node, MODIFIERS).stream()
@@ -92,6 +96,23 @@ public final class KotlinMagicNumberCheck implements UnitCheck {
           .anyMatch(leaf -> CONST.equals(KotlinDocs.text(leaf)));
     }
     return FUNCTION.equals(node.kind()) && isHashCode(node);
+  }
+
+  private static boolean isNamedArgument(final SyntaxNode argument) {
+    final List<SyntaxNode> leaves = SyntaxWalk.leaves(argument);
+    return leaves.size() > 1 && "=".equals(KotlinDocs.text(leaves.get(1)));
+  }
+
+  /** Whether the node is a literal followed by a member access, as in {@code 16.dp}. */
+  private static boolean hasLiteralReceiver(final SyntaxNode node) {
+    if (!POSTFIX.equals(node.kind()) || node.children().size() < 2) {
+      return false;
+    }
+    final List<SyntaxNode> leaves = SyntaxWalk.leaves(node);
+    return leaves.size() > 2
+        && LITERALS.contains(leaves.get(0).kind())
+        && ".".equals(KotlinDocs.text(leaves.get(1)))
+        && SyntaxWalk.leaves(node.children().get(0)).size() == 1;
   }
 
   private static boolean isHashCode(final SyntaxNode function) {
