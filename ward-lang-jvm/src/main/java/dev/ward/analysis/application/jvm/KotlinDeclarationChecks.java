@@ -17,6 +17,7 @@ import dev.ward.analysis.domain.rule.check.KotlinMemberNameCheck;
 import dev.ward.analysis.domain.rule.check.KotlinNameShadowingCheck;
 import dev.ward.analysis.domain.rule.check.KotlinObjectPropertyCheck;
 import dev.ward.analysis.domain.rule.check.KotlinPackageDirectoryCheck;
+import dev.ward.analysis.domain.rule.check.KotlinPropertyNameCheck;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -122,7 +123,14 @@ final class KotlinDeclarationChecks {
             "kotlin-empty-constructor",
             toml -> new KotlinEmptyConstructorCheck(TomlValues.required(toml, MESSAGE))
         ),
-        entry("kotlin-object-property", KotlinDeclarationChecks::objectProperty)
+        entry("kotlin-object-property", KotlinDeclarationChecks::objectProperty),
+        entry(
+            "kotlin-property-name",
+            toml -> new KotlinPropertyNameCheck(
+                TomlValues.required(toml, "pattern"),
+                TomlValues.required(toml, MESSAGE)
+            )
+        )
     );
   }
 

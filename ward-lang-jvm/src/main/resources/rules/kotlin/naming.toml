@@ -44,13 +44,7 @@ category = "naming"
 presets = ["standard", "strict"]
 options.pattern = { type = "regex" }
 body = '''
-check = "text-pattern"
-kinds = ["propertyDeclaration"]
-not-inside = ["objectDeclaration", "companionObject"]
-modifiers = ["modifierList", "annotation"]
-excluded = "const"
-name = "simpleIdentifier"
-skip = ["modifierList", "annotation", "type", "typeParameters", "typeConstraints", "getter", "setter"]
+check = "kotlin-property-name"
 pattern = "[a-z][a-zA-Z0-9]*|`[^`]+`"
 message = "property name '{value}' does not match the name pattern of this rule"
 '''
