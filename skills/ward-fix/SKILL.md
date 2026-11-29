@@ -153,10 +153,11 @@ For each approved rule:
      `ward:javascript/weak-hash`): fix the weakness in the code. Validate or encode the untrusted
      value, bind it as a parameter, or use the safe API the finding's message names. Never suppress
      the rule, never change its severity, and never add a sanitizer only to hide the finding.
-2. Re-run the profile and read only that gate:
+2. Re-run only that gate and read its result (`--gate` takes the check name from `ward.toml` and
+   ignores profiles; the final profile run in Step 5 still covers every gate):
 
    ```sh
-   ward check --profile <profile> --format json
+   ward check --gate <check-name> --format json
    ```
 
 3. Report the remaining count for the rule. Do not start the next rule while the current one still

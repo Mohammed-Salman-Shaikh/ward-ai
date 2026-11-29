@@ -114,4 +114,32 @@ public record GateConfiguration(
         null
     );
   }
+
+  /** Returns this check with {@code enabled} set, so a named run can include a disabled check. */
+  public GateConfiguration withEnabled(final boolean value) {
+    return new GateConfiguration(
+        name,
+        type,
+        value,
+        command,
+        profiles,
+        partial,
+        openApi,
+        minimum,
+        platform,
+        rules,
+        javaClasspath,
+        layers,
+        cycleRoots,
+        independence,
+        rulesFile,
+        secrets,
+        crap,
+        coverage,
+        vulnerabilities,
+        license,
+        apiCompat,
+        architectureFile
+    );
+  }
 }

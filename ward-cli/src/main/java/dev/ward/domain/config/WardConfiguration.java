@@ -64,6 +64,19 @@ public record WardConfiguration(int version, Map<String, GateConfiguration> chec
     return new WardConfiguration(version, selected);
   }
 
+  /** Returns only the checks with the listed names, enabled, keeping declaration order. */
+  public WardConfiguration onlyNames(final Collection<String> names) {
+    final Map<String, GateConfiguration> selected = new LinkedHashMap<>();
+    checks.forEach(
+        (name, check) -> {
+          if (names.contains(name)) {
+            selected.put(name, check.withEnabled(true));
+          }
+        }
+    );
+    return new WardConfiguration(version, selected);
+  }
+
   /** Returns only the checks whose built-in types are listed, keeping declaration order. */
   public WardConfiguration onlyTypes(final Collection<String> types) {
     final Map<String, GateConfiguration> selected = new LinkedHashMap<>();

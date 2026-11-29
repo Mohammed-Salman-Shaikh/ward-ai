@@ -27,8 +27,25 @@ final class ProfileSelection {
       final List<String> requestedProfiles,
       final Set<String> excludedGates
   ) {
+    return select(configurationReader, project, requestedProfiles, excludedGates, Set.of());
+  }
+
+  /**
+   * Like {@link #select(WardConfigurationReader, Project, List, Set)}; when {@code gates} is not
+   * empty, it selects exactly those checks by name, enabled or not, and ignores the profiles.
+   */
+  static Optional<WardConfiguration> select(
+      final WardConfigurationReader configurationReader,
+      final Project project,
+      final List<String> requestedProfiles,
+      final Set<String> excludedGates,
+      final Set<String> gates
+  ) {
     final WardConfiguration configuration =
         configurationReader.read(project.root().resolve(WardConfiguration.FILE_NAME));
+    if (!gates.isEmpty()) {
+      return Optional.of(named(configuration, gates));
+    }
     final List<String> profiles = EditProfile.withoutEmptyEdit(configuration, requestedProfiles);
     if (profiles.isEmpty() && requestedProfiles != null && !requestedProfiles.isEmpty()) {
       return Optional.empty();
@@ -47,5 +64,23 @@ final class ProfileSelection {
       );
     }
     return Optional.of(selected);
+  }
+
+  private static WardConfiguration named(
+      final WardConfiguration configuration,
+      final Set<String> gates
+  ) {
+    final List<String> unknown =
+        gates.stream().filter(name -> !configuration.checks().containsKey(name)).sorted().toList();
+    if (!unknown.isEmpty()) {
+      throw new WardException(
+          "Unknown gates "
+              + unknown
+              + ". Available checks: "
+              + List.copyOf(configuration.checks().keySet())
+      );
+    }
+    LOGGER.log(Level.INFO, "event=configuration-selected named-gates={0}", gates.size());
+    return configuration.onlyNames(gates);
   }
 }
