@@ -266,3 +266,15 @@ body = '''
 check = "swift-parameter-alignment"
 message = "parameter should align with the first parameter of the multi-line signature"
 '''
+
+[[rules]]
+id = "ward:swift/anonymous-argument-in-multiline-closure"
+language = "swift"
+capability = "SYNTAX"
+severity = "warning"
+category = "style"
+presets = ["strict"]
+body = '''
+check = "swift-anonymous-argument-in-multiline-closure"
+message = "name the closure parameters instead of using $0 in a multiline closure"
+'''
