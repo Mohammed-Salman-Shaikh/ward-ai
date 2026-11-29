@@ -28,6 +28,7 @@ public final class TaintCheck implements RuleCheck {
   private final TaintSpec spec;
   private final String message;
   private final Confidence minimum;
+  private final boolean serverOnly;
 
   /**
    * Creates the check that reports proven flows only.
@@ -48,9 +49,28 @@ public final class TaintCheck implements RuleCheck {
    *     proven flows only, {@link Confidence#POSSIBLE} reports assumed ones too
    */
   public TaintCheck(final TaintSpec spec, final String message, final Confidence minimum) {
+    this(spec, message, minimum, false);
+  }
+
+  /**
+   * Creates the check, optionally for server code only.
+   *
+   * @param spec the taint specification, already loaded
+   * @param message the message of each finding
+   * @param minimum the least confidence a reported finding has
+   * @param serverOnly whether a file of browser code (it reads {@code window} or {@code document}
+   *     and names no server framework) is left out, because its requests leave the user's page
+   */
+  public TaintCheck(
+      final TaintSpec spec,
+      final String message,
+      final Confidence minimum,
+      final boolean serverOnly
+  ) {
     this.spec = spec;
     this.message = message;
     this.minimum = minimum;
+    this.serverOnly = serverOnly;
   }
 
   /**
@@ -66,6 +86,9 @@ public final class TaintCheck implements RuleCheck {
 
   @Override
   public List<RuleMatch> matches(final SyntaxNode root, final FlowView flow) {
+    if (serverOnly && BrowserFile.is(root)) {
+      return List.of();
+    }
     final List<RuleMatch> found = new ArrayList<>();
     TaintFile.run(flow.graphs(), flow.related(), spec, memo).stream()
         .filter(finding -> finding.confidence().compareTo(minimum) <= 0)

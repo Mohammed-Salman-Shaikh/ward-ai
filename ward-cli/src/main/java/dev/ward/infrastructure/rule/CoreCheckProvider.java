@@ -97,7 +97,8 @@ public final class CoreCheckProvider implements CheckProvider {
                 new TaintCheck(
                     TaintSpecFiles.load(SpecPaths.of(toml, SPECS)),
                     TomlValues.required(toml, MESSAGE),
-                    minConfidence(toml)
+                    minConfidence(toml),
+                    "server".equals(toml.getString("scope"))
                 )
         ),
         entry("preceding-comment", CoreCheckProvider::precedingComment),
