@@ -31,12 +31,14 @@ final class SyntaxTreeMapper {
 
   private final Parser parser;
   private final TokenStream tokens;
+  private final ChildRewriter rewriter;
 
   /** The index of the next token whose hidden tokens have not been emitted. */
   private int nextToken;
 
-  private SyntaxTreeMapper(final Parser parser) {
+  private SyntaxTreeMapper(final Parser parser, final ChildRewriter rewriter) {
     this.parser = parser;
+    this.rewriter = rewriter;
     this.tokens = parser.getTokenStream();
   }
 
@@ -49,7 +51,19 @@ final class SyntaxTreeMapper {
    * @return the mapped tree
    */
   static SyntaxNode map(final ParseTree node, final Parser parser) {
-    return new SyntaxTreeMapper(parser).node(node);
+    return map(node, parser, ChildRewriter.NONE);
+  }
+
+  /**
+   * Maps the tree under {@code node}, letting {@code rewriter} change the children of each rule.
+   *
+   * @param node the root of the ANTLR tree
+   * @param parser the parser that produced the tree, for rule and token names
+   * @param rewriter the change to the children of rule nodes
+   * @return the mapped tree
+   */
+  static SyntaxNode map(final ParseTree node, final Parser parser, final ChildRewriter rewriter) {
+    return new SyntaxTreeMapper(parser, rewriter).node(node);
   }
 
   private SyntaxNode node(final ParseTree node) {
@@ -69,7 +83,12 @@ final class SyntaxTreeMapper {
       children.addAll(commentsBefore(firstToken(child)));
       children.add(node(child));
     }
-    return new SyntaxNode(kind(context), SyntaxSpans.span(context), Map.of(), children);
+    return new SyntaxNode(
+        kind(context),
+        SyntaxSpans.span(context),
+        Map.of(),
+        rewriter.rewrite(context, parser, children)
+    );
   }
 
   /**
