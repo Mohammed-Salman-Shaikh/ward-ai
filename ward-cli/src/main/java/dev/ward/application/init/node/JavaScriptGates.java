@@ -29,7 +29,7 @@ record JavaScriptGates(String testGate) implements SourceLanguageGates<NodeTools
     if (!NodeTools.NG_TEST.equals(testGate)) {
       gates.add(SupportedQualityGates.COVERAGE);
     }
-    if (preset == QualityPreset.STRICT) {
+    if (QualityPreset.strictGates(preset)) {
       gates.add("stryker");
     }
     return List.copyOf(gates);

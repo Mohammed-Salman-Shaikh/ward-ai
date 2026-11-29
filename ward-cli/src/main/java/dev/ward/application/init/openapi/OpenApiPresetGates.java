@@ -22,7 +22,7 @@ public final class OpenApiPresetGates {
     if (preset == null || environment.openApiSpec(project.root()).isEmpty()) {
       return List.of();
     }
-    return preset == QualityPreset.STRICT
+    return QualityPreset.strictGates(preset)
         ? List.of(
             SupportedQualityGates.OPENAPI_LINT,
             SupportedQualityGates.OPENAPI_DIFF,

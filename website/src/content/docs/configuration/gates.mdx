@@ -94,6 +94,7 @@ as a command check.
 | `standard` (JavaScript) | the test runner (`vitest`, `jest` or `bun-test`), and the `ward` check with the standard JavaScript rules of `ward-rules.toml` | 70% line coverage |
 | `strict` (TypeScript) | `standard` plus `stryker`, with the strict TypeScript rules of `ward-rules.toml` | 85% line, 75% branch, 60% mutation |
 | `strict` (JavaScript) | `standard` plus `stryker`, with the strict JavaScript rules of `ward-rules.toml` | 85% line, 75% branch, 60% mutation |
+| `agent` | the gates of `strict` without the architecture cycle check, plus `vulnerabilities`, `license` and `dependency-trust`; the rules of `strict` in the security, correctness and reliability categories and of `standard` in the others ([the agent preset](/commands/init/#the-agent-preset)). Java, Kotlin, TypeScript, JavaScript, Python and Swift | 85% line, 75% branch, 60% mutation |
 
 When Git tracks an OpenAPI spec, both presets add `openapi-lint` and `openapi-diff`, and `strict`
 also adds `openapi-compat`. A project whose framework serves HTTP (such as Spring Boot, FastAPI or Express) but has no tracked

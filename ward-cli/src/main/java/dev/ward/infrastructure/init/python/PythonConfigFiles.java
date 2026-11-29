@@ -85,7 +85,7 @@ public final class PythonConfigFiles {
     final List<ConfigTarget> targets = new ArrayList<>();
     final Path root = project.root();
     final String marker = ConfigFiles.marker(ConfigFiles.TOML_MARKER, preset);
-    final boolean strict = preset == QualityPreset.STRICT;
+    final boolean strict = QualityPreset.strictGates(preset);
     if (ids.contains("mypy")) {
       mypyTarget(targets, project, configs, marker, strict);
     }

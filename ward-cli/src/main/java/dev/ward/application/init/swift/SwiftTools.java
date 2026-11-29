@@ -53,9 +53,9 @@ record SwiftTools(
     return buildTool == BuildTool.XCODE;
   }
 
-  /** Returns whether the preset is strict. */
+  /** Returns whether the preset sets the strict minimums: strict or agent. */
   boolean strict() {
-    return preset == QualityPreset.STRICT;
+    return QualityPreset.strictGates(preset);
   }
 
   /** Returns the line coverage minimum of the preset, in percent. */

@@ -18,7 +18,9 @@ import java.util.Set;
 final class BuildPolicyConfig {
   private static final String PREFIX = "build.";
   private static final String STRICT = "strict";
-  private static final List<String> PRESETS = List.of("none", "standard", STRICT);
+  /** The agent preset selects the build rules as strict does: dependencies are where it is strict. */
+  private static final String AGENT = "agent";
+  private static final List<String> PRESETS = List.of("none", "standard", STRICT, AGENT);
 
   private final RuleConfigFile file;
   private final ConfigProblems problems;
@@ -62,7 +64,7 @@ final class BuildPolicyConfig {
       problems.add("[select]", "preset", "expected one of " + PRESETS + ", got \"" + preset + "\"");
     }
     final Set<BuildRule> chosen = new LinkedHashSet<>();
-    if (STRICT.equals(preset)) {
+    if (STRICT.equals(preset) || AGENT.equals(preset)) {
       List.of(BuildRule.values()).stream().filter(BuildRule::strict).forEach(chosen::add);
     }
     named("include", file.select().include()).forEach(chosen::add);

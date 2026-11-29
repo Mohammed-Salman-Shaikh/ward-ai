@@ -48,7 +48,7 @@ final class RuleSelector {
     for (final RuleDefinition rule : catalog) {
       if (rule.capability() == RuleCapability.TEXT) {
         chosen.put(rule.id(), rule);
-      } else if (preset.selects(rule.presets())
+      } else if (preset.selects(rule)
           && (languages.isEmpty() || languages.stream().anyMatch(rule::covers))
           && (categories.isEmpty() || categories.contains(rule.category()))) {
         chosen.put(rule.id(), rule);

@@ -12,6 +12,7 @@ import dev.ward.infrastructure.project.FileSystemProjectInspection;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -29,10 +30,17 @@ class InitVulnerabilitiesOfferTest {
     assertThat(catalog.gates(project, null))
         .extracting(InitGateOption::id)
         .contains(SupportedQualityGates.VULNERABILITIES);
-    for (final QualityPreset preset : QualityPreset.values()) {
+    for (final QualityPreset preset : List.of(QualityPreset.STANDARD, QualityPreset.STRICT)) {
       assertThat(catalog.presetGates(project, preset))
           .doesNotContain(SupportedQualityGates.VULNERABILITIES);
     }
+    // the agent preset is the one that enables the dependency gates (#795)
+    assertThat(catalog.presetGates(project, QualityPreset.AGENT))
+        .contains(
+            SupportedQualityGates.VULNERABILITIES,
+            SupportedQualityGates.LICENSE,
+            SupportedQualityGates.DEPENDENCY_TRUST
+        );
   }
 
   @Test

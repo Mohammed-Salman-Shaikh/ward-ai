@@ -68,7 +68,7 @@ final class PythonGates implements SourceLanguageGates<PythonTools> {
 
   @Override
   public List<String> presetGates(final QualityPreset preset) {
-    return preset == QualityPreset.STRICT ? STRICT : STANDARD;
+    return QualityPreset.strictGates(preset) ? STRICT : STANDARD;
   }
 
   private static List<String> mypy(final PythonTools python) {

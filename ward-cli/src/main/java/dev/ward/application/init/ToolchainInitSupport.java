@@ -42,9 +42,12 @@ public interface ToolchainInitSupport extends OwnedFileSupport, MemberSupport {
     return Optional.empty();
   }
 
-  /** Returns the presets init offers for the toolchain, in wizard order. */
+  /**
+   * Returns the presets init accepts for the toolchain, in wizard order; a toolchain whose
+   * languages have no complete strict rule set leaves out {@link QualityPreset#AGENT}.
+   */
   default List<QualityPreset> presets() {
-    return List.of(QualityPreset.STANDARD, QualityPreset.STRICT);
+    return List.of(QualityPreset.STANDARD, QualityPreset.STRICT, QualityPreset.AGENT);
   }
 
   /** Returns the gates of {@code gateIds} that the project's runtime cannot run. */

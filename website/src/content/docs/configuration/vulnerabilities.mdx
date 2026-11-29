@@ -15,8 +15,9 @@ minimum-severity = "low"   # low, moderate, high or critical
 max-age-days = 7           # how old a stored database may be
 ```
 
-It has no `command` and starts no process. `ward init --gate vulnerabilities` writes it. No preset
-enables it, because it needs advisory data from the network.
+It has no `command` and starts no process. `ward init --gate vulnerabilities` writes it. Only the
+[`agent` preset](/commands/init/#the-agent-preset) enables it, because it needs advisory data from
+the network.
 
 ## What it scans
 
