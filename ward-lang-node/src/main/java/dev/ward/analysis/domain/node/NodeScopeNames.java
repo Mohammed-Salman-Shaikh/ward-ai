@@ -34,7 +34,9 @@ final class NodeScopeNames {
           "bindingPattern",
           "moduleExportName"
       );
-  private static final Set<String> RESERVED = Set.of("this", "super", "null", "true", "false");
+  /** Words that read like a name but are no reference, such as the {@code import} of import(). */
+  private static final Set<String> RESERVED =
+      Set.of("this", "super", "null", "true", "false", "import");
   private static final Set<String> TYPE_NODES =
       Set.of("typeAnnotation", "typeParameters", "typeArguments");
   private static final String PROPERTY_ASSIGNMENT = "propertyAssignment";

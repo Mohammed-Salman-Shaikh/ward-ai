@@ -1,2 +1,8 @@
 /* global total */
 total = Math.max(1, 2);
+
+export async function loadLater() {
+  const lru = (await import('quick-lru')).default;
+  const {Readable: readable} = await import('node:stream');
+  return [lru, readable, import.meta.url];
+}
