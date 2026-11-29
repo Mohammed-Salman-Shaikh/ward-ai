@@ -12,12 +12,15 @@ import java.util.Set;
  * The parameters of a Python function that a web framework fills from the request. A parameter
  * carries, as annotations, the last name of each decorator of its function with an {@code @} prefix
  * (such as {@code @route} or {@code @get}) and the name of the call that is its default (such as
- * {@code Query}), so a specification can name a handler or a FastAPI parameter kind. The receiver
- * and response parameters of a handler carry nothing.
+ * {@code Query}), so a specification can name a handler or a FastAPI parameter kind. Every
+ * parameter also carries {@link #ANY}; the receiver and response parameters of a handler carry
+ * nothing.
  */
 final class PythonParameterSites {
   private static final String CALL_OPEN = "(";
   private static final String DECORATOR_MARK = "@";
+  /** Carried by every parameter, so a specification can treat any parameter as an input. */
+  static final String ANY = "#parameter";
   private static final Set<String> NOT_INPUT = Set.of("self", "cls", "request", "response");
 
   private PythonParameterSites() {}
@@ -69,6 +72,7 @@ final class PythonParameterSites {
   ) {
     final List<String> annotations = new ArrayList<>();
     if (!NOT_INPUT.contains(identifier)) {
+      annotations.add(ANY);
       annotations.addAll(marks);
       defaultCall(children, index).ifPresent(annotations::add);
     }

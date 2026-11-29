@@ -1,0 +1,7 @@
+# Any parameter of a function as the input of a rule that has no request to start from, such as
+# a helper that builds SQL text from its arguments. Every parameter but self, cls, request and
+# response carries the annotation below (see PythonParameterSites).
+
+[[sources]]
+kind = "parameter"
+name = "#parameter"
