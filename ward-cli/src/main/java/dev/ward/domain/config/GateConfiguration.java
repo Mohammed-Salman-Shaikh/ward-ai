@@ -37,6 +37,8 @@ import java.util.Set;
  * @param coverage the report paths and branch minimum of a {@code coverage} check, or {@code null}
  *     for others
  * @param vulnerabilities the options of a {@code vulnerabilities} check, or {@code null} for others
+ * @param dependencyTrust the options of a {@code dependency-trust} check, or {@code null} for
+ *     others
  * @param license the settings of a {@code license} check, or {@code null} for other checks
  * @param apiCompat the {@code base} and {@code include} options of an {@code api-compat} check, or
  *     {@code null} for others
@@ -63,6 +65,7 @@ public record GateConfiguration(
     CrapOptions crap,
     CoverageOptions coverage,
     VulnerabilityOptions vulnerabilities,
+    DependencyTrustOptions dependencyTrust,
     LicenseSettings license,
     ApiCompatOptions apiCompat,
     String architectureFile
@@ -87,6 +90,58 @@ public record GateConfiguration(
     return tables.stream().map(List::copyOf).toList();
   }
 
+  /** Creates a check without {@code dependency-trust} options. */
+  public GateConfiguration(
+      final String name,
+      final String type,
+      final boolean enabled,
+      final List<String> command,
+      final Set<String> profiles,
+      final PartialGateConfiguration partial,
+      final OpenApiGateOptions openApi,
+      final Integer minimum,
+      final XcodePlatform platform,
+      final List<String> rules,
+      final String javaClasspath,
+      final List<LayerBoundary> layers,
+      final List<String> cycleRoots,
+      final List<List<String>> independence,
+      final String rulesFile,
+      final SecretsOptions secrets,
+      final CrapOptions crap,
+      final CoverageOptions coverage,
+      final VulnerabilityOptions vulnerabilities,
+      final LicenseSettings license,
+      final ApiCompatOptions apiCompat,
+      final String architectureFile
+  ) {
+    this(
+        name,
+        type,
+        enabled,
+        command,
+        profiles,
+        partial,
+        openApi,
+        minimum,
+        platform,
+        rules,
+        javaClasspath,
+        layers,
+        cycleRoots,
+        independence,
+        rulesFile,
+        secrets,
+        crap,
+        coverage,
+        vulnerabilities,
+        null,
+        license,
+        apiCompat,
+        architectureFile
+    );
+  }
+
   /** Creates a check in the {@code default} profile whose type is its name. */
   public GateConfiguration(final String name, final boolean enabled, final List<String> command) {
     this(
@@ -102,6 +157,7 @@ public record GateConfiguration(
         null,
         null,
         List.of(),
+        null,
         null,
         null,
         null,
@@ -137,6 +193,7 @@ public record GateConfiguration(
         crap,
         coverage,
         vulnerabilities,
+        dependencyTrust,
         license,
         apiCompat,
         architectureFile

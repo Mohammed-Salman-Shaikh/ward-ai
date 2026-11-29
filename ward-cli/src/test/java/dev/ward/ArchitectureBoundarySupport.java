@@ -32,6 +32,7 @@ final class ArchitectureBoundarySupport {
           "dev.ward.config.DependencyBindingsModule",
           "dev.ward.config.BuildPolicyBindingsModule",
           "dev.ward.config.VulnerabilityBindingsModule",
+          "dev.ward.config.DependencyTrustBindingsModule",
           "dev.ward.config.LicenseBindingsModule",
           "dev.ward.config.NodeBindingsModule",
           "dev.ward.config.PythonBindingsModule",
@@ -96,6 +97,7 @@ final class ArchitectureBoundarySupport {
           Map.entry("secrets", Set.of()),
           Map.entry("update", Set.of()),
           Map.entry("vulnerability", Set.of("dependency", "gate")),
+          Map.entry("trust", Set.of("dependency")),
           Map.entry("rules", Set.of())
       );
 
@@ -125,6 +127,9 @@ final class ArchitectureBoundarySupport {
                   "dev.ward.application.vulnerability.ScanResult$Unmatchable",
                   "dev.ward.application.vulnerability.VulnerabilityRunMode",
                   "dev.ward.application.vulnerability.VulnerabilityScan",
+                  "dev.ward.application.trust.DependencyTrustScan",
+                  "dev.ward.application.trust.TrustResult",
+                  "dev.ward.application.trust.TrustResult$Finding",
                   "dev.ward.application.license.LicenseService",
                   "dev.ward.application.license.PackageLicense"
               )
@@ -157,6 +162,7 @@ final class ArchitectureBoundarySupport {
               "vulnerability",
               Set.of("dev.ward.application.dependency.DependencyInventoryService")
           ),
+          Map.entry("trust", Set.of("dev.ward.application.dependency.DependencyInventoryService")),
           Map.entry(
               "license",
               Set.of(

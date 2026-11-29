@@ -32,6 +32,7 @@ public class QualityGateFactory {
           SupportedQualityGates.CRAP,
           SupportedQualityGates.COVERAGE,
           SupportedQualityGates.VULNERABILITIES,
+          SupportedQualityGates.DEPENDENCY_TRUST,
           SupportedQualityGates.BUILD_POLICY
       );
   private static final Set<String> REPORTING_GATES =
@@ -271,6 +272,9 @@ public class QualityGateFactory {
     }
     if (SupportedQualityGates.LICENSE.equals(check.type())) {
       return extensions.licenseGate(check);
+    }
+    if (SupportedQualityGates.DEPENDENCY_TRUST.equals(check.type())) {
+      return DependencyTrustGates.from(extensions, check);
     }
     if (REPORTING_GATES.contains(check.type())) {
       return ReportingGates.create(check, focus, executor, reports, extensions);

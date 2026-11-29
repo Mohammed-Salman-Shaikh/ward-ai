@@ -153,6 +153,13 @@ order:
      advisories. No preset enables it and it needs no tool or key. It downloads advisory data on
      every online run, so offer it for the `ci` profile and mention `ward check --offline` and
      `ward vulnerabilities update` for offline use.
+   - `dependency-trust` is a native check, written by hand in `ward.toml` (init does not offer it
+     yet). It fails when a declared npm or PyPI dependency does not exist in its registry
+     (`ward:deps/unknown-package`) or a resolved version is younger than `minimum-age-days`
+     (default 2, `ward:deps/minimum-release-age`). Other ecosystems are not checked. It sends
+     package names to the public registry, so private names go in `internal` (`@company/*` or an
+     exact name). Suggest it for the `pre-push` and `ci` profiles, not the edit hook. Offline it
+     reports that it could not verify and does not fail.
    - `openapi-lint`, `openapi-diff`, and `openapi-compat` are offered only when Git tracks an
      `openapi.yml`, `openapi.yaml`, or `openapi.json` in `src/main/resources` or the project root.
      When one is found, the `standard` and `strict` presets include `openapi-lint` and

@@ -18,7 +18,8 @@ import dagger.Module;
         DependencyBindingsModule.class,
         BuildPolicyBindingsModule.class,
         RulesBindingsModule.class,
-        VulnerabilityBindingsModule.class
+        VulnerabilityBindingsModule.class,
+        DependencyTrustBindingsModule.class
     }
 )
 interface PortBindingsModule {}

@@ -4,6 +4,7 @@ import dagger.Module;
 import dagger.Provides;
 import dev.ward.application.gate.AnalysisPorts;
 import dev.ward.application.gate.CrapPorts;
+import dev.ward.application.gate.DependencyTrustGates;
 import dev.ward.application.gate.FormatGates;
 import dev.ward.application.gate.GateExtensions;
 import dev.ward.application.gate.PolicyGatePorts;
@@ -30,7 +31,8 @@ interface GateExtensionsModule {
       final AnalysisPorts analysis,
       final FormatGates format,
       final ReportingGatePorts reporting,
-      final PolicyGatePorts policy
+      final PolicyGatePorts policy,
+      final DependencyTrustGates dependencyTrust
   ) {
     return new GateExtensions(
         openApi,
@@ -39,6 +41,7 @@ interface GateExtensionsModule {
         reporting.secrets(),
         reporting.crap(),
         reporting.vulnerabilities(),
+        dependencyTrust,
         policy.license(),
         policy.buildPolicy(),
         policy.apiCompat()

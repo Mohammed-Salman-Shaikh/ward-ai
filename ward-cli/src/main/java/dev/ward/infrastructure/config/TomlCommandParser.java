@@ -20,6 +20,7 @@ final class TomlCommandParser {
           SupportedQualityGates.COVERAGE,
           SupportedQualityGates.SECRETS,
           SupportedQualityGates.VULNERABILITIES,
+          SupportedQualityGates.DEPENDENCY_TRUST,
           SupportedQualityGates.BUILD_POLICY,
           SupportedQualityGates.LICENSE,
           SupportedQualityGates.API_COMPAT

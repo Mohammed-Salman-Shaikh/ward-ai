@@ -21,6 +21,8 @@ import java.util.Objects;
  * @param crap gives the {@code crap} gate its report readers, or {@code null} when it is
  * @param vulnerabilities builds the {@code vulnerabilities} gate, or {@code null} when it is
  *     unavailable
+ * @param dependencyTrust builds the {@code dependency-trust} gate, or {@code null} when it is
+ *     unavailable
  * @param license looks up the licenses of the {@code license} gate, or {@code null} when it is
  *     unavailable
  * @param buildPolicy builds the {@code build-policy} gate, or {@code null} when it is unavailable
@@ -34,13 +36,14 @@ public record GateExtensions(
     SecretGates secrets,
     CrapPorts crap,
     VulnerabilityGates vulnerabilities,
+    DependencyTrustGates dependencyTrust,
     LicenseService license,
     BuildPolicyGates buildPolicy,
     ApiCompatGates apiCompat
 ) {
   /** No optional dependencies: every extension gate is reported as unavailable. */
   public static final GateExtensions NONE =
-      new GateExtensions(null, null, null, null, null, null, null, null, null);
+      new GateExtensions(null, null, null, null, null, null, null, null, null, null);
 
   /** Replaces a missing {@code api-compat} builder with one that only runs command checks. */
   public GateExtensions {
@@ -56,7 +59,33 @@ public record GateExtensions(
       final AnalysisPorts analysis,
       final FormatGates format
   ) {
-    this(openApi, analysis, format, null, null, null, null, null, null);
+    this(openApi, analysis, format, null, null, null, null, null, null, null);
+  }
+
+  /** Creates the extensions without the {@code dependency-trust} gate. */
+  public GateExtensions(
+      final OpenApiGates openApi,
+      final AnalysisPorts analysis,
+      final FormatGates format,
+      final SecretGates secrets,
+      final CrapPorts crap,
+      final VulnerabilityGates vulnerabilities,
+      final LicenseService license,
+      final BuildPolicyGates buildPolicy,
+      final ApiCompatGates apiCompat
+  ) {
+    this(
+        openApi,
+        analysis,
+        format,
+        secrets,
+        crap,
+        vulnerabilities,
+        null,
+        license,
+        buildPolicy,
+        apiCompat
+    );
   }
 
   /**
