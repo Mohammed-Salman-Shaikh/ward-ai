@@ -278,3 +278,15 @@ body = '''
 check = "swift-anonymous-argument-in-multiline-closure"
 message = "name the closure parameters instead of using $0 in a multiline closure"
 '''
+
+[[rules]]
+id = "ward:swift/sorted-enum-cases"
+language = "swift"
+capability = "SYNTAX"
+severity = "warning"
+category = "style"
+presets = ["strict"]
+body = '''
+check = "swift-sorted-enum-cases"
+message = "enum cases should be sorted alphabetically"
+'''

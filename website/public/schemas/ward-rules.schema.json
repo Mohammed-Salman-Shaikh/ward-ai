@@ -54341,6 +54341,25 @@
         }
       }
     },
+    "ward:swift/sorted-enum-cases": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "severity": {
+          "type": "string",
+          "enum": [
+            "error",
+            "warning"
+          ]
+        },
+        "exclude-paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
     "ward:swift/sorted-first-last": {
       "type": "object",
       "additionalProperties": false,
@@ -65641,6 +65660,7 @@
               "swift.self-in-property-initialization",
               "swift.shorthand-operator",
               "swift.shorthand-optional-binding",
+              "swift.sorted-enum-cases",
               "swift.sorted-first-last",
               "swift.sql-injection",
               "swift.static-operator",
@@ -68789,6 +68809,7 @@
               "swift.self-in-property-initialization",
               "swift.shorthand-operator",
               "swift.shorthand-optional-binding",
+              "swift.sorted-enum-cases",
               "swift.sorted-first-last",
               "swift.sql-injection",
               "swift.static-operator",
@@ -77431,6 +77452,9 @@
             },
             "shorthand-optional-binding": {
               "$ref": "#/$defs/ward:swift~1shorthand-optional-binding"
+            },
+            "sorted-enum-cases": {
+              "$ref": "#/$defs/ward:swift~1sorted-enum-cases"
             },
             "sorted-first-last": {
               "$ref": "#/$defs/ward:swift~1sorted-first-last"
