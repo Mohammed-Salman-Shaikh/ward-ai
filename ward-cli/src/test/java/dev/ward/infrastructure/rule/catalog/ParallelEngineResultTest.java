@@ -50,7 +50,8 @@ class ParallelEngineResultTest {
 
     assertThat(units).hasSizeGreaterThan(THREADS);
     assertThat(serial.findings()).isNotEmpty();
-    assertThat(serial.executionErrors()).isNotEmpty();
+    // the two files that do not parse are each reported as one syntax finding
+    assertThat(serial.findings()).anyMatch(finding -> "syntax".equals(finding.ruleId()));
     for (int i = 0; i < PARALLEL_RUNS; i++) {
       // Two threads is the smallest limit that analyzes file by file; one goes rule by rule.
       final RuleRunResult parallel = run(units, rules, i == 0 ? 2 : THREADS);

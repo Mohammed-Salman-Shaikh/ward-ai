@@ -1495,6 +1495,25 @@
         }
       }
     },
+    "ward:java/array-record-component": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "severity": {
+          "type": "string",
+          "enum": [
+            "error",
+            "warning"
+          ]
+        },
+        "exclude-paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
     "ward:java/array-to-string": {
       "type": "object",
       "additionalProperties": false,
@@ -4498,6 +4517,25 @@
         },
         "order-by-increasing-parameter-count": {
           "type": "boolean"
+        }
+      }
+    },
+    "ward:java/control-flow-in-test": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "severity": {
+          "type": "string",
+          "enum": [
+            "error",
+            "warning"
+          ]
+        },
+        "exclude-paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         }
       }
     },
@@ -8522,6 +8560,25 @@
         }
       }
     },
+    "ward:java/future-return-value-ignored": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "severity": {
+          "type": "string",
+          "enum": [
+            "error",
+            "warning"
+          ]
+        },
+        "exclude-paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
     "ward:java/futures-get-checked-illegal-exception-type": {
       "type": "object",
       "additionalProperties": false,
@@ -10339,6 +10396,25 @@
         }
       }
     },
+    "ward:java/inherit-doc": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "severity": {
+          "type": "string",
+          "enum": [
+            "error",
+            "warning"
+          ]
+        },
+        "exclude-paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
     "ward:java/inject-more-than-one-scope-annotation-on-class": {
       "type": "object",
       "additionalProperties": false,
@@ -10785,6 +10861,25 @@
         }
       }
     },
+    "ward:java/invalid-inline-tag": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "severity": {
+          "type": "string",
+          "enum": [
+            "error",
+            "warning"
+          ]
+        },
+        "exclude-paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
     "ward:java/invalid-java-bean": {
       "type": "object",
       "additionalProperties": false,
@@ -10849,6 +10944,25 @@
       }
     },
     "ward:java/invalid-log-message-format": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "severity": {
+          "type": "string",
+          "enum": [
+            "error",
+            "warning"
+          ]
+        },
+        "exclude-paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "ward:java/invalid-param": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -20007,6 +20121,25 @@
       }
     },
     "ward:java/string-literal-equality": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "severity": {
+          "type": "string",
+          "enum": [
+            "error",
+            "warning"
+          ]
+        },
+        "exclude-paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "ward:java/string-splitter": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -62503,6 +62636,7 @@
               "java.array-fill-incompatible-type",
               "java.array-hash-code",
               "java.array-is-stored-directly",
+              "java.array-record-component",
               "java.array-to-string",
               "java.array-trailing-comma",
               "java.array-type-style",
@@ -62655,6 +62789,7 @@
               "java.constants-in-interface",
               "java.constructor-calls-overridable-method",
               "java.constructors-declaration-grouping",
+              "java.control-flow-in-test",
               "java.control-statement-braces",
               "java.cookie-missing-secure",
               "java.coupling-between-objects",
@@ -62860,6 +62995,7 @@
               "java.from-temporal-accessor",
               "java.fs-bad-date-format-flag-combo",
               "java.functional-interface-method-changed",
+              "java.future-return-value-ignored",
               "java.futures-get-checked-illegal-exception-type",
               "java.fuzzy-equals-should-not-be-used-in-equals-method",
               "java.gc-unrelated-types",
@@ -62949,6 +63085,7 @@
               "java.inefficient-string-buffering",
               "java.inexact-varargs-conditional",
               "java.infinite-recursion",
+              "java.inherit-doc",
               "java.inject-more-than-one-scope-annotation-on-class",
               "java.inject-on-member-and-constructor",
               "java.inline-me-validator",
@@ -62971,10 +63108,12 @@
               "java.interface-member-implied-modifier",
               "java.interface-type-parameter-name",
               "java.internal-api-usage",
+              "java.invalid-inline-tag",
               "java.invalid-java-bean",
               "java.invalid-java-time-constant",
               "java.invalid-javadoc-position",
               "java.invalid-log-message-format",
+              "java.invalid-param",
               "java.invalid-pattern-syntax",
               "java.invalid-time-zone-id",
               "java.invalid-zone-id",
@@ -63440,6 +63579,7 @@
               "java.string-instantiation",
               "java.string-join",
               "java.string-literal-equality",
+              "java.string-splitter",
               "java.string-to-string",
               "java.substring-of-zero",
               "java.summary-javadoc",
@@ -65628,6 +65768,7 @@
               "java.array-fill-incompatible-type",
               "java.array-hash-code",
               "java.array-is-stored-directly",
+              "java.array-record-component",
               "java.array-to-string",
               "java.array-trailing-comma",
               "java.array-type-style",
@@ -65780,6 +65921,7 @@
               "java.constants-in-interface",
               "java.constructor-calls-overridable-method",
               "java.constructors-declaration-grouping",
+              "java.control-flow-in-test",
               "java.control-statement-braces",
               "java.cookie-missing-secure",
               "java.coupling-between-objects",
@@ -65985,6 +66127,7 @@
               "java.from-temporal-accessor",
               "java.fs-bad-date-format-flag-combo",
               "java.functional-interface-method-changed",
+              "java.future-return-value-ignored",
               "java.futures-get-checked-illegal-exception-type",
               "java.fuzzy-equals-should-not-be-used-in-equals-method",
               "java.gc-unrelated-types",
@@ -66074,6 +66217,7 @@
               "java.inefficient-string-buffering",
               "java.inexact-varargs-conditional",
               "java.infinite-recursion",
+              "java.inherit-doc",
               "java.inject-more-than-one-scope-annotation-on-class",
               "java.inject-on-member-and-constructor",
               "java.inline-me-validator",
@@ -66096,10 +66240,12 @@
               "java.interface-member-implied-modifier",
               "java.interface-type-parameter-name",
               "java.internal-api-usage",
+              "java.invalid-inline-tag",
               "java.invalid-java-bean",
               "java.invalid-java-time-constant",
               "java.invalid-javadoc-position",
               "java.invalid-log-message-format",
+              "java.invalid-param",
               "java.invalid-pattern-syntax",
               "java.invalid-time-zone-id",
               "java.invalid-zone-id",
@@ -66565,6 +66711,7 @@
               "java.string-instantiation",
               "java.string-join",
               "java.string-literal-equality",
+              "java.string-splitter",
               "java.string-to-string",
               "java.substring-of-zero",
               "java.summary-javadoc",
@@ -68906,6 +69053,9 @@
             "array-is-stored-directly": {
               "$ref": "#/$defs/ward:java~1array-is-stored-directly"
             },
+            "array-record-component": {
+              "$ref": "#/$defs/ward:java~1array-record-component"
+            },
             "array-to-string": {
               "$ref": "#/$defs/ward:java~1array-to-string"
             },
@@ -69361,6 +69511,9 @@
             },
             "constructors-declaration-grouping": {
               "$ref": "#/$defs/ward:java~1constructors-declaration-grouping"
+            },
+            "control-flow-in-test": {
+              "$ref": "#/$defs/ward:java~1control-flow-in-test"
             },
             "control-statement-braces": {
               "$ref": "#/$defs/ward:java~1control-statement-braces"
@@ -69977,6 +70130,9 @@
             "functional-interface-method-changed": {
               "$ref": "#/$defs/ward:java~1functional-interface-method-changed"
             },
+            "future-return-value-ignored": {
+              "$ref": "#/$defs/ward:java~1future-return-value-ignored"
+            },
             "futures-get-checked-illegal-exception-type": {
               "$ref": "#/$defs/ward:java~1futures-get-checked-illegal-exception-type"
             },
@@ -70244,6 +70400,9 @@
             "infinite-recursion": {
               "$ref": "#/$defs/ward:java~1infinite-recursion"
             },
+            "inherit-doc": {
+              "$ref": "#/$defs/ward:java~1inherit-doc"
+            },
             "inject-more-than-one-scope-annotation-on-class": {
               "$ref": "#/$defs/ward:java~1inject-more-than-one-scope-annotation-on-class"
             },
@@ -70310,6 +70469,9 @@
             "internal-api-usage": {
               "$ref": "#/$defs/ward:java~1internal-api-usage"
             },
+            "invalid-inline-tag": {
+              "$ref": "#/$defs/ward:java~1invalid-inline-tag"
+            },
             "invalid-java-bean": {
               "$ref": "#/$defs/ward:java~1invalid-java-bean"
             },
@@ -70321,6 +70483,9 @@
             },
             "invalid-log-message-format": {
               "$ref": "#/$defs/ward:java~1invalid-log-message-format"
+            },
+            "invalid-param": {
+              "$ref": "#/$defs/ward:java~1invalid-param"
             },
             "invalid-pattern-syntax": {
               "$ref": "#/$defs/ward:java~1invalid-pattern-syntax"
@@ -71716,6 +71881,9 @@
             },
             "string-literal-equality": {
               "$ref": "#/$defs/ward:java~1string-literal-equality"
+            },
+            "string-splitter": {
+              "$ref": "#/$defs/ward:java~1string-splitter"
             },
             "string-to-string": {
               "$ref": "#/$defs/ward:java~1string-to-string"

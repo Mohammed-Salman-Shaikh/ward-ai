@@ -36,6 +36,10 @@ final class KeptPairs {
               "clone() has three separate contracts: visibility, return type and the super call"
           ),
           Map.entry(
+              "ward:java/custom-import-order + ward:java/unused-import",
+              "an import can be both unused and out of order; removing it and moving it are different fixes"
+          ),
+          Map.entry(
               "ward:java/control-statement-braces + ward:java/ucf-useless-control-flow-next-line",
               "braces and useless control flow are different fixes"
           ),

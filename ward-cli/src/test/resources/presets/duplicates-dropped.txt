@@ -34,6 +34,7 @@ ward:java/illegal-identifier-name | ward:java/avoid-dollar-signs
 ward:java/illegal-throws | ward:java/throws-method-throws-clause-throwable
 ward:java/illegal-token | ward:java/labeled-statement
 ward:java/import-order | ward:java/custom-import-order
+ward:java/invalid-param | ward:java/javadoc-method
 ward:java/is-field-not-guarded | ward:java/guarded-by
 ward:java/long-literal-lower-case-suffix | ward:java/long-literal-ending-with-lowercase-l
 ward:java/magic-number | ward:java/avoid-literals-in-if-condition

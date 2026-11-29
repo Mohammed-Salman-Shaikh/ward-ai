@@ -11,6 +11,7 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 /**
  * The labels of the findings of a measured corpus: each line of a labels file says whether the
@@ -18,6 +19,7 @@ import java.util.Map;
  * un}), as read from the code at that line.
  */
 final class CorpusLabels {
+  private static final String SYNTAX = "syntax";
   private static final int FIELDS = 4;
   private static final String SEPARATOR = " \\| ";
   private static final List<String> KINDS = List.of("tp", "fp", "un");
@@ -60,11 +62,34 @@ final class CorpusLabels {
 
   /** Returns the paths of the units that were left without analysis, in path order. */
   static List<String> notAnalysed(final RuleRunResult result) {
-    return result.executionErrors().stream()
-        .filter(error -> error.ruleId() == null && error.path() != null)
-        .map(RuleExecutionError::path)
+    return Stream.concat(
+        result.executionErrors().stream()
+            .filter(error -> error.ruleId() == null && error.path() != null)
+            .map(RuleExecutionError::path),
+        syntaxFindings(result).map(AnalysisFinding::file)
+    )
         .distinct()
         .sorted()
         .toList();
+  }
+
+  /**
+   * Returns each file that does not parse, with its first syntax diagnostic: the engine reports
+   * such a file as one syntax finding and analyses nothing else in it.
+   */
+  static List<String> unparsed(final RuleRunResult result) {
+    return syntaxFindings(result)
+        .map(
+            finding ->
+                "%s:%d:%d %s"
+                    .formatted(finding.file(), finding.line(), finding.column(), finding.message())
+        )
+        .distinct()
+        .sorted()
+        .toList();
+  }
+
+  private static Stream<AnalysisFinding> syntaxFindings(final RuleRunResult result) {
+    return result.findings().stream().filter(finding -> SYNTAX.equals(finding.ruleId()));
   }
 }
