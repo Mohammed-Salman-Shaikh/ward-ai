@@ -232,6 +232,19 @@ final class SwiftTokens {
     return "(".equals(ahead) || ",".equals(ahead);
   }
 
+  /**
+   * Tells whether the dot token starts an operator that has more than dots, such as {@code .~}:
+   * an operator character follows it right away in the source.
+   *
+   * @param dot the dot token
+   * @return true when the character after the dot is an operator character other than a dot
+   */
+  static boolean startsDotOperator(final Token dot) {
+    final int next = dot.getStopIndex() + 1;
+    final String after = dot.getInputStream().getText(Interval.of(next, next));
+    return !after.equals(RANGE_START) && isOperatorText(after);
+  }
+
   private static boolean isAdjacentOperator(final Token before, final Token token) {
     return before != null
         && before.getStopIndex() + 1 == token.getStartIndex()

@@ -1149,7 +1149,7 @@ expression_pattern
 // GRAMMAR OF AN ATTRIBUTE
 
 attribute
-    : '@' attribute_name attribute_argument_clause?
+    : '@' attribute_name generic_argument_clause? attribute_argument_clause?
     ;
 
 attribute_name
