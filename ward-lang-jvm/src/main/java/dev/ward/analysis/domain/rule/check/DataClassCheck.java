@@ -8,7 +8,7 @@ import java.util.Set;
 import java.util.function.Predicate;
 
 /**
- * Reports a class that reveals its data through public fields and accessors, and has little
+ * Reports a class that reveals its data through public fields and accessors of any visibility, and has little
  * functionality, as PMD's data class does. The class is reported when its weight of class (WOC,
  * over the non-private methods) is below one third and its public fields and accessors (NOPA +
  * NOAM) and its complexity (WMC) pass PMD's levels: more than three of the first, and either under
@@ -44,7 +44,7 @@ public final class DataClassCheck implements UnitCheck {
   private List<RuleMatch> reportOf(final SyntaxNode clazz) {
     final List<SyntaxNode> members = ClassMembers.members(clazz);
     final int wmc = weightedMethods(clazz);
-    final int revealed = publicFields(members) + publicAccessors(members);
+    final int revealed = publicFields(members) + accessors(members);
     final double woc = weightOfClass(members);
     if (woc >= WOC_LIMIT || !revealsDataAndLacksComplexity(revealed, wmc)) {
       return List.of();
@@ -92,11 +92,10 @@ public final class DataClassCheck implements UnitCheck {
         .toList();
   }
 
-  private static int publicAccessors(final List<SyntaxNode> members) {
+  /** PMD's NOAM counts every getter and setter, whatever its visibility. */
+  private static int accessors(final List<SyntaxNode> members) {
     return (int)
-        methods(members, DataClassCheck::isPublic).stream()
-            .filter(ClassMetrics::isAccessor)
-            .count();
+        methods(members, member -> true).stream().filter(ClassMetrics::isAccessor).count();
   }
 
   private static int publicFields(final List<SyntaxNode> members) {
