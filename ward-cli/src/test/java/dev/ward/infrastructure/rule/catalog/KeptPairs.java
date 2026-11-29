@@ -176,6 +176,11 @@ final class KeptPairs {
               KeptPairs.OTHER
           ),
           Map.entry(
+              "ward:swift/explicit-acl + ward:swift/let-var-whitespace",
+              "a declaration can lack both an access modifier and a blank line; adding the modifier and"
+                  + " the blank line are different fixes"
+          ),
+          Map.entry(
               "ward:typescript/javadoc-method + ward:typescript/require-empty-line-before-block-tag-group",
               KeptPairs.OTHER
           ),
