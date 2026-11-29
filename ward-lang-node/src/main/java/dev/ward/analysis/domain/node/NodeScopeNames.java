@@ -120,7 +120,8 @@ final class NodeScopeNames {
   private static boolean isContainer(final SyntaxNode node) {
     return "arrayLiteral".equals(node.kind())
         || "objectLiteral".equals(node.kind())
-        || "elementList".equals(node.kind());
+        || "elementList".equals(node.kind())
+        || "arrayElement".equals(node.kind());
   }
 
   /** A shorthand property with a default, {@code { id = value }}: the value is an expression. */
