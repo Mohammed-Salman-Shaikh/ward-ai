@@ -131,7 +131,7 @@ public final class RulesService {
     if (preset == null) {
       return true;
     }
-    return preset == RulePreset.NONE ? rule.presets().isEmpty() : preset.selects(rule.presets());
+    return preset == RulePreset.NONE ? rule.presets().isEmpty() : preset.selects(rule);
   }
 
   private static RuleDefinition rule(final String id, final List<RuleDefinition> catalog) {

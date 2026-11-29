@@ -68,12 +68,12 @@ public record PythonTools(
 
   /** Returns the line coverage minimum of {@code preset}, in percent; strict adds branches. */
   static int coverageMinimum(final QualityPreset preset) {
-    return preset == QualityPreset.STRICT ? STRICT_COVERAGE : STANDARD_COVERAGE;
+    return QualityPreset.strictGates(preset) ? STRICT_COVERAGE : STANDARD_COVERAGE;
   }
 
-  /** Returns whether {@code preset} is strict. */
+  /** Returns whether the preset sets the strict tools: strict or agent. */
   boolean strict() {
-    return preset == QualityPreset.STRICT;
+    return QualityPreset.strictGates(preset);
   }
 
   /** Returns the command that runs {@code tool} with {@code arguments} in this project. */

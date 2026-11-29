@@ -69,7 +69,7 @@ public class InitCommand implements Callable<Integer> {
   )
   private List<String> installTools;
 
-  @Option(names = "--preset", description = "Quality preset: standard or strict.")
+  @Option(names = "--preset", description = "Quality preset: standard, strict or agent.")
   private String preset;
 
   @Option(

@@ -72,7 +72,7 @@ public final class OmissionNotes {
       if (!catalog.inputs.configs().angularCoverageThresholdsSet(project.root())) {
         notes.add(ANGULAR_NO_COVERAGE);
       }
-      if (preset == QualityPreset.STRICT) {
+      if (QualityPreset.strictGates(preset)) {
         notes.add(ANGULAR_NO_MUTATION);
       }
     }

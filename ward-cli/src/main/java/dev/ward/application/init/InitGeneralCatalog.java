@@ -26,6 +26,14 @@ import javax.inject.Inject;
 public class InitGeneralCatalog {
   public static final String NO_INTEGRATION = "none";
 
+  /** The dependency gates the agent preset adds to the strict gates of every toolchain. */
+  private static final List<String> AGENT_DEPENDENCY_GATES =
+      List.of(
+          SupportedQualityGates.VULNERABILITIES,
+          SupportedQualityGates.LICENSE,
+          SupportedQualityGates.DEPENDENCY_TRUST
+      );
+
   /** What the toolchain supports read, such as the runtime JDK of a JVM project. */
   public final InitInputs inputs;
 
@@ -119,6 +127,15 @@ public class InitGeneralCatalog {
                 + " a license it cannot find is a finding."
         )
     );
+    options.add(
+        new InitGateOption(
+            SupportedQualityGates.DEPENDENCY_TRUST,
+            "Fails on npm and PyPI dependencies that do not exist or are too new (native).",
+            List.of(),
+            true,
+            "Sends package names to the public registry; list private names in `internal`."
+        )
+    );
     return List.copyOf(options);
   }
 
@@ -136,10 +153,13 @@ public class InitGeneralCatalog {
             .map(GateOmission::gate)
             .collect(Collectors.toSet());
     final List<String> kept = gates.stream().filter(gate -> !omitted.contains(gate)).toList();
-    return Stream.concat(
+    return Stream.of(
         kept.stream(),
+        preset == QualityPreset.AGENT ? AGENT_DEPENDENCY_GATES.stream() : Stream.<String> empty(),
         OpenApiPresetGates.of(environment, project, preset).stream()
     )
+        .flatMap(stream -> stream)
+        .distinct()
         .toList();
   }
 
@@ -235,7 +255,12 @@ public class InitGeneralCatalog {
         .orElseThrow(
             () ->
                 new WardException(
-                    "Unknown preset '" + id + "'. Supported presets: standard, strict"
+                    "Unknown preset '"
+                        + id
+                        + "'. Supported presets: "
+                        + Arrays.stream(QualityPreset.values())
+                            .map(QualityPreset::id)
+                            .collect(Collectors.joining(", "))
                 )
         );
   }

@@ -34,6 +34,12 @@ public final class RustInitSupport implements ToolchainInitSupport {
     return new Gates(SourceLanguages.of(LANGUAGES, project).analysisGates(rust), List.of());
   }
 
+  /** Rust and C# rules have no complete strict set yet, so the agent preset is not offered. */
+  @Override
+  public List<QualityPreset> presets() {
+    return List.of(QualityPreset.STANDARD, QualityPreset.STRICT);
+  }
+
   @Override
   public List<String> presetGates(
       final Project project,

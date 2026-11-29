@@ -49,7 +49,7 @@ final class PresetRuleFileContent {
         + "\"\nlanguages = "
         + languages.stream().map(id -> "\"" + id + "\"").collect(Collectors.joining(", ", "[", "]"))
         + "\n"
-        + (buildPolicy && chosen == QualityPreset.STRICT ? buildRules(languages, maven) : "")
+        + (buildPolicy && QualityPreset.strictGates(chosen) ? buildRules(languages, maven) : "")
         + (chosen == QualityPreset.STRICT && languages.contains("java") ? HIDDEN_FIELD : "");
   }
 

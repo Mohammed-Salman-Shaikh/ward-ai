@@ -58,9 +58,9 @@ final class InProcessGateTemplate {
         .append("]\nuses = \"")
         .append(id)
         .append("\"\n")
-        .append(preset == QualityPreset.STRICT ? "allow = " : "deny = ")
+        .append(QualityPreset.strictGates(preset) ? "allow = " : "deny = ")
         .append(
-            (preset == QualityPreset.STRICT ? STRICT_LICENSES : DENIED_LICENSES)
+            (QualityPreset.strictGates(preset) ? STRICT_LICENSES : DENIED_LICENSES)
                 .stream()
                 .map(license -> "\"" + license + "\"")
                 .collect(Collectors.joining(", ", "[", "]\n"))

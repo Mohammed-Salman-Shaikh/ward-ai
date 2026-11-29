@@ -55,7 +55,7 @@ public final class RuleRowMetadata {
     for (final String key : strings(row, PRESETS)) {
       presets.add(
           RulePreset.byKey(key)
-              .filter(preset -> preset != RulePreset.NONE)
+              .filter(preset -> preset != RulePreset.NONE && preset != RulePreset.AGENT)
               .orElseThrow(
                   () ->
                       new IllegalArgumentException(
