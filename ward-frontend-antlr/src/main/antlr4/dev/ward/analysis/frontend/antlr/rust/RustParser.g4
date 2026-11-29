@@ -412,8 +412,8 @@ attr
 
 attrInput
     : delimTokenTree
-    | EQ literalExpression
-    ; // w/o suffix
+    | EQ expression
+    ;
 
 //metaItem
 // : simplePath ( EQ literalExpression //w | LPAREN metaSeq RPAREN )? ; metaSeq: metaItemInner (COMMA metaItemInner)* COMMA?;
@@ -767,7 +767,8 @@ restPattern
 
 rangePattern
     : rangePatternBound DOTDOTEQ rangePatternBound # InclusiveRangePattern
-    | rangePatternBound DOTDOT                    # HalfOpenRangePattern
+    | rangePatternBound DOTDOT rangePatternBound? # HalfOpenRangePattern
+    | (DOTDOTEQ | DOTDOT) rangePatternBound       # PrefixRangePattern
     | rangePatternBound DOTDOTDOT rangePatternBound # ObsoleteRangePattern
     ;
 
