@@ -6,3 +6,16 @@ public class Widget : pb::IMessage
     {
     }
 }
+
+public class Helpers
+{
+    private static string _q(string v) => v;
+
+    public async Task Can_do_ígnored()
+    {
+    }
+
+    public void Éxito()
+    {
+    }
+}
