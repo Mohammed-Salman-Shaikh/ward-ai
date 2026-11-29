@@ -98,8 +98,8 @@ presets = ["strict"]
 body = '''
 check = "forbidden-node"
 kinds = ["postfixUnaryExpression"]
-text = '^TODO\('
-message = "TODO() call left in the code; implement it or remove it"
+text = '^(TODO\(|throw\s*NotImplementedError\b)'
+message = "TODO() call or NotImplementedError left in the code; implement it or remove it"
 '''
 
 [[rules]]
