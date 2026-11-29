@@ -119,7 +119,7 @@ serial-version-uid-in-serializable-class = "implemented"
 sleep-instead-of-delay = "implemented"
 spacing-between-package-and-imports = { status = "planned", issue = "#294" }
 spread-operator = "implemented"
-string-literal-duplication = { status = "planned", issue = "#294" }
+string-literal-duplication = "implemented"
 string-should-be-raw-string = { status = "planned", issue = "#294" }
 suspend-fun-swallowed-cancellation = { status = "planned", issue = "#324" }
 suspend-fun-with-coroutine-scope-receiver = "implemented"
