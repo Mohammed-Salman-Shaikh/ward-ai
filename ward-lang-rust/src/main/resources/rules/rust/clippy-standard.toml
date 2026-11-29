@@ -738,7 +738,7 @@ presets = ["standard", "strict"]
 body = '''
 check = "forbidden-node"
 kinds = ["macroInvocation", "macroInvocationSemi"]
-text = '^write!\([A-Za-z_][\w.]*,\"(?:[^\"\\]++|\\[^n\"])*+\\n\"(?:,.*)?\);?$'
+text = '^write!\([A-Za-z_][\w.]*,\"(?:[^\"\\]++|\\[^nr\"]|\\r(?!\\n\"))*+\\n\"(?:,.*)?\);?$'
 message = "use writeln instead of write with a trailing newline"
 '''
 
@@ -766,7 +766,7 @@ presets = ["standard", "strict"]
 body = '''
 check = "forbidden-node"
 kinds = ["INTEGER_LITERAL"]
-text = '^0[0-9][0-9_]*'
+text = '^0(?=[0-9_]*[1-9])[0-9][0-9_]*'
 message = "a leading zero looks like an octal literal; remove it"
 '''
 
