@@ -2,6 +2,7 @@ package dev.ward.analysis.domain.rust;
 
 import dev.ward.analysis.domain.ir.ControlFlowBuilder;
 import dev.ward.analysis.domain.ir.ControlFlowGraph;
+import dev.ward.analysis.domain.ir.FlowEdgeKind;
 import dev.ward.analysis.domain.ir.Span;
 import dev.ward.analysis.domain.ir.SyntaxNode;
 import dev.ward.analysis.domain.ir.VariableAccess;
@@ -130,9 +131,26 @@ final class RustBodyLowering {
 
   private void item(final SyntaxNode item) {
     final SyntaxNode macro = RustTrees.child(item, MACRO_ITEM);
-    if (macro != null) {
+    if (macro != null && RustTrees.configured(item)) {
+      flow.add(item, false);
+    } else if (macro != null) {
       jumps.macroStatement(item, RustTrees.child(macro, "macroInvocationSemi"));
     }
+  }
+
+  /**
+   * Lowers a block-like expression under a {@code #[cfg(..)]} attribute: another configuration
+   * compiles it out, so the flow also goes around it and a jump inside it ends no later code.
+   */
+  private void configured(final SyntaxNode node) {
+    final int body = flow.newBlock();
+    final int after = flow.newBlock();
+    flow.edge(flow.current(), body, FlowEdgeKind.NORMAL);
+    flow.edge(flow.current(), after, FlowEdgeKind.NORMAL);
+    flow.moveTo(body);
+    withBlock(node);
+    flow.edge(flow.current(), after, FlowEdgeKind.NORMAL);
+    flow.moveTo(after);
   }
 
   private void expression(final SyntaxNode node) {
@@ -185,8 +203,16 @@ final class RustBodyLowering {
       case "ifExpression" -> branches.ifExpression(last);
       case "matchExpression" -> branches.matchExpression(last);
       case "unsafeBlockExpression" -> block(RustTrees.child(last, RustKinds.BLOCK));
-      case RustKinds.WITH_BLOCK -> withBlock(last);
+      case RustKinds.WITH_BLOCK -> withConfiguration(node, last);
       default -> flow.add(node, false);
+    }
+  }
+
+  private void withConfiguration(final SyntaxNode attributed, final SyntaxNode inner) {
+    if (RustTrees.configured(attributed)) {
+      configured(inner);
+    } else {
+      withBlock(inner);
     }
   }
 }
