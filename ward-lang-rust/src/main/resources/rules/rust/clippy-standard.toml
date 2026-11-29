@@ -288,11 +288,7 @@ severity = "warning"
 category = "style"
 presets = ["standard", "strict"]
 body = '''
-check = "forbidden-node"
-kinds = ["expression"]
-text = '^[A-Za-z_][\w.]*\.len\(\)(==0|!=0|>0|>=1|<1)$|^0(==|!=|<)[A-Za-z_][\w.]*\.len\(\)$'
-ancestor-kinds = ["function_"]
-not-ancestor-text = '^(const|async|unsafe)*fnis_empty\('
+check = "rust-len-zero"
 message = "use is_empty instead of comparing the length with zero"
 '''
 
@@ -318,9 +314,7 @@ severity = "warning"
 category = "style"
 presets = ["standard", "strict"]
 body = '''
-check = "forbidden-node"
-kinds = ["expression"]
-text = '\.map\((Clone::clone|ToOwned::to_owned|\|(\w+)\|\*\2|\|(\w+)\|\3\.clone\(\))\)$'
+check = "rust-map-clone"
 message = "use cloned or copied instead of mapping with a clone"
 '''
 
@@ -572,9 +566,7 @@ severity = "warning"
 category = "style"
 presets = ["standard", "strict"]
 body = '''
-check = "forbidden-node"
-kinds = ["closureExpression"]
-text = '^\|(\w+)\|(?!\1\b)[A-Za-z_][\w:]*\(\1\)$'
+check = "rust-redundant-closure"
 message = "the closure only calls a function with its argument; pass the function itself"
 '''
 
