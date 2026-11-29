@@ -458,8 +458,8 @@ severity = "warning"
 category = "style"
 body = '''
 check = "forbidden-node"
-kinds = ["declaration_modifier"]
-text = '^fileprivate$'
+kinds = ["access_level_modifier"]
+text = '^fileprivate(\s*\(\s*set\s*\))?$'
 message = "fileprivate should be avoided"
 '''
 
