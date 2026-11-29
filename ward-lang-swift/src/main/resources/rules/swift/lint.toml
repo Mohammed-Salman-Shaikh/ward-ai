@@ -54,7 +54,7 @@ presets = ["standard", "strict"]
 body = '''
 check = "forbidden-node"
 kinds = ["postfix_expression"]
-text = '^[\w.]+\((arrayLiteral|dictionaryLiteral|stringLiteral|integerLiteral|floatLiteral|booleanLiteral|nilLiteral|unicodeScalarLiteral|extendedGraphemeClusterLiteral):'
+text = '^[\w.]+\((arrayLiteral|dictionaryLiteral|stringLiteral|integerLiteral|floatLiteral|booleanLiteral|nilLiteral|unicodeScalarLiteral|extendedGraphemeClusterLiteral):\s*("|-?\d|\[|(true|false|nil)\b)'
 message = "do not call the initializer of a compiler protocol directly"
 '''
 
