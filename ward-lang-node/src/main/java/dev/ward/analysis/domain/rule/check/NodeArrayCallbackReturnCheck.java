@@ -16,7 +16,8 @@ import java.util.regex.Pattern;
  * Reports a callback of an array method that does not return a value, like ESLint {@code
  * array-callback-return}. A callback whose body end is reachable is reported at its arrow or
  * function, and a {@code return} without a value is reported unless {@code allowImplicit} is set.
- * {@code forEach} is checked only with {@code checkForEach}; then a returned value is reported.
+ * An async callback always returns a promise, so it is never reported. {@code forEach} is checked
+ * only with {@code checkForEach}; then a returned value is reported.
  */
 public final class NodeArrayCallbackReturnCheck implements RuleCheck {
   private static final Pattern TARGET_METHODS =
@@ -24,6 +25,7 @@ public final class NodeArrayCallbackReturnCheck implements RuleCheck {
           "every|filter|find(Last)?(Index)?|flatMap|forEach|map|reduce(Right)?|some|sort|toSorted"
       );
   private static final String FOR_EACH = "forEach";
+  private static final String ASYNC = "async";
   private static final String ARGUMENTS = "arguments";
   private static final String ARGUMENT = "argument";
   private static final String ARGUMENT_LIST = "argumentList";
@@ -112,6 +114,9 @@ public final class NodeArrayCallbackReturnCheck implements RuleCheck {
   /** The arrow or function of an expression; a function expression may wrap an arrow. */
   private static Optional<SyntaxNode> functionOf(final SyntaxNode expression) {
     for (final SyntaxNode child : expression.children()) {
+      if (declaresAsync(child)) {
+        return Optional.empty();
+      }
       if (ARROW.equals(child.kind())) {
         return Optional.of(child);
       }
@@ -122,6 +127,15 @@ public final class NodeArrayCallbackReturnCheck implements RuleCheck {
       }
     }
     return Optional.empty();
+  }
+
+  /** Whether a function, or the node that wraps it, starts with {@code async}: it returns. */
+  private static boolean declaresAsync(final SyntaxNode node) {
+    SyntaxNode first = node;
+    while (!first.children().isEmpty()) {
+      first = first.children().get(0);
+    }
+    return ASYNC.equals(LeafText.of(first));
   }
 
   private void checkCallback(
