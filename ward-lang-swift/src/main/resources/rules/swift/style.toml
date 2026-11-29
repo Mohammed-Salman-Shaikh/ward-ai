@@ -227,3 +227,15 @@ kinds = ["pattern_initializer"]
 text = '^(?!_=)\w+='
 message = "declare the type of this property or variable explicitly"
 '''
+
+[[rules]]
+id = "ward:swift/let-var-whitespace"
+language = "swift"
+capability = "SYNTAX"
+severity = "warning"
+category = "style"
+presets = ["strict"]
+body = '''
+check = "swift-let-var-whitespace"
+message = "separate a let or var declaration from the statement beside it with a blank line"
+'''
