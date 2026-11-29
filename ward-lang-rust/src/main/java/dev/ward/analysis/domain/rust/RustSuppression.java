@@ -20,7 +20,7 @@ import java.util.stream.Collectors;
  * last path segment, with {@code _} for {@code -}) on the item that carries it, or on the whole
  * module or file for an inner attribute. Test code ({@code #[cfg(test)]} items, {@code #[test]}
  * functions and files under a {@code tests} directory) is exempt from the rules that panic, print
- * or index on purpose there.
+ * index or glob-import on purpose there.
  */
 public final class RustSuppression implements FindingSuppression {
   private static final Pattern STRING = Pattern.compile("\"(?:\\\\.|[^\"\\\\])*\"");
@@ -36,7 +36,8 @@ public final class RustSuppression implements FindingSuppression {
           "dbg_macro",
           "print_stdout",
           "print_stderr",
-          "indexing_slicing"
+          "indexing_slicing",
+          "wildcard_imports"
       );
 
   /** The region that one attribute list covers, with the lints it allows and whether it is test. */
