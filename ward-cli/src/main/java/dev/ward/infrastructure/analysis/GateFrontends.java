@@ -5,6 +5,7 @@ import dev.ward.analysis.application.openapi.OpenApiLanguageFrontend;
 import dev.ward.analysis.application.rule.FrontendSupport;
 import dev.ward.analysis.domain.csharp.CSharpControlFlow;
 import dev.ward.analysis.domain.csharp.CSharpScopeAnalysis;
+import dev.ward.analysis.domain.csharp.CSharpSuppression;
 import dev.ward.analysis.domain.ir.AnalysisLanguage;
 import dev.ward.analysis.domain.jvm.JavaControlFlow;
 import dev.ward.analysis.domain.jvm.JavaScopeAnalysis;
@@ -119,7 +120,8 @@ public final class GateFrontends {
             csharpCapabilities(),
             new CSharpControlFlow(),
             new CachedScopes(new CSharpScopeAnalysis(ClasspathBuiltinNames.forLanguage("csharp")))
-        ),
+        )
+            .withSuppression(new CSharpSuppression()),
         new FrontendSupport(
             AnalysisLanguage.KOTLIN,
             frontend,

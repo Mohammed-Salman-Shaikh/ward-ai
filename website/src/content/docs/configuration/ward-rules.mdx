@@ -199,6 +199,14 @@ file whose inner attribute `#![allow(...)]` names it. The rules `unwrap-used`, `
 `panic`, `dbg-macro`, `print-stdout`, `print-stderr` and `indexing-slicing` also report nothing in
 test code: `#[cfg(test)]` items, `#[test]` functions and files under a `tests` directory.
 
+C# is the other exception, because `#pragma warning` belongs to the language. A C# rule that has
+counterpart analyzer ids in the rule catalog (`attribute-list-split` follows StyleCop `SA1133`,
+`field-not-private` follows `SA1401`) reports nothing between `#pragma warning disable <id>` and the
+matching `#pragma warning restore <id>`, or the end of the file. Ids are matched per id, so a
+restore of one id leaves the others disabled. As in the C# compiler, `#pragma warning disable` with
+no id list disables every warning, and `#pragma warning restore` with none restores them all, so the
+first hides every C# rule. A pragma for an id that no Ward rule follows has no effect.
+
 ## Cache
 
 The result cache key includes each rule's resolved options and severity, so changing a value re-runs
