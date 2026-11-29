@@ -83,6 +83,7 @@ final class NodeScopeFunctions {
   void parameter(final SyntaxNode node) {
     final List<SyntaxNode> parts = NodeFlowSyntax.parts(node);
     SyntaxNode pattern = null;
+    final boolean property = parts.stream().anyMatch(NodeScopeFunctions::isPropertyModifier);
     for (final SyntaxNode part : parts) {
       if (pattern == null && isPatternHolder(part)) {
         pattern = part;
@@ -90,13 +91,26 @@ final class NodeScopeFunctions {
             part,
             walk.builder.current(),
             BindingKind.PARAMETER,
-            walk.signature ? Set.of(BindingFlag.TYPE_ONLY) : Set.of(),
+            parameterFlags(property),
             false
         );
       } else {
         walk.visit(part);
       }
     }
+  }
+
+  private Set<BindingFlag> parameterFlags(final boolean property) {
+    if (walk.signature) {
+      return Set.of(BindingFlag.TYPE_ONLY);
+    }
+    return property ? Set.of(BindingFlag.PARAMETER_PROPERTY) : Set.of();
+  }
+
+  private static boolean isPropertyModifier(final SyntaxNode part) {
+    return "accessibilityModifier".equals(part.kind()) || "readonly".equals(
+        NodeFlowSyntax.text(part)
+    );
   }
 
   static boolean isPatternHolder(final SyntaxNode part) {

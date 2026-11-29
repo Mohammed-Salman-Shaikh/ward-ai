@@ -35,3 +35,13 @@ export const install = (target: {clearTimeout?: (timeout: number) => void}) => {
     }
   };
 };
+
+export class Props {
+  constructor(
+    private readonly app: object,
+    public name: string,
+    protected tag: string,
+    readonly id: number,
+    @Inject() private dep: object,
+  ) {}
+}
