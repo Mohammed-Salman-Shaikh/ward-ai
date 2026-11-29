@@ -1,4 +1,4 @@
-# Rules of dotnet-analyzers-9.0.0 that Ward does not implement, with the reason for each group.
+# Rules of dotnet-analyzers-11.0.100 that Ward does not implement, with the reason for each group.
 
 [[group]]
 reason = "platform compatibility needs the platform attributes of referenced assemblies, which Ward has no source for"

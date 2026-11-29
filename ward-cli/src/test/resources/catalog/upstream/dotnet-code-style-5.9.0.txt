@@ -1,5 +1,5 @@
-# Microsoft.CodeAnalysis.CSharp.CodeStyle 4.14.0 rule identifiers (group = category).
-# Generated with: dotnet-analyzer-lister (loads the CodeStyle analyzers and prints SupportedDiagnostics), then dotnet-rules-generator.py
+# Microsoft.CodeAnalysis.CSharp.CodeStyle 5.9.0 rule identifiers (group = category).
+# Generated with: the 4.14.0 list plus the ids that analysislevelstyle_all.globalconfig of the 5.9.0 package adds (the analyzers were not loaded), then dotnet-rules-generator.py
 # format: <rule id><TAB><group>
 IDE0004	Style
 IDE0005	Style
@@ -84,6 +84,7 @@ IDE0200	Style
 IDE0210	Style
 IDE0211	Style
 IDE0220	Style
+IDE0221	Style
 IDE0230	Style
 IDE0240	Style
 IDE0241	Style
@@ -104,6 +105,12 @@ IDE0320	Style
 IDE0330	Style
 IDE0340	Style
 IDE0350	Style
+IDE0360	Style
+IDE0370	Style
+IDE0380	Style
+IDE0390	Style
+IDE0391	Style
+IDE0410	Style
 IDE1005	Style
 IDE1006	Style
 IDE2000	Style
