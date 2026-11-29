@@ -4,7 +4,7 @@ import dev.ward.analysis.domain.ir.AnalysisFinding;
 import dev.ward.analysis.domain.ir.AnalysisLanguage;
 import dev.ward.analysis.domain.ir.FlowStep;
 import dev.ward.analysis.domain.ir.SourceUnit;
-import dev.ward.analysis.domain.ir.SyntaxNode;
+import dev.ward.analysis.domain.port.WorkLimit;
 import dev.ward.analysis.domain.rule.CloneDetector;
 import dev.ward.analysis.domain.rule.DuplicateCodeOptions;
 import dev.ward.analysis.domain.rule.DuplicateCodeRule;
@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.SortedMap;
 import java.util.TreeMap;
+import java.util.function.Consumer;
 
 /**
  * Runs the duplicate-code rules over the whole project. A duplicate is a fact about several files,
@@ -35,12 +36,30 @@ public final class DuplicateCodeFindings {
       final List<SourceUnit> units,
       final List<FrontendSupport> frontends
   ) {
+    return findings(rules, units, frontends, WorkLimit.serial(), step -> {});
+  }
+
+  /**
+   * Like {@link #findings(List, List, List)}, tokenizing the files on {@code limit} and telling
+   * {@code progress} when each stage starts. The result does not depend on the limit.
+   *
+   * @throws NullPointerException if an argument is missing
+   */
+  public static List<AnalysisFinding> findings(
+      final List<RuleDefinition> rules,
+      final List<SourceUnit> units,
+      final List<FrontendSupport> frontends,
+      final WorkLimit limit,
+      final Consumer<String> progress
+  ) {
     Objects.requireNonNull(units, "units");
     Objects.requireNonNull(frontends, "frontends");
+    Objects.requireNonNull(limit, "limit");
+    Objects.requireNonNull(progress, "progress");
     final List<AnalysisFinding> findings = new ArrayList<>();
     for (final RuleDefinition rule : rules) {
       if (DuplicateCodeRule.isDuplicateRule(rule)) {
-        findings.addAll(ruleFindings(rule, units, frontends));
+        findings.addAll(ruleFindings(rule, units, frontends, limit, progress));
       }
     }
     return List.copyOf(findings);
@@ -49,7 +68,9 @@ public final class DuplicateCodeFindings {
   private static List<AnalysisFinding> ruleFindings(
       final RuleDefinition rule,
       final List<SourceUnit> units,
-      final List<FrontendSupport> frontends
+      final List<FrontendSupport> frontends,
+      final WorkLimit limit,
+      final Consumer<String> progress
   ) {
     final AnalysisLanguage language = rule.languages().iterator().next();
     final FrontendSupport frontend =
@@ -62,7 +83,8 @@ public final class DuplicateCodeFindings {
     }
     final DuplicateCodeOptions options = DuplicateCodeOptions.parse(rule.body());
     final SortedMap<String, List<DuplicateTokens.Token>> files =
-        tokensByFile(units, frontend, options);
+        tokensByFile(units, frontend, options, limit, progress);
+    progress.accept("duplicate code: comparing " + files.size() + " files with " + rule.id());
     final List<AnalysisFinding> findings = new ArrayList<>();
     final List<CloneDetector.Clone> clones = CloneDetector.detect(files, options.minTokens());
     for (final CloneDetector.Clone clone : clones) {
@@ -78,15 +100,22 @@ public final class DuplicateCodeFindings {
   private static SortedMap<String, List<DuplicateTokens.Token>> tokensByFile(
       final List<SourceUnit> units,
       final FrontendSupport frontend,
-      final DuplicateCodeOptions options
+      final DuplicateCodeOptions options,
+      final WorkLimit limit,
+      final Consumer<String> progress
   ) {
     final AnalysisLanguage language = frontend.language();
+    final List<SourceUnit> own =
+        units.stream().filter(unit -> unit.language() == language).toList();
+    progress.accept("duplicate code: tokenizing " + own.size() + " files");
+    final List<List<DuplicateTokens.Token>> tokens =
+        limit.map(
+            own,
+            unit -> DuplicateTokens.of(frontend.frontend().parse(unit).tree(), language, options)
+        );
     final SortedMap<String, List<DuplicateTokens.Token>> files = new TreeMap<>();
-    for (final SourceUnit unit : units) {
-      if (unit.language() == language) {
-        final SyntaxNode tree = frontend.frontend().parse(unit).tree();
-        files.put(unit.path(), DuplicateTokens.of(tree, language, options));
-      }
+    for (int index = 0; index < own.size(); index++) {
+      files.put(own.get(index).path(), tokens.get(index));
     }
     return files;
   }
