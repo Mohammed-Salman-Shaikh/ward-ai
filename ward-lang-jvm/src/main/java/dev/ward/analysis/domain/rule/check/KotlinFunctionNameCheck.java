@@ -11,7 +11,8 @@ import java.util.regex.Pattern;
 
 /**
  * Checks the name of each function against a pattern, as detekt's {@code FunctionNaming} does. A
- * factory function, named after the type it returns or builds, is allowed as the Kotlin conventions say.
+ * factory function, named after the type it returns or builds, is allowed as the Kotlin conventions
+ * say, and so is an {@code override}, whose name the supertype fixes.
  */
 public final class KotlinFunctionNameCheck implements RuleCheck {
   private static final String FUNCTION = "functionDeclaration";
@@ -51,7 +52,9 @@ public final class KotlinFunctionNameCheck implements RuleCheck {
       final Optional<SyntaxNode> name = SyntaxWalk.firstDescendant(visit.node(), NAME, SKIP);
       if (name.isPresent()) {
         final String text = SyntaxWalk.text(name.get());
-        if (!pattern.matcher(text).matches() && !isFactory(visit.node(), text)) {
+        if (!pattern.matcher(text).matches()
+            && !KotlinMemberNameCheck.isOverride(visit.node())
+            && !isFactory(visit.node(), text)) {
           found.add(new RuleMatch(name.get().span(), CheckSupport.fill(message, text, "")));
         }
       }
