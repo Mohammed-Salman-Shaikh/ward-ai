@@ -37,6 +37,7 @@ parser grammar SwiftParser;
 
 options {
     tokenVocab = SwiftLexer;
+    superClass = SwiftParserBase;
 }
 
 top_level
