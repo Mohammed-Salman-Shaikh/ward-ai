@@ -25,6 +25,7 @@ public final class IdentifierPatternCheck implements UnitCheck {
   private final Pattern pattern;
   private final String message;
   private final Optional<Pattern> exempt;
+  private final ForbiddenNodeCheck.Position position;
 
   /**
    * Creates the check.
@@ -49,6 +50,7 @@ public final class IdentifierPatternCheck implements UnitCheck {
     this.pattern = Pattern.compile(Objects.requireNonNull(pattern, "pattern"));
     this.message = Objects.requireNonNull(message, "message");
     this.exempt = Optional.empty();
+    this.position = ForbiddenNodeCheck.Position.ANYWHERE;
   }
 
   /**
@@ -71,6 +73,7 @@ public final class IdentifierPatternCheck implements UnitCheck {
     this.filter = Objects.requireNonNull(filter, "filter");
     this.nameKind = name.kind();
     this.skip = Set.copyOf(name.skip());
+    this.position = name.position();
     this.pattern = Pattern.compile(Objects.requireNonNull(pattern, "pattern"));
     this.message = Objects.requireNonNull(message, "message");
     this.exempt = Objects.requireNonNull(exempt, "exempt");
@@ -80,6 +83,7 @@ public final class IdentifierPatternCheck implements UnitCheck {
   public List<RuleMatch> check(final SyntaxNode root, final SourceFile file) {
     return filter.select(root, file).stream()
         .filter(visit -> !exempted(visit))
+        .filter(position::holds)
         .map(visit -> SyntaxWalk.firstDescendant(visit.node(), nameKind, skip))
         .flatMap(Optional::stream)
         .filter(name -> !pattern.matcher(SyntaxWalk.text(name)).matches())
@@ -91,16 +95,24 @@ public final class IdentifierPatternCheck implements UnitCheck {
   }
 
   /**
-   * Where the name of a declaration is.
+   * Where the name of a declaration is, and which declarations are checked.
    *
    * @param kind the kind of the node whose text is the name
    * @param skip the kinds whose subtrees are not searched for the name
+   * @param position the conditions on where the declaration stands, such as the effective
+   *     visibility of its enclosing declarations
    */
-  public record Name(String kind, Set<String> skip) {
+  public record Name(String kind, Set<String> skip, ForbiddenNodeCheck.Position position) {
     /** Copies the kinds. */
     public Name {
       Objects.requireNonNull(kind, "kind");
       skip = Set.copyOf(skip);
+      Objects.requireNonNull(position, "position");
+    }
+
+    /** Creates a name that applies to a declaration anywhere. */
+    public Name(final String kind, final Set<String> skip) {
+      this(kind, skip, ForbiddenNodeCheck.Position.ANYWHERE);
     }
   }
 

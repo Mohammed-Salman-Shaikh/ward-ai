@@ -17,7 +17,21 @@ final class GenericPosition {
         Optional.ofNullable(toml.getString("not-previous-text")).map(Pattern::compile),
         toml.getString("previous-of", () -> ""),
         TomlValues.optionalStrings(toml, "every-ancestor-kinds"),
-        Optional.ofNullable(toml.getString("every-ancestor-text")).map(Pattern::compile)
+        Optional.ofNullable(toml.getString("every-ancestor-text")).map(Pattern::compile),
+        implicit(toml)
     );
+  }
+
+  private static Optional<ForbiddenNodeCheck.Position.Implicit> implicit(
+      final TomlParseResult toml
+  ) {
+    return Optional.ofNullable(toml.getString("implicit-ancestor-text"))
+        .map(
+            text ->
+                new ForbiddenNodeCheck.Position.Implicit(
+                    TomlValues.required(toml, "implicit-ancestor-in"),
+                    Pattern.compile(text)
+                )
+        );
   }
 }
