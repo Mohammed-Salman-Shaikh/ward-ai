@@ -243,6 +243,9 @@ JsxTagAssign          : [=] -> type(Assign);
 JsxStringLiteral      : '"' ~["]* '"' | '\'' ~[']* '\'';
 JsxIdentifier         : [\p{L}$_] [\p{L}\p{Nd}$_\-]*;
 JsxTagWhiteSpaces     : [ \t\r\n\f]+ -> channel(HIDDEN);
+// A tag is JavaScript between its attributes, so comments may stand there
+JsxTagMultiLineComment  : '/*' .*? '*/' -> type(MultiLineComment), channel(HIDDEN);
+JsxTagSingleLineComment : '//' ~[\r\n  ]* -> type(SingleLineComment), channel(HIDDEN);
 
 mode JSX_CHILD;
 

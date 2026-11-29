@@ -119,8 +119,9 @@ primaryType
     | predefinedType                             # PredefinedPrimType
     // Predicates before the reference: in a member signature the reference alone can also be followed by
     // an empty `eos`, so `m(): x is T` is ambiguous and the earlier alternative must be the predicate
-    | Asserts (This | typeReference) (Is primaryType)? # AssertsPrimType
-    | (typeReference | This | Module) Is primaryType # RedefinitionOfType
+    // A predicate's type may start with a leading '|' or '&', like any union or intersection
+    | Asserts (This | typeReference) (Is ('|' | '&')? primaryType)? # AssertsPrimType
+    | (typeReference | This | Module) Is ('|' | '&')? primaryType # RedefinitionOfType
     // Before the reference: `keyof` is also a name, and `x as keyof T` would end at `keyof`
     | KeyOf primaryType                          # KeyOfType
     | typeReference                              # ReferencePrimType
@@ -1128,11 +1129,11 @@ jsxFragment
     ;
 
 jsxSelfClosingElement
-    : JsxOpenLt jsxElementName jsxAttribute* JsxSelfCloseEnd
+    : JsxOpenLt jsxElementName typeArguments? jsxAttribute* JsxSelfCloseEnd
     ;
 
 jsxOpeningElement
-    : JsxOpenLt jsxElementName jsxAttribute* JsxTagEnd
+    : JsxOpenLt jsxElementName typeArguments? jsxAttribute* JsxTagEnd
     ;
 
 jsxClosingElement
