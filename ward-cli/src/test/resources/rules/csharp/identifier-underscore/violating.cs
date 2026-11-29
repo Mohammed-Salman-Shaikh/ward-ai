@@ -22,3 +22,16 @@ public class Holder
         }
     }
 }
+
+public interface IWorker
+{
+    void Do_It();
+}
+
+public class Host
+{
+    public interface INested
+    {
+        int Total_Count { get; }
+    }
+}

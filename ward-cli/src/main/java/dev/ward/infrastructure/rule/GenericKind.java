@@ -21,7 +21,9 @@ enum GenericKind {
           "pattern",
           "exempt-attribute",
           "every-ancestor-kinds",
-          "every-ancestor-text"
+          "every-ancestor-text",
+          "implicit-ancestor-in",
+          "implicit-ancestor-text"
       ),
       List.of(option("pattern", RuleOptionType.REGEX))
   ),
@@ -45,7 +47,9 @@ enum GenericKind {
           "not-previous-text",
           "previous-of",
           "every-ancestor-kinds",
-          "every-ancestor-text"
+          "every-ancestor-text",
+          "implicit-ancestor-in",
+          "implicit-ancestor-text"
       ),
       List.of(option("text", RuleOptionType.REGEX))
   ),

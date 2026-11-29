@@ -11,6 +11,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.IntStream;
 
 /**
  * Reports each node of the filter's kinds, limited by the {@link Condition} when it has any part.
@@ -372,6 +373,7 @@ public final class ForbiddenNodeCheck implements UnitCheck {
    *     that a rule can follow the effective visibility of the enclosing types
    * @param everyAncestorText a pattern that the text of every ancestor of one of {@code
    *     everyAncestorKinds} must match, if any
+   * @param implicit the ancestors whose members have a default effective visibility, if any
    */
   public record Position(
       Optional<Pattern> spacedText,
@@ -379,11 +381,35 @@ public final class ForbiddenNodeCheck implements UnitCheck {
       Optional<Pattern> notPreviousText,
       String previousOf,
       Set<String> everyAncestorKinds,
-      Optional<Pattern> everyAncestorText
+      Optional<Pattern> everyAncestorText,
+      Optional<Implicit> implicit
   ) {
+    /**
+     * An ancestor that stands directly in the body of a declaration of kind {@code in} passes when
+     * its text matches {@code text}, as an interface member without an access modifier does.
+     *
+     * @param in the kind of the declaration whose body holds the ancestor
+     * @param text a pattern that the text of such an ancestor may match instead
+     */
+    public record Implicit(String in, Pattern text) {
+      /** Checks that no part is missing. */
+      public Implicit {
+        Objects.requireNonNull(in, "in");
+        Objects.requireNonNull(text, "text");
+      }
+    }
+
     /** The position that every node meets. */
     public static final Position ANYWHERE =
-        new Position(Optional.empty(), "", Optional.empty(), "", Set.of(), Optional.empty());
+        new Position(
+            Optional.empty(),
+            "",
+            Optional.empty(),
+            "",
+            Set.of(),
+            Optional.empty(),
+            Optional.empty()
+        );
 
     /**
      * Checks that no part is missing.
@@ -397,6 +423,7 @@ public final class ForbiddenNodeCheck implements UnitCheck {
       Objects.requireNonNull(previousOf, "previousOf");
       everyAncestorKinds = Set.copyOf(everyAncestorKinds);
       Objects.requireNonNull(everyAncestorText, "everyAncestorText");
+      Objects.requireNonNull(implicit, "implicit");
     }
 
     boolean holds(final SyntaxWalk.Visit visit) {
@@ -408,11 +435,25 @@ public final class ForbiddenNodeCheck implements UnitCheck {
 
     private boolean ancestorsOk(final SyntaxWalk.Visit visit) {
       return everyAncestorText.isEmpty()
-          || visit.ancestors().stream()
-              .filter(ancestor -> everyAncestorKinds.contains(ancestor.kind()))
-              .allMatch(
-                  ancestor -> everyAncestorText.get().matcher(SyntaxWalk.text(ancestor)).find()
-              );
+          || IntStream.range(0, visit.ancestors().size())
+              .filter(at -> everyAncestorKinds.contains(visit.ancestors().get(at).kind()))
+              .allMatch(at -> ancestorOk(visit.ancestors(), at));
+    }
+
+    private boolean ancestorOk(final List<SyntaxNode> ancestors, final int at) {
+      final String text = SyntaxWalk.text(ancestors.get(at));
+      return everyAncestorText.get().matcher(text).find()
+          || implicit.filter(rule -> inBodyOf(ancestors, at, rule.in()))
+              .map(rule -> rule.text().matcher(text).find())
+              .orElse(false);
+    }
+
+    private static boolean inBodyOf(
+        final List<SyntaxNode> ancestors,
+        final int at,
+        final String kind
+    ) {
+      return at >= 2 && kind.equals(ancestors.get(at - 2).kind());
     }
 
     private boolean spacedOk(final SyntaxNode node) {

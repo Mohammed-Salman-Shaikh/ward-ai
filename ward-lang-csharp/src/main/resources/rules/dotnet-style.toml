@@ -18,6 +18,8 @@ skip = ["attributes", "type_", "return_type", "alias_qualifier", "type_parameter
 pattern = '[^_]*'
 every-ancestor-kinds = ["member_declaration", "type_declaration"]
 every-ancestor-text = '^(?:\[[^\]]*\])*(?:new|unsafe|sealed|abstract|static|partial|readonly|ref|file|virtual|override|extern|async|volatile|required)*+(?:public|protectedinternal|internalprotected|protected)'
+implicit-ancestor-in = "interface_declaration"
+implicit-ancestor-text = '^(?:\[[^\]]*\])*(?:new|unsafe|sealed|abstract|static|partial|readonly|ref|file|virtual|override|extern|async|volatile|required)*+(?!public|private|protected|internal)'
 message = "name '{value}' contains an underscore"
 '''
 

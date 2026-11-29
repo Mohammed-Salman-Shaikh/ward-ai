@@ -39,3 +39,19 @@ public class Container
 
     internal int Total_Count { get; set; }
 }
+
+internal interface IHidden
+{
+    void Do_It();
+}
+
+public interface IPartial
+{
+    private void Helper_Work()
+    {
+    }
+
+    internal void Other_Work()
+    {
+    }
+}
