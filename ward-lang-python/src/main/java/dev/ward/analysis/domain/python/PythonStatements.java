@@ -1,6 +1,7 @@
 package dev.ward.analysis.domain.python;
 
 import dev.ward.analysis.domain.ir.SyntaxNode;
+import dev.ward.analysis.domain.scope.BindingKind;
 import dev.ward.analysis.domain.scope.ReferenceAccess;
 import dev.ward.analysis.domain.scope.ScopeBuilder;
 import java.util.List;
@@ -17,14 +18,17 @@ final class PythonStatements {
   private static final int SINGLE = 1;
 
   private final ScopeBuilder builder;
+  private final PythonDefinitions definitions;
   private final PythonBindings bindings;
   private final Consumer<SyntaxNode> visit;
 
   PythonStatements(
       final ScopeBuilder builder,
       final PythonBindings bindings,
+      final PythonDefinitions definitions,
       final Consumer<SyntaxNode> visit
   ) {
+    this.definitions = definitions;
     this.builder = builder;
     this.bindings = bindings;
     this.visit = visit;
@@ -109,5 +113,30 @@ final class PythonStatements {
         visit.accept(element);
       }
     }
+  }
+
+  /** A {@code type NAME[T] = value} statement binds NAME; the value sees the type parameters. */
+  void typeAlias(final SyntaxNode node) {
+    final List<SyntaxNode> parts = node.children();
+    final int outer = builder.current();
+    final boolean generic = definitions.openTypeParameters(node);
+    visit.accept(parts.get(parts.size() - 1));
+    definitions.closeTypeParameters(generic);
+    bindings.defineIn(outer, parts.get(1), BindingKind.TYPE);
+  }
+
+  /** A capture pattern ({@code case other:}, {@code as name}, {@code *rest}) binds its name. */
+  void patternCapture(final SyntaxNode node) {
+    bindings.assign(node.children().get(0), false);
+  }
+
+  /** In a dotted value pattern ({@code case Kind.PUBLIC:}) only the first name is read. */
+  void attribute(final SyntaxNode node) {
+    visit.accept(node.children().get(0));
+  }
+
+  /** In a keyword pattern ({@code Point(x=a)}) the keyword is an attribute, not a read. */
+  void keywordPattern(final SyntaxNode node) {
+    visit.accept(node.children().get(2));
   }
 }

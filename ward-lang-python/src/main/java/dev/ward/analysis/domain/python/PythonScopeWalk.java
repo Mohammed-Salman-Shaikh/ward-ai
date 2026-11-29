@@ -38,7 +38,12 @@ final class PythonScopeWalk {
     final PythonBindings bindings = new PythonBindings(builder, exported, this::visit);
     final PythonImports imports = new PythonImports(builder, exported);
     final PythonDefinitions definitions = new PythonDefinitions(builder, bindings, this::visit);
-    final PythonStatements statements = new PythonStatements(builder, bindings, this::visit);
+    final PythonStatements statements = new PythonStatements(
+        builder,
+        bindings,
+        definitions,
+        this::visit
+    );
     handlers.put(PythonNames.NAME, this::read);
     handlers.put("funcdef", definitions::function);
     handlers.put("classdef", definitions::classDefinition);
@@ -53,6 +58,10 @@ final class PythonScopeWalk {
     handlers.put("import_from", imports::importFrom);
     handlers.put("global_stmt", statement -> bindings.alias(statement, BindingFlag.GLOBAL));
     handlers.put("nonlocal_stmt", statement -> bindings.alias(statement, BindingFlag.NONLOCAL));
+    handlers.put("type_stmt", statements::typeAlias);
+    handlers.put("pattern_capture_target", statements::patternCapture);
+    handlers.put("attr", statements::attribute);
+    handlers.put("keyword_pattern", statements::keywordPattern);
     handlers.put("trailer", this::trailer);
     handlers.put("argument", this::argument);
     handlers.put("atom", this::atom);
