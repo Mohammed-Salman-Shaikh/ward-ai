@@ -83,3 +83,21 @@ chaining = ["'else'"]
 max = 15
 message = "cognitive complexity is {value}; the limit is {max}"
 '''
+
+[[rules]]
+id = "ward:kotlin/line-length"
+language = "kotlin"
+capability = "SYNTAX"
+severity = "error"
+category = "complexity"
+presets = ["standard", "strict"]
+options.max = { type = "integer", min = 1 }
+options.tab-width = { type = "integer", min = 1 }
+options.ignore-pattern = { type = "regex" }
+body = '''
+check = "line-length"
+max = 120
+tab-width = 8
+ignore-pattern = '^package.*|^import.*|"""'
+message = "line is {value} characters long; the limit is {max}"
+'''

@@ -31331,6 +31331,37 @@
         }
       }
     },
+    "ward:kotlin/line-length": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "severity": {
+          "type": "string",
+          "enum": [
+            "error",
+            "warning"
+          ]
+        },
+        "exclude-paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "max": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tab-width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "ignore-pattern": {
+          "type": "string",
+          "description": "A regular expression."
+        }
+      }
+    },
     "ward:kotlin/log-forging": {
       "type": "object",
       "additionalProperties": false,
@@ -64286,6 +64317,7 @@
               "kotlin.large-class",
               "kotlin.lateinit-usage",
               "kotlin.ldap-injection",
+              "kotlin.line-length",
               "kotlin.log-forging",
               "kotlin.loop-with-too-many-jump-statements",
               "kotlin.magic-number",
@@ -67425,6 +67457,7 @@
               "kotlin.large-class",
               "kotlin.lateinit-usage",
               "kotlin.ldap-injection",
+              "kotlin.line-length",
               "kotlin.log-forging",
               "kotlin.loop-with-too-many-jump-statements",
               "kotlin.magic-number",
@@ -73732,6 +73765,9 @@
             },
             "ldap-injection": {
               "$ref": "#/$defs/ward:kotlin~1ldap-injection"
+            },
+            "line-length": {
+              "$ref": "#/$defs/ward:kotlin~1line-length"
             },
             "log-forging": {
               "$ref": "#/$defs/ward:kotlin~1log-forging"
