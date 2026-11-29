@@ -63,3 +63,39 @@ required = "public"
 exempt-annotation = "Generated"
 message = "public type has no Javadoc comment"
 '''
+
+[[rules]]
+id = "ward:java/invalid-param"
+language = "java"
+capability = "SYNTAX"
+severity = "error"
+category = "docs"
+presets = ["strict"]
+body = '''
+check = "invalid-param"
+message = "the @param tag names {value}, which is not a parameter of this method"
+'''
+
+[[rules]]
+id = "ward:java/invalid-inline-tag"
+language = "java"
+capability = "SYNTAX"
+severity = "error"
+category = "docs"
+presets = ["strict"]
+body = '''
+check = "invalid-inline-tag"
+message = "{value} is not a standard inline Javadoc tag; use {@code ...} for code and names"
+'''
+
+[[rules]]
+id = "ward:java/inherit-doc"
+language = "java"
+capability = "SYNTAX"
+severity = "error"
+category = "docs"
+presets = ["strict"]
+body = '''
+check = "inherit-doc"
+message = "{@inheritDoc} has nothing to inherit here; the declaration overrides no method and extends no type"
+'''

@@ -66,3 +66,18 @@ body = '''
 check = "static-qualified-using-expression"
 message = "{value} is static; qualify it with the class name, not an expression"
 '''
+
+[[rules]]
+id = "ward:java/array-record-component"
+language = "java"
+capability = "SYNTAX"
+severity = "error"
+category = "correctness"
+presets = ["strict"]
+body = '''
+check = "forbidden-node"
+kinds = ["typeType"]
+parent = ["recordComponent"]
+text = '(\[\]|\.\.\.)$'
+message = "record component of an array type; an array is mutable and has no value equality, so use a list or a value type"
+'''

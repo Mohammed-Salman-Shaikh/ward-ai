@@ -17,7 +17,7 @@ argument-selection-defect-checker = { status = "planned", issue = "#319" }
 array-equals = "implemented"
 array-fill-incompatible-type = "implemented"
 array-hash-code = "implemented"
-array-record-component = { status = "planned", issue = "#319" }
+array-record-component = "implemented"
 array-to-string = "implemented"
 arrays-as-list-primitive-array = "implemented"
 assert-equals-argument-order-checker = { status = "planned", issue = "#319" }
@@ -193,7 +193,7 @@ fragment-not-instantiable = { status = "planned", issue = "#319" }
 from-temporal-accessor = "implemented"
 functional-interface-clash = { status = "planned", issue = "#319" }
 functional-interface-method-changed = "implemented"
-future-return-value-ignored = { status = "planned", issue = "#319" }
+future-return-value-ignored = "implemented"
 future-transform-async = { status = "planned", issue = "#319" }
 futures-get-checked-illegal-exception-type = "implemented"
 fuzzy-equals-should-not-be-used-in-equals-method = "implemented"
@@ -235,7 +235,7 @@ increment-in-for-loop-and-header = { status = "planned", issue = "#319" }
 index-of-char = "implemented"
 inexact-varargs-conditional = "implemented"
 infinite-recursion = "implemented"
-inherit-doc = { status = "planned", issue = "#319" }
+inherit-doc = "implemented"
 initialize-inline = { status = "planned", issue = "#319" }
 inject-invalid-targeting-on-scoping-annotation = { status = "planned", issue = "#319" }
 inject-more-than-one-scope-annotation-on-class = "implemented"
@@ -261,10 +261,10 @@ interrupted-exception-swallowed = { status = "planned", issue = "#319" }
 interrupted-in-catch-block = { status = "planned", issue = "#319" }
 interruption = { status = "planned", issue = "#319" }
 invalid-block-tag = { status = "planned", issue = "#319" }
-invalid-inline-tag = { status = "planned", issue = "#319" }
+invalid-inline-tag = "implemented"
 invalid-java-time-constant = "implemented"
 invalid-link = { status = "planned", issue = "#319" }
-invalid-param = { status = "planned", issue = "#319" }
+invalid-param = "implemented"
 invalid-pattern-syntax = "implemented"
 invalid-snippet = { status = "planned", issue = "#319" }
 invalid-throws = { status = "planned", issue = "#319" }
@@ -519,7 +519,7 @@ string-charset = { status = "planned", issue = "#319" }
 string-concat-to-text-block = { status = "planned", issue = "#319" }
 string-format-with-literal = { status = "planned", issue = "#319" }
 string-join = "implemented"
-string-splitter = { status = "planned", issue = "#319" }
+string-splitter = "implemented"
 strongly-type-byte-string = { status = "planned", issue = "#319" }
 strongly-type-time = { status = "planned", issue = "#319" }
 substring-of-zero = "implemented"

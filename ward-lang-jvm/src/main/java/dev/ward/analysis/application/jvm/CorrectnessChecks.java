@@ -56,7 +56,8 @@ final class CorrectnessChecks {
             "ignored-result",
             toml ->
                 new IgnoredResultCheck(
-                    TomlValues.strings(toml, "types"),
+                    TomlValues.optionalStrings(toml, "types"),
+                    TomlValues.optionalStrings(toml, "return-types"),
                     TomlValues.required(toml, MESSAGE)
                 )
         ),

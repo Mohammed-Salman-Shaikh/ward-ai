@@ -92,7 +92,7 @@ public final class JavadocMethodTagsCheck implements UnitCheck {
     matches.add(CheckSupport.at(span, CheckSupport.fill(message, problem, "")));
   }
 
-  private static List<String> parameterNames(final SyntaxNode method) {
+  static List<String> parameterNames(final SyntaxNode method) {
     final List<String> names = new ArrayList<>();
     SyntaxWalk.firstDescendant(method, "formalParameters", BODIES)
         .ifPresent(
@@ -112,7 +112,7 @@ public final class JavadocMethodTagsCheck implements UnitCheck {
             .isPresent();
   }
 
-  private static String firstWord(final String description) {
+  static String firstWord(final String description) {
     final int space = description.indexOf(' ');
     return space < 0 ? description : description.substring(0, space);
   }

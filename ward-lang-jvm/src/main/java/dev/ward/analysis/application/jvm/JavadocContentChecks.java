@@ -5,6 +5,9 @@ import static java.util.Map.entry;
 import dev.ward.analysis.application.rule.CheckFactory;
 import dev.ward.analysis.application.rule.TomlValues;
 import dev.ward.analysis.domain.rule.check.InvalidJavadocPositionCheck;
+import dev.ward.analysis.domain.rule.check.InheritDocCheck;
+import dev.ward.analysis.domain.rule.check.InvalidInlineTagCheck;
+import dev.ward.analysis.domain.rule.check.InvalidParamCheck;
 import dev.ward.analysis.domain.rule.check.JavadocMethodTagsCheck;
 import dev.ward.analysis.domain.rule.check.JavadocParagraphCheck;
 import dev.ward.analysis.domain.rule.check.JavadocSummaryCheck;
@@ -26,6 +29,12 @@ final class JavadocContentChecks {
             "invalid-javadoc-position",
             toml -> new InvalidJavadocPositionCheck(TomlValues.required(toml, MESSAGE))
         ),
+        entry("inherit-doc", toml -> new InheritDocCheck(TomlValues.required(toml, MESSAGE))),
+        entry(
+            "invalid-inline-tag",
+            toml -> new InvalidInlineTagCheck(TomlValues.required(toml, MESSAGE))
+        ),
+        entry("invalid-param", toml -> new InvalidParamCheck(TomlValues.required(toml, MESSAGE))),
         entry(
             "summary-javadoc",
             toml -> new JavadocSummaryCheck(TomlValues.required(toml, MESSAGE))
