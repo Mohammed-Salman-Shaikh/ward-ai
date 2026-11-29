@@ -32515,6 +32515,25 @@
         }
       }
     },
+    "ward:kotlin/undocumented-public-property": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "severity": {
+          "type": "string",
+          "enum": [
+            "error",
+            "warning"
+          ]
+        },
+        "exclude-paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
     "ward:kotlin/unnecessary-abstract-class": {
       "type": "object",
       "additionalProperties": false,
@@ -64236,6 +64255,7 @@
               "kotlin.too-many-functions",
               "kotlin.trailing-whitespace",
               "kotlin.type-name",
+              "kotlin.undocumented-public-property",
               "kotlin.unnecessary-abstract-class",
               "kotlin.unnecessary-apply",
               "kotlin.unnecessary-filter",
@@ -67370,6 +67390,7 @@
               "kotlin.too-many-functions",
               "kotlin.trailing-whitespace",
               "kotlin.type-name",
+              "kotlin.undocumented-public-property",
               "kotlin.unnecessary-abstract-class",
               "kotlin.unnecessary-apply",
               "kotlin.unnecessary-filter",
@@ -73784,6 +73805,9 @@
             },
             "type-name": {
               "$ref": "#/$defs/ward:kotlin~1type-name"
+            },
+            "undocumented-public-property": {
+              "$ref": "#/$defs/ward:kotlin~1undocumented-public-property"
             },
             "unnecessary-abstract-class": {
               "$ref": "#/$defs/ward:kotlin~1unnecessary-abstract-class"

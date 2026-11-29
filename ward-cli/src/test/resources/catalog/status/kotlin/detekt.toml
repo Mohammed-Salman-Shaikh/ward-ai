@@ -134,7 +134,7 @@ trailing-whitespace = "implemented"
 trim-multiline-raw-string = { status = "planned", issue = "#294" }
 unconditional-jump-statement-in-loop = { status = "planned", issue = "#324" }
 underscores-in-numeric-literals = { status = "planned", issue = "#294" }
-undocumented-public-property = { status = "planned", issue = "#294" }
+undocumented-public-property = "implemented"
 unnecessary-abstract-class = "implemented"
 unnecessary-annotation-use-site-target = { status = "planned", issue = "#294" }
 unnecessary-apply = "implemented"
