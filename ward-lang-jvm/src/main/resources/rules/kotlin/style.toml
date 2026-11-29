@@ -45,7 +45,7 @@ presets = ["standard", "strict"]
 body = '''
 check = "forbidden-node"
 kinds = ["functionLiteral"]
-text = '^\{\s*it\s*(?::[^->,]*)?->'
+text = '^\{\s*(?:it\s*(?::[^->,]*)?|(?:[^->,]+,\s*)+it\s*(?::[^->,]*)?(?:,[^->]*)?)->'
 message = "lambda declares 'it' as its parameter name; omit the parameter declaration"
 '''
 
