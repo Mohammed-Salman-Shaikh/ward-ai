@@ -120,14 +120,17 @@ class NodeRuleBehaviorTest {
   }
 
   @Test
-  void unitWithSyntaxErrorsIsNotCheckedAndIsReportedAsAnExecutionError() {
+  void unitWithSyntaxErrorsIsNotCheckedAndIsReportedAsOneDiagnostic() {
     final String source = "function f() {\n  void 0;\n  void 1;\n}\nconst = ;\n";
 
     final RuleRunResult result = NodeRuleRuns.run("function-length", TS, "max=2", source);
 
-    assertThat(result.findings()).isEmpty();
-    assertThat(result.executionErrors())
-        .singleElement()
-        .satisfies(error -> assertThat(error.reason()).isEqualTo("the unit has syntax errors"));
+    assertThat(result.executionErrors()).isEmpty();
+    assertThat(result.findings()).singleElement().satisfies(
+        finding -> {
+          assertThat(finding.line()).isEqualTo(5);
+          assertThat(finding.message()).doesNotContain("function-length");
+        }
+    );
   }
 }

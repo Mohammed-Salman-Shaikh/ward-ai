@@ -20,10 +20,10 @@ import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
-/** A unit whose frontend reports syntax errors is an execution error, never checked. */
+/** A unit whose frontend reports syntax errors is reported as one diagnostic finding and never checked. */
 final class RuleEngineDiagnosticsTest {
   @Test
-  void unitWithSyntaxErrorsIsNotCheckedAndIsReportedAsAnError() {
+  void unitWithSyntaxErrorsIsNotCheckedAndIsReportedAsADiagnostic() {
     final SyntaxNode tree =
         new SyntaxNode("file_input", new Span(1, 1, 1, 1, 0, 0), Map.of(), List.of());
     final FrontendSupport frontend =
@@ -50,9 +50,16 @@ final class RuleEngineDiagnosticsTest {
                 List.of(rule)
             );
 
-    assertThat(result.findings()).isEmpty();
-    assertThat(result.executionErrors()).hasSize(1);
-    assertThat(result.executionErrors().get(0).reason()).isEqualTo("the unit has syntax errors");
+    assertThat(result.executionErrors()).isEmpty();
+    assertThat(result.findings())
+        .singleElement()
+        .satisfies(
+            finding -> {
+              assertThat(finding.ruleId()).isEqualTo("ward:python/syntax");
+              assertThat(finding.file()).isEqualTo("broken.py");
+              assertThat(finding.line()).isEqualTo(1);
+            }
+        );
   }
 
   private static AnalysisFinding diagnostic() {
