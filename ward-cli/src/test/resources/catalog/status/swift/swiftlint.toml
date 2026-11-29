@@ -93,7 +93,7 @@ legacy-objc-type = { status = "planned", issue = "#338" }
 legacy-random = "implemented"
 legacy-swiftui-aspect-ratio = "implemented"
 legacy-uigraphics-function = "implemented"
-let-var-whitespace = { status = "planned", issue = "#298" }
+let-var-whitespace = "implemented"
 local-doc-comment = { status = "planned", issue = "#338" }
 lower-acl-than-parent = { status = "planned", issue = "#338" }
 mark = "implemented"

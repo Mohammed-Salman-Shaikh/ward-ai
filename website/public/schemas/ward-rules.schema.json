@@ -53078,6 +53078,25 @@
         }
       }
     },
+    "ward:swift/let-var-whitespace": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "severity": {
+          "type": "string",
+          "enum": [
+            "error",
+            "warning"
+          ]
+        },
+        "exclude-paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
     "ward:swift/line-length": {
       "type": "object",
       "additionalProperties": false,
@@ -65558,6 +65577,7 @@
               "swift.legacy-random",
               "swift.legacy-swiftui-aspect-ratio",
               "swift.legacy-uigraphics-function",
+              "swift.let-var-whitespace",
               "swift.line-length",
               "swift.local-final-variable-name",
               "swift.local-variable-name",
@@ -68705,6 +68725,7 @@
               "swift.legacy-random",
               "swift.legacy-swiftui-aspect-ratio",
               "swift.legacy-uigraphics-function",
+              "swift.let-var-whitespace",
               "swift.line-length",
               "swift.local-final-variable-name",
               "swift.local-variable-name",
@@ -77218,6 +77239,9 @@
             },
             "legacy-uigraphics-function": {
               "$ref": "#/$defs/ward:swift~1legacy-uigraphics-function"
+            },
+            "let-var-whitespace": {
+              "$ref": "#/$defs/ward:swift~1let-var-whitespace"
             },
             "line-length": {
               "$ref": "#/$defs/ward:swift~1line-length"

@@ -12,6 +12,7 @@ import dev.ward.analysis.domain.swift.SwiftDuplicateImportsCheck;
 import dev.ward.analysis.domain.swift.SwiftDuplicatedDictionaryKeyCheck;
 import dev.ward.analysis.domain.swift.SwiftForWhereCheck;
 import dev.ward.analysis.domain.swift.SwiftGenericTypeNameCheck;
+import dev.ward.analysis.domain.swift.SwiftLetVarWhitespaceCheck;
 import dev.ward.analysis.domain.swift.SwiftMissingDocsCheck;
 import dev.ward.analysis.domain.swift.SwiftNsobjectPreferIsEqualCheck;
 import dev.ward.analysis.domain.swift.SwiftOrphanedDocCommentCheck;
@@ -85,6 +86,10 @@ public final class SwiftLintCheckProvider implements CheckProvider {
     checks.put(
         "swift-generic-type-name",
         toml -> new SwiftGenericTypeNameCheck(TomlValues.required(toml, MESSAGE))
+    );
+    checks.put(
+        "swift-let-var-whitespace",
+        toml -> new SwiftLetVarWhitespaceCheck(TomlValues.required(toml, MESSAGE))
     );
     checks.put(
         "swift-missing-docs",

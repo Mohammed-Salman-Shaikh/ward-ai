@@ -129,6 +129,22 @@ class SwiftStatementLintChecksTest {
   }
 
   @Test
+  void letVarWhitespaceNeedsABlankLineBetweenADeclarationAndOtherStatements() {
+    final RuleCheck check = new SwiftLetVarWhitespaceCheck(LintRuns.MESSAGE);
+
+    assertThat(LintRuns.lines(LintRuns.run(check, "let a = 1;\nb = 2\n"))).containsExactly(2);
+    assertThat(LintRuns.lines(LintRuns.run(check, "let a = 1; b = 2\n"))).containsExactly(1);
+    assertThat(LintRuns.run(check, "let a = 1\nvar b = 2\n")).isEmpty();
+    assertThat(LintRuns.run(check, "let a = 1\n// note\nb = 2\n")).isEmpty();
+    assertThat(LintRuns.run(check, "let a = 1\n/* x\n y */\nb = 2\n")).isEmpty();
+    assertThat(LintRuns.lines(LintRuns.run(check, "let a = 1\n/* x\n y */ b = 2\n")))
+        .containsExactly(LintRuns.THIRD_LINE);
+    assertThat(LintRuns.lines(LintRuns.run(check, "enum E {\n  case a\n  var x: Int { 1 }\n}\n")))
+        .containsExactly(LintRuns.THIRD_LINE);
+    assertThat(LintRuns.run(check, "func f() {\n  let a = 1\n  g()\n}\n")).isEmpty();
+  }
+
+  @Test
   void typesafeArrayInitReportsAnIdentityMapOfASequence() {
     final RuleCheck check = new SwiftTypesafeArrayInitCheck(LintRuns.MESSAGE);
 
