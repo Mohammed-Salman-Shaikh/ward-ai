@@ -80,6 +80,16 @@ public class CheckCommand implements Callable<Integer> {
   private List<String> profiles = new ArrayList<>();
 
   @Option(
+      names = "--gate",
+      split = ",",
+      paramLabel = "<name>",
+      description =
+          "Run only the check(s) with this name from ward.toml, ignoring profiles and the enabled"
+              + " flag; may be repeated or comma-separated. Cannot be combined with --profile."
+  )
+  private final List<String> gates = new ArrayList<>();
+
+  @Option(
       names = "--path",
       paramLabel = "<path>",
       description = "Edited path to check partially; may be repeated."
@@ -243,6 +253,12 @@ public class CheckCommand implements Callable<Integer> {
           "--learn-after must be at least 1"
       );
     }
+    if (!gates.isEmpty() && !profiles.isEmpty()) {
+      throw new picocli.CommandLine.ParameterException(
+          spec.commandLine(),
+          "--gate cannot be combined with --profile"
+      );
+    }
     if (outputFile != null && format == Format.TEXT) {
       throw new picocli.CommandLine.ParameterException(
           spec.commandLine(),
@@ -294,10 +310,7 @@ public class CheckCommand implements Callable<Integer> {
 
   private CheckReport runServiceCheck(final CheckProgressListener listener) {
     if (paths.isEmpty()) {
-      return service.checkWith(
-          options.directory(),
-          new CheckRunOptions(profiles, listener, failFast, Set.of(), jobs())
-      );
+      return service.checkWith(options.directory(), runOptions(listener));
     }
     final Path workingDirectory = options.directory().toAbsolutePath().normalize();
     final List<Path> resolved =
@@ -309,10 +322,17 @@ public class CheckCommand implements Callable<Integer> {
                         : workingDirectory.resolve(path).normalize()
             )
             .toList();
-    return service.checkPartial(
-        workingDirectory,
-        resolved,
-        new CheckRunOptions(profiles, listener, failFast, Set.of(), jobs())
+    return service.checkPartial(workingDirectory, resolved, runOptions(listener));
+  }
+
+  private CheckRunOptions runOptions(final CheckProgressListener listener) {
+    return new CheckRunOptions(
+        profiles,
+        listener,
+        failFast,
+        Set.of(),
+        jobs(),
+        Set.copyOf(gates.stream().map(String::trim).toList())
     );
   }
 

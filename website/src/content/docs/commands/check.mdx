@@ -6,7 +6,7 @@ description: Run configured quality gates.
 `ward check` runs the quality gates configured in `ward.toml` and reports the result.
 
 ```sh
-ward check [-C <dir>] [--format text|json|sarif] [--severity error|warning|info] [--output <path>] [--profile <name>[,...]] [--path <path>] [--fail-fast] [--jobs <n>|auto] [--learn-after <n>] [--max-findings <n>]
+ward check [-C <dir>] [--format text|json|sarif] [--severity error|warning|info] [--output <path>] [--profile <name>[,...]] [--gate <name>[,...]] [--path <path>] [--fail-fast] [--jobs <n>|auto] [--learn-after <n>] [--max-findings <n>]
 ```
 
 ## Options
@@ -15,6 +15,7 @@ ward check [-C <dir>] [--format text|json|sarif] [--severity error|warning|info]
 |---|---|---|
 | `-C`, `--directory <dir>` | Check the project in `<dir>` instead of the current directory. | current directory |
 | `--profile <name>[,...]` | Run the checks in these profiles. Repeat or comma-separate to select the union. | `default`, or `edit` when `--path` is given |
+| `--gate <name>[,...]` | Run only the checks with these `[checks.<name>]` names, without profiles. Repeat or comma-separate. See [Running one gate](#running-one-gate). Cannot be combined with `--profile`. | all checks of the selected profiles |
 | `--format text\|json\|sarif` | Report format. See [Output formats](#output-formats). Any other value is a usage error. | `text` |
 | `--severity error\|warning\|info` | Which findings and output to show. See [Severity](#severity). | `warning` |
 | `--output <path>` | Write the JSON or SARIF report to a file. See [Writing the report to a file](#writing-the-report-to-a-file). | stdout |
@@ -36,6 +37,26 @@ An invalid option value is a usage error and produces no partial report.
 - With `--fail-fast`, Ward stops after the first gate that fails, is unavailable, or hits an
   execution error. Later gates are listed as skipped (`not run (fail-fast)`).
 - A gate whose standalone tool is missing is reported as unavailable.
+
+### Running one gate
+
+`--gate <name>[,...]` runs only the checks you name, by their `[checks.<name>]` name in
+`ward.toml`, for example to see whether a failing gate passes now without running a whole profile.
+The option may be repeated or comma-separated, and the gates run in `ward.toml` order.
+
+```sh
+ward check --gate vulnerabilities
+ward check --gate tests,coverage
+ward check --gate ward --path src/Foo.java
+```
+
+- `--gate` ignores profiles and cannot be combined with `--profile`; doing so is a usage error.
+- A check with `enabled = false` still runs when you name it.
+- An unknown name is an error that lists the available checks.
+- With `--path`, only the named gates run, and only on those paths.
+- In a Turborepo root with members of another language, the name must exist in the root
+  `ward.toml`. A member that does not define it is skipped.
+- The JSON, SARIF and text reports have the same shape as for a profile run.
 
 ### Parallel checks
 
