@@ -100,6 +100,18 @@ final class SwiftLookahead {
     return index > 0 && tokens.get(index - 1).getChannel() == Token.DEFAULT_CHANNEL;
   }
 
+  /**
+   * Whether the {@code ?} at the next token can be a conditional operator: no operator character
+   * is attached after it, as in {@code a ?? b}. The parser evaluates the predicates inside an
+   * operator at the start of a decision, so without this a {@code ??} in the middle of a {@code ?
+   * :} expression reads as a nested conditional.
+   */
+  static boolean isConditionalMark(final TokenStream tokens) {
+    SwiftSupport.fillUp(tokens);
+    final int after = tokens.index() + 1;
+    return after >= tokens.size() || !SwiftSupport.isOperatorCharacter(tokens.get(after));
+  }
+
   /** Whether the {@code try} at the next token has no {@code ?} or {@code !} attached to it. */
   static boolean isPlainTry(final TokenStream tokens) {
     final int after = tokens.index() + 1;
