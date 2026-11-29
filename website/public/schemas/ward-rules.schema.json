@@ -31462,6 +31462,25 @@
         }
       }
     },
+    "ward:kotlin/missing-javadoc-method": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "severity": {
+          "type": "string",
+          "enum": [
+            "error",
+            "warning"
+          ]
+        },
+        "exclude-paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
     "ward:kotlin/missing-javadoc-type": {
       "type": "object",
       "additionalProperties": false,
@@ -64231,6 +64250,7 @@
               "kotlin.matching-declaration-name",
               "kotlin.may-be-const",
               "kotlin.member-name-equals-class-name",
+              "kotlin.missing-javadoc-method",
               "kotlin.missing-javadoc-type",
               "kotlin.multiline-comment-leading-asterisk-presence",
               "kotlin.multiple-variable-declarations",
@@ -67367,6 +67387,7 @@
               "kotlin.matching-declaration-name",
               "kotlin.may-be-const",
               "kotlin.member-name-equals-class-name",
+              "kotlin.missing-javadoc-method",
               "kotlin.missing-javadoc-type",
               "kotlin.multiline-comment-leading-asterisk-presence",
               "kotlin.multiple-variable-declarations",
@@ -73683,6 +73704,9 @@
             },
             "member-name-equals-class-name": {
               "$ref": "#/$defs/ward:kotlin~1member-name-equals-class-name"
+            },
+            "missing-javadoc-method": {
+              "$ref": "#/$defs/ward:kotlin~1missing-javadoc-method"
             },
             "missing-javadoc-type": {
               "$ref": "#/$defs/ward:kotlin~1missing-javadoc-type"

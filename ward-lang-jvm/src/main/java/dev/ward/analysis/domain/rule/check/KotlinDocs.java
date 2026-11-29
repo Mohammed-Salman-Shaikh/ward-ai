@@ -42,7 +42,7 @@ final class KotlinDocs {
       );
   private static final Set<String> KEYWORDS_BEFORE_DECLARATIONS = Set.of("package", "import");
   private static final Set<String> NOT_PUBLIC = Set.of("private", "protected", "internal");
-  private static final String MODIFIERS = "modifierList";
+  private static final Set<String> MODIFIERS = Set.of("modifierList", "functionModifierList");
   private static final String TEXT = "text";
   private static final String SIMPLE_IDENTIFIER = "simpleIdentifier";
   private static final String KDOC_OPEN = "/**";
@@ -161,7 +161,8 @@ final class KotlinDocs {
 
   /** Returns whether {@code declaration} has none of the modifier keywords in {@code words}. */
   static boolean hasNoModifier(final SyntaxNode declaration, final Set<String> words) {
-    return childrenOf(declaration, MODIFIERS).stream()
+    return declaration.children().stream()
+        .filter(child -> MODIFIERS.contains(child.kind()))
         .flatMap(modifiers -> SyntaxWalk.leaves(modifiers).stream())
         .map(KotlinDocs::text)
         .noneMatch(words::contains);

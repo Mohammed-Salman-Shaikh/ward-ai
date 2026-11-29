@@ -13,7 +13,7 @@ import dev.ward.analysis.domain.rule.check.KotlinMissingKdocTypeCheck;
 import dev.ward.analysis.domain.rule.check.KotlinMultipleDeclarationsCheck;
 import dev.ward.analysis.domain.rule.check.KotlinOneStatementPerLineCheck;
 import dev.ward.analysis.domain.rule.check.KotlinOverloadOrderCheck;
-import dev.ward.analysis.domain.rule.check.KotlinUndocumentedPropertyCheck;
+import dev.ward.analysis.domain.rule.check.KotlinUndocumentedDeclarationCheck;
 import dev.ward.analysis.domain.rule.check.KotlinUsageDistanceCheck;
 import java.util.Map;
 
@@ -64,7 +64,19 @@ final class KotlinStyleChecks {
         ),
         entry(
             "kotlin-undocumented-property",
-            toml -> new KotlinUndocumentedPropertyCheck(TomlValues.required(toml, MESSAGE))
+            toml ->
+                new KotlinUndocumentedDeclarationCheck(
+                    "propertyDeclaration",
+                    TomlValues.required(toml, MESSAGE)
+                )
+        ),
+        entry(
+            "kotlin-undocumented-function",
+            toml ->
+                new KotlinUndocumentedDeclarationCheck(
+                    "functionDeclaration",
+                    TomlValues.required(toml, MESSAGE)
+                )
         ),
         entry(
             "kotlin-usage-distance",

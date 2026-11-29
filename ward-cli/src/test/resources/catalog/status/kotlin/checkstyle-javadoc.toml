@@ -25,7 +25,7 @@ javadoc-tag-continuation-indentation = { status = "planned", issue = "#294" }
 javadoc-throws-order = { status = "planned", issue = "#294" }
 javadoc-type = { status = "planned", issue = "#294" }
 javadoc-variable = { status = "planned", issue = "#294" }
-missing-javadoc-method = { status = "planned", issue = "#294" }
+missing-javadoc-method = "implemented"
 missing-javadoc-package = "not-applicable"
 missing-javadoc-type = "implemented"
 non-empty-atclause-description = { status = "planned", issue = "#294" }

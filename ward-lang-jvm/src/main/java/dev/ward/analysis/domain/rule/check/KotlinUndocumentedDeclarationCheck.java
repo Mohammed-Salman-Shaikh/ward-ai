@@ -8,25 +8,28 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * Reports each public property of a file or of a type that has no KDoc comment. A property counts
- * when it is a member or top-level, not {@code override}, and every enclosing type is public too.
- * Properties declared in a primary constructor are not reported.
+ * Reports each public declaration of one kind (a property or a function) of a file or of a type
+ * that has no KDoc comment. A declaration counts when it is a member or top-level, not {@code
+ * override}, and every enclosing type is public too. Properties declared in a primary constructor
+ * are not reported.
  */
-public final class KotlinUndocumentedPropertyCheck implements UnitCheck {
+public final class KotlinUndocumentedDeclarationCheck implements UnitCheck {
   private static final Set<String> TYPES = Set.of("classDeclaration", "objectDeclaration");
   private static final Set<String> OVERRIDE = Set.of("override");
   private static final Set<String> MEMBER_PARENTS =
       Set.of("classMemberDeclaration", "topLevelObject");
-  private static final Set<String> PROPERTY = Set.of("propertyDeclaration");
 
+  private final Set<String> kind;
   private final String message;
 
   /**
    * Creates the check.
    *
-   * @param message the message reported at each undocumented property
+   * @param kind the syntax kind of the declarations to check
+   * @param message the message reported at each undocumented declaration
    */
-  public KotlinUndocumentedPropertyCheck(final String message) {
+  public KotlinUndocumentedDeclarationCheck(final String kind, final String message) {
+    this.kind = Set.of(Objects.requireNonNull(kind, "kind"));
     this.message = Objects.requireNonNull(message, "message");
   }
 
@@ -34,10 +37,10 @@ public final class KotlinUndocumentedPropertyCheck implements UnitCheck {
   public List<RuleMatch> check(final SyntaxNode root, final SourceFile file) {
     final KotlinDocs docs = new KotlinDocs(root);
     final List<RuleMatch> matches = new ArrayList<>();
-    for (final SyntaxWalk.Visit visit : SyntaxWalk.visits(root, PROPERTY)) {
-      final SyntaxNode property = visit.node();
-      if (isPublicMember(visit) && docs.documenting(property).isEmpty()) {
-        matches.add(CheckSupport.at(property.span(), message));
+    for (final SyntaxWalk.Visit visit : SyntaxWalk.visits(root, kind)) {
+      final SyntaxNode declaration = visit.node();
+      if (isPublicMember(visit) && docs.documenting(declaration).isEmpty()) {
+        matches.add(CheckSupport.at(declaration.span(), message));
       }
     }
     return List.copyOf(matches);
