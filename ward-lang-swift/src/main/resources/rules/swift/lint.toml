@@ -266,7 +266,7 @@ presets = ["standard", "strict"]
 body = '''
 check = "forbidden-node"
 kinds = ["function_declaration"]
-text = '^(@\w+)*(private|fileprivate)functest'
+text = '^(@\w+)*(private|fileprivate)functest\w*\(\)(async)?(throws)?\{'
 message = "unit test marked private is silently skipped"
 '''
 
