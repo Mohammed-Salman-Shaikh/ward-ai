@@ -4,3 +4,16 @@ public class Person
     int age;
     private static int total;
 }
+public sealed record Settings(string Name)
+{
+    public static readonly Settings Empty = new Settings("");
+}
+public class Holder
+{
+    public const int Limit = 3;
+    protected readonly static int Other = 1;
+}
+public struct Point
+{
+    public int X;
+}
