@@ -196,8 +196,9 @@ Rust is the one exception, because the attributes belong to the language. A Rust
 lint of the same name (`ward:rust/too-many-arguments` follows `too_many_arguments`) reports nothing
 on an item that carries `#[allow(...)]` or `#[expect(...)]` for that lint, nor inside a module or
 file whose inner attribute `#![allow(...)]` names it. The rules `unwrap-used`, `expect-used`,
-`panic`, `dbg-macro`, `print-stdout`, `print-stderr` and `indexing-slicing` also report nothing in
-test code: `#[cfg(test)]` items, `#[test]` functions and files under a `tests` directory.
+`panic`, `dbg-macro`, `print-stdout`, `print-stderr`, `indexing-slicing` and `wildcard-imports` also
+report nothing in test code: `#[cfg(test)]` items (also `#[cfg(all(test, ...))]`), `#[test]`
+functions, `tests.rs` files and files under a `tests` directory.
 
 C# is the other exception, because `#pragma warning` belongs to the language. A C# rule that has
 counterpart analyzer ids in the rule catalog (`attribute-list-split` follows StyleCop `SA1133`,

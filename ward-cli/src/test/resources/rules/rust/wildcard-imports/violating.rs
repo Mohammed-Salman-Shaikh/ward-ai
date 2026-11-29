@@ -9,3 +9,8 @@ use util::{helper, *};
 mod m {
   use super::*;
 }
+
+#[cfg(any(test, feature = "extra"))]
+mod maybe_tests {
+  use super::*;
+}

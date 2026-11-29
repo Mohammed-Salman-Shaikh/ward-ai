@@ -18,8 +18,9 @@ import java.util.stream.Collectors;
  * Drops the findings that Rust source declares acceptable. An {@code allow} or {@code expect}
  * attribute names a lint, and it hides the findings of the Ward rule with that name (the lint's
  * last path segment, with {@code _} for {@code -}) on the item that carries it, or on the whole
- * module or file for an inner attribute. Test code ({@code #[cfg(test)]} items, {@code #[test]}
- * functions and files under a {@code tests} directory) is exempt from the rules that panic, print
+ * module or file for an inner attribute. Test code ({@code #[cfg(test)]} items, also as a term of
+ * {@code cfg(all(..))}, {@code #[test]} functions, {@code tests.rs} files and files under a {@code
+ * tests} directory) is exempt from the rules that panic, print
  * index or glob-import on purpose there.
  */
 public final class RustSuppression implements FindingSuppression {
@@ -27,7 +28,9 @@ public final class RustSuppression implements FindingSuppression {
   private static final Pattern LEVEL = Pattern.compile("#!?\\[(?:allow|expect)\\((.*)\\)\\]");
   private static final Pattern TEST_ATTRIBUTE =
       Pattern.compile("#\\[(?:cfg\\(test\\)|(?:[A-Za-z_][A-Za-z_0-9]*::)*test(?:\\(.*\\))?)\\]");
+  private static final Pattern CFG_ALL = Pattern.compile("#\\[cfg\\(\\s*all\\((.*)\\)\\s*\\)\\]");
   private static final String TESTS_DIRECTORY = "tests";
+  private static final String TESTS_FILE = "tests.rs";
   private static final Set<String> TEST_EXEMPT =
       Set.of(
           "unwrap_used",
@@ -47,7 +50,11 @@ public final class RustSuppression implements FindingSuppression {
   public Declared read(final SourceUnit unit, final SyntaxNode tree) {
     final List<Region> regions = new ArrayList<>();
     collect(tree, regions);
-    final boolean testFile = Arrays.asList(unit.path().split("[/\\\\]")).contains(TESTS_DIRECTORY);
+    final List<String> parts = Arrays.asList(unit.path().split("[/\\\\]"));
+    // shortcut: a tests.rs file is read as the module of a #[cfg(test)] mod tests; declared in its
+    // parent, which this file cannot see; upgrade when a tests.rs that is not a test is reported.
+    final boolean testFile =
+        parts.contains(TESTS_DIRECTORY) || TESTS_FILE.equals(parts.get(parts.size() - 1));
     return (ruleId, span) -> span != null && hides(regions, testFile, ruleId, span);
   }
 
@@ -87,9 +94,34 @@ public final class RustSuppression implements FindingSuppression {
     boolean test = false;
     for (final String attribute : attributes) {
       lints.addAll(lints(attribute));
-      test |= TEST_ATTRIBUTE.matcher(attribute).matches();
+      test |= TEST_ATTRIBUTE.matcher(attribute).matches() || testOnlyAll(attribute);
     }
     return new Region(span.startOffset(), span.endOffset(), lints, test);
+  }
+
+  /** Whether {@code attribute} is {@code #[cfg(all(..))]} with {@code test} as one of its terms. */
+  private static boolean testOnlyAll(final String attribute) {
+    final Matcher all = CFG_ALL.matcher(attribute);
+    if (!all.matches()) {
+      return false;
+    }
+    final List<String> terms = new ArrayList<>();
+    final String list = all.group(1);
+    int depth = 0;
+    int start = 0;
+    for (int index = 0; index < list.length(); index++) {
+      final char character = list.charAt(index);
+      if (character == '(') {
+        depth++;
+      } else if (character == ')') {
+        depth--;
+      } else if (character == ',' && depth == 0) {
+        terms.add(list.substring(start, index).trim());
+        start = index + 1;
+      }
+    }
+    terms.add(list.substring(start).trim());
+    return terms.contains("test");
   }
 
   /** The last path segments of the lints that {@code attribute} allows or expects, if it does. */
