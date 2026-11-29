@@ -24,6 +24,7 @@ public final class CommandTypeInference {
           "secrets",
           "ward-format",
           "vulnerabilities",
+          "dependency-trust",
           "crap",
           "build-policy",
           "ng-test",

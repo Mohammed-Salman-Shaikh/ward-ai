@@ -21,7 +21,9 @@ final class GateLineSuffix {
 
   /** The vulnerabilities check names its databases and their dates in every finished line. */
   private static String finished(final GateResult result) {
-    if (SupportedQualityGates.VULNERABILITIES.equals(result.type()) && result.summary() != null) {
+    if ((SupportedQualityGates.VULNERABILITIES.equals(result.type())
+        || SupportedQualityGates.DEPENDENCY_TRUST.equals(result.type()))
+        && result.summary() != null) {
       return DASH + result.summary();
     }
     return result.status() == GateStatus.FAILED && result.errors() != null

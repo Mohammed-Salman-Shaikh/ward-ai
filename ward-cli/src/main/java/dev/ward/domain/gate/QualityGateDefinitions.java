@@ -16,6 +16,7 @@ public final class QualityGateDefinitions {
           gate("mutation", Phase.CI),
           new Definition(SupportedQualityGates.SECRETS, "secrets", Phase.FAST, true),
           gate(SupportedQualityGates.VULNERABILITIES, Phase.CI),
+          gate(SupportedQualityGates.DEPENDENCY_TRUST, Phase.CI),
           gate(SupportedQualityGates.BUILD_POLICY, Phase.LOCAL),
           gate("license", Phase.LOCAL),
           gate("api-compat", Phase.CI),

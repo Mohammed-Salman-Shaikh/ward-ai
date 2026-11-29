@@ -221,6 +221,8 @@ class InitSetupCatalogTest {
                 // .NET gates are offered only for .NET projects.
                 .filter(id -> !id.startsWith("dotnet-"))
                 .filter(id -> !SupportedQualityGates.STRYKER_NET.equals(id))
+                // The dependency-trust gate is written by hand in ward.toml; init does not offer it.
+                .filter(id -> !SupportedQualityGates.DEPENDENCY_TRUST.equals(id))
                 // The ward-format gate is in every selection, not offered as a choice.
                 .filter(id -> !SupportedQualityGates.FORMAT.equals(id))
                 // Android gates are offered only for Android projects.
