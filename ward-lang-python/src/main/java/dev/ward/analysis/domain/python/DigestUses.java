@@ -34,10 +34,25 @@ public final class DigestUses {
     final List<SyntaxNode> path = new ArrayList<>();
     final int call = DigestTree.pathToCall(root, site, path) ? callIndex(path, site) : -1;
     if (call < 0) {
-      return DigestUse.of(Kind.UNKNOWN, NO_CALL);
+      return inString(root, site, path);
     }
     final DigestStep step = DigestChains.walk(path, path.size() - 1, call + 1);
     return step.use().orElseGet(() -> DigestClimb.climb(path, step.next()));
+  }
+
+  /**
+   * A call in a replacement field of an f-string is not in the tree: the string token holds it, so
+   * its digest is used as that string is.
+   */
+  private static DigestUse inString(
+      final SyntaxNode root,
+      final Span site,
+      final List<SyntaxNode> path
+  ) {
+    path.clear();
+    return DigestTree.pathToRead(root, site, path)
+        ? DigestClimb.climb(path, path.size() - 1)
+        : DigestUse.of(Kind.UNKNOWN, NO_CALL);
   }
 
   /**

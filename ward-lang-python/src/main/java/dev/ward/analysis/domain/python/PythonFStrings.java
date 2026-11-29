@@ -7,6 +7,7 @@ import dev.ward.analysis.domain.ir.VariableAccess;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -19,6 +20,7 @@ import java.util.regex.Pattern;
  */
 final class PythonFStrings {
   private static final Pattern PREFIX = Pattern.compile("^[rRbBuU]*[fF][rRbBuU]*['\"]");
+  private static final Pattern ATTRIBUTE = Pattern.compile("\\.[A-Za-z_][A-Za-z0-9_]*");
   private static final int NONE = Integer.MAX_VALUE;
   private static final char OPEN = '{';
   private static final char CLOSE = '}';
@@ -48,6 +50,26 @@ final class PythonFStrings {
         out.add(new VariableAccess(use.name(), AccessKind.READ, span, span));
       }
     }
+  }
+
+  /**
+   * The calls the replacement fields of the f-string token make: a name, attributes and an opening
+   * parenthesis, such as {@code hashlib.md5(}.
+   */
+  static List<Call> calls(final String token) {
+    final List<Call> calls = new ArrayList<>();
+    for (final Use use : names(token)) {
+      int end = use.to();
+      Matcher attribute = ATTRIBUTE.matcher(token).region(end, token.length());
+      while (attribute.lookingAt()) {
+        end = attribute.end();
+        attribute = ATTRIBUTE.matcher(token).region(end, token.length());
+      }
+      if (end < token.length() && token.charAt(end) == '(') {
+        calls.add(new Call(token.substring(use.from(), end), use.from(), end));
+      }
+    }
+    return calls;
   }
 
   /** The names the replacement fields of the f-string token read, in order. */
@@ -146,4 +168,7 @@ final class PythonFStrings {
 
   /** A name read in an f-string, with where it starts and ends in the token text. */
   record Use(String name, int from, int to) {}
+
+  /** A call in an f-string: its callee as written, and where the callee is in the token text. */
+  record Call(String callee, int from, int to) {}
 }
