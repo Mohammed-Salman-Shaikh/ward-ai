@@ -15,7 +15,14 @@ import org.tomlj.TomlParseResult;
 enum GenericKind {
   IDENTIFIER_PATTERN(
       "identifier-pattern",
-      List.of("name", "skip", "pattern", "exempt-attribute"),
+      List.of(
+          "name",
+          "skip",
+          "pattern",
+          "exempt-attribute",
+          "every-ancestor-kinds",
+          "every-ancestor-text"
+      ),
       List.of(option("pattern", RuleOptionType.REGEX))
   ),
   FORBIDDEN_NODE(
