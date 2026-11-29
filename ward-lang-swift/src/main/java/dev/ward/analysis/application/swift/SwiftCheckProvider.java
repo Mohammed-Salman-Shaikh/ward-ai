@@ -9,6 +9,7 @@ import dev.ward.analysis.domain.rule.check.ImportSortCheck;
 import dev.ward.analysis.domain.rule.check.JavadocMethodCheck;
 import dev.ward.analysis.domain.rule.check.VariableDistanceCheck;
 import dev.ward.analysis.domain.swift.SwiftAsyncWithoutAwaitCheck;
+import dev.ward.analysis.domain.swift.SwiftClosureParameterPositionCheck;
 import dev.ward.analysis.domain.swift.SwiftFinalTestCaseCheck;
 import dev.ward.analysis.domain.swift.SwiftHiddenFieldCheck;
 import dev.ward.analysis.domain.swift.SwiftParameterAlignmentCheck;
@@ -66,6 +67,10 @@ public final class SwiftCheckProvider implements CheckProvider {
     checks.put(
         "swift-parameter-alignment",
         toml -> new SwiftParameterAlignmentCheck(TomlValues.required(toml, MESSAGE))
+    );
+    checks.put(
+        "swift-closure-parameter-position",
+        toml -> new SwiftClosureParameterPositionCheck(TomlValues.required(toml, MESSAGE))
     );
     checks.put(
         "swift-right-curly",
