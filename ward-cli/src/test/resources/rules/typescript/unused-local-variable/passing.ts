@@ -19,3 +19,8 @@ export const failure = (code: string) => {
   (error as Error & {code: string}).code = code;
   return error;
 };
+
+export async function spreadModule(g: () => Promise<object>) {
+  const module: any = await g();
+  return { ...module };
+}
