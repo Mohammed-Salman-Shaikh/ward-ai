@@ -173,7 +173,7 @@ static-over-final-class = "implemented"
 strict-fileprivate = "implemented"
 strong-iboutlet = "implemented"
 superfluous-else = { status = "planned", issue = "#298" }
-switch-case-on-newline = { status = "planned", issue = "#298" }
+switch-case-on-newline = "implemented"
 syntactic-sugar = "implemented"
 test-case-accessibility = { status = "planned", issue = "#338" }
 toggle-bool = "implemented"

@@ -54561,6 +54561,25 @@
         }
       }
     },
+    "ward:swift/switch-case-on-newline": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "severity": {
+          "type": "string",
+          "enum": [
+            "error",
+            "warning"
+          ]
+        },
+        "exclude-paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
     "ward:swift/syntactic-sugar": {
       "type": "object",
       "additionalProperties": false,
@@ -65709,6 +65728,7 @@
               "swift.strict-fileprivate",
               "swift.strong-iboutlet",
               "swift.summary-javadoc",
+              "swift.switch-case-on-newline",
               "swift.syntactic-sugar",
               "swift.todo-comment",
               "swift.toggle-bool",
@@ -68860,6 +68880,7 @@
               "swift.strict-fileprivate",
               "swift.strong-iboutlet",
               "swift.summary-javadoc",
+              "swift.switch-case-on-newline",
               "swift.syntactic-sugar",
               "swift.todo-comment",
               "swift.toggle-bool",
@@ -77527,6 +77548,9 @@
             },
             "summary-javadoc": {
               "$ref": "#/$defs/ward:swift~1summary-javadoc"
+            },
+            "switch-case-on-newline": {
+              "$ref": "#/$defs/ward:swift~1switch-case-on-newline"
             },
             "syntactic-sugar": {
               "$ref": "#/$defs/ward:swift~1syntactic-sugar"
