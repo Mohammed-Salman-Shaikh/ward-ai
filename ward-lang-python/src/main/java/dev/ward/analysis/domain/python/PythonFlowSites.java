@@ -91,6 +91,7 @@ final class PythonFlowSites implements FlowSites {
     if (OTHER_BODIES.contains(node.kind())) {
       return;
     }
+    fStringCalls(node, found);
     PythonQuerySites.of(node).ifPresent(found::add);
     PythonValidatedSites.comparison(node).ifPresent(found::add);
     final List<SyntaxNode> sum = PythonQuerySites.operandsOf(node);
@@ -101,6 +102,51 @@ final class PythonFlowSites implements FlowSites {
     } else {
       node.children().forEach(child -> walk(child, found));
     }
+  }
+
+  /**
+   * The calls in the replacement fields of an f-string token. The grammar keeps the string as one
+   * token, so the callee is read from its text. shortcut: a call is found by its callee and has no
+   * argument spans, so a taint sink in a field gets no tainted argument; upgrade by parsing the
+   * field with the expression grammar.
+   */
+  private void fStringCalls(final SyntaxNode node, final List<FlowSite> found) {
+    final String text = PythonSyntax.text(node);
+    if (!node.children().isEmpty() || !PythonFStrings.isFString(text)) {
+      return;
+    }
+    for (final PythonFStrings.Call call : PythonFStrings.calls(text)) {
+      final Span span = PythonSpans.within(node.span(), text, call.from(), call.to());
+      final int dot = call.callee().lastIndexOf(DOT);
+      final String name = call.callee().substring(dot + 1);
+      final String qualifier = dot < 0 ? "" : call.callee().substring(0, dot);
+      found.add(fStringSite(name, qualifier, span));
+    }
+  }
+
+  private FlowSite fStringSite(final String name, final String qualifier, final Span span) {
+    final String imported = qualifier.isEmpty() ? imports.get(name) : null;
+    if (imported == null) {
+      return new FlowSite(
+          FlowSiteKind.CALL,
+          name,
+          qualifier,
+          receiverOf(qualifier),
+          List.of(),
+          List.of(),
+          span
+      );
+    }
+    final int dot = imported.lastIndexOf(DOT);
+    return new FlowSite(
+        FlowSiteKind.CALL,
+        imported.substring(dot + 1),
+        "",
+        Optional.of(imported.substring(0, Math.max(dot, 0))).filter(module -> !module.isEmpty()),
+        List.of(),
+        List.of(),
+        span
+    );
   }
 
   /** An atom followed by trailers: each {@code .name} not called is a read, each call a site. */

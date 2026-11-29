@@ -37,3 +37,7 @@ def upload_file(file_obj, model):
     sha1sum = hash_file(fp=file_obj)
     model_args["sha1sum"] = sha1sum
     return model(**model_args)
+
+
+def sha256_in_fstring(data):
+    return f"k:{hashlib.sha256(data.encode()).hexdigest()}"
