@@ -147,3 +147,146 @@ pub fn closure_loop() -> impl Fn(&[u32]) -> u32 {
         sum
     }
 }
+
+pub fn let_chain(x: Option<i32>) -> i32 {
+    let mut v = 0;
+    if let Some(a) = x && a > 1 {
+        v = a;
+    }
+    v
+}
+
+pub fn next_iteration(bytes: &[u8]) {
+    let mut open = None;
+    for &b in bytes {
+        if open.is_some() {
+            continue;
+        }
+        if b == b'"' {
+            open = Some(b);
+        } else {
+            open = None;
+        }
+    }
+}
+
+pub fn let_chain_else_if(x: Option<i32>, y: Option<i32>) -> i32 {
+    let mut v = 0;
+    if x.is_none() {
+        return 1;
+    } else if let Some(a) = y && a > 1 {
+        v = a;
+    }
+    v
+}
+
+pub fn let_chain_leading(flag: bool, x: Option<i32>) -> i32 {
+    let mut v = 0;
+    if flag && let Some(a) = x {
+        v = a;
+    }
+    v
+}
+
+pub fn while_chain(x: Option<i32>) -> i32 {
+    let mut v = 0;
+    while let Some(a) = x && a > 1 {
+        v = a;
+    }
+    v
+}
+
+pub fn two_lets(x: Option<i32>, y: Option<i32>) -> i32 {
+    let mut v = 0;
+    if let Some(a) = x && let Some(b) = y {
+        v = a + b;
+    }
+    v
+}
+
+pub fn loop_next(bytes: &[u8]) {
+    let mut open = None;
+    for &b in bytes {
+        match open {
+            Some(_) => continue,
+            None => {}
+        }
+        open = Some(b);
+    }
+}
+
+pub fn while_next(mut n: u32) {
+    let mut last = 0;
+    while n > 0 {
+        if last > 3 {
+            n -= 1;
+            continue;
+        }
+        last = n;
+        n -= 1;
+    }
+}
+
+pub fn labeled(rows: &[Vec<u8>]) {
+    let mut prev = None;
+    'outer: for row in rows {
+        for &b in row {
+            if prev == Some(b) {
+                continue 'outer;
+            }
+            prev = Some(b);
+        }
+        prev = None;
+    }
+}
+
+pub fn while_let(mut it: impl Iterator<Item = u8>) {
+    let mut quote = None;
+    while let Some(b) = it.next() {
+        if quote.is_some() {
+            quote = None;
+            continue;
+        }
+        quote = Some(b);
+    }
+}
+
+pub fn else_chain(x: Option<i32>) -> i32 {
+    let mut v = 0;
+    if let Some(a) = x && a > 1 {
+        v = a;
+    } else if let Some(b) = x && b < 0 {
+        v = b;
+    }
+    v
+}
+
+pub fn chain_in_loop(items: &[Option<i32>]) -> i32 {
+    let mut best = 0;
+    for item in items {
+        if let Some(a) = item && *a > best {
+            best = *a;
+        }
+    }
+    best
+}
+
+pub fn in_loop_let_chain_continue(items: &[Option<i32>]) {
+    let mut last = None;
+    for item in items {
+        if let Some(a) = item && last == Some(*a) {
+            continue;
+        }
+        last = *item;
+    }
+}
+
+pub fn match_loop(items: &[u8]) {
+    let mut state = 0;
+    for &b in items {
+        state = match (state, b) {
+            (0, 1) => 1,
+            (s, _) => s,
+        };
+    }
+}
