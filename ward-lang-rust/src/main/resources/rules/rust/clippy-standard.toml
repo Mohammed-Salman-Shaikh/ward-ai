@@ -540,7 +540,7 @@ presets = ["standard", "strict"]
 body = '''
 check = "forbidden-node"
 kinds = ["macroInvocation", "macroInvocationSemi"]
-text = '^print!\(\"(?:[^\"\\]++|\\[^n\"])*+\\n\"(?:,.*)?\);?$'
+text = '^print!\(\"(?:[^\"\\]++|\\[^nr\"]|\\r(?!\\n\"))*+\\n\"(?:,.*)?\);?$'
 message = "use println instead of print with a trailing newline"
 '''
 
