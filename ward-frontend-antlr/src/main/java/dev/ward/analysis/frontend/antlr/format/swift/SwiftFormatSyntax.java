@@ -1,5 +1,6 @@
 package dev.ward.analysis.frontend.antlr.format.swift;
 
+import dev.ward.analysis.frontend.antlr.SharedPrediction;
 import dev.ward.analysis.domain.format.FormatRule;
 import dev.ward.analysis.domain.format.FormatSyntax;
 import dev.ward.analysis.domain.format.FormatSyntaxTree;
@@ -30,6 +31,7 @@ public final class SwiftFormatSyntax implements FormatSyntax {
     final SwiftLexer lexer = SwiftLexing.lexer(source);
     final CommonTokenStream stream = SwiftLexing.filled(lexer);
     final SwiftParser parser = new SwiftParser(stream);
+    SharedPrediction.prepare(parser);
     parser.removeErrorListeners();
     final FirstSyntaxError errors = new FirstSyntaxError();
     parser.setErrorHandler(errors);

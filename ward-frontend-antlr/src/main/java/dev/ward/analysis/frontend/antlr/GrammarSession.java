@@ -71,6 +71,7 @@ final class GrammarSession<L extends WardLexerBase, P extends Parser> implements
     lexer.startFindings(unit.path());
     lexer.setInputStream(CharStreams.fromString(unit.text()));
     parser.setInputStream(new CommonTokenStream(lexer));
+    SharedPrediction.prepare(parser);
     LOG.fine(() -> "parse started: " + parser.getClass().getSimpleName());
     final ParserRuleContext root = startRule.apply(parser);
     final List<AnalysisFinding> diagnostics = new ArrayList<>(lexer.findings());

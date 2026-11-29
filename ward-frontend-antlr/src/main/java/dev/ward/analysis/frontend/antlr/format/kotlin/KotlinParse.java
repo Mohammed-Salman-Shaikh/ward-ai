@@ -1,5 +1,6 @@
 package dev.ward.analysis.frontend.antlr.format.kotlin;
 
+import dev.ward.analysis.frontend.antlr.SharedPrediction;
 import dev.ward.analysis.domain.format.FormatRule;
 import dev.ward.analysis.domain.format.FormatToken;
 import dev.ward.analysis.frontend.antlr.kotlin.KotlinLexer;
@@ -138,6 +139,7 @@ final class KotlinParse {
             errors.record(offending == null ? FIRST_LINE : offending.getLine());
           }
         };
+    SharedPrediction.prepare(parser);
     final ParserRuleContext root = start.apply(parser);
     stream.fill();
     lexer.findings().forEach(finding -> errors.record(finding.line()));
