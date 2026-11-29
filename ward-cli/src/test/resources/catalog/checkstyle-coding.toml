@@ -216,7 +216,6 @@ name = "multiple-variable-declarations"
 not-applicable = { python = "Java multi-declarator statement; Python tuple assignment is not a declaration" }
 pmd = ["OneDeclarationPerLine"]
 checkstyle = ["MultipleVariableDeclarations"]
-eslint = ["one-var"]
 
 [[rule]]
 name = "nested-for-depth"
