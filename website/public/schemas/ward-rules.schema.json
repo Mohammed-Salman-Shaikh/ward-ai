@@ -62998,7 +62998,8 @@
           "enum": [
             "none",
             "standard",
-            "strict"
+            "strict",
+            "agent"
           ]
         },
         "languages": {
