@@ -25,6 +25,8 @@ final class NodeScopeNames {
           "identifierOrPattern",
           "identifierName",
           "identifierOrKeyWord",
+          "reservedWord",
+          "keyword",
           "identifier",
           "singleExpression",
           "arrayElement",
