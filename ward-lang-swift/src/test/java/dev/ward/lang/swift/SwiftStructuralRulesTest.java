@@ -122,12 +122,12 @@ final class SwiftStructuralRulesTest {
   }
 
   @Test
-  void syntaxErrorIsAnExecutionErrorNotAFinding() {
+  void syntaxErrorIsOneFindingNotAnExecutionError() {
     final RuleRunResult result =
         SwiftRuleRuns.run("function-length", "func broken( {\n    return\n");
 
-    assertThat(result.findings()).isEmpty();
-    assertThat(result.executionErrors()).isNotEmpty();
+    assertThat(result.findings()).hasSize(1);
+    assertThat(result.executionErrors()).isEmpty();
   }
 
   @Test
