@@ -4,3 +4,10 @@ public class widget
     {
     }
 }
+
+public class Holder
+{
+    void foo()
+    {
+    }
+}

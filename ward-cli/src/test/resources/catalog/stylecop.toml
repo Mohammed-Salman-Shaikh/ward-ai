@@ -153,3 +153,8 @@ presets = ["strict"]
 category = "style"
 dotnet-code-style = ["IDE0065"]
 stylecop = ["SA1200"]
+
+[[rule]]
+name = "record-parameter-name-pascal-case"
+presets = ["standard", "strict"]
+category = "naming"
