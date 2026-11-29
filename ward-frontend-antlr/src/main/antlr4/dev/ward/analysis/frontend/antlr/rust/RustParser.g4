@@ -66,6 +66,12 @@ macroInvocationSemi
     | simplePath NOT LCURLYBRACE tokenTree* RCURLYBRACE
     ;
 
+// The arguments of a macro such as format! or vec!, read as expressions: the frontend parses the
+// tokens of a call of one of those macros again with this rule.
+macroArguments
+    : (expression (SEMI expression | (COMMA expression)* COMMA?))?
+    ;
+
 // 3.1
 macroRulesDefinition
     : KW_MACRORULES NOT identifier macroRulesDef
