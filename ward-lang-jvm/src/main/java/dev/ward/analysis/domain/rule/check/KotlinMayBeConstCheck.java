@@ -29,7 +29,7 @@ public final class KotlinMayBeConstCheck implements RuleCheck {
       Pattern.compile(
           "(?:(?:public|internal|protected|private))?val\\w+"
               + "(?::(?:String|Int|Long|Short|Byte|Double|Float|Boolean))?"
-              + "=(?:\"[^\"$\\n]*\"|-?\\d[\\w.]*|true|false)"
+              + "=(?:\"[^\"$\\n]*\"|-?\\d\\w*(?:\\.\\d\\w*)?|true|false)"
       );
 
   private final String message;
