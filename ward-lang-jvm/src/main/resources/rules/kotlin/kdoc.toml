@@ -76,6 +76,18 @@ message = "KDoc paragraph problem: {value}"
 '''
 
 [[rules]]
+id = "ward:kotlin/missing-javadoc-method"
+language = "kotlin"
+capability = "SYNTAX"
+severity = "error"
+category = "docs"
+presets = ["strict"]
+body = '''
+check = "kotlin-undocumented-function"
+message = "public function has no KDoc comment"
+'''
+
+[[rules]]
 id = "ward:kotlin/missing-javadoc-type"
 language = "kotlin"
 capability = "SYNTAX"
