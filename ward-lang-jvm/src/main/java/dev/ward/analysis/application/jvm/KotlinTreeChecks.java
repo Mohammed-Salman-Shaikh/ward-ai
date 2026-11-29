@@ -6,6 +6,7 @@ import dev.ward.analysis.application.rule.CheckFactory;
 import dev.ward.analysis.application.rule.TomlValues;
 import dev.ward.analysis.domain.rule.check.KotlinLoopJumpCheck;
 import dev.ward.analysis.domain.rule.check.KotlinMayBeConstCheck;
+import dev.ward.analysis.domain.rule.check.KotlinReturnCountCheck;
 import dev.ward.analysis.domain.rule.check.KotlinSpreadOperatorCheck;
 import dev.ward.analysis.domain.rule.check.KotlinUnnecessaryApplyCheck;
 import dev.ward.analysis.domain.rule.check.KotlinUtilityClassCheck;
@@ -16,6 +17,7 @@ final class KotlinTreeChecks {
   private static final String MESSAGE = "message";
   private static final String MAX = "max";
   private static final int DEFAULT_MAX = 1;
+  private static final int DEFAULT_RETURNS = 2;
 
   private KotlinTreeChecks() {}
 
@@ -44,6 +46,14 @@ final class KotlinTreeChecks {
                 new KotlinLoopJumpCheck(
                     TomlValues.required(toml, MESSAGE),
                     TomlValues.optionalInteger(toml, MAX, DEFAULT_MAX)
+                )
+        ),
+        entry(
+            "kotlin-return-count",
+            toml ->
+                new KotlinReturnCountCheck(
+                    TomlValues.required(toml, MESSAGE),
+                    TomlValues.optionalInteger(toml, MAX, DEFAULT_RETURNS)
                 )
         )
     );

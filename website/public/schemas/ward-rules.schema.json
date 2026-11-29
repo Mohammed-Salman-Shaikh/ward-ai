@@ -32070,6 +32070,29 @@
         }
       }
     },
+    "ward:kotlin/return-count": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "severity": {
+          "type": "string",
+          "enum": [
+            "error",
+            "warning"
+          ]
+        },
+        "exclude-paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "max": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
     "ward:kotlin/return-from-finally": {
       "type": "object",
       "additionalProperties": false,
@@ -64299,6 +64322,7 @@
               "kotlin.regexp-singleline",
               "kotlin.require-empty-line-before-block-tag-group",
               "kotlin.rethrow-caught-exception",
+              "kotlin.return-count",
               "kotlin.return-from-finally",
               "kotlin.safe-cast",
               "kotlin.script-injection",
@@ -67437,6 +67461,7 @@
               "kotlin.regexp-singleline",
               "kotlin.require-empty-line-before-block-tag-group",
               "kotlin.rethrow-caught-exception",
+              "kotlin.return-count",
               "kotlin.return-from-finally",
               "kotlin.safe-cast",
               "kotlin.script-injection",
@@ -73815,6 +73840,9 @@
             },
             "rethrow-caught-exception": {
               "$ref": "#/$defs/ward:kotlin~1rethrow-caught-exception"
+            },
+            "return-count": {
+              "$ref": "#/$defs/ward:kotlin~1return-count"
             },
             "return-from-finally": {
               "$ref": "#/$defs/ward:kotlin~1return-from-finally"
