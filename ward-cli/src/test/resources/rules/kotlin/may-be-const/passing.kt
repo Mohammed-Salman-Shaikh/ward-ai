@@ -13,3 +13,7 @@ fun f() {
 class A {
     val x = 1
 }
+
+private val Height = 96.dp
+private val Gap = 10.seconds
+private val Pages = 26..35
