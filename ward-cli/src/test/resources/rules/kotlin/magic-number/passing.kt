@@ -5,3 +5,7 @@ class Limits {
 
     override fun hashCode(): Int = 17
 }
+
+val padding = 16.dp
+
+fun f() = g(targetValue = 360f)
