@@ -15,7 +15,7 @@ expression-over-block-lambda = { status = "planned", issue = "#294" }
 fall-through = { status = "planned", issue = "#294" }
 final-local-variable = { status = "planned", issue = "#294" }
 hidden-field = "implemented"
-illegal-catch = { status = "planned", issue = "#294" }
+illegal-catch = "implemented"
 illegal-instantiation = "not-applicable"
 illegal-symbol = { status = "planned", issue = "#294" }
 illegal-throws = { status = "planned", issue = "#294" }

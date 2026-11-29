@@ -30927,6 +30927,25 @@
         }
       }
     },
+    "ward:kotlin/illegal-catch": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "severity": {
+          "type": "string",
+          "enum": [
+            "error",
+            "warning"
+          ]
+        },
+        "exclude-paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
     "ward:kotlin/illegal-token-text": {
       "type": "object",
       "additionalProperties": false,
@@ -64224,6 +64243,7 @@
               "kotlin.header-splitting",
               "kotlin.hidden-field",
               "kotlin.ignored-return-value",
+              "kotlin.illegal-catch",
               "kotlin.illegal-token-text",
               "kotlin.implicit-default-locale",
               "kotlin.inject-dispatcher",
@@ -67361,6 +67381,7 @@
               "kotlin.header-splitting",
               "kotlin.hidden-field",
               "kotlin.ignored-return-value",
+              "kotlin.illegal-catch",
               "kotlin.illegal-token-text",
               "kotlin.implicit-default-locale",
               "kotlin.inject-dispatcher",
@@ -73626,6 +73647,9 @@
             },
             "ignored-return-value": {
               "$ref": "#/$defs/ward:kotlin~1ignored-return-value"
+            },
+            "illegal-catch": {
+              "$ref": "#/$defs/ward:kotlin~1illegal-catch"
             },
             "illegal-token-text": {
               "$ref": "#/$defs/ward:kotlin~1illegal-token-text"
