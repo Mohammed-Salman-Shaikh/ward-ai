@@ -1,4 +1,4 @@
-# Clippy 0.1.88 lint identifiers (group = Clippy lint group).
+# Clippy 0.1.100 lint identifiers (group = Clippy lint group).
 # Generated with: clippy-driver -W help; every name under 'Lint checks loaded by this crate' with the group of 'Lint groups loaded by this crate' (rust-lints-generator.py).
 # format: <lint><TAB><group>
 clippy::absolute-paths	restriction
@@ -16,6 +16,7 @@ clippy::as-conversions	restriction
 clippy::as-pointer-underscore	restriction
 clippy::as-ptr-cast-mut	nursery
 clippy::as-underscore	restriction
+clippy::assert-is-empty	pedantic
 clippy::assertions-on-constants	style
 clippy::assertions-on-result-states	restriction
 clippy::assign-op-pattern	style
@@ -28,6 +29,7 @@ clippy::bad-bit-mask	correctness
 clippy::big-endian-bytes	restriction
 clippy::bind-instead-of-map	complexity
 clippy::blanket-clippy-restriction-lints	suspicious
+clippy::block-scrutinee	suspicious
 clippy::blocks-in-conditions	style
 clippy::bool-assert-comparison	style
 clippy::bool-comparison	complexity
@@ -41,6 +43,7 @@ clippy::box-default	style
 clippy::boxed-local	perf
 clippy::branches-sharing-code	nursery
 clippy::builtin-type-shadow	style
+clippy::by-ref-peekable-peek	suspicious
 clippy::byte-char-slices	style
 clippy::bytes-count-to-len	complexity
 clippy::bytes-nth	style
@@ -64,34 +67,40 @@ clippy::char-lit-as-u8	complexity
 clippy::chars-last-cmp	style
 clippy::chars-next-cmp	style
 clippy::checked-conversions	pedantic
+clippy::chunks-exact-to-as-chunks	style
 clippy::clear-with-drain	nursery
 clippy::clone-on-copy	complexity
 clippy::clone-on-ref-ptr	restriction
 clippy::cloned-instead-of-copied	pedantic
+clippy::cloned-ref-to-slice-refs	perf
 clippy::cmp-null	style
 clippy::cmp-owned	perf
-clippy::cognitive-complexity	nursery
-clippy::collapsible-else-if	style
+clippy::coerce-container-to-any	nursery
+clippy::cognitive-complexity	restriction
+clippy::collapsible-else-if	pedantic
 clippy::collapsible-if	style
 clippy::collapsible-match	style
 clippy::collapsible-str-replace	perf
 clippy::collection-is-never-read	nursery
 clippy::comparison-chain	pedantic
 clippy::comparison-to-empty	style
+clippy::confusing-method-to-numeric-cast	suspicious
 clippy::const-is-empty	suspicious
 clippy::copy-iterator	pedantic
 clippy::crate-in-macro-def	suspicious
 clippy::create-dir	restriction
-clippy::crosspointer-transmute	complexity
+clippy::crosspointer-transmute	suspicious
 clippy::dbg-macro	restriction
 clippy::debug-assert-with-mut-call	nursery
+clippy::decimal-bitwise-operands	pedantic
 clippy::decimal-literal-representation	restriction
-clippy::declare-interior-mutable-const	style
+clippy::declare-interior-mutable-const	suspicious
 clippy::default-constructed-unit-structs	complexity
 clippy::default-instead-of-iter-empty	style
 clippy::default-numeric-fallback	restriction
 clippy::default-trait-access	pedantic
 clippy::default-union-representation	restriction
+clippy::definition-in-module-root	restriction
 clippy::deprecated-cfg-attr	complexity
 clippy::deprecated-clippy-cfg-attr	suspicious
 clippy::deprecated-semver	correctness
@@ -101,12 +110,14 @@ clippy::derivable-impls	complexity
 clippy::derive-ord-xor-partial-ord	correctness
 clippy::derive-partial-eq-without-eq	nursery
 clippy::derived-hash-with-manual-eq	correctness
+clippy::disallowed-fields	style
 clippy::disallowed-macros	style
 clippy::disallowed-methods	style
 clippy::disallowed-names	style
 clippy::disallowed-script-idents	restriction
 clippy::disallowed-types	style
 clippy::diverging-sub-expression	complexity
+clippy::doc-broken-link	pedantic
 clippy::doc-comment-double-space-linebreaks	pedantic
 clippy::doc-include-without-cfg	restriction
 clippy::doc-lazy-continuation	style
@@ -115,6 +126,8 @@ clippy::doc-link-with-quotes	pedantic
 clippy::doc-markdown	pedantic
 clippy::doc-nested-refdefs	suspicious
 clippy::doc-overindented-list-items	style
+clippy::doc-paragraphs-missing-punctuation	restriction
+clippy::doc-suspicious-footnotes	suspicious
 clippy::double-comparisons	complexity
 clippy::double-ended-iterator-last	perf
 clippy::double-must-use	style
@@ -124,14 +137,15 @@ clippy::drop-non-drop	suspicious
 clippy::duplicate-mod	suspicious
 clippy::duplicate-underscore-argument	style
 clippy::duplicated-attributes	suspicious
+clippy::duration-suboptimal-units	pedantic
 clippy::duration-subsec	complexity
 clippy::eager-transmute	correctness
 clippy::elidable-lifetime-names	pedantic
 clippy::else-if-without-else	restriction
 clippy::empty-docs	suspicious
 clippy::empty-drop	restriction
-clippy::empty-enum	pedantic
 clippy::empty-enum-variants-with-brackets	restriction
+clippy::empty-enums	nursery
 clippy::empty-line-after-doc-comments	suspicious
 clippy::empty-line-after-outer-attr	suspicious
 clippy::empty-loop	suspicious
@@ -180,12 +194,12 @@ clippy::fn-to-numeric-cast	style
 clippy::fn-to-numeric-cast-any	restriction
 clippy::fn-to-numeric-cast-with-truncation	style
 clippy::for-kv-map	style
+clippy::for-unbounded-range	suspicious
 clippy::forget-non-drop	suspicious
 clippy::format-collect	pedantic
 clippy::format-in-format-args	perf
 clippy::format-push-string	pedantic
 clippy::four-forward-slashes	suspicious
-clippy::from-iter-instead-of-collect	pedantic
 clippy::from-over-into	style
 clippy::from-raw-with-void-ptr	suspicious
 clippy::from-str-radix-10	style
@@ -221,6 +235,7 @@ clippy::ineffective-bit-mask	correctness
 clippy::ineffective-open-options	suspicious
 clippy::inefficient-to-string	pedantic
 clippy::infallible-destructuring-match	style
+clippy::infallible-try-from	suspicious
 clippy::infinite-iter	correctness
 clippy::infinite-loop	restriction
 clippy::inherent-to-string	style
@@ -230,6 +245,8 @@ clippy::inline-always	pedantic
 clippy::inline-asm-x86-att-syntax	restriction
 clippy::inline-asm-x86-intel-syntax	restriction
 clippy::inline-fn-without-body	correctness
+clippy::inline-modules	restriction
+clippy::inline-trait-bounds	restriction
 clippy::inspect-for-each	complexity
 clippy::int-plus-one	complexity
 clippy::integer-division	restriction
@@ -241,6 +258,7 @@ clippy::invalid-upcast-comparisons	pedantic
 clippy::inverted-saturating-sub	correctness
 clippy::invisible-characters	correctness
 clippy::io-other-error	style
+clippy::ip-constant	pedantic
 clippy::is-digit-ascii-radix	style
 clippy::items-after-statements	pedantic
 clippy::items-after-test-module	style
@@ -295,10 +313,14 @@ clippy::macro-use-imports	pedantic
 clippy::main-recursion	style
 clippy::manual-abs-diff	complexity
 clippy::manual-assert	pedantic
+clippy::manual-assert-eq	pedantic
 clippy::manual-async-fn	style
+clippy::manual-bit-width	pedantic
 clippy::manual-bits	style
 clippy::manual-c-str-literals	complexity
+clippy::manual-checked-ops	complexity
 clippy::manual-clamp	complexity
+clippy::manual-clear	perf
 clippy::manual-contains	perf
 clippy::manual-dangling-ptr	style
 clippy::manual-div-ceil	complexity
@@ -309,13 +331,16 @@ clippy::manual-find-map	complexity
 clippy::manual-flatten	complexity
 clippy::manual-hash-one	complexity
 clippy::manual-ignore-case-cmp	perf
+clippy::manual-ilog2	pedantic
 clippy::manual-inspect	complexity
 clippy::manual-instant-elapsed	pedantic
 clippy::manual-is-ascii-check	style
 clippy::manual-is-finite	style
 clippy::manual-is-infinite	style
+clippy::manual-is-multiple-of	complexity
 clippy::manual-is-power-of-two	pedantic
 clippy::manual-is-variant-and	pedantic
+clippy::manual-isolate-lowest-one	complexity
 clippy::manual-let-else	pedantic
 clippy::manual-main-separator-str	complexity
 clippy::manual-map	style
@@ -323,10 +348,13 @@ clippy::manual-memcpy	perf
 clippy::manual-midpoint	pedantic
 clippy::manual-next-back	style
 clippy::manual-non-exhaustive	style
+clippy::manual-noop-waker	complexity
 clippy::manual-ok-err	complexity
 clippy::manual-ok-or	style
 clippy::manual-option-as-slice	complexity
+clippy::manual-option-zip	complexity
 clippy::manual-pattern-char-comparison	style
+clippy::manual-pop-if	complexity
 clippy::manual-range-contains	style
 clippy::manual-range-patterns	complexity
 clippy::manual-rem-euclid	complexity
@@ -341,6 +369,7 @@ clippy::manual-str-repeat	perf
 clippy::manual-string-new	pedantic
 clippy::manual-strip	complexity
 clippy::manual-swap	complexity
+clippy::manual-take	complexity
 clippy::manual-try-fold	perf
 clippy::manual-unwrap-or	complexity
 clippy::manual-unwrap-or-default	suspicious
@@ -353,6 +382,7 @@ clippy::map-entry	perf
 clippy::map-err-ignore	restriction
 clippy::map-flatten	complexity
 clippy::map-identity	complexity
+clippy::map-or-identity	complexity
 clippy::map-unwrap-or	pedantic
 clippy::map-with-unused-argument-over-ranges	restriction
 clippy::match-as-ref	complexity
@@ -374,6 +404,7 @@ clippy::mem-replace-with-default	style
 clippy::mem-replace-with-uninit	correctness
 clippy::min-ident-chars	restriction
 clippy::min-max	correctness
+clippy::mismatched-bit-width-type	suspicious
 clippy::mismatching-type-param-order	pedantic
 clippy::misnamed-getters	suspicious
 clippy::misrefactored-assign-op	suspicious
@@ -401,7 +432,7 @@ clippy::module-name-repetitions	restriction
 clippy::modulo-arithmetic	restriction
 clippy::modulo-one	correctness
 clippy::multi-assignments	suspicious
-clippy::multiple-bound-locations	suspicious
+clippy::multiple-bound-locations	style
 clippy::multiple-crate-versions	cargo
 clippy::multiple-inherent-impl	restriction
 clippy::multiple-unsafe-ops-per-block	restriction
@@ -429,11 +460,12 @@ clippy::needless-continue	pedantic
 clippy::needless-doctest-main	style
 clippy::needless-else	style
 clippy::needless-for-each	pedantic
-clippy::needless-if	complexity
+clippy::needless-ifs	complexity
 clippy::needless-late-init	style
 clippy::needless-lifetimes	complexity
 clippy::needless-match	complexity
 clippy::needless-maybe-sized	suspicious
+clippy::needless-nonzero-get	complexity
 clippy::needless-option-as-deref	complexity
 clippy::needless-option-take	complexity
 clippy::needless-parens-on-range-literals	style
@@ -447,6 +479,7 @@ clippy::needless-raw-strings	restriction
 clippy::needless-return	style
 clippy::needless-return-with-question-mark	style
 clippy::needless-splitn	complexity
+clippy::needless-type-cast	nursery
 clippy::needless-update	complexity
 clippy::neg-cmp-op-on-partial-ord	complexity
 clippy::neg-multiply	style
@@ -466,9 +499,10 @@ clippy::non-octal-unix-permissions	correctness
 clippy::non-send-fields-in-send-ty	nursery
 clippy::non-std-lazy-statics	pedantic
 clippy::non-zero-suggestions	restriction
-clippy::nonminimal-bool	complexity
+clippy::nonminimal-bool	pedantic
+clippy::nonnull-unchecked-on-box-ptr	complexity
 clippy::nonsensical-open-options	correctness
-clippy::nonstandard-macro-braces	nursery
+clippy::nonstandard-macro-braces	style
 clippy::not-unsafe-ptr-arg-deref	correctness
 clippy::obfuscated-if-else	style
 clippy::octal-escapes	suspicious
@@ -483,10 +517,11 @@ clippy::option-if-let-else	nursery
 clippy::option-map-or-none	style
 clippy::option-map-unit-fn	complexity
 clippy::option-option	pedantic
+clippy::option-zip-none	suspicious
 clippy::or-fun-call	nursery
 clippy::or-then-unwrap	complexity
 clippy::out-of-bounds-indexing	correctness
-clippy::overly-complex-bool-expr	correctness
+clippy::overly-complex-bool-expr	pedantic
 clippy::owned-cow	style
 clippy::panic	restriction
 clippy::panic-in-result-fn	restriction
@@ -500,8 +535,10 @@ clippy::path-ends-with-ext	suspicious
 clippy::pathbuf-init-then-push	restriction
 clippy::pattern-type-mismatch	restriction
 clippy::permissions-set-readonly-false	suspicious
+clippy::pointer-format	restriction
 clippy::pointers-in-nomem-asm-block	suspicious
 clippy::possible-missing-comma	correctness
+clippy::possible-missing-else	suspicious
 clippy::precedence	complexity
 clippy::precedence-bits	restriction
 clippy::print-in-format-impl	suspicious
@@ -514,6 +551,7 @@ clippy::ptr-arg	style
 clippy::ptr-as-ptr	pedantic
 clippy::ptr-cast-constness	pedantic
 clippy::ptr-eq	style
+clippy::ptr-offset-by-literal	pedantic
 clippy::ptr-offset-with-cast	complexity
 clippy::pub-underscore-fields	pedantic
 clippy::pub-use	restriction
@@ -544,6 +582,7 @@ clippy::redundant-else	pedantic
 clippy::redundant-feature-names	cargo
 clippy::redundant-field-names	style
 clippy::redundant-guards	complexity
+clippy::redundant-iter-cloned	perf
 clippy::redundant-locals	suspicious
 clippy::redundant-pattern	style
 clippy::redundant-pattern-matching	style
@@ -561,9 +600,11 @@ clippy::regex-creation-in-loops	perf
 clippy::renamed-function-params	restriction
 clippy::repeat-once	complexity
 clippy::repeat-vec-with-capacity	suspicious
+clippy::replace-box	perf
 clippy::repr-packed-without-abi	suspicious
 clippy::reserve-after-initialization	complexity
 clippy::rest-pat-in-fully-bound-structs	restriction
+clippy::rest-pattern-accessible-field	restriction
 clippy::result-filter-map	complexity
 clippy::result-large-err	perf
 clippy::result-map-or-into-option	style
@@ -574,13 +615,15 @@ clippy::return-self-not-must-use	pedantic
 clippy::reversed-empty-ranges	correctness
 clippy::same-functions-in-if-condition	pedantic
 clippy::same-item-push	style
+clippy::same-length-and-capacity	pedantic
 clippy::same-name-method	restriction
-clippy::search-is-some	complexity
+clippy::search-is-some	nursery
 clippy::seek-from-current	complexity
 clippy::seek-to-start-instead-of-rewind	complexity
 clippy::self-assignment	correctness
 clippy::self-named-constructors	style
 clippy::self-named-module-files	restriction
+clippy::self-only-used-in-recursion	pedantic
 clippy::semicolon-if-nothing-returned	pedantic
 clippy::semicolon-inside-block	restriction
 clippy::semicolon-outside-block	restriction
@@ -611,6 +654,7 @@ clippy::size-of-ref	suspicious
 clippy::skip-while-next	complexity
 clippy::sliced-string-as-bytes	perf
 clippy::slow-vector-initialization	perf
+clippy::some-filter	complexity
 clippy::stable-sort-primitive	pedantic
 clippy::std-instead-of-alloc	restriction
 clippy::std-instead-of-core	restriction
@@ -623,7 +667,6 @@ clippy::string-from-utf8-as-bytes	complexity
 clippy::string-lit-as-bytes	nursery
 clippy::string-lit-chars-any	restriction
 clippy::string-slice	restriction
-clippy::string-to-string	restriction
 clippy::strlen-on-c-strings	complexity
 clippy::struct-excessive-bools	pedantic
 clippy::struct-field-names	pedantic
@@ -675,7 +718,7 @@ clippy::type-complexity	complexity
 clippy::type-id-on-box	suspicious
 clippy::type-repetition-in-bounds	nursery
 clippy::unbuffered-bytes	perf
-clippy::unchecked-duration-subtraction	pedantic
+clippy::unchecked-time-subtraction	pedantic
 clippy::unconditional-recursion	suspicious
 clippy::undocumented-unsafe-blocks	restriction
 clippy::unicode-not-nfc	pedantic
@@ -683,7 +726,7 @@ clippy::unimplemented	restriction
 clippy::uninhabited-references	nursery
 clippy::uninit-assumed-init	correctness
 clippy::uninit-vec	correctness
-clippy::uninlined-format-args	style
+clippy::uninlined-format-args	pedantic
 clippy::unit-arg	complexity
 clippy::unit-cmp	correctness
 clippy::unit-hash	correctness
@@ -697,7 +740,7 @@ clippy::unnecessary-filter-map	complexity
 clippy::unnecessary-find-map	complexity
 clippy::unnecessary-first-then-check	complexity
 clippy::unnecessary-fold	style
-clippy::unnecessary-get-then-check	suspicious
+clippy::unnecessary-get-then-check	complexity
 clippy::unnecessary-join	pedantic
 clippy::unnecessary-lazy-evaluations	style
 clippy::unnecessary-literal-bound	pedantic
@@ -707,7 +750,9 @@ clippy::unnecessary-map-or	style
 clippy::unnecessary-min-or-max	complexity
 clippy::unnecessary-mut-passed	style
 clippy::unnecessary-operation	complexity
+clippy::unnecessary-option-map-or-else	suspicious
 clippy::unnecessary-owned-empty-strings	style
+clippy::unnecessary-rest-pattern	restriction
 clippy::unnecessary-result-map-or-else	suspicious
 clippy::unnecessary-safety-comment	restriction
 clippy::unnecessary-safety-doc	restriction
@@ -716,7 +761,9 @@ clippy::unnecessary-semicolon	pedantic
 clippy::unnecessary-sort-by	complexity
 clippy::unnecessary-struct-initialization	nursery
 clippy::unnecessary-to-owned	perf
+clippy::unnecessary-trailing-comma	pedantic
 clippy::unnecessary-unwrap	complexity
+clippy::unnecessary-unwrap-unchecked	complexity
 clippy::unnecessary-wraps	pedantic
 clippy::unneeded-field-pattern	restriction
 clippy::unneeded-struct-pattern	style
@@ -729,6 +776,7 @@ clippy::unsafe-removed-from-name	style
 clippy::unseparated-literal-suffix	restriction
 clippy::unsound-collection-transmute	correctness
 clippy::unused-async	pedantic
+clippy::unused-async-trait-impl	pedantic
 clippy::unused-enumerate-index	style
 clippy::unused-format-specs	complexity
 clippy::unused-io-amount	correctness
@@ -749,6 +797,8 @@ clippy::used-underscore-binding	pedantic
 clippy::used-underscore-items	pedantic
 clippy::useless-asref	complexity
 clippy::useless-attribute	correctness
+clippy::useless-borrows-in-formatting	perf
+clippy::useless-concat	complexity
 clippy::useless-conversion	complexity
 clippy::useless-format	complexity
 clippy::useless-let-if-seq	nursery
@@ -760,6 +810,7 @@ clippy::vec-init-then-push	perf
 clippy::vec-resize-to-zero	correctness
 clippy::verbose-bit-mask	pedantic
 clippy::verbose-file-reads	restriction
+clippy::volatile-composites	nursery
 clippy::waker-clone-wake	perf
 clippy::while-float	nursery
 clippy::while-immutable-condition	correctness
@@ -769,6 +820,7 @@ clippy::wildcard-dependencies	cargo
 clippy::wildcard-enum-match-arm	restriction
 clippy::wildcard-imports	pedantic
 clippy::wildcard-in-or-patterns	complexity
+clippy::with-capacity-zero	pedantic
 clippy::write-literal	style
 clippy::write-with-newline	style
 clippy::writeln-empty-string	style
