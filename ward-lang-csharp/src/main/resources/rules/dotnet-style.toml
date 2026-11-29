@@ -92,8 +92,10 @@ options.text = { type = "regex" }
 body = '''
 check = "forbidden-node"
 kinds = ["member_declaration>member_body>field_declaration"]
-text = '^(?:\[[^\]]*\])*(?:new|volatile|unsafe|required|readonly)*+public(?:new|volatile|unsafe|required|readonly)*+(?!static)'
-message = "public instance field should be a property"
+text = '^(?:\[[^\]]*\])*(?:new|volatile|unsafe|required|readonly)*+(?:public|protectedinternal|internalprotected|protected)(?:new|volatile|unsafe|required|readonly)*+(?!static)'
+every-ancestor-kinds = ["member_declaration", "type_declaration"]
+every-ancestor-text = '^(?:\[[^\]]*\])*(?:new|unsafe|sealed|abstract|static|partial|readonly|ref|file)*+(?:public|protectedinternal|internalprotected|protected)'
+message = "visible instance field should be a property"
 '''
 
 [[rules]]

@@ -368,16 +368,22 @@ public final class ForbiddenNodeCheck implements UnitCheck {
    * @param notPreviousText a pattern that the text of the sibling before the nearest ancestor-or-self
    *     of kind {@code previousOf} must not match
    * @param previousOf the kind whose previous sibling {@code notPreviousText} is tested on
+   * @param everyAncestorKinds the kinds of the ancestors that {@code everyAncestorText} reads, so
+   *     that a rule can follow the effective visibility of the enclosing types
+   * @param everyAncestorText a pattern that the text of every ancestor of one of {@code
+   *     everyAncestorKinds} must match, if any
    */
   public record Position(
       Optional<Pattern> spacedText,
       String lastIn,
       Optional<Pattern> notPreviousText,
-      String previousOf
+      String previousOf,
+      Set<String> everyAncestorKinds,
+      Optional<Pattern> everyAncestorText
   ) {
     /** The position that every node meets. */
     public static final Position ANYWHERE =
-        new Position(Optional.empty(), "", Optional.empty(), "");
+        new Position(Optional.empty(), "", Optional.empty(), "", Set.of(), Optional.empty());
 
     /**
      * Checks that no part is missing.
@@ -389,12 +395,24 @@ public final class ForbiddenNodeCheck implements UnitCheck {
       Objects.requireNonNull(lastIn, "lastIn");
       Objects.requireNonNull(notPreviousText, "notPreviousText");
       Objects.requireNonNull(previousOf, "previousOf");
+      everyAncestorKinds = Set.copyOf(everyAncestorKinds);
+      Objects.requireNonNull(everyAncestorText, "everyAncestorText");
     }
 
     boolean holds(final SyntaxWalk.Visit visit) {
       return spacedOk(visit.node())
+          && ancestorsOk(visit)
           && (lastIn.isEmpty() || isLast(visit))
           && (previousOf.isEmpty() || previousOk(visit));
+    }
+
+    private boolean ancestorsOk(final SyntaxWalk.Visit visit) {
+      return everyAncestorText.isEmpty()
+          || visit.ancestors().stream()
+              .filter(ancestor -> everyAncestorKinds.contains(ancestor.kind()))
+              .allMatch(
+                  ancestor -> everyAncestorText.get().matcher(SyntaxWalk.text(ancestor)).find()
+              );
     }
 
     private boolean spacedOk(final SyntaxNode node) {
