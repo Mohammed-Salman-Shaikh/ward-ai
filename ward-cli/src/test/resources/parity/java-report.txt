@@ -7,10 +7,10 @@
 # checkstyle anchor-differs: 3
 # checkstyle approximation: 18
 # checkstyle tool-silent: 8
-# errorprone agree: 17
-# errorprone agree-lines: 63
+# errorprone agree: 20
+# errorprone agree-lines: 65
 # errorprone anchor-differs: 1
-# errorprone approximation: 8
+# errorprone approximation: 9
 # errorprone not-comparable: 120
 # errorprone tool-silent: 15
 # nullaway agree-lines: 5
@@ -18,16 +18,16 @@
 # nullaway approximation: 2
 # nullaway not-comparable: 18
 # nullaway tool-silent: 3
-# pmd agree: 104
-# pmd agree-lines: 107
+# pmd agree: 106
+# pmd agree-lines: 105
 # pmd anchor-differs: 19
-# pmd approximation: 23
+# pmd approximation: 24
 # pmd tool-silent: 35
 # spotbugs agree-lines: 168
 # spotbugs anchor-differs: 40
 # spotbugs approximation: 17
-# spotbugs not-comparable: 124
-# spotbugs tool-silent: 122
+# spotbugs not-comparable: 125
+# spotbugs tool-silent: 121
 aa-assertion-of-arguments	spotbugs	AA_ASSERTION_OF_ARGUMENTS	tool-silent	the tool reports nothing on the fixture, which may need its configuration, resolved types or a bytecode shape
 abbreviation-as-word-in-name	checkstyle	AbbreviationAsWordInName	approximation	Ward's default pattern rejects any two consecutive capitals, as Google style does; Checkstyle allows up to four by default
 abstract-class-name	checkstyle	AbstractClassName	agree-lines	
@@ -51,6 +51,7 @@ array-equals	errorprone	ArrayEquals	agree-lines
 array-fill-incompatible-type	errorprone	ArrayFillIncompatibleType	not-comparable	the fixture does not compile
 array-hash-code	errorprone	ArrayHashCode	agree-lines	
 array-is-stored-directly	pmd	ArrayIsStoredDirectly	agree	
+array-record-component	errorprone	ArrayRecordComponent	agree-lines	
 array-to-string	errorprone	ArrayToString	agree	
 array-trailing-comma	checkstyle	ArrayTrailingComma	anchor-differs	tool lines [4], on passing [], fixture [5]
 array-type-style	checkstyle	ArrayTypeStyle	agree-lines	
@@ -106,7 +107,7 @@ avoid-thread-group	pmd	AvoidThreadGroup	agree-lines
 avoid-throwing-new-instance-of-same-exception	pmd	AvoidThrowingNewInstanceOfSameException	anchor-differs	tool lines [8], on passing [], fixture [7]
 avoid-throwing-null-pointer-exception	pmd	AvoidThrowingNullPointerException	agree	
 avoid-unchecked-exceptions-in-signatures	pmd	AvoidUncheckedExceptionsInSignatures	agree	
-avoid-using-hard-coded-ip	pmd	AvoidUsingHardCodedIP	agree	
+avoid-using-hard-coded-ip	pmd	AvoidUsingHardCodedIP	approximation	PMD reads a compressed IPv6 literal made only of hex letters, such as ab:cd::ef, as an address; Ward requires a decimal digit, since such strings are split inputs in real code
 avoid-using-native-code	pmd	AvoidUsingNativeCode	agree	
 avoid-using-octal-values	pmd	AvoidUsingOctalValues	agree	
 avoid-using-volatile	pmd	AvoidUsingVolatile	agree-lines	
@@ -203,6 +204,7 @@ constant-overflow	errorprone	ConstantOverflow	approximation	Error Prone reports 
 constants-in-interface	pmd	ConstantsInInterface	agree-lines	
 constructor-calls-overridable-method	pmd	ConstructorCallsOverridableMethod	agree	
 constructors-declaration-grouping	checkstyle	ConstructorsDeclarationGrouping	agree	
+control-flow-in-test	pmd	ControlFlowInTest	tool-silent	the tool reports nothing on the fixture, which may need its configuration, resolved types or a bytecode shape
 control-statement-braces	pmd	ControlStatementBraces	anchor-differs	tool lines [3, 4, 5, 8], on passing [], fixture [3, 4, 5, 6]
 cookie-missing-secure	-	-	no-counterpart	
 coupling-between-objects	pmd	CouplingBetweenObjects	agree-lines	
@@ -442,6 +444,7 @@ format-string-annotation	errorprone	FormatStringAnnotation	not-comparable	the fi
 from-temporal-accessor	errorprone	FromTemporalAccessor	agree-lines	
 fs-bad-date-format-flag-combo	spotbugs	FS_BAD_DATE_FORMAT_FLAG_COMBO	agree-lines	
 functional-interface-method-changed	errorprone	FunctionalInterfaceMethodChanged	agree-lines	
+future-return-value-ignored	errorprone	FutureReturnValueIgnored	agree-lines	
 futures-get-checked-illegal-exception-type	errorprone	FuturesGetCheckedIllegalExceptionType	not-comparable	the fixture does not compile
 fuzzy-equals-should-not-be-used-in-equals-method	errorprone	FuzzyEqualsShouldNotBeUsedInEqualsMethod	not-comparable	the fixture does not compile
 gc-unrelated-types	spotbugs	GC_UNRELATED_TYPES	approximation	SpotBugs also reports List<String>.contains(Integer) in the passing fixture; Ward does not
@@ -535,6 +538,7 @@ inefficient-empty-string-check	pmd	InefficientEmptyStringCheck	agree
 inefficient-string-buffering	pmd	InefficientStringBuffering	agree-lines	
 inexact-varargs-conditional	errorprone	InexactVarargsConditional	agree-lines	
 infinite-recursion	errorprone	InfiniteRecursion	anchor-differs	tool lines [10, 3, 6], on passing [], fixture [2, 5, 9]
+inherit-doc	errorprone	InheritDoc	agree	
 inject-more-than-one-scope-annotation-on-class	errorprone	InjectMoreThanOneScopeAnnotationOnClass	not-comparable	the fixture does not compile
 inject-on-member-and-constructor	errorprone	InjectOnMemberAndConstructor	not-comparable	the fixture does not compile
 inline-me-validator	errorprone	InlineMeValidator	not-comparable	the fixture does not compile
@@ -557,10 +561,12 @@ interface-is-type	checkstyle	InterfaceIsType	agree
 interface-member-implied-modifier	checkstyle	InterfaceMemberImpliedModifier	agree	
 interface-type-parameter-name	checkstyle	InterfaceTypeParameterName	approximation	the passing fixture uses names such as KeyT, which Checkstyle's default pattern (one capital letter) rejects
 internal-api-usage	pmd	InternalApiUsage	tool-silent	the tool reports nothing on the fixture, which may need its configuration, resolved types or a bytecode shape
+invalid-inline-tag	errorprone	InvalidInlineTag	agree	
 invalid-java-bean	pmd	InvalidJavaBean	agree	
 invalid-java-time-constant	errorprone	InvalidJavaTimeConstant	not-comparable	the fixture does not compile
 invalid-javadoc-position	checkstyle	InvalidJavadocPosition	agree	
 invalid-log-message-format	pmd	InvalidLogMessageFormat	agree	
+invalid-param	errorprone	InvalidParam	agree	
 invalid-pattern-syntax	errorprone	InvalidPatternSyntax	not-comparable	the fixture does not compile
 invalid-time-zone-id	errorprone	InvalidTimeZoneID	not-comparable	the fixture does not compile
 invalid-zone-id	errorprone	InvalidZoneId	not-comparable	the fixture does not compile
@@ -715,7 +721,7 @@ mtia-suspect-servlet-instance-field	spotbugs	MTIA_SUSPECT_SERVLET_INSTANCE_FIELD
 mtia-suspect-struts-instance-field	spotbugs	MTIA_SUSPECT_STRUTS_INSTANCE_FIELD	not-comparable	the fixture does not compile
 multiline-comment-leading-asterisk-presence	checkstyle	MultilineCommentLeadingAsteriskPresence	approximation	Checkstyle reports the opening line of the comment (line 2); Ward reports its lines that lack the asterisk (lines 3, 4)
 multiple-string-literals	checkstyle	MultipleStringLiterals	approximation	Checkstyle has no minimum length and reports repeated "x" and "ab" (lines 5 and 7 of the passing fixture); Ward follows PMD AvoidDuplicateLiterals and ignores literals shorter than 3 characters
-multiple-string-literals	pmd	AvoidDuplicateLiterals	tool-silent	the tool reports nothing on the fixture, which may need its configuration, resolved types or a bytecode shape
+multiple-string-literals	pmd	AvoidDuplicateLiterals	agree	
 multiple-variable-declarations	checkstyle	MultipleVariableDeclarations	agree	
 multiple-variable-declarations	pmd	OneDeclarationPerLine	agree-lines	
 must-be-closed-checker	errorprone	MustBeClosedChecker	not-comparable	the fixture does not compile
@@ -959,7 +965,7 @@ sa-local-self-assignment	spotbugs	SA_LOCAL_SELF_ASSIGNMENT	agree-lines
 sa-local-self-assignment-instead-of-field	spotbugs	SA_LOCAL_SELF_ASSIGNMENT_INSTEAD_OF_FIELD	agree-lines	
 sa-local-self-comparison	spotbugs	SA_LOCAL_SELF_COMPARISON	agree-lines	
 sa-local-self-computation	spotbugs	SA_LOCAL_SELF_COMPUTATION	agree-lines	
-sbsc-use-stringbuffer-concatenation	spotbugs	SBSC_USE_STRINGBUFFER_CONCATENATION	tool-silent	the tool reports nothing on the fixture, which may need its configuration, resolved types or a bytecode shape
+sbsc-use-stringbuffer-concatenation	spotbugs	SBSC_USE_STRINGBUFFER_CONCATENATION	not-comparable	the fixture does not compile
 sc-start-in-ctor	spotbugs	SC_START_IN_CTOR	tool-silent	the tool reports nothing on the fixture, which may need its configuration, resolved types or a bytecode shape
 script-injection	-	-	no-counterpart	
 se-bad-field	spotbugs	SE_BAD_FIELD	not-comparable	the fixture does not compile
@@ -1051,6 +1057,7 @@ string-instantiation	pmd	StringInstantiation	agree
 string-join	errorprone	StringJoin	not-comparable	the fixture does not compile
 string-literal-equality	checkstyle	StringLiteralEquality	agree-lines	
 string-literal-equality	spotbugs	ES_COMPARING_STRINGS_WITH_EQ	tool-silent	the tool reports nothing on the fixture, which may need its configuration, resolved types or a bytecode shape
+string-splitter	errorprone	StringSplitter	approximation	Error Prone 2.50 reports Pattern.split but not String.split(String) when the fixture compiles without Guava; Ward reports both, as both drop trailing empty strings
 string-to-string	pmd	StringToString	agree	
 substring-of-zero	errorprone	SubstringOfZero	agree-lines	
 summary-javadoc	checkstyle	SummaryJavadoc	agree-lines	
