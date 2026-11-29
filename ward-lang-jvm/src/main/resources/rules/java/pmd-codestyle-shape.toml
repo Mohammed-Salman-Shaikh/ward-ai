@@ -109,6 +109,8 @@ presets = ["standard", "strict"]
 body = '''
 check = "unnecessary-qualified-type"
 message = "type '{value}' is written fully qualified but its simple name is in scope"
+own-members = true
+own-member-message = "member '{value}' is qualified with its own enclosing type; drop the type name"
 '''
 
 [[rules]]

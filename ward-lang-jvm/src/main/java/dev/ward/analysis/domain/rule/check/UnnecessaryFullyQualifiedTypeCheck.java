@@ -23,6 +23,7 @@ public final class UnnecessaryFullyQualifiedTypeCheck implements RuleCheck {
   private static final String JAVA_LANG = "java.lang";
 
   private final String message;
+  private final Optional<String> memberMessage;
 
   /**
    * Creates the check.
@@ -30,7 +31,21 @@ public final class UnnecessaryFullyQualifiedTypeCheck implements RuleCheck {
    * @param message the message; {@code {value}} is the qualified name
    */
   public UnnecessaryFullyQualifiedTypeCheck(final String message) {
+    this(message, Optional.empty());
+  }
+
+  /**
+   * Creates the check, also reporting a member read through the name of its enclosing type.
+   *
+   * @param message the message for a qualified type; {@code {value}} is the qualified name
+   * @param memberMessage the message for a qualified member, or empty to leave those unreported
+   */
+  public UnnecessaryFullyQualifiedTypeCheck(
+      final String message,
+      final Optional<String> memberMessage
+  ) {
     this.message = Objects.requireNonNull(message, "message");
+    this.memberMessage = Objects.requireNonNull(memberMessage, "memberMessage");
   }
 
   @Override
@@ -46,18 +61,18 @@ public final class UnnecessaryFullyQualifiedTypeCheck implements RuleCheck {
         );
       }
     }
-    matches.addAll(ownMemberAccesses(root));
+    memberMessage.ifPresent(text -> matches.addAll(ownMemberAccesses(root, text)));
     return List.copyOf(matches);
   }
 
-  private List<RuleMatch> ownMemberAccesses(final SyntaxNode root) {
+  private List<RuleMatch> ownMemberAccesses(final SyntaxNode root, final String text) {
     final List<RuleMatch> matches = new ArrayList<>();
     for (final SyntaxWalk.Visit visit : SyntaxWalk.visits(root, Set.of(EXPRESSION_KIND))) {
       OwnMemberQualification.qualifiedAccess(visit)
           .ifPresent(
               access ->
                   matches.add(
-                      CheckSupport.at(visit.node().span(), CheckSupport.fill(message, access, ""))
+                      CheckSupport.at(visit.node().span(), CheckSupport.fill(text, access, ""))
                   )
           );
     }
