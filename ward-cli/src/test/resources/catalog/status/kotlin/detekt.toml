@@ -73,7 +73,7 @@ invalid-range = "implemented"
 iterator-has-next-calls-next-method = "implemented"
 iterator-not-throwing-no-such-element-exception = "implemented"
 k-doc-references-non-public-property = { status = "planned", issue = "#294" }
-labeled-expression = { status = "planned", issue = "#294" }
+labeled-expression = "implemented"
 lambda-parameter-naming = { status = "planned", issue = "#294" }
 large-class = "implemented"
 lateinit-usage = "implemented"

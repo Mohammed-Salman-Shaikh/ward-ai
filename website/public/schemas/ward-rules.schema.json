@@ -31263,6 +31263,25 @@
         }
       }
     },
+    "ward:kotlin/labeled-expression": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "severity": {
+          "type": "string",
+          "enum": [
+            "error",
+            "warning"
+          ]
+        },
+        "exclude-paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
     "ward:kotlin/large-class": {
       "type": "object",
       "additionalProperties": false,
@@ -64314,6 +64333,7 @@
               "kotlin.javadoc-paragraph",
               "kotlin.jndi-injection",
               "kotlin.kdoc",
+              "kotlin.labeled-expression",
               "kotlin.large-class",
               "kotlin.lateinit-usage",
               "kotlin.ldap-injection",
@@ -67454,6 +67474,7 @@
               "kotlin.javadoc-paragraph",
               "kotlin.jndi-injection",
               "kotlin.kdoc",
+              "kotlin.labeled-expression",
               "kotlin.large-class",
               "kotlin.lateinit-usage",
               "kotlin.ldap-injection",
@@ -73756,6 +73777,9 @@
             },
             "kdoc": {
               "$ref": "#/$defs/ward:kotlin~1kdoc"
+            },
+            "labeled-expression": {
+              "$ref": "#/$defs/ward:kotlin~1labeled-expression"
             },
             "large-class": {
               "$ref": "#/$defs/ward:kotlin~1large-class"
