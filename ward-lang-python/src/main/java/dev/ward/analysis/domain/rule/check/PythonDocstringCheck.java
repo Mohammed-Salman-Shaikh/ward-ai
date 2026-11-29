@@ -3,7 +3,9 @@ package dev.ward.analysis.domain.rule.check;
 import dev.ward.analysis.domain.ir.SyntaxNode;
 import dev.ward.analysis.domain.rule.RuleMatch;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -33,6 +35,7 @@ public final class PythonDocstringCheck implements RuleCheck {
   }
 
   private static final String BLOCK = "block";
+  private static final String FUNCDEF = "funcdef";
   private static final String TYPED_PARAMETER = "tfpdef";
   private static final Set<String> IMPLICIT_PARAMETERS = Set.of("self", "cls");
   private static final String PRIVATE_PREFIX = "_";
@@ -59,7 +62,7 @@ public final class PythonDocstringCheck implements RuleCheck {
     return switch (problem) {
       case MISSING_MODULE -> missingModule(root);
       case MISSING_CLASS -> missingIn(root, "classdef");
-      case MISSING_FUNCTION -> missingIn(root, "funcdef");
+      case MISSING_FUNCTION -> missingFunctions(root);
       case EMPTY -> atEach(DocstringText.docstrings(root), DocstringText::isBlankBody);
       case TRAILING_PERIOD -> atEach(DocstringText.docstrings(root), DocstringText::missingPeriod);
       case UNDOCUMENTED_PARAM -> undocumentedParams(root);
@@ -85,9 +88,64 @@ public final class PythonDocstringCheck implements RuleCheck {
     return List.copyOf(found);
   }
 
+  /**
+   * Public functions without a docstring, except functions nested in a function and methods that
+   * override a method of a base class of this module. Shortcut: a base class of another module is
+   * unknown, so an override of it is reported; upgrade when type facts reach this check.
+   */
+  private List<RuleMatch> missingFunctions(final SyntaxNode root) {
+    final Map<String, ClassIndex.Info> classes = ClassIndex.classes(root);
+    final List<RuleMatch> found = new ArrayList<>();
+    for (final SyntaxWalk.Visit visit : SyntaxWalk.visits(root, Set.of(FUNCDEF))) {
+      final SyntaxNode node = visit.node();
+      if (!isPrivate(node)
+          && DocstringText.docstring(node).isEmpty()
+          && !nestedInFunction(visit.ancestors())
+          && !overrides(node, visit.ancestors(), classes)) {
+        found.add(new RuleMatch(node.span(), message));
+      }
+    }
+    return List.copyOf(found);
+  }
+
+  private static boolean nestedInFunction(final List<SyntaxNode> ancestors) {
+    return ancestors.stream().anyMatch(ancestor -> FUNCDEF.equals(ancestor.kind()));
+  }
+
+  private static boolean overrides(
+      final SyntaxNode function,
+      final List<SyntaxNode> ancestors,
+      final Map<String,
+      ClassIndex.Info> classes
+  ) {
+    final String owner = ClassIndex.enclosingClass(ancestors);
+    final ClassIndex.Info info = classes.get(owner);
+    final String name = SyntaxWalk.text(SyntaxWalk.leaves(function).get(NAME_INDEX));
+    return info != null && inheritsMember(info, name, classes, new HashSet<>());
+  }
+
+  private static boolean inheritsMember(
+      final ClassIndex.Info info,
+      final String member,
+      final Map<String,
+      ClassIndex.Info> classes,
+      final Set<String> seen
+  ) {
+    for (final String base : info.bases()) {
+      final String simple = base.replaceAll("\\[.*", "").replaceAll(".*\\.", "").strip();
+      final ClassIndex.Info parent = classes.get(simple);
+      if (parent != null
+          && seen.add(simple)
+          && (parent.members().contains(member) || inheritsMember(parent, member, classes, seen))) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   private List<RuleMatch> undocumentedParams(final SyntaxNode root) {
     final List<RuleMatch> found = new ArrayList<>();
-    for (final SyntaxWalk.Visit visit : SyntaxWalk.visits(root, Set.of("funcdef"))) {
+    for (final SyntaxWalk.Visit visit : SyntaxWalk.visits(root, Set.of(FUNCDEF))) {
       final SyntaxNode node = visit.node();
       final Optional<SyntaxNode> doc = DocstringText.docstring(node);
       if (doc.isPresent()) {
