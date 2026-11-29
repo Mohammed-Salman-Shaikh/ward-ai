@@ -32361,6 +32361,45 @@
         }
       }
     },
+    "ward:kotlin/string-literal-duplication": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "severity": {
+          "type": "string",
+          "enum": [
+            "error",
+            "warning"
+          ]
+        },
+        "exclude-paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "ignore": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "ignore-contexts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "max-repeats": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "min-length": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
     "ward:kotlin/string-template": {
       "type": "object",
       "additionalProperties": false,
@@ -64385,6 +64424,7 @@
               "kotlin.sleep-instead-of-delay",
               "kotlin.spread-operator",
               "kotlin.sql-injection",
+              "kotlin.string-literal-duplication",
               "kotlin.string-template",
               "kotlin.summary-javadoc",
               "kotlin.suspend-fun-with-coroutine-scope-receiver",
@@ -67526,6 +67566,7 @@
               "kotlin.sleep-instead-of-delay",
               "kotlin.spread-operator",
               "kotlin.sql-injection",
+              "kotlin.string-literal-duplication",
               "kotlin.string-template",
               "kotlin.summary-javadoc",
               "kotlin.suspend-fun-with-coroutine-scope-receiver",
@@ -73933,6 +73974,9 @@
             },
             "sql-injection": {
               "$ref": "#/$defs/ward:kotlin~1sql-injection"
+            },
+            "string-literal-duplication": {
+              "$ref": "#/$defs/ward:kotlin~1string-literal-duplication"
             },
             "string-template": {
               "$ref": "#/$defs/ward:kotlin~1string-template"
