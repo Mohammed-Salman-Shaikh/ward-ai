@@ -31626,6 +31626,29 @@
         }
       }
     },
+    "ward:kotlin/nesting-depth": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "severity": {
+          "type": "string",
+          "enum": [
+            "error",
+            "warning"
+          ]
+        },
+        "exclude-paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "max": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
     "ward:kotlin/new-line-at-end-of-file": {
       "type": "object",
       "additionalProperties": false,
@@ -64408,6 +64431,7 @@
               "kotlin.multiline-comment-leading-asterisk-presence",
               "kotlin.multiple-variable-declarations",
               "kotlin.nested-classes-visibility",
+              "kotlin.nesting-depth",
               "kotlin.new-line-at-end-of-file",
               "kotlin.no-consecutive-comments",
               "kotlin.no-empty-file",
@@ -67551,6 +67575,7 @@
               "kotlin.multiline-comment-leading-asterisk-presence",
               "kotlin.multiple-variable-declarations",
               "kotlin.nested-classes-visibility",
+              "kotlin.nesting-depth",
               "kotlin.new-line-at-end-of-file",
               "kotlin.no-consecutive-comments",
               "kotlin.no-empty-file",
@@ -73890,6 +73915,9 @@
             },
             "nested-classes-visibility": {
               "$ref": "#/$defs/ward:kotlin~1nested-classes-visibility"
+            },
+            "nesting-depth": {
+              "$ref": "#/$defs/ward:kotlin~1nesting-depth"
             },
             "new-line-at-end-of-file": {
               "$ref": "#/$defs/ward:kotlin~1new-line-at-end-of-file"
