@@ -40,6 +40,10 @@ final class KeptPairs {
               "an import can be both unused and out of order; removing it and moving it are different fixes"
           ),
           Map.entry(
+              "ward:kotlin/may-be-const + ward:kotlin/undocumented-public-property",
+              "a public value can lack both const and KDoc; adding const and documenting it are different fixes"
+          ),
+          Map.entry(
               "ward:java/control-statement-braces + ward:java/ucf-useless-control-flow-next-line",
               "braces and useless control flow are different fixes"
           ),
