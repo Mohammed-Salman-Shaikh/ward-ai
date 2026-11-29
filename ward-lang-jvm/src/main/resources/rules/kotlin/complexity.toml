@@ -59,3 +59,16 @@ ignore-overridden = false
 ignore-deprecated = false
 message = "file or class declares {value} functions; the limit is {max}"
 '''
+
+[[rules]]
+id = "ward:kotlin/labeled-expression"
+language = "kotlin"
+capability = "SYNTAX"
+severity = "error"
+category = "complexity"
+presets = ["strict"]
+body = '''
+check = "forbidden-node"
+kinds = ["LabelDefinition", "RETURN_AT", "CONTINUE_AT", "BREAK_AT"]
+message = "labeled jump or label; restructure the code so it needs no label"
+'''
