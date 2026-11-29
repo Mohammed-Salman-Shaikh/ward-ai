@@ -602,16 +602,24 @@ category = "correctness"
 pylint = ["misplaced-format-function"]
 
 [[rule]]
+name = "invalid-name"
+presets = ["standard", "strict"]
+category = "style"
+pylint = ["invalid-name"]
+
+[[rule]]
 name = "missing-class-docstring"
 presets = ["standard", "strict"]
 category = "style"
 pylint = ["missing-class-docstring"]
+ruff = ["D101"]
 
 [[rule]]
 name = "missing-function-docstring"
 presets = ["standard", "strict"]
 category = "style"
 pylint = ["missing-function-docstring"]
+ruff = ["D102", "D103"]
 
 [[rule]]
 name = "missing-kwoa"
@@ -1020,6 +1028,7 @@ name = "unnecessary-negation"
 presets = ["standard", "strict"]
 category = "style"
 pylint = ["unnecessary-negation"]
+ruff = ["SIM201", "SIM202"]
 
 [[rule]]
 name = "unnecessary-pass"

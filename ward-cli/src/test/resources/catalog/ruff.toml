@@ -4308,18 +4308,6 @@ pylint = ["consider-iterating-dictionary"]
 ruff = ["SIM118"]
 
 [[rule]]
-name = "negate-equal-op"
-presets = ["strict"]
-category = "style"
-ruff = ["SIM201"]
-
-[[rule]]
-name = "negate-not-equal-op"
-presets = ["strict"]
-category = "style"
-ruff = ["SIM202"]
-
-[[rule]]
 name = "double-negation"
 presets = ["strict"]
 category = "style"
