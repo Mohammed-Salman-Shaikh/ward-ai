@@ -391,8 +391,6 @@ named-expr-without-context = "implemented"
 nan-comparison = "implemented"
 native-literals = { status = "planned", issue = "#334" }
 needless-else = { status = "planned", issue = "#334" }
-negate-equal-op = { status = "planned", issue = "#334" }
-negate-not-equal-op = { status = "planned", issue = "#334" }
 nested-min-max = "implemented"
 never-union = { status = "planned", issue = "#334" }
 new-line-after-last-paragraph = { status = "planned", issue = "#297" }
