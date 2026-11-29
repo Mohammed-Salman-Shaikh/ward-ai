@@ -17,3 +17,8 @@ export const fixtures = [
 export function parse(form) {
   return post(form, '__proto__=a&__proto__=b');
 }
+
+export function constantLiteral(x) {
+  x.__proto__ = { a: 1 };
+  x['__proto__'] = { name: 'base', ok: true, none: null };
+}
