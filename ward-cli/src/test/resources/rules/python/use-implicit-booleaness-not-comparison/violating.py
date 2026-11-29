@@ -15,3 +15,17 @@ def split(spec):
     for s in spec.channels.split(","):
         if s == "":
             return None
+
+
+def known(rows: list, mapping: dict[str, int]):
+    if rows == []:
+        return None
+    if mapping != {}:
+        return mapping
+    if rows != list():
+        return rows
+
+
+def built():
+    names = set()
+    return names == set()
