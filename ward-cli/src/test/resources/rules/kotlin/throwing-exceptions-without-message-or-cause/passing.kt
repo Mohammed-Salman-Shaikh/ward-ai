@@ -11,3 +11,16 @@ fun check(value: Int) {
         throw IllegalStateException("five")
     }
 }
+
+fun trace() = Exception("trace").stackTrace
+
+fun kept() {
+    val failure = RuntimeException("kept")
+    println(failure)
+}
+
+fun other() = IllegalFormatException().message
+
+fun named(exception: () -> Unit) = exception()
+
+fun withBlock() = Exception { }

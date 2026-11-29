@@ -69,9 +69,11 @@ category = "error-handling"
 presets = ["standard", "strict"]
 body = '''
 check = "forbidden-node"
-kinds = ["jumpExpression"]
-text = '^throw\s*(ArrayIndexOutOfBoundsException|Exception|IllegalArgumentException|IllegalMonitorStateException|IllegalStateException|IndexOutOfBoundsException|NullPointerException|RuntimeException|Throwable)\s*\(\s*\)$'
-message = "exception is thrown without a message or a cause"
+kinds = ["postfixUnaryExpression"]
+text = '^(?:throw\s*)?(?:ArrayIndexOutOfBoundsException|Exception|IllegalArgumentException|IllegalMonitorStateException|IllegalStateException|IndexOutOfBoundsException|NullPointerException|RuntimeException|Throwable)\s*\(\s*\)(?!\s*\{)'
+previous-of = "expression"
+not-previous-text = '^throw$'
+message = "exception is created without a message or a cause"
 '''
 
 [[rules]]
