@@ -16,7 +16,6 @@ missing-docs = { status = "planned", issue = "#682" }
 mixed-script-confusables = { status = "planned", issue = "#682" }
 named-arguments-used-positionally = { status = "planned", issue = "#682" }
 no-mangle-const-items = { status = "planned", issue = "#682" }
-no-mangle-generic-items = { status = "planned", issue = "#682" }
 non-ascii-idents = "implemented"
 non-camel-case-types = "implemented"
 non-shorthand-field-patterns = "implemented"
@@ -26,6 +25,7 @@ path-statements = "implemented"
 redundant-imports = { status = "planned", issue = "#682" }
 redundant-lifetimes = { status = "planned", issue = "#682" }
 redundant-semicolons = "implemented"
+repeated-reprs = { status = "planned", issue = "#682" }
 rust-unconditional-recursion = { status = "planned", issue = "#682" }
 rust-unreachable-code = "implemented"
 rust-unused-imports = { status = "planned", issue = "#682" }
@@ -55,4 +55,5 @@ unused-parens = "implemented"
 unused-qualifications = { status = "planned", issue = "#682" }
 unused-unsafe = { status = "planned", issue = "#682" }
 unused-variables = "implemented"
+unused-visibilities = { status = "planned", issue = "#682" }
 while-true = "implemented"

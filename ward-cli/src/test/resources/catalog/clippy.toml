@@ -68,6 +68,11 @@ category = "style"
 clippy = ["clippy::as-underscore"]
 
 [[rule]]
+name = "assert-is-empty"
+category = "style"
+clippy = ["clippy::assert-is-empty"]
+
+[[rule]]
 name = "assertions-on-constants"
 category = "style"
 clippy = ["clippy::assertions-on-constants"]
@@ -121,6 +126,11 @@ clippy = ["clippy::big-endian-bytes"]
 name = "bind-instead-of-map"
 category = "complexity"
 clippy = ["clippy::bind-instead-of-map"]
+
+[[rule]]
+name = "block-scrutinee"
+category = "correctness"
+clippy = ["clippy::block-scrutinee"]
 
 [[rule]]
 name = "blocks-in-conditions"
@@ -184,6 +194,11 @@ clippy = ["clippy::branches-sharing-code"]
 name = "builtin-type-shadow"
 category = "style"
 clippy = ["clippy::builtin-type-shadow"]
+
+[[rule]]
+name = "by-ref-peekable-peek"
+category = "correctness"
+clippy = ["clippy::by-ref-peekable-peek"]
 
 [[rule]]
 name = "byte-char-slices"
@@ -298,6 +313,11 @@ category = "style"
 clippy = ["clippy::checked-conversions"]
 
 [[rule]]
+name = "chunks-exact-to-as-chunks"
+category = "style"
+clippy = ["clippy::chunks-exact-to-as-chunks"]
+
+[[rule]]
 name = "clear-with-drain"
 category = "style"
 clippy = ["clippy::clear-with-drain"]
@@ -318,6 +338,11 @@ category = "style"
 clippy = ["clippy::cloned-instead-of-copied"]
 
 [[rule]]
+name = "cloned-ref-to-slice-refs"
+category = "performance"
+clippy = ["clippy::cloned-ref-to-slice-refs"]
+
+[[rule]]
 name = "cmp-null"
 category = "style"
 clippy = ["clippy::cmp-null"]
@@ -326,6 +351,11 @@ clippy = ["clippy::cmp-null"]
 name = "cmp-owned"
 category = "performance"
 clippy = ["clippy::cmp-owned"]
+
+[[rule]]
+name = "coerce-container-to-any"
+category = "style"
+clippy = ["clippy::coerce-container-to-any"]
 
 [[rule]]
 name = "collapsible-match"
@@ -351,6 +381,11 @@ clippy = ["clippy::comparison-chain"]
 name = "comparison-to-empty"
 category = "style"
 clippy = ["clippy::comparison-to-empty"]
+
+[[rule]]
+name = "confusing-method-to-numeric-cast"
+category = "correctness"
+clippy = ["clippy::confusing-method-to-numeric-cast"]
 
 [[rule]]
 name = "const-is-empty"
@@ -387,6 +422,11 @@ category = "style"
 clippy = ["clippy::debug-assert-with-mut-call"]
 
 [[rule]]
+name = "decimal-bitwise-operands"
+category = "style"
+clippy = ["clippy::decimal-bitwise-operands"]
+
+[[rule]]
 name = "decimal-literal-representation"
 category = "style"
 clippy = ["clippy::decimal-literal-representation"]
@@ -420,6 +460,11 @@ clippy = ["clippy::default-trait-access"]
 name = "default-union-representation"
 category = "style"
 clippy = ["clippy::default-union-representation"]
+
+[[rule]]
+name = "definition-in-module-root"
+category = "style"
+clippy = ["clippy::definition-in-module-root"]
 
 [[rule]]
 name = "deprecated-cfg-attr"
@@ -466,6 +511,11 @@ category = "complexity"
 clippy = ["clippy::diverging-sub-expression"]
 
 [[rule]]
+name = "doc-broken-link"
+category = "style"
+clippy = ["clippy::doc-broken-link"]
+
+[[rule]]
 name = "doc-comment-double-space-linebreaks"
 category = "style"
 clippy = ["clippy::doc-comment-double-space-linebreaks"]
@@ -504,6 +554,16 @@ clippy = ["clippy::doc-nested-refdefs"]
 name = "doc-overindented-list-items"
 category = "style"
 clippy = ["clippy::doc-overindented-list-items"]
+
+[[rule]]
+name = "doc-paragraphs-missing-punctuation"
+category = "style"
+clippy = ["clippy::doc-paragraphs-missing-punctuation"]
+
+[[rule]]
+name = "doc-suspicious-footnotes"
+category = "correctness"
+clippy = ["clippy::doc-suspicious-footnotes"]
 
 [[rule]]
 name = "double-comparisons"
@@ -550,6 +610,11 @@ category = "correctness"
 clippy = ["clippy::duplicated-attributes"]
 
 [[rule]]
+name = "duration-suboptimal-units"
+category = "style"
+clippy = ["clippy::duration-suboptimal-units"]
+
+[[rule]]
 name = "duration-subsec"
 category = "complexity"
 clippy = ["clippy::duration-subsec"]
@@ -580,9 +645,9 @@ category = "style"
 clippy = ["clippy::empty-drop"]
 
 [[rule]]
-name = "empty-enum"
+name = "empty-enums"
 category = "style"
-clippy = ["clippy::empty-enum"]
+clippy = ["clippy::empty-enums"]
 
 [[rule]]
 name = "empty-enum-variants-with-brackets"
@@ -821,6 +886,11 @@ category = "style"
 clippy = ["clippy::for-kv-map"]
 
 [[rule]]
+name = "for-unbounded-range"
+category = "correctness"
+clippy = ["clippy::for-unbounded-range"]
+
+[[rule]]
 name = "forget-non-drop"
 category = "correctness"
 clippy = ["clippy::forget-non-drop"]
@@ -844,11 +914,6 @@ clippy = ["clippy::format-push-string"]
 name = "four-forward-slashes"
 category = "correctness"
 clippy = ["clippy::four-forward-slashes"]
-
-[[rule]]
-name = "from-iter-instead-of-collect"
-category = "style"
-clippy = ["clippy::from-iter-instead-of-collect"]
 
 [[rule]]
 name = "from-over-into"
@@ -1014,6 +1079,11 @@ category = "style"
 clippy = ["clippy::infallible-destructuring-match"]
 
 [[rule]]
+name = "infallible-try-from"
+category = "correctness"
+clippy = ["clippy::infallible-try-from"]
+
+[[rule]]
 name = "infinite-iter"
 category = "correctness"
 clippy = ["clippy::infinite-iter"]
@@ -1056,6 +1126,16 @@ clippy = ["clippy::inline-asm-x86-intel-syntax"]
 name = "inline-fn-without-body"
 category = "correctness"
 clippy = ["clippy::inline-fn-without-body"]
+
+[[rule]]
+name = "inline-modules"
+category = "style"
+clippy = ["clippy::inline-modules"]
+
+[[rule]]
+name = "inline-trait-bounds"
+category = "style"
+clippy = ["clippy::inline-trait-bounds"]
 
 [[rule]]
 name = "inspect-for-each"
@@ -1110,6 +1190,11 @@ clippy = ["clippy::invisible-characters"]
 name = "io-other-error"
 category = "style"
 clippy = ["clippy::io-other-error"]
+
+[[rule]]
+name = "ip-constant"
+category = "style"
+clippy = ["clippy::ip-constant"]
 
 [[rule]]
 name = "is-digit-ascii-radix"
@@ -1373,9 +1458,19 @@ category = "style"
 clippy = ["clippy::manual-assert"]
 
 [[rule]]
+name = "manual-assert-eq"
+category = "style"
+clippy = ["clippy::manual-assert-eq"]
+
+[[rule]]
 name = "manual-async-fn"
 category = "style"
 clippy = ["clippy::manual-async-fn"]
+
+[[rule]]
+name = "manual-bit-width"
+category = "style"
+clippy = ["clippy::manual-bit-width"]
 
 [[rule]]
 name = "manual-bits"
@@ -1388,9 +1483,19 @@ category = "complexity"
 clippy = ["clippy::manual-c-str-literals"]
 
 [[rule]]
+name = "manual-checked-ops"
+category = "complexity"
+clippy = ["clippy::manual-checked-ops"]
+
+[[rule]]
 name = "manual-clamp"
 category = "complexity"
 clippy = ["clippy::manual-clamp"]
+
+[[rule]]
+name = "manual-clear"
+category = "performance"
+clippy = ["clippy::manual-clear"]
 
 [[rule]]
 name = "manual-contains"
@@ -1443,6 +1548,11 @@ category = "performance"
 clippy = ["clippy::manual-ignore-case-cmp"]
 
 [[rule]]
+name = "manual-ilog2"
+category = "style"
+clippy = ["clippy::manual-ilog2"]
+
+[[rule]]
 name = "manual-inspect"
 category = "complexity"
 clippy = ["clippy::manual-inspect"]
@@ -1468,6 +1578,11 @@ category = "style"
 clippy = ["clippy::manual-is-infinite"]
 
 [[rule]]
+name = "manual-is-multiple-of"
+category = "complexity"
+clippy = ["clippy::manual-is-multiple-of"]
+
+[[rule]]
 name = "manual-is-power-of-two"
 category = "style"
 clippy = ["clippy::manual-is-power-of-two"]
@@ -1476,6 +1591,11 @@ clippy = ["clippy::manual-is-power-of-two"]
 name = "manual-is-variant-and"
 category = "style"
 clippy = ["clippy::manual-is-variant-and"]
+
+[[rule]]
+name = "manual-isolate-lowest-one"
+category = "complexity"
+clippy = ["clippy::manual-isolate-lowest-one"]
 
 [[rule]]
 name = "manual-let-else"
@@ -1513,6 +1633,11 @@ category = "style"
 clippy = ["clippy::manual-non-exhaustive"]
 
 [[rule]]
+name = "manual-noop-waker"
+category = "complexity"
+clippy = ["clippy::manual-noop-waker"]
+
+[[rule]]
 name = "manual-ok-err"
 category = "complexity"
 clippy = ["clippy::manual-ok-err"]
@@ -1528,9 +1653,19 @@ category = "complexity"
 clippy = ["clippy::manual-option-as-slice"]
 
 [[rule]]
+name = "manual-option-zip"
+category = "complexity"
+clippy = ["clippy::manual-option-zip"]
+
+[[rule]]
 name = "manual-pattern-char-comparison"
 category = "style"
 clippy = ["clippy::manual-pattern-char-comparison"]
+
+[[rule]]
+name = "manual-pop-if"
+category = "complexity"
+clippy = ["clippy::manual-pop-if"]
 
 [[rule]]
 name = "manual-range-contains"
@@ -1601,6 +1736,11 @@ category = "complexity"
 clippy = ["clippy::manual-swap"]
 
 [[rule]]
+name = "manual-take"
+category = "complexity"
+clippy = ["clippy::manual-take"]
+
+[[rule]]
 name = "manual-try-fold"
 category = "performance"
 clippy = ["clippy::manual-try-fold"]
@@ -1657,6 +1797,11 @@ clippy = ["clippy::map-flatten"]
 name = "map-identity"
 category = "complexity"
 clippy = ["clippy::map-identity"]
+
+[[rule]]
+name = "map-or-identity"
+category = "complexity"
+clippy = ["clippy::map-or-identity"]
 
 [[rule]]
 name = "map-unwrap-or"
@@ -1759,6 +1904,11 @@ clippy = ["clippy::min-ident-chars"]
 name = "min-max"
 category = "correctness"
 clippy = ["clippy::min-max"]
+
+[[rule]]
+name = "mismatched-bit-width-type"
+category = "correctness"
+clippy = ["clippy::mismatched-bit-width-type"]
 
 [[rule]]
 name = "mismatching-type-param-order"
@@ -2024,7 +2174,7 @@ clippy = ["clippy::needless-for-each"]
 
 [[rule]]
 name = "needless-if"
-clippy = ["clippy::needless-if"]
+clippy = ["clippy::needless-ifs"]
 
 [[rule]]
 name = "needless-late-init"
@@ -2045,6 +2195,11 @@ clippy = ["clippy::needless-match"]
 name = "needless-maybe-sized"
 category = "correctness"
 clippy = ["clippy::needless-maybe-sized"]
+
+[[rule]]
+name = "needless-nonzero-get"
+category = "complexity"
+clippy = ["clippy::needless-nonzero-get"]
 
 [[rule]]
 name = "needless-option-as-deref"
@@ -2108,6 +2263,11 @@ clippy = ["clippy::needless-return-with-question-mark"]
 name = "needless-splitn"
 category = "complexity"
 clippy = ["clippy::needless-splitn"]
+
+[[rule]]
+name = "needless-type-cast"
+category = "style"
+clippy = ["clippy::needless-type-cast"]
 
 [[rule]]
 name = "needless-update"
@@ -2209,6 +2369,11 @@ category = "complexity"
 clippy = ["clippy::nonminimal-bool"]
 
 [[rule]]
+name = "nonnull-unchecked-on-box-ptr"
+category = "complexity"
+clippy = ["clippy::nonnull-unchecked-on-box-ptr"]
+
+[[rule]]
 name = "nonsensical-open-options"
 category = "correctness"
 clippy = ["clippy::nonsensical-open-options"]
@@ -2285,6 +2450,11 @@ clippy = ["clippy::option-map-unit-fn"]
 name = "option-option"
 category = "style"
 clippy = ["clippy::option-option"]
+
+[[rule]]
+name = "option-zip-none"
+category = "correctness"
+clippy = ["clippy::option-zip-none"]
 
 [[rule]]
 name = "or-fun-call"
@@ -2370,6 +2540,11 @@ category = "correctness"
 clippy = ["clippy::permissions-set-readonly-false"]
 
 [[rule]]
+name = "pointer-format"
+category = "style"
+clippy = ["clippy::pointer-format"]
+
+[[rule]]
 name = "pointers-in-nomem-asm-block"
 category = "correctness"
 clippy = ["clippy::pointers-in-nomem-asm-block"]
@@ -2378,6 +2553,11 @@ clippy = ["clippy::pointers-in-nomem-asm-block"]
 name = "possible-missing-comma"
 category = "correctness"
 clippy = ["clippy::possible-missing-comma"]
+
+[[rule]]
+name = "possible-missing-else"
+category = "correctness"
+clippy = ["clippy::possible-missing-else"]
 
 [[rule]]
 name = "precedence"
@@ -2433,6 +2613,11 @@ clippy = ["clippy::ptr-cast-constness"]
 name = "ptr-eq"
 category = "style"
 clippy = ["clippy::ptr-eq"]
+
+[[rule]]
+name = "ptr-offset-by-literal"
+category = "style"
+clippy = ["clippy::ptr-offset-by-literal"]
 
 [[rule]]
 name = "ptr-offset-with-cast"
@@ -2583,6 +2768,11 @@ category = "complexity"
 clippy = ["clippy::redundant-guards"]
 
 [[rule]]
+name = "redundant-iter-cloned"
+category = "performance"
+clippy = ["clippy::redundant-iter-cloned"]
+
+[[rule]]
 name = "redundant-locals"
 category = "correctness"
 clippy = ["clippy::redundant-locals"]
@@ -2666,6 +2856,11 @@ category = "correctness"
 clippy = ["clippy::repeat-vec-with-capacity"]
 
 [[rule]]
+name = "replace-box"
+category = "performance"
+clippy = ["clippy::replace-box"]
+
+[[rule]]
 name = "repr-packed-without-abi"
 category = "correctness"
 clippy = ["clippy::repr-packed-without-abi"]
@@ -2679,6 +2874,11 @@ clippy = ["clippy::reserve-after-initialization"]
 name = "rest-pat-in-fully-bound-structs"
 category = "style"
 clippy = ["clippy::rest-pat-in-fully-bound-structs"]
+
+[[rule]]
+name = "rest-pattern-accessible-field"
+category = "style"
+clippy = ["clippy::rest-pattern-accessible-field"]
 
 [[rule]]
 name = "result-filter-map"
@@ -2755,12 +2955,6 @@ ids = { rust = "ward:rust/self-assignment" }
 clippy = ["clippy::self-assignment"]
 
 [[rule]]
-name = "rust-string-to-string"
-category = "style"
-ids = { rust = "ward:rust/string-to-string" }
-clippy = ["clippy::string-to-string"]
-
-[[rule]]
 name = "rust-unnecessary-cast"
 category = "complexity"
 ids = { rust = "ward:rust/unnecessary-cast" }
@@ -2794,6 +2988,11 @@ category = "style"
 clippy = ["clippy::same-item-push"]
 
 [[rule]]
+name = "same-length-and-capacity"
+category = "style"
+clippy = ["clippy::same-length-and-capacity"]
+
+[[rule]]
 name = "same-name-method"
 category = "style"
 clippy = ["clippy::same-name-method"]
@@ -2821,6 +3020,11 @@ clippy = ["clippy::self-named-constructors"]
 name = "self-named-module-files"
 category = "style"
 clippy = ["clippy::self-named-module-files"]
+
+[[rule]]
+name = "self-only-used-in-recursion"
+category = "style"
+clippy = ["clippy::self-only-used-in-recursion"]
 
 [[rule]]
 name = "semicolon-if-nothing-returned"
@@ -2969,6 +3173,11 @@ clippy = ["clippy::sliced-string-as-bytes"]
 name = "slow-vector-initialization"
 category = "performance"
 clippy = ["clippy::slow-vector-initialization"]
+
+[[rule]]
+name = "some-filter"
+category = "complexity"
+clippy = ["clippy::some-filter"]
 
 [[rule]]
 name = "stable-sort-primitive"
@@ -3283,9 +3492,9 @@ category = "performance"
 clippy = ["clippy::unbuffered-bytes"]
 
 [[rule]]
-name = "unchecked-duration-subtraction"
+name = "unchecked-time-subtraction"
 category = "style"
-clippy = ["clippy::unchecked-duration-subtraction"]
+clippy = ["clippy::unchecked-time-subtraction"]
 
 [[rule]]
 name = "unconditional-recursion"
@@ -3432,9 +3641,19 @@ category = "complexity"
 clippy = ["clippy::unnecessary-operation"]
 
 [[rule]]
+name = "unnecessary-option-map-or-else"
+category = "correctness"
+clippy = ["clippy::unnecessary-option-map-or-else"]
+
+[[rule]]
 name = "unnecessary-owned-empty-strings"
 category = "style"
 clippy = ["clippy::unnecessary-owned-empty-strings"]
+
+[[rule]]
+name = "unnecessary-rest-pattern"
+category = "style"
+clippy = ["clippy::unnecessary-rest-pattern"]
 
 [[rule]]
 name = "unnecessary-result-map-or-else"
@@ -3472,9 +3691,19 @@ category = "performance"
 clippy = ["clippy::unnecessary-to-owned"]
 
 [[rule]]
+name = "unnecessary-trailing-comma"
+category = "style"
+clippy = ["clippy::unnecessary-trailing-comma"]
+
+[[rule]]
 name = "unnecessary-unwrap"
 category = "complexity"
 clippy = ["clippy::unnecessary-unwrap"]
+
+[[rule]]
+name = "unnecessary-unwrap-unchecked"
+category = "complexity"
+clippy = ["clippy::unnecessary-unwrap-unchecked"]
 
 [[rule]]
 name = "unnecessary-wraps"
@@ -3523,6 +3752,11 @@ clippy = ["clippy::unseparated-literal-suffix"]
 name = "unsound-collection-transmute"
 category = "correctness"
 clippy = ["clippy::unsound-collection-transmute"]
+
+[[rule]]
+name = "unused-async-trait-impl"
+category = "style"
+clippy = ["clippy::unused-async-trait-impl"]
 
 [[rule]]
 name = "unused-enumerate-index"
@@ -3622,6 +3856,16 @@ category = "correctness"
 clippy = ["clippy::useless-attribute"]
 
 [[rule]]
+name = "useless-borrows-in-formatting"
+category = "performance"
+clippy = ["clippy::useless-borrows-in-formatting"]
+
+[[rule]]
+name = "useless-concat"
+category = "complexity"
+clippy = ["clippy::useless-concat"]
+
+[[rule]]
 name = "useless-conversion"
 category = "complexity"
 clippy = ["clippy::useless-conversion"]
@@ -3676,6 +3920,11 @@ category = "style"
 clippy = ["clippy::verbose-file-reads"]
 
 [[rule]]
+name = "volatile-composites"
+category = "style"
+clippy = ["clippy::volatile-composites"]
+
+[[rule]]
 name = "waker-clone-wake"
 category = "performance"
 clippy = ["clippy::waker-clone-wake"]
@@ -3718,6 +3967,11 @@ clippy = ["clippy::wildcard-imports"]
 name = "wildcard-in-or-patterns"
 category = "complexity"
 clippy = ["clippy::wildcard-in-or-patterns"]
+
+[[rule]]
+name = "with-capacity-zero"
+category = "style"
+clippy = ["clippy::with-capacity-zero"]
 
 [[rule]]
 name = "write-literal"
