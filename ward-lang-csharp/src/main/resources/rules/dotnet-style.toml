@@ -372,7 +372,8 @@ check = "identifier-pattern"
 kinds = ["parameter"]
 name = "identifier"
 skip = ["attributes", "type_", "default_argument"]
-inside = ["primary_parameters"]
+inside = ["record_declaration>primary_parameters"]
+not-inside = ["class_body"]
 pattern = '(_|\p{Lu})[\p{L}\p{N}_.<>,]*'
 message = "record parameter '{value}' should start with an uppercase letter"
 '''
