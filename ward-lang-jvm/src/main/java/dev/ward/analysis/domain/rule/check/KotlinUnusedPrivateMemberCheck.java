@@ -14,13 +14,15 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Reports each private function of a class that its file never mentions, as detekt's {@code
+ * Reports each private function that its file never mentions, as detekt's {@code
  * UnusedPrivateMember} does. A mention anywhere in the file, outside the declaration, counts as a
- * use. Annotated functions and operator functions are left alone.
+ * use. Operator functions are left alone, and so are functions with an annotation other than
+ * Composable, such as a Preview that tooling calls.
  */
 public final class KotlinUnusedPrivateMemberCheck implements RuleCheck {
   private static final String NAME = "{value}";
   private static final String PRIVATE = "private";
+  private static final String COMPOSABLE = "Composable";
   private static final String OPERATOR = "operator";
 
   private final String message;
@@ -49,7 +51,7 @@ public final class KotlinUnusedPrivateMemberCheck implements RuleCheck {
   ) {
     final List<RuleMatch> found = new ArrayList<>();
     for (final Scope scope : view.scopes().scopes()) {
-      if (scope.kind() == ScopeKind.CLASS) {
+      if (scope.kind() == ScopeKind.CLASS || scope.kind() == ScopeKind.MODULE) {
         scope.bindings().stream()
             .filter(binding -> unused(binding, unit.text()))
             .forEach(
@@ -68,7 +70,7 @@ public final class KotlinUnusedPrivateMemberCheck implements RuleCheck {
     return binding.kind() == BindingKind.FUNCTION
         && KotlinDeclarations.hasWord(prefix, PRIVATE)
         && !KotlinDeclarations.hasWord(prefix, OPERATOR)
-        && !KotlinDeclarations.annotated(text, binding.declaration())
+        && !KotlinDeclarations.annotatedBesides(text, binding.declaration(), COMPOSABLE)
         && !KotlinDeclarations.usedElsewhere(text, binding.name(), binding.declaration());
   }
 }
