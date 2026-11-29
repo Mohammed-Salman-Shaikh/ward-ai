@@ -34,7 +34,8 @@ class InitToolchainsSwiftTest {
     final Project project = swift(BuildTool.SWIFTPM);
     final ToolchainInitSupport support = InitToolchains.support(project);
 
-    assertThat(support.presets()).containsExactly(QualityPreset.STANDARD, QualityPreset.STRICT);
+    assertThat(support.presets())
+        .containsExactly(QualityPreset.STANDARD, QualityPreset.STRICT, QualityPreset.AGENT);
     assertThat(support.presetGates(project, QualityPreset.STRICT, null))
         .containsAll(support.presetGates(project, QualityPreset.STANDARD, null))
         .doesNotContain("mutation");
