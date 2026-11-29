@@ -16,7 +16,8 @@ COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER I
 OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 */
 
-// Modified by Ward: split under dev.ward, shared base classes, predicates renamed to Ward style.
+// Modified by Ward: split under dev.ward, shared base classes, predicates renamed to Ward style,
+// and no predicate before the first character of a rule.
 // $antlr-format alignTrailingComments true, columnLimit 150, maxEmptyLinesToKeep 1, reflowComments false, useTab false
 // $antlr-format allowShortRulesOnASingleLine true, allowShortBlocksOnASingleLine true, minEmptyLines 0, alignSemicolons ownLine
 // $antlr-format alignColons trailing, singleLineOverrulesHangingColon true, alignLexerCommands true, alignLabels true, alignTrailers true
@@ -132,8 +133,9 @@ INNER_LINE_DOC: '//!' ~[\n\r]* -> channel (HIDDEN); // isolated cr
 
 OUTER_LINE_DOC: '///' (~[/\n\r] ~[\n\r]*)? -> channel (HIDDEN); // isolated cr
 
-// A leading "#![" is an inner attribute, not a shebang line.
-SHEBANG: {this.sof()}? '\ufeff'? '#!' {this._input.LA(1) != '['}? ~[\r\n]* -> channel(HIDDEN);
+// A leading "#![" is an inner attribute, not a shebang line. A predicate before the first character
+// of a rule would keep the lexer from caching its start state, for every token (#919).
+SHEBANG: '\ufeff'? '#!' {this.sof() && this._input.LA(1) != '['}? ~[\r\n]* -> channel(HIDDEN);
 
 // whitespace https://doc.rust-lang.org/reference/whitespace.html
 WHITESPACE : [\t\u000B\u000C\u0085\u200E\u200F\u2028\u2029\p{Zs}] -> channel(HIDDEN);
@@ -185,10 +187,9 @@ OCT_LITERAL: '0o' '_'* OCT_DIGIT (OCT_DIGIT | '_')*;
 BIN_LITERAL: '0b' '_'* [01] [01_]*;
 
 FLOAT_LITERAL:
-    {this.floatLiteralPossible()}?
-    (
-        DEC_LITERAL '.' {this.floatDotPossible()}?
-        | DEC_LITERAL ( '.' DEC_LITERAL)? FLOAT_EXPONENT? FLOAT_SUFFIX?
+    DEC_LITERAL {this.floatLiteralPossible()}? (
+        '.' {this.floatDotPossible()}?
+        | ( '.' DEC_LITERAL)? FLOAT_EXPONENT? FLOAT_SUFFIX?
     )
 ;
 
