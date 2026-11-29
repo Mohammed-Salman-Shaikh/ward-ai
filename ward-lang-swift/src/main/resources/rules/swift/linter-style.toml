@@ -290,3 +290,15 @@ body = '''
 check = "swift-sorted-enum-cases"
 message = "enum cases should be sorted alphabetically"
 '''
+
+[[rules]]
+id = "ward:swift/switch-case-on-newline"
+language = "swift"
+capability = "SYNTAX"
+severity = "warning"
+category = "style"
+presets = ["strict"]
+body = '''
+check = "swift-switch-case-on-newline"
+message = "the statements of a case should start on their own line"
+'''

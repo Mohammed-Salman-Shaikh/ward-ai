@@ -16,6 +16,7 @@ import dev.ward.analysis.domain.swift.SwiftHiddenFieldCheck;
 import dev.ward.analysis.domain.swift.SwiftParameterAlignmentCheck;
 import dev.ward.analysis.domain.swift.SwiftRightCurlyCheck;
 import dev.ward.analysis.domain.swift.SwiftSortedEnumCasesCheck;
+import dev.ward.analysis.domain.swift.SwiftSwitchCaseOnNewlineCheck;
 import dev.ward.analysis.domain.swift.SwiftUnusedParameterCheck;
 import dev.ward.analysis.domain.swift.SwiftWeakRandomCheck;
 import java.util.LinkedHashMap;
@@ -77,6 +78,10 @@ public final class SwiftCheckProvider implements CheckProvider {
     checks.put(
         "swift-sorted-enum-cases",
         toml -> new SwiftSortedEnumCasesCheck(TomlValues.required(toml, MESSAGE))
+    );
+    checks.put(
+        "swift-switch-case-on-newline",
+        toml -> new SwiftSwitchCaseOnNewlineCheck(TomlValues.required(toml, MESSAGE))
     );
     checks.put(
         "swift-closure-parameter-position",
