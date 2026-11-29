@@ -738,7 +738,7 @@ presets = ["standard", "strict"]
 body = '''
 check = "forbidden-node"
 kinds = ["macroInvocation", "macroInvocationSemi"]
-text = '^write!\([A-Za-z_][\w.]*,\"(?:[^\"\\]++|\\[^n\"])*+\\n\"(?:,.*)?\);?$'
+text = '^write!\([A-Za-z_][\w.]*,\"(?:[^\"\\]++|\\[^nr\"]|\\r(?!\\n\"))*+\\n\"(?:,.*)?\);?$'
 message = "use writeln instead of write with a trailing newline"
 '''
 
