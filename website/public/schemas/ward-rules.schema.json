@@ -53528,6 +53528,37 @@
         }
       }
     },
+    "ward:swift/no-magic-numbers": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "severity": {
+          "type": "string",
+          "enum": [
+            "error",
+            "warning"
+          ]
+        },
+        "exclude-paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "ignore-numbers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "test-parent-classes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
     "ward:swift/non-empty-atclause-description": {
       "type": "object",
       "additionalProperties": false,
@@ -65656,6 +65687,7 @@
               "swift.nimble-operator",
               "swift.no-extension-access-modifier",
               "swift.no-fallthrough-only",
+              "swift.no-magic-numbers",
               "swift.non-empty-atclause-description",
               "swift.non-optional-string-data-conversion",
               "swift.notification-center-detachment",
@@ -68807,6 +68839,7 @@
               "swift.nimble-operator",
               "swift.no-extension-access-modifier",
               "swift.no-fallthrough-only",
+              "swift.no-magic-numbers",
               "swift.non-empty-atclause-description",
               "swift.non-optional-string-data-conversion",
               "swift.notification-center-detachment",
@@ -77368,6 +77401,9 @@
             },
             "no-fallthrough-only": {
               "$ref": "#/$defs/ward:swift~1no-fallthrough-only"
+            },
+            "no-magic-numbers": {
+              "$ref": "#/$defs/ward:swift~1no-magic-numbers"
             },
             "non-empty-atclause-description": {
               "$ref": "#/$defs/ward:swift~1non-empty-atclause-description"

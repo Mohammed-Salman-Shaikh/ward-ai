@@ -290,3 +290,19 @@ body = '''
 check = "swift-sorted-enum-cases"
 message = "enum cases should be sorted alphabetically"
 '''
+
+[[rules]]
+id = "ward:swift/no-magic-numbers"
+language = "swift"
+capability = "SYNTAX"
+severity = "warning"
+category = "style"
+presets = ["strict"]
+options.ignore-numbers = { type = "string-list" }
+options.test-parent-classes = { type = "string-list" }
+body = '''
+check = "swift-no-magic-numbers"
+ignore-numbers = []
+test-parent-classes = []
+message = "magic number {value}; name it with a constant"
+'''

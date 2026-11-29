@@ -1,0 +1,2 @@
+ignore-numbers = ["2"]
+test-parent-classes = ["SpecBase"]

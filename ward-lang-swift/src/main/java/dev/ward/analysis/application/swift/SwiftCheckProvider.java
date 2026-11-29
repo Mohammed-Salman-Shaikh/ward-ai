@@ -3,6 +3,7 @@ package dev.ward.analysis.application.swift;
 import dev.ward.analysis.application.rule.CheckFactory;
 import dev.ward.analysis.application.rule.CheckProvider;
 import dev.ward.analysis.application.rule.TomlValues;
+import dev.ward.analysis.domain.rule.RuleConfigurationException;
 import dev.ward.analysis.domain.rule.check.ConstructorGroupCheck;
 import dev.ward.analysis.domain.rule.check.DocSummaryCheck;
 import dev.ward.analysis.domain.rule.check.ImportSortCheck;
@@ -13,14 +14,17 @@ import dev.ward.analysis.domain.swift.SwiftAsyncWithoutAwaitCheck;
 import dev.ward.analysis.domain.swift.SwiftClosureParameterPositionCheck;
 import dev.ward.analysis.domain.swift.SwiftFinalTestCaseCheck;
 import dev.ward.analysis.domain.swift.SwiftHiddenFieldCheck;
+import dev.ward.analysis.domain.swift.SwiftNoMagicNumbersCheck;
 import dev.ward.analysis.domain.swift.SwiftParameterAlignmentCheck;
 import dev.ward.analysis.domain.swift.SwiftRightCurlyCheck;
 import dev.ward.analysis.domain.swift.SwiftSortedEnumCasesCheck;
 import dev.ward.analysis.domain.swift.SwiftUnusedParameterCheck;
 import dev.ward.analysis.domain.swift.SwiftWeakRandomCheck;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * The declarative checks that only Swift rules use: the style checks of declarations, parameters
@@ -34,6 +38,7 @@ public final class SwiftCheckProvider implements CheckProvider {
   public Map<String, CheckFactory> checks() {
     final Map<String, CheckFactory> checks = new LinkedHashMap<>();
     declarationChecks(checks);
+    literalChecks(checks);
     return Map.copyOf(checks);
   }
 
@@ -103,5 +108,32 @@ public final class SwiftCheckProvider implements CheckProvider {
                 TomlValues.required(toml, MESSAGE)
             )
     );
+  }
+
+  private static void literalChecks(final Map<String, CheckFactory> checks) {
+    checks.put(
+        "swift-no-magic-numbers",
+        toml ->
+            new SwiftNoMagicNumbersCheck(
+                numbers(TomlValues.strings(toml, "ignore-numbers")),
+                TomlValues.strings(toml, "test-parent-classes"),
+                TomlValues.required(toml, MESSAGE)
+            )
+    );
+  }
+
+  private static Set<Double> numbers(final Set<String> entries) {
+    final Set<Double> numbers = new HashSet<>();
+    for (final String entry : entries) {
+      try {
+        numbers.add(Double.valueOf(entry));
+      } catch (NumberFormatException malformed) {
+        throw new RuleConfigurationException(
+            "'ignore-numbers' entry '" + entry + "' is not a number",
+            malformed
+        );
+      }
+    }
+    return numbers;
   }
 }
