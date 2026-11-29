@@ -53243,6 +53243,25 @@
         }
       }
     },
+    "ward:swift/missing-docs": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "severity": {
+          "type": "string",
+          "enum": [
+            "error",
+            "warning"
+          ]
+        },
+        "exclude-paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
     "ward:swift/missing-javadoc-type": {
       "type": "object",
       "additionalProperties": false,
@@ -65508,6 +65527,7 @@
               "swift.member-name",
               "swift.method-name",
               "swift.method-type-parameter-name",
+              "swift.missing-docs",
               "swift.missing-javadoc-type",
               "swift.modifier-order",
               "swift.multiline-comment-leading-asterisk-presence",
@@ -68652,6 +68672,7 @@
               "swift.member-name",
               "swift.method-name",
               "swift.method-type-parameter-name",
+              "swift.missing-docs",
               "swift.missing-javadoc-type",
               "swift.modifier-order",
               "swift.multiline-comment-leading-asterisk-presence",
@@ -77176,6 +77197,9 @@
             },
             "method-type-parameter-name": {
               "$ref": "#/$defs/ward:swift~1method-type-parameter-name"
+            },
+            "missing-docs": {
+              "$ref": "#/$defs/ward:swift~1missing-docs"
             },
             "missing-javadoc-type": {
               "$ref": "#/$defs/ward:swift~1missing-javadoc-type"

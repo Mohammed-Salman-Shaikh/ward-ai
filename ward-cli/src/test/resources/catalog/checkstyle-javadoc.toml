@@ -159,7 +159,7 @@ checkstyle = ["JavadocVariable"]
 
 [[rule]]
 name = "missing-javadoc-method"
-ids = { java = "ward:java/missing-javadoc" }
+ids = { java = "ward:java/missing-javadoc", swift = "ward:swift/missing-docs" }
 detekt = ["UndocumentedPublicFunction"]
 pmd = ["CommentRequired"]
 checkstyle = ["MissingJavadocMethod"]
