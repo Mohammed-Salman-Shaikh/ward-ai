@@ -48,7 +48,7 @@ empty-string = "implemented"
 empty-xctest-method = "implemented"
 enum-case-associated-values-count = { status = "planned", issue = "#298" }
 expiring-todo = { status = "planned", issue = "#338" }
-explicit-acl = { status = "planned", issue = "#338" }
+explicit-acl = "implemented"
 explicit-enum-raw-value = "implemented"
 explicit-init = { status = "planned", issue = "#338" }
 explicit-top-level-acl = "implemented"

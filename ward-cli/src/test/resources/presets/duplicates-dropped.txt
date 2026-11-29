@@ -98,6 +98,7 @@ ward:python/too-many-star-expressions | ward:python/multiple-starred-expressions
 ward:python/trailing-whitespace | ward:python/regexp-singleline
 ward:python/truncated-format-string | ward:python/percent-format-invalid-format
 ward:python/untrusted-request-url | ward:python/server-side-request-forgery
+ward:swift/explicit-top-level-acl | ward:swift/explicit-acl
 ward:swift/generic-type-name | ward:swift/class-type-parameter-name
 ward:swift/identifier-name | ward:swift/google-non-constant-field-name
 ward:swift/member-name | ward:swift/google-non-constant-field-name

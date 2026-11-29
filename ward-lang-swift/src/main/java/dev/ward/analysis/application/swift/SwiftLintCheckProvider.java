@@ -10,6 +10,7 @@ import dev.ward.analysis.domain.swift.SwiftDuplicateConditionsCheck;
 import dev.ward.analysis.domain.swift.SwiftDuplicateEnumCasesCheck;
 import dev.ward.analysis.domain.swift.SwiftDuplicateImportsCheck;
 import dev.ward.analysis.domain.swift.SwiftDuplicatedDictionaryKeyCheck;
+import dev.ward.analysis.domain.swift.SwiftExplicitAclCheck;
 import dev.ward.analysis.domain.swift.SwiftForWhereCheck;
 import dev.ward.analysis.domain.swift.SwiftGenericTypeNameCheck;
 import dev.ward.analysis.domain.swift.SwiftNsobjectPreferIsEqualCheck;
@@ -76,6 +77,10 @@ public final class SwiftLintCheckProvider implements CheckProvider {
     checks.put(
         "swift-duplicated-dictionary-key",
         toml -> new SwiftDuplicatedDictionaryKeyCheck(TomlValues.required(toml, MESSAGE))
+    );
+    checks.put(
+        "swift-explicit-acl",
+        toml -> new SwiftExplicitAclCheck(TomlValues.required(toml, MESSAGE))
     );
     checks.put(
         "swift-for-where",

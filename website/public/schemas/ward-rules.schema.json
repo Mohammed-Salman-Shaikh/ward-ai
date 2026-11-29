@@ -52222,6 +52222,25 @@
         }
       }
     },
+    "ward:swift/explicit-acl": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "severity": {
+          "type": "string",
+          "enum": [
+            "error",
+            "warning"
+          ]
+        },
+        "exclude-paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
     "ward:swift/explicit-enum-raw-value": {
       "type": "object",
       "additionalProperties": false,
@@ -65495,6 +65514,7 @@
               "swift.empty-parameters",
               "swift.empty-string",
               "swift.empty-xctest-method",
+              "swift.explicit-acl",
               "swift.explicit-enum-raw-value",
               "swift.explicit-top-level-acl",
               "swift.explicit-type-interface",
@@ -68641,6 +68661,7 @@
               "swift.empty-parameters",
               "swift.empty-string",
               "swift.empty-xctest-method",
+              "swift.explicit-acl",
               "swift.explicit-enum-raw-value",
               "swift.explicit-top-level-acl",
               "swift.explicit-type-interface",
@@ -77065,6 +77086,9 @@
             },
             "empty-xctest-method": {
               "$ref": "#/$defs/ward:swift~1empty-xctest-method"
+            },
+            "explicit-acl": {
+              "$ref": "#/$defs/ward:swift~1explicit-acl"
             },
             "explicit-enum-raw-value": {
               "$ref": "#/$defs/ward:swift~1explicit-enum-raw-value"
