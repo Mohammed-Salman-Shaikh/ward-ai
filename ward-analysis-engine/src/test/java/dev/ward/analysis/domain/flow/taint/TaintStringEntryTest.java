@@ -26,6 +26,7 @@ class TaintStringEntryTest {
             List.of(),
             Optional.of(Pattern.compile("<[a-zA-Z]")),
             List.of(),
+            List.of(),
             List.of()
         );
 

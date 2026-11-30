@@ -26,3 +26,15 @@ def percent(self, table):
 
 def through_cursor_call(connection, column):
     connection.cursor().execute("SELECT {} FROM t".format(column))
+
+
+def f_string(cursor, id_):
+    cursor.execute(f"SELECT * FROM t WHERE id = {id_}")
+
+
+def plus(cursor, id_):
+    cursor.execute("SELECT * FROM t WHERE id = " + id_)
+
+
+def percent_operator(cursor, id_):
+    cursor.execute("SELECT * FROM t WHERE id = %s" % id_)

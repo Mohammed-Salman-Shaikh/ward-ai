@@ -17,6 +17,7 @@ final class TaintSpecOptions {
   private static final String SINKS = "sinks";
   private static final String SOURCES = "sources";
   private static final String EXCEPT_CALLS = "except-calls";
+  private static final String TEXT_CALLS = "text-calls";
   private static final String ASSUMED = "assumed";
 
   private TaintSpecOptions() {}
@@ -107,6 +108,22 @@ final class TaintSpecOptions {
     final TomlArray array = entry.getArray(EXCEPT_CALLS);
     if (!SINKS.equals(table) || array == null) {
       throw new RuleConfigurationException(where + " names except-calls, which only sinks take");
+    }
+    final List<String> calls = new ArrayList<>();
+    for (int index = 0; index < array.size(); index++) {
+      calls.add(array.getString(index));
+    }
+    return calls;
+  }
+
+  /** The calls through which a sink lets text carry taint; empty when it guards any read. */
+  static List<String> textCalls(final String where, final String table, final TomlTable entry) {
+    if (!entry.contains(TEXT_CALLS)) {
+      return List.of();
+    }
+    final TomlArray array = entry.getArray(TEXT_CALLS);
+    if (!SINKS.equals(table) || array == null) {
+      throw new RuleConfigurationException(where + " names text-calls, which only sinks take");
     }
     final List<String> calls = new ArrayList<>();
     for (int index = 0; index < array.size(); index++) {

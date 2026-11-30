@@ -4,192 +4,225 @@
 # conn.cursor(), cur, conn, connection, db or session; an execute of any other object (an executor, a pipeline, a
 # command) is not SQL. A name assigned from a call to cursor or connect in the same body is a database handle, so its
 # methods are sinks under any name (receiver database-handle). Parameter values are bound by the driver.
+# A sink takes only SQL text: a value inside a call that is not
+# listed in text-calls (a statement builder such as insert().values(...)) is bound, not text.
 
 [[sinks]]
 kind = "call"
 name = "execute"
 qualifier = "*cursor"
 arguments = [0]
+text-calls = ["str", "format", "join", "strip", "lower", "upper", "replace"]
 
 [[sinks]]
 kind = "call"
 name = "execute"
 qualifier = "*cursor()"
 arguments = [0]
+text-calls = ["str", "format", "join", "strip", "lower", "upper", "replace"]
 
 [[sinks]]
 kind = "call"
 name = "execute"
 qualifier = "*cur"
 arguments = [0]
+text-calls = ["str", "format", "join", "strip", "lower", "upper", "replace"]
 
 [[sinks]]
 kind = "call"
 name = "execute"
 qualifier = "*conn"
 arguments = [0]
+text-calls = ["str", "format", "join", "strip", "lower", "upper", "replace"]
 
 [[sinks]]
 kind = "call"
 name = "execute"
 qualifier = "*connection"
 arguments = [0]
+text-calls = ["str", "format", "join", "strip", "lower", "upper", "replace"]
 
 [[sinks]]
 kind = "call"
 name = "execute"
 qualifier = "*db"
 arguments = [0]
+text-calls = ["str", "format", "join", "strip", "lower", "upper", "replace"]
 
 [[sinks]]
 kind = "call"
 name = "execute"
 qualifier = "*session"
 arguments = [0]
+text-calls = ["str", "format", "join", "strip", "lower", "upper", "replace"]
 
 [[sinks]]
 kind = "call"
 name = "execute"
 qualifier = "*connect()"
 arguments = [0]
+text-calls = ["str", "format", "join", "strip", "lower", "upper", "replace"]
 
 [[sinks]]
 kind = "call"
 name = "executemany"
 qualifier = "*cursor"
 arguments = [0]
+text-calls = ["str", "format", "join", "strip", "lower", "upper", "replace"]
 
 [[sinks]]
 kind = "call"
 name = "executemany"
 qualifier = "*cursor()"
 arguments = [0]
+text-calls = ["str", "format", "join", "strip", "lower", "upper", "replace"]
 
 [[sinks]]
 kind = "call"
 name = "executemany"
 qualifier = "*cur"
 arguments = [0]
+text-calls = ["str", "format", "join", "strip", "lower", "upper", "replace"]
 
 [[sinks]]
 kind = "call"
 name = "executemany"
 qualifier = "*conn"
 arguments = [0]
+text-calls = ["str", "format", "join", "strip", "lower", "upper", "replace"]
 
 [[sinks]]
 kind = "call"
 name = "executemany"
 qualifier = "*connection"
 arguments = [0]
+text-calls = ["str", "format", "join", "strip", "lower", "upper", "replace"]
 
 [[sinks]]
 kind = "call"
 name = "executemany"
 qualifier = "*db"
 arguments = [0]
+text-calls = ["str", "format", "join", "strip", "lower", "upper", "replace"]
 
 [[sinks]]
 kind = "call"
 name = "executescript"
 qualifier = "*cursor"
 arguments = [0]
+text-calls = ["str", "format", "join", "strip", "lower", "upper", "replace"]
 
 [[sinks]]
 kind = "call"
 name = "executescript"
 qualifier = "*cursor()"
 arguments = [0]
+text-calls = ["str", "format", "join", "strip", "lower", "upper", "replace"]
 
 [[sinks]]
 kind = "call"
 name = "executescript"
 qualifier = "*cur"
 arguments = [0]
+text-calls = ["str", "format", "join", "strip", "lower", "upper", "replace"]
 
 [[sinks]]
 kind = "call"
 name = "executescript"
 qualifier = "*conn"
 arguments = [0]
+text-calls = ["str", "format", "join", "strip", "lower", "upper", "replace"]
 
 [[sinks]]
 kind = "call"
 name = "executescript"
 qualifier = "*connection"
 arguments = [0]
+text-calls = ["str", "format", "join", "strip", "lower", "upper", "replace"]
 
 [[sinks]]
 kind = "call"
 name = "executescript"
 qualifier = "*db"
 arguments = [0]
+text-calls = ["str", "format", "join", "strip", "lower", "upper", "replace"]
 
 [[sinks]]
 kind = "call"
 name = "mogrify"
 qualifier = "*cursor"
 arguments = [0]
+text-calls = ["str", "format", "join", "strip", "lower", "upper", "replace"]
 
 [[sinks]]
 kind = "call"
 name = "mogrify"
 qualifier = "*cursor()"
 arguments = [0]
+text-calls = ["str", "format", "join", "strip", "lower", "upper", "replace"]
 
 [[sinks]]
 kind = "call"
 name = "mogrify"
 qualifier = "*cur"
 arguments = [0]
+text-calls = ["str", "format", "join", "strip", "lower", "upper", "replace"]
 
 [[sinks]]
 kind = "call"
 name = "execute"
 receiver = "database-handle"
 arguments = [0]
+text-calls = ["str", "format", "join", "strip", "lower", "upper", "replace"]
 
 [[sinks]]
 kind = "call"
 name = "executemany"
 receiver = "database-handle"
 arguments = [0]
+text-calls = ["str", "format", "join", "strip", "lower", "upper", "replace"]
 
 [[sinks]]
 kind = "call"
 name = "executescript"
 receiver = "database-handle"
 arguments = [0]
+text-calls = ["str", "format", "join", "strip", "lower", "upper", "replace"]
 
 [[sinks]]
 kind = "call"
 name = "mogrify"
 receiver = "database-handle"
 arguments = [0]
+text-calls = ["str", "format", "join", "strip", "lower", "upper", "replace"]
 
 [[sinks]]
 kind = "call"
 name = "raw"
 qualifier = "*objects"
 arguments = [0]
+text-calls = ["str", "format", "join", "strip", "lower", "upper", "replace"]
 
 [[sinks]]
 kind = "call"
 name = "text"
 receiver = "sqlalchemy"
 arguments = [0]
+text-calls = ["str", "format", "join", "strip", "lower", "upper", "replace"]
 
 [[sinks]]
 kind = "call"
 name = "RawSQL"
 receiver = "django.db.models.expressions"
 arguments = [0]
+text-calls = ["str", "format", "join", "strip", "lower", "upper", "replace"]
 
 [[sinks]]
 kind = "call"
 name = "RawSQL"
 receiver = "django.db.models"
 arguments = [0]
+text-calls = ["str", "format", "join", "strip", "lower", "upper", "replace"]
 
 [[sanitizers]]
 kind = "call"
