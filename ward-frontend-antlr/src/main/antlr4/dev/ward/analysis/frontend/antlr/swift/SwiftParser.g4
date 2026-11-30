@@ -1470,7 +1470,7 @@ key_path_expression
 
 // Swift 5.0 key path literal, for example \Stack<Int>.items
 key_path_literal
-    : '\\' type_identifier? key_path_component+
+    : '\\' (type_identifier | tuple_type)? key_path_component+
     ;
 
 // \.self, \.first?.name and \.items[0]
