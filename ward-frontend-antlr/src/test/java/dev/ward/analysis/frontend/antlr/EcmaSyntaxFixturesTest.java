@@ -54,6 +54,7 @@ class EcmaSyntaxFixturesTest {
               "type-parameter-defaults.ts",
               List.of("constraint", "callSignature", "tupleElementType")
           ),
+          Map.entry("bare-generic-call.ts", List.of("arguments", "typeArguments")),
           Map.entry("as-types.ts", List.of("asExpression", "tupleElementType")),
           Map.entry("call-in-arrow-block.ts", List.of("arrowFunctionBody", "functionBody")),
           Map.entry(
