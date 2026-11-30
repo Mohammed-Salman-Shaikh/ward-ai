@@ -301,6 +301,8 @@ JsxCloseDot           : [.] -> type(Dot);
 JsxCloseColon         : [:] -> type(Colon);
 JsxCloseIdentifier    : [\p{L}$_] [\p{L}\p{Nd}$_\-]* -> type(JsxIdentifier);
 JsxCloseWhiteSpaces   : [ \t\r\n\f]+ -> channel(HIDDEN);
+JsxCloseMultiLineComment  : '/*' .*? '*/' -> type(MultiLineComment), channel(HIDDEN);
+JsxCloseSingleLineComment : '//' ~[\r\n  ]* -> type(SingleLineComment), channel(HIDDEN);
 
 fragment DoubleStringCharacter: ~["\\\r\n] | '\\' EscapeSequence | LineContinuation;
 

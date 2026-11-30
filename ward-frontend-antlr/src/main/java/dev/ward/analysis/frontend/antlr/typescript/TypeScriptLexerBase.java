@@ -37,7 +37,19 @@ public abstract class TypeScriptLexerBase extends WardLexerBase {
   private static final Set<Integer> NO_JSX_AFTER =
       Stream.concat(
           NO_REGEX_AFTER.stream(),
-          Stream.of(TypeScriptLexer.JsxSelfCloseEnd, TypeScriptLexer.JsxClosingTagEnd)
+          Stream.of(
+              TypeScriptLexer.JsxSelfCloseEnd,
+              TypeScriptLexer.JsxClosingTagEnd,
+              // contextual keywords that are plain names in an expression, as in get<T>()
+              TypeScriptLexer.Get,
+              TypeScriptLexer.Set,
+              TypeScriptLexer.From,
+              TypeScriptLexer.Out,
+              TypeScriptLexer.Global,
+              TypeScriptLexer.Using,
+              TypeScriptLexer.Accessor,
+              TypeScriptLexer.Override
+          )
       )
           .collect(Collectors.toUnmodifiableSet());
 

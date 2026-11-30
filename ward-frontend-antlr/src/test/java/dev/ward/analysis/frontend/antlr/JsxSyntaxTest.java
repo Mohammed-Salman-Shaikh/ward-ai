@@ -83,6 +83,30 @@ class JsxSyntaxTest {
   }
 
   @Test
+  void tsxBareGenericCallIsACall() throws IOException {
+    final ParseResult result = parse(AnalysisLanguage.TYPESCRIPT, "bare-generic-call.tsx");
+
+    assertThat(result.diagnostics()).isEmpty();
+    assertThat(kindsOf(result.tree())).contains("arguments", "typeArguments");
+    assertThat(kindsOf(result.tree())).doesNotContain("jsxElement", "jsxOpeningElement");
+  }
+
+  @Test
+  void tsxCommentInClosingTagParses() throws IOException {
+    final ParseResult result = parse(AnalysisLanguage.TYPESCRIPT, "closing-tag-comment.tsx");
+
+    assertThat(result.diagnostics()).isEmpty();
+    assertThat(kindsOf(result.tree())).contains("jsxClosingElement");
+  }
+
+  @Test
+  void tsBareGenericCallParses() throws IOException {
+    final ParseResult result = parse(AnalysisLanguage.TYPESCRIPT, "bare-generic-call.ts");
+
+    assertThat(result.diagnostics()).isEmpty();
+  }
+
+  @Test
   void jsxComponentParsesWithEveryJsxNodeKind() throws IOException {
     final ParseResult result = parse(AnalysisLanguage.JAVASCRIPT, "component.jsx");
 
