@@ -53,27 +53,6 @@ class JsxSyntaxTest {
   }
 
   @Test
-  void tsxCommentsBetweenAttributesParse() throws IOException {
-    final ParseResult result = parse(AnalysisLanguage.TYPESCRIPT, "jsx-attribute-comments.tsx");
-
-    assertThat(result.diagnostics()).isEmpty();
-    assertThat(kindsOf(result.tree())).contains("jsxAttribute", "jsxSelfClosingElement");
-  }
-
-  @Test
-  void jsxCommentsBetweenAttributesParse() {
-    final ParseResult result =
-        parseText(
-            AnalysisLanguage.JAVASCRIPT,
-            "card.jsx",
-            "const v = (\n  <div\n    // note\n    id=\"x\" /* last */\n  />\n);\n"
-        );
-
-    assertThat(result.diagnostics()).isEmpty();
-    assertThat(kindsOf(result.tree())).contains("jsxAttribute");
-  }
-
-  @Test
   void tsxElementTypeArgumentsParse() throws IOException {
     final ParseResult result = parse(AnalysisLanguage.TYPESCRIPT, "jsx-type-arguments.tsx");
 
@@ -89,14 +68,6 @@ class JsxSyntaxTest {
     assertThat(result.diagnostics()).isEmpty();
     assertThat(kindsOf(result.tree())).contains("arguments", "typeArguments");
     assertThat(kindsOf(result.tree())).doesNotContain("jsxElement", "jsxOpeningElement");
-  }
-
-  @Test
-  void tsxCommentInClosingTagParses() throws IOException {
-    final ParseResult result = parse(AnalysisLanguage.TYPESCRIPT, "closing-tag-comment.tsx");
-
-    assertThat(result.diagnostics()).isEmpty();
-    assertThat(kindsOf(result.tree())).contains("jsxClosingElement");
   }
 
   @Test

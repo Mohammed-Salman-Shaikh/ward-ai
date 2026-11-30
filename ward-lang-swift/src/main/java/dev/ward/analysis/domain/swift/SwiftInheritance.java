@@ -56,12 +56,12 @@ final class SwiftInheritance {
   }
 
   private static String simple(final SyntaxNode node) {
-    String text = SwiftTrees.compact(node);
-    String previous;
-    do {
-      previous = text;
-      text = text.replaceAll(GENERICS, "");
-    } while (!text.equals(previous));
+    final String text = withoutGenerics(SwiftTrees.compact(node));
     return text.substring(text.lastIndexOf('.') + 1);
+  }
+
+  private static String withoutGenerics(final String text) {
+    final String next = text.replaceAll(GENERICS, "");
+    return next.equals(text) ? text : withoutGenerics(next);
   }
 }

@@ -73,13 +73,12 @@ final class Subtypes {
   }
 
   private static String stripGenerics(final String written) {
-    String text = written;
-    String previous;
-    do {
-      previous = text;
-      text = text.replaceAll("<[^<>]*>", "");
-    } while (!text.equals(previous));
-    return text.replaceAll("\\s+", "").replaceAll("[\\w$]+\\.", "");
+    return withoutGenerics(written).replaceAll("\\s+", "").replaceAll("[\\w$]+\\.", "");
+  }
+
+  private static String withoutGenerics(final String text) {
+    final String next = text.replaceAll("<[^<>]*>", "");
+    return next.equals(text) ? text : withoutGenerics(next);
   }
 
   /** The last segment of a declared type name, so {@code Outer.Inner} is {@code Inner}. */
