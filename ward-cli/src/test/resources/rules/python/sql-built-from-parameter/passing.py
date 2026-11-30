@@ -18,3 +18,18 @@ def converted(cursor, n):
 
 def not_a_cursor(executor, n):
     executor.execute(f"echo {n}")
+
+
+users_table = make_table()
+
+
+def bound_statement(conn, name):
+    conn.execute(users_table.insert().values(name=name))
+
+
+def bound_text(conn, id_):
+    conn.execute(text("SELECT * FROM t WHERE id = :id"), {"id": id_})
+
+
+def bound_statement_of_parameter(conn, table, name):
+    conn.execute(table.insert().values(name=name))

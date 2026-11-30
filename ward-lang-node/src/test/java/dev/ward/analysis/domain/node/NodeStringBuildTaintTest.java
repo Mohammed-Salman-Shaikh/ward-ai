@@ -37,6 +37,7 @@ class NodeStringBuildTaintTest {
                   List.of(),
                   Optional.of(HTML_TAG),
                   List.of(),
+                  List.of(),
                   List.of()
               )
           ),
