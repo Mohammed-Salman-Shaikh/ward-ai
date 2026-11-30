@@ -49,7 +49,18 @@ final class TaintSpecFiles {
   private static final String VALIDATED = "validated";
   private static final Set<String> TABLES = Set.of(SOURCES, SINKS, SANITIZERS, PROPAGATORS);
   private static final Set<String> KEYS =
-      Set.of(KIND, NAME, RECEIVER, QUALIFIER, ARGUMENTS, FROM, PATTERN, EXCEPT_CALLS, TEXT_CALLS, ASSUMED);
+      Set.of(
+          KIND,
+          NAME,
+          RECEIVER,
+          QUALIFIER,
+          ARGUMENTS,
+          FROM,
+          PATTERN,
+          EXCEPT_CALLS,
+          TEXT_CALLS,
+          ASSUMED
+      );
   private static final Map<String, FlowSiteKind> KINDS =
       Map.of(
           "call",

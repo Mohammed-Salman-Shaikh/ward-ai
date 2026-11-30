@@ -76,7 +76,17 @@ public record TaintEntry(
       final Optional<String> qualifier,
       final List<Integer> arguments
   ) {
-    this(kind, name, receiver, qualifier, arguments, Optional.empty(), List.of(), List.of(), List.of());
+    this(
+        kind,
+        name,
+        receiver,
+        qualifier,
+        arguments,
+        Optional.empty(),
+        List.of(),
+        List.of(),
+        List.of()
+    );
   }
 
   /**
