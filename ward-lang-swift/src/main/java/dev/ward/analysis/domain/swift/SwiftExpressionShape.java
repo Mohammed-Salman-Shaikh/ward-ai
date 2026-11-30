@@ -11,9 +11,6 @@ import java.util.Set;
  * around it counted in {@link Operand#wrappers()}.
  */
 final class SwiftExpressionShape {
-  /** An operand of an expression; {@code literal} is null when it is not a bare numeric literal. */
-  record Operand(SyntaxNode node, SyntaxNode literal, int wrappers) {}
-
   private static final String PREFIX_EXPRESSION = "prefix_expression";
   private static final String POSTFIX_EXPRESSION = "postfix_expression";
   private static final String POSTFIX_OPERATOR = "postfix_operator";
@@ -21,6 +18,7 @@ final class SwiftExpressionShape {
   private static final String NUMERIC = "numeric_literal";
   private static final String NEGATE = "negate_prefix_operator";
   private static final String BINARY = "binary_expression";
+  private static final String BINARY_EXPRESSIONS = "binary_expressions";
   private static final String CONDITIONAL = "conditional_operator";
   private static final String ASSIGNMENT = "assignment_operator";
   private static final String BINARY_OPERATOR = "binary_operator";
@@ -31,11 +29,14 @@ final class SwiftExpressionShape {
   private final List<String> operators = new ArrayList<>();
   private final List<SyntaxNode> conditionals = new ArrayList<>();
 
+  /** An operand of an expression; {@code literal} is null when it is not a bare numeric literal. */
+  record Operand(SyntaxNode node, SyntaxNode literal, int wrappers) {}
+
   SwiftExpressionShape(final SyntaxNode expression) {
     for (final SyntaxNode child : expression.children()) {
       if (PREFIX_EXPRESSION.equals(child.kind())) {
         operands.add(operand(child));
-      } else if ("binary_expressions".equals(child.kind())) {
+      } else if (BINARY_EXPRESSIONS.equals(child.kind())) {
         child.children().forEach(this::binary);
       }
     }

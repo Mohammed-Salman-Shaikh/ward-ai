@@ -39,6 +39,7 @@ public final class SwiftCheckProvider implements CheckProvider {
   public Map<String, CheckFactory> checks() {
     final Map<String, CheckFactory> checks = new LinkedHashMap<>();
     declarationChecks(checks);
+    layoutChecks(checks);
     literalChecks(checks);
     return Map.copyOf(checks);
   }
@@ -80,6 +81,9 @@ public final class SwiftCheckProvider implements CheckProvider {
         "swift-anonymous-argument-in-multiline-closure",
         toml -> new SwiftAnonymousArgumentCheck(TomlValues.required(toml, MESSAGE))
     );
+  }
+
+  private static void layoutChecks(final Map<String, CheckFactory> checks) {
     checks.put(
         "swift-sorted-enum-cases",
         toml -> new SwiftSortedEnumCasesCheck(TomlValues.required(toml, MESSAGE))

@@ -22,8 +22,6 @@ public final class SwiftMissingDocsCheck implements RuleCheck {
   private static final String COMMENT = "comment";
   private static final String PAREN = "(";
   private static final String OVERRIDE = "override";
-  private static final String TILDE = "~";
-  private static final String INHERITANCE = "type_inheritance_clause";
   private static final Set<String> STOP = Set.of("code_block", "closure_expression");
   private static final Set<String> ENUM_CASES =
       Set.of("union_style_enum_case_clause", "raw_value_style_enum_case_clause");
@@ -76,6 +74,8 @@ public final class SwiftMissingDocsCheck implements RuleCheck {
           ScopeKind.EXTENSION
       );
 
+  private final String message;
+
   /** Access levels from the narrowest to the widest. */
   private enum Level {
     PRIVATE,
@@ -98,8 +98,6 @@ public final class SwiftMissingDocsCheck implements RuleCheck {
   }
 
   private record Scope(ScopeKind kind, Level level) {}
-
-  private final String message;
 
   /**
    * Creates the check.
@@ -159,12 +157,12 @@ public final class SwiftMissingDocsCheck implements RuleCheck {
       final List<SyntaxNode> items,
       final List<RuleMatch> matches
   ) {
-    final List<String> modifiers = modifiers(node, keywords);
+    final List<String> modifiers = SwiftDeclarationTraits.modifiers(node, keywords);
     final Level level = effective(scope, explicitLevel(modifiers));
     final ScopeKind kind = SCOPES.getOrDefault(node.kind(), ScopeKind.TOP);
     if (kind == ScopeKind.TOP) {
       reportMember(node, modifiers, level, items, matches);
-    } else if (!inherits(node)) {
+    } else if (!SwiftDeclarationTraits.inherits(node)) {
       if (kind != ScopeKind.EXTENSION) {
         reportMember(node, modifiers, level, items, matches);
       }
@@ -189,7 +187,7 @@ public final class SwiftMissingDocsCheck implements RuleCheck {
       final List<SyntaxNode> items,
       final List<RuleMatch> matches
   ) {
-    if (!documented(node, items)) {
+    if (!SwiftDeclarationTraits.documented(node, items)) {
       matches.add(SwiftTrees.at(node, message));
     }
   }
@@ -208,33 +206,6 @@ public final class SwiftMissingDocsCheck implements RuleCheck {
     return level.compareTo(Level.INTERNAL) >= 0 ? Level.INTERNAL : level;
   }
 
-  /** The tokens of the declaration before its keyword: attributes and modifiers. */
-  private static List<String> modifiers(final SyntaxNode node, final Set<String> keywords) {
-    final List<String> tokens = new ArrayList<>();
-    collectUntilKeyword(node, keywords, tokens);
-    return tokens;
-  }
-
-  /** Adds the tokens in order and returns true once it reaches a keyword. */
-  private static boolean collectUntilKeyword(
-      final SyntaxNode node,
-      final Set<String> keywords,
-      final List<String> tokens
-  ) {
-    if (node.children().isEmpty()) {
-      final String text = node.fields().get("text");
-      if (text == null || COMMENT.equals(node.kind())) {
-        return false;
-      }
-      if (keywords.contains(text)) {
-        return true;
-      }
-      tokens.add(text);
-      return false;
-    }
-    return node.children().stream().anyMatch(child -> collectUntilKeyword(child, keywords, tokens));
-  }
-
   /** The access level the modifiers state; a level with {@code (set)} only limits the setter. */
   private static Optional<Level> explicitLevel(final List<String> modifiers) {
     for (int index = 0; index < modifiers.size(); index++) {
@@ -246,42 +217,5 @@ public final class SwiftMissingDocsCheck implements RuleCheck {
       }
     }
     return Optional.empty();
-  }
-
-  /** Whether the type or extension names a supertype other than a suppressed one like ~Copyable. */
-  private static boolean inherits(final SyntaxNode node) {
-    return node.children().stream()
-        .filter(child -> !isBodyOrGeneric(child))
-        .anyMatch(
-            child -> INHERITANCE.equals(child.kind())
-                ? namesSupertype(child)
-                : inherits(child)
-        );
-  }
-
-  private static boolean isBodyOrGeneric(final SyntaxNode node) {
-    final String kind = node.kind();
-    return kind.endsWith("body") || kind.endsWith("members") || kind.startsWith("generic_");
-  }
-
-  private static boolean namesSupertype(final SyntaxNode clause) {
-    return SwiftTrees.descendants(clause, "type_inheritance_item").stream()
-        .anyMatch(item -> !TILDE.equals(SwiftTrees.leaves(item).getFirst().fields().get("text")));
-  }
-
-  /** Whether the item just before the declaration is a doc comment. */
-  private static boolean documented(final SyntaxNode node, final List<SyntaxNode> items) {
-    final int start = node.span().startOffset();
-    int low = 0;
-    int high = items.size();
-    while (low < high) {
-      final int middle = (low + high) >>> 1;
-      if (items.get(middle).span().startOffset() < start) {
-        low = middle + 1;
-      } else {
-        high = middle;
-      }
-    }
-    return low > 0 && SwiftOrphanedDocCommentCheck.isDoc(items.get(low - 1));
   }
 }

@@ -86,7 +86,7 @@ public final class SwiftSortedEnumCasesCheck implements RuleCheck {
     final List<SyntaxNode> sorted = new ArrayList<>(names);
     sorted.sort(Comparator.comparing(SwiftTrees::compact, String.CASE_INSENSITIVE_ORDER));
     for (int i = 0; i < names.size(); i++) {
-      if (names.get(i) != sorted.get(i)) {
+      if (!names.get(i).equals(sorted.get(i))) {
         out.add(SwiftTrees.at(targets.get(i), message));
       }
     }
