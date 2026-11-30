@@ -151,7 +151,9 @@ final class UnitResultCache {
     progress.step("project-wide rules");
     final List<AnalysisFinding> wholeRunFindings =
         new ArrayList<>(ArchitectureRun.findings(rules, snapshot, units));
-    wholeRunFindings.addAll(DuplicateCodeFindings.findings(rules, units, frontends));
+    wholeRunFindings.addAll(
+        DuplicateCodeFindings.findings(rules, units, frontends, engine.limit(), progress::step)
+    );
     wholeRunFindings.addAll(
         UnusedDefinitionFindings.findings(rules, snapshot.summaries(), moduleOf(), files)
     );

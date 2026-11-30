@@ -46,6 +46,15 @@ class RustSyntaxFixturesTest {
     assertThat(result.diagnostics().get(0).line()).isEqualTo(1);
   }
 
+  @Test
+  void aFunctionWithoutNameStillFailsAfterTheAttributeAndRangeExtensions() {
+    final ParseResult result =
+        new AntlrLanguageFrontend()
+            .parse(new SourceUnit("broken.rs", AnalysisLanguage.RUST, "fn (\n"));
+
+    assertThat(result.diagnostics()).isNotEmpty();
+  }
+
   private static List<String> diagnostics(final AntlrLanguageFrontend frontend, final Path file) {
     try {
       final SourceUnit unit =

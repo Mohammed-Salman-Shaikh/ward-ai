@@ -1,5 +1,6 @@
 package dev.ward.analysis.frontend.antlr.format.python;
 
+import dev.ward.analysis.frontend.antlr.SharedPrediction;
 import dev.ward.analysis.domain.format.FormatRule;
 import dev.ward.analysis.domain.format.FormatSyntax;
 import dev.ward.analysis.domain.format.FormatSyntaxTree;
@@ -32,6 +33,7 @@ public final class PythonFormatSyntax implements FormatSyntax {
     final Python3Lexer lexer = PythonEntries.lexer(source);
     final CommonTokenStream stream = new CommonTokenStream(lexer);
     final Python3Parser parser = new Python3Parser(stream);
+    SharedPrediction.prepare(parser);
     final FirstError errors = new FirstError();
     parser.removeErrorListeners();
     parser.setErrorHandler(errors);

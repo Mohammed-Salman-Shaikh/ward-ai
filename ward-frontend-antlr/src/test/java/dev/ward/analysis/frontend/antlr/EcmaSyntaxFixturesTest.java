@@ -119,9 +119,17 @@ class EcmaSyntaxFixturesTest {
           Map.entry("type-parameters-trailing-comma.ts", List.of("typeParameterList")),
           Map.entry("type-predicates.ts", List.of("primaryType", "callSignature")),
           Map.entry(
+              "type-predicate-leading-operator.ts",
+              List.of("primaryType", "arrowFunctionDeclaration", "functionDeclaration")
+          ),
+          Map.entry(
               "type-arguments-on-values.ts",
               List.of("importType", "decoratorCallExpression")
           ),
+          Map.entry("conditional-function-type.ts", List.of("conditionalType", "functionType")),
+          Map.entry("empty-tuple-type.ts", List.of("tupleElementTypes", "typeParameters")),
+          Map.entry("indexed-access-index-key.ts", List.of("indexSignature")),
+          Map.entry("switch-case-identifier.ts", List.of("caseClause", "labelledStatement")),
           Map.entry("parameter-properties.ts", List.of("formalParameterArg", "decorator"))
       );
 
@@ -141,6 +149,7 @@ class EcmaSyntaxFixturesTest {
           Map.entry("static-accessors.js", List.of("getter", "setter")),
           Map.entry("template-escapes.js", List.of("TemplateStringEscapeAtom")),
           Map.entry("using.js", List.of("usingDeclaration")),
+          Map.entry("switch-case-identifier.js", List.of("caseClause", "labelledStatement")),
           Map.entry("decorated-export-class.js", List.of("decorator", "exportStatement"))
       );
 

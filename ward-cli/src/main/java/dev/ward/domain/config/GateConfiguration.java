@@ -37,6 +37,8 @@ import java.util.Set;
  * @param coverage the report paths and branch minimum of a {@code coverage} check, or {@code null}
  *     for others
  * @param vulnerabilities the options of a {@code vulnerabilities} check, or {@code null} for others
+ * @param dependencyTrust the options of a {@code dependency-trust} check, or {@code null} for
+ *     others
  * @param license the settings of a {@code license} check, or {@code null} for other checks
  * @param apiCompat the {@code base} and {@code include} options of an {@code api-compat} check, or
  *     {@code null} for others
@@ -63,6 +65,7 @@ public record GateConfiguration(
     CrapOptions crap,
     CoverageOptions coverage,
     VulnerabilityOptions vulnerabilities,
+    DependencyTrustOptions dependencyTrust,
     LicenseSettings license,
     ApiCompatOptions apiCompat,
     String architectureFile
@@ -111,7 +114,37 @@ public record GateConfiguration(
         null,
         null,
         null,
+        null,
         null
+    );
+  }
+
+  /** Returns this check with {@code enabled} set, so a named run can include a disabled check. */
+  public GateConfiguration withEnabled(final boolean value) {
+    return new GateConfiguration(
+        name,
+        type,
+        value,
+        command,
+        profiles,
+        partial,
+        openApi,
+        minimum,
+        platform,
+        rules,
+        javaClasspath,
+        layers,
+        cycleRoots,
+        independence,
+        rulesFile,
+        secrets,
+        crap,
+        coverage,
+        vulnerabilities,
+        dependencyTrust,
+        license,
+        apiCompat,
+        architectureFile
     );
   }
 }

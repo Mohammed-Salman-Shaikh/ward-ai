@@ -83,8 +83,8 @@ class GotBenchmarkSmokeTest {
       Files.writeString(Path.of("target/got-findings.txt"), places(found));
     }
     final Map<Place, String> labels = CorpusLabels.read(resources.resolve(LABELS));
-    assertThat(labels.keySet()).as("labels without a finding").containsAll(sampled);
-    assertThat(sampled).as("findings without a label").containsAll(labels.keySet());
+    assertThat(labels.keySet()).as("findings without a label").containsAll(sampled);
+    assertThat(sampled).as("labels without a finding").containsAll(labels.keySet());
     final String report = report(rules, units.size(), found, labels);
     if (Boolean.getBoolean("ward.benchmark.write")) {
       Files.writeString(resources.resolve(REPORT), report);

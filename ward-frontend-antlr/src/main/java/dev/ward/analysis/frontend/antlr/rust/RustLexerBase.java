@@ -67,9 +67,9 @@ public abstract class RustLexerBase extends WardLexerBase {
     beforeLast = NO_TOKEN;
   }
 
-  /** Returns whether the lexer is at the start of the file. */
+  /** Returns whether the current token starts at the start of the file. */
   public boolean sof() {
-    return _input.LA(-1) <= 0;
+    return _tokenStartCharIndex == 0;
   }
 
   /** Returns whether a dot after a decimal literal belongs to the literal ({@code 1.}). */

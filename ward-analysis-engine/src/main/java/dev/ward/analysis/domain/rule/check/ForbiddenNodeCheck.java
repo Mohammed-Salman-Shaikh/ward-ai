@@ -11,6 +11,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.IntStream;
 
 /**
  * Reports each node of the filter's kinds, limited by the {@link Condition} when it has any part.
@@ -34,7 +35,8 @@ public final class ForbiddenNodeCheck implements UnitCheck {
           "else",
           "super"
       );
-  private static final String FUNCTION = "funcdef";
+  private static final Set<String> FUNCTIONS =
+      Set.of("funcdef", "methodDeclaration", "constructorDeclaration");
   private static final String NAME_PLACEHOLDER = "%name%";
   private static final Pattern FIRST_NAME = Pattern.compile("^[\\w.]+");
   private static final char ESCAPE = '\\';
@@ -322,7 +324,7 @@ public final class ForbiddenNodeCheck implements UnitCheck {
       }
       final SyntaxNode scope =
           up.reversed().stream()
-              .filter(ancestor -> FUNCTION.equals(ancestor.kind()))
+              .filter(ancestor -> FUNCTIONS.contains(ancestor.kind()))
               .findFirst()
               .orElse(up.get(0));
       return Pattern.compile(regex.replace(NAME_PLACEHOLDER, Pattern.quote(first.group())))
@@ -367,16 +369,47 @@ public final class ForbiddenNodeCheck implements UnitCheck {
    * @param notPreviousText a pattern that the text of the sibling before the nearest ancestor-or-self
    *     of kind {@code previousOf} must not match
    * @param previousOf the kind whose previous sibling {@code notPreviousText} is tested on
+   * @param everyAncestorKinds the kinds of the ancestors that {@code everyAncestorText} reads, so
+   *     that a rule can follow the effective visibility of the enclosing types
+   * @param everyAncestorText a pattern that the text of every ancestor of one of {@code
+   *     everyAncestorKinds} must match, if any
+   * @param implicit the ancestors whose members have a default effective visibility, if any
    */
   public record Position(
       Optional<Pattern> spacedText,
       String lastIn,
       Optional<Pattern> notPreviousText,
-      String previousOf
+      String previousOf,
+      Set<String> everyAncestorKinds,
+      Optional<Pattern> everyAncestorText,
+      Optional<Implicit> implicit
   ) {
+    /**
+     * An ancestor that stands directly in the body of a declaration of kind {@code in} passes when
+     * its text matches {@code text}, as an interface member without an access modifier does.
+     *
+     * @param in the kind of the declaration whose body holds the ancestor
+     * @param text a pattern that the text of such an ancestor may match instead
+     */
+    public record Implicit(String in, Pattern text) {
+      /** Checks that no part is missing. */
+      public Implicit {
+        Objects.requireNonNull(in, "in");
+        Objects.requireNonNull(text, "text");
+      }
+    }
+
     /** The position that every node meets. */
     public static final Position ANYWHERE =
-        new Position(Optional.empty(), "", Optional.empty(), "");
+        new Position(
+            Optional.empty(),
+            "",
+            Optional.empty(),
+            "",
+            Set.of(),
+            Optional.empty(),
+            Optional.empty()
+        );
 
     /**
      * Checks that no part is missing.
@@ -388,12 +421,39 @@ public final class ForbiddenNodeCheck implements UnitCheck {
       Objects.requireNonNull(lastIn, "lastIn");
       Objects.requireNonNull(notPreviousText, "notPreviousText");
       Objects.requireNonNull(previousOf, "previousOf");
+      everyAncestorKinds = Set.copyOf(everyAncestorKinds);
+      Objects.requireNonNull(everyAncestorText, "everyAncestorText");
+      Objects.requireNonNull(implicit, "implicit");
     }
 
     boolean holds(final SyntaxWalk.Visit visit) {
       return spacedOk(visit.node())
+          && ancestorsOk(visit)
           && (lastIn.isEmpty() || isLast(visit))
           && (previousOf.isEmpty() || previousOk(visit));
+    }
+
+    private boolean ancestorsOk(final SyntaxWalk.Visit visit) {
+      return everyAncestorText.isEmpty()
+          || IntStream.range(0, visit.ancestors().size())
+              .filter(at -> everyAncestorKinds.contains(visit.ancestors().get(at).kind()))
+              .allMatch(at -> ancestorOk(visit.ancestors(), at));
+    }
+
+    private boolean ancestorOk(final List<SyntaxNode> ancestors, final int at) {
+      final String text = SyntaxWalk.text(ancestors.get(at));
+      return everyAncestorText.get().matcher(text).find()
+          || implicit.filter(rule -> inBodyOf(ancestors, at, rule.in()))
+              .map(rule -> rule.text().matcher(text).find())
+              .orElse(false);
+    }
+
+    private static boolean inBodyOf(
+        final List<SyntaxNode> ancestors,
+        final int at,
+        final String kind
+    ) {
+      return at >= 2 && kind.equals(ancestors.get(at - 2).kind());
     }
 
     private boolean spacedOk(final SyntaxNode node) {
@@ -401,14 +461,14 @@ public final class ForbiddenNodeCheck implements UnitCheck {
     }
 
     private boolean isLast(final SyntaxWalk.Visit visit) {
-      final List<SyntaxNode> chain = chain(visit);
-      final int at = indexOf(chain, lastIn);
-      return at > 0 && lastChild(chain.get(at - 1)) == chain.get(at);
+      final List<SyntaxNode> chain = VisitChains.chain(visit);
+      final int at = VisitChains.indexOf(chain, lastIn);
+      return at > 0 && VisitChains.lastChild(chain.get(at - 1)) == chain.get(at);
     }
 
     private boolean previousOk(final SyntaxWalk.Visit visit) {
-      final List<SyntaxNode> chain = chain(visit);
-      final int at = indexOf(chain, previousOf);
+      final List<SyntaxNode> chain = VisitChains.chain(visit);
+      final int at = VisitChains.indexOf(chain, previousOf);
       if (at <= 0) {
         return true;
       }
@@ -417,25 +477,6 @@ public final class ForbiddenNodeCheck implements UnitCheck {
       return own <= 0
           || notPreviousText.isEmpty()
           || !notPreviousText.get().matcher(SyntaxWalk.text(siblings.get(own - 1))).find();
-    }
-
-    private static List<SyntaxNode> chain(final SyntaxWalk.Visit visit) {
-      final List<SyntaxNode> chain = new ArrayList<>(visit.ancestors());
-      chain.add(visit.node());
-      return chain;
-    }
-
-    private static int indexOf(final List<SyntaxNode> chain, final String kind) {
-      for (int i = chain.size() - 1; i >= 0; i--) {
-        if (kind.equals(chain.get(i).kind())) {
-          return i;
-        }
-      }
-      return -1;
-    }
-
-    private static SyntaxNode lastChild(final SyntaxNode parent) {
-      return parent.children().get(parent.children().size() - 1);
     }
   }
 }

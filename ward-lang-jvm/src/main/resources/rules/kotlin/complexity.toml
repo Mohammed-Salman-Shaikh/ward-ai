@@ -59,3 +59,53 @@ ignore-overridden = false
 ignore-deprecated = false
 message = "file or class declares {value} functions; the limit is {max}"
 '''
+
+[[rules]]
+id = "ward:kotlin/labeled-expression"
+language = "kotlin"
+capability = "SYNTAX"
+severity = "error"
+category = "complexity"
+presets = ["strict"]
+body = '''
+check = "forbidden-node"
+kinds = ["LabelDefinition", "RETURN_AT", "CONTINUE_AT", "BREAK_AT"]
+# this@Outer and super@Outer lex as a label definition but qualify a receiver
+text = '^(?!(?:this|super)@)'
+message = "labeled jump or label; restructure the code so it needs no label"
+'''
+
+[[rules]]
+id = "ward:kotlin/string-literal-duplication"
+language = "kotlin"
+capability = "SYNTAX"
+severity = "error"
+category = "complexity"
+presets = ["strict"]
+options.ignore = { type = "string-list" }
+options.ignore-contexts = { type = "string-list" }
+options.max-repeats = { type = "integer", min = 0 }
+options.min-length = { type = "integer", min = 0 }
+body = '''
+check = "literal"
+kinds = ["stringLiteral"]
+ignore = []
+ignore-contexts = ["annotation", "unescapedAnnotation"]
+max-repeats = 2
+min-length = 5
+message = "string literal {value} is repeated {count} times; declare it as a constant"
+'''
+
+[[rules]]
+id = "ward:kotlin/nesting-depth"
+language = "kotlin"
+capability = "SYNTAX"
+severity = "error"
+category = "complexity"
+presets = ["standard", "strict"]
+options.max = { type = "integer", min = 0 }
+body = '''
+check = "kotlin-nesting-depth"
+max = 3
+message = "function nests blocks {value} deep; the limit is {max}"
+'''

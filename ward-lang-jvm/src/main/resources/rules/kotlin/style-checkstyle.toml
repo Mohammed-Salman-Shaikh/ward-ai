@@ -165,3 +165,30 @@ target = "lines"
 pattern = "\\s+$"
 message = "line has trailing whitespace"
 '''
+
+[[rules]]
+id = "ward:kotlin/return-count"
+language = "kotlin"
+capability = "SYNTAX"
+severity = "error"
+category = "style"
+presets = ["strict"]
+options.max = { type = "integer", min = 0 }
+body = '''
+check = "kotlin-return-count"
+max = 2
+message = "function has {value} return statements; the limit is {max}"
+'''
+
+[[rules]]
+id = "ward:kotlin/unused-imports"
+language = "kotlin"
+capability = "SYNTAX"
+severity = "error"
+category = "style"
+presets = ["standard", "strict"]
+body = '''
+check = "unreferenced-name"
+dialect = "kotlin"
+message = "import of '{value}' is never used"
+'''

@@ -16,3 +16,16 @@ class Hasher {
 object Limits {
     val MAX_SEGMENTS = listOf(8, 16)
 }
+
+private val MinWidth = 280.dp
+
+private val SERVICES = hashSetOf("a", "b")
+
+class Events {
+    private val _events = Channel<Int>()
+    val events get() = _events
+}
+
+class Impl : Api {
+    override var item_id: Long = 0
+}

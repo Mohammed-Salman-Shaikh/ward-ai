@@ -35,7 +35,7 @@ public final class RulesListCommand implements Callable<Integer> {
   @Option(
       names = "--preset",
       paramLabel = "<preset>",
-      description = "Keep the rules that the preset selects: none, standard or strict."
+      description = "Keep the rules that the preset selects: none, standard, strict or agent."
   )
   private String preset;
 

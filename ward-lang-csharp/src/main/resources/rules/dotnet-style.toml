@@ -12,10 +12,14 @@ presets = ["standard", "strict"]
 options.pattern = { type = "regex" }
 body = '''
 check = "identifier-pattern"
-kinds = ["class_declaration", "struct_declaration", "interface_declaration", "enum_declaration", "record_declaration", "method_declaration", "property_declaration"]
+kinds = ["class_declaration", "struct_declaration", "interface_declaration", "enum_declaration", "record_declaration", "method_declaration", "property_declaration", "enum_member_declaration"]
 name = "identifier"
 skip = ["attributes", "type_", "return_type", "alias_qualifier", "type_parameter_list", "primary_parameters", "class_base", "type_parameter_constraints_clause", "class_body", "enum_body", "parameter_list", "method_body", "property_body"]
 pattern = '[^_]*'
+every-ancestor-kinds = ["member_declaration", "type_declaration"]
+every-ancestor-text = '^(?:\[[^\]]*\])*(?:new|unsafe|sealed|abstract|static|partial|readonly|ref|file|virtual|override|extern|async|volatile|required)*+(?:public|protectedinternal|internalprotected|protected)'
+implicit-ancestor-in = "interface_declaration"
+implicit-ancestor-text = '^(?:\[[^\]]*\])*(?:new|unsafe|sealed|abstract|static|partial|readonly|ref|file|virtual|override|extern|async|volatile|required)*+(?!public|private|protected|internal)'
 message = "name '{value}' contains an underscore"
 '''
 
@@ -78,6 +82,8 @@ body = '''
 check = "forbidden-node"
 kinds = ["member_declaration>member_body>field_declaration"]
 text = '^(?:\[[^\]]*\])*(?:new|volatile|unsafe|required)*(?:public(?:new|volatile|unsafe|required)*static|static(?:new|volatile|unsafe|required)*public)(?!(?:new|volatile|unsafe|required)*readonly)'
+every-ancestor-kinds = ["member_declaration", "type_declaration"]
+every-ancestor-text = '^(?:\[[^\]]*\])*(?:new|unsafe|sealed|abstract|static|partial|readonly|ref|file|virtual|override|extern|async|volatile|required)*+(?:public|protectedinternal|internalprotected|protected)'
 message = "public static field is mutable; make it readonly, a constant or a property"
 '''
 
@@ -92,8 +98,10 @@ options.text = { type = "regex" }
 body = '''
 check = "forbidden-node"
 kinds = ["member_declaration>member_body>field_declaration"]
-text = '^(?:\[[^\]]*\])*(?:new|volatile|unsafe|required|readonly)*+public(?:new|volatile|unsafe|required|readonly)*+(?!static)'
-message = "public instance field should be a property"
+text = '^(?:\[[^\]]*\])*(?:new|volatile|unsafe|required|readonly)*+(?:public|protectedinternal|internalprotected|protected)(?:new|volatile|unsafe|required|readonly)*+(?!static)'
+every-ancestor-kinds = ["member_declaration", "type_declaration"]
+every-ancestor-text = '^(?:\[[^\]]*\])*(?:new|unsafe|sealed|abstract|static|partial|readonly|ref|file)*+(?:public|protectedinternal|internalprotected|protected)'
+message = "visible instance field should be a property"
 '''
 
 [[rules]]
@@ -107,7 +115,8 @@ options.text = { type = "regex" }
 body = '''
 check = "forbidden-node"
 kinds = ["member_declaration>member_body>field_declaration"]
-text = '^(?:\[[^\]]*\])*(?:static|readonly|new|volatile|unsafe|required)*+(?:public|protected|internal)'
+not-parent-path = "class_body>struct_declaration"
+text = '^(?:\[[^\]]*\])*(?!(?:new|volatile|unsafe|required|public|protected|internal)*+(?:staticreadonly|readonlystatic))(?:static|readonly|new|volatile|unsafe|required)*+(?:public|protected|internal)'
 message = "field should be private"
 '''
 
@@ -278,10 +287,11 @@ options.max = { type = "integer", min = 1 }
 body = '''
 check = "count"
 kinds = ["compilation_unit"]
-counted = ["class_declaration"]
+counted = ["class_declaration", "struct_declaration", "record_declaration",
+  "interface_declaration", "enum_declaration"]
 skip = ["class_body"]
 max = 1
-message = "file declares {value} classes; the limit is {max}"
+message = "file declares {value} types; the limit is {max}"
 '''
 
 [[rules]]
@@ -328,7 +338,7 @@ options.text = { type = "regex" }
 body = '''
 check = "forbidden-node"
 kinds = ["operator_expression"]
-text = '^(?:\d[\w.]*|"(?:[^"\\]++|\\.)*+"|null|true|false)(?:==|!=|<=|>=|<|>)(?!.*(?:&&|\|\|))'
+text = '^(?:\d[\w.]*|"(?:[^"\\]++|\\.)*+"|null|true|false)(?:==|!=|<=|>=|<(?!<)|>(?!>))(?!.*(?:&&|\|\|))'
 message = "put the constant on the right-hand side of the comparison"
 '''
 
@@ -345,8 +355,27 @@ check = "identifier-pattern"
 kinds = ["class_declaration", "struct_declaration", "interface_declaration", "enum_declaration", "record_declaration", "method_declaration", "property_declaration"]
 name = "identifier"
 skip = ["attributes", "type_", "return_type", "type_parameter_list", "primary_parameters", "class_base", "type_parameter_constraints_clause", "class_body", "enum_body", "parameter_list", "method_body", "property_body"]
-pattern = '[A-Z][\w.<>,]*'
+pattern = '(_|\p{Lu})[\p{L}\p{N}_.<>,]*'
 message = "name '{value}' should start with an uppercase letter"
+'''
+
+[[rules]]
+id = "ward:csharp/record-parameter-name-pascal-case"
+language = "csharp"
+capability = "SYNTAX"
+severity = "warning"
+category = "naming"
+presets = ["standard", "strict"]
+options.pattern = { type = "regex" }
+body = '''
+check = "identifier-pattern"
+kinds = ["parameter"]
+name = "identifier"
+skip = ["attributes", "type_", "default_argument"]
+inside = ["record_declaration>primary_parameters"]
+not-inside = ["class_body"]
+pattern = '(_|\p{Lu})[\p{L}\p{N}_.<>,]*'
+message = "record parameter '{value}' should start with an uppercase letter"
 '''
 
 [[rules]]

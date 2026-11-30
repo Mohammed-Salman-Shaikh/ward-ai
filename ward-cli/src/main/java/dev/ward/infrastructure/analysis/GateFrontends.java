@@ -5,6 +5,7 @@ import dev.ward.analysis.application.openapi.OpenApiLanguageFrontend;
 import dev.ward.analysis.application.rule.FrontendSupport;
 import dev.ward.analysis.domain.csharp.CSharpControlFlow;
 import dev.ward.analysis.domain.csharp.CSharpScopeAnalysis;
+import dev.ward.analysis.domain.csharp.CSharpSuppression;
 import dev.ward.analysis.domain.ir.AnalysisLanguage;
 import dev.ward.analysis.domain.jvm.JavaControlFlow;
 import dev.ward.analysis.domain.jvm.JavaScopeAnalysis;
@@ -19,6 +20,7 @@ import dev.ward.analysis.domain.rule.RuleCapability;
 import dev.ward.analysis.domain.rule.check.NodeImplicitUse;
 import dev.ward.analysis.domain.rust.RustControlFlow;
 import dev.ward.analysis.domain.rust.RustScopeAnalysis;
+import dev.ward.analysis.domain.rust.RustSuppression;
 import dev.ward.analysis.domain.scope.CachedScopes;
 import dev.ward.analysis.domain.swift.SwiftControlFlow;
 import dev.ward.analysis.domain.swift.SwiftScopeAnalysis;
@@ -110,14 +112,16 @@ public final class GateFrontends {
             graphs,
             new RustControlFlow(),
             new CachedScopes(new RustScopeAnalysis(ClasspathBuiltinNames.forLanguage("rust")))
-        ),
+        )
+            .withSuppression(new RustSuppression()),
         new FrontendSupport(
             AnalysisLanguage.CSHARP,
             frontend,
             csharpCapabilities(),
             new CSharpControlFlow(),
             new CachedScopes(new CSharpScopeAnalysis(ClasspathBuiltinNames.forLanguage("csharp")))
-        ),
+        )
+            .withSuppression(new CSharpSuppression()),
         new FrontendSupport(
             AnalysisLanguage.KOTLIN,
             frontend,

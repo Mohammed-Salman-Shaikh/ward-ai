@@ -57,8 +57,24 @@ final class PythonClassModel {
     }
   }
 
-  /** A function defined directly in a class body, with the text of its decorators. */
-  record Method(String name, SyntaxNode node, String decorators) {
+  /**
+   * A function defined directly in a class body, with the text of its decorators. A method of
+   * another module has no node and brings its parsed signature.
+   */
+  record Method(String name, SyntaxNode node, String decorators, MethodSignature given) {
+    /** A method read from the syntax tree of this module. */
+    Method(final String name, final SyntaxNode node, final String decorators) {
+      this(name, node, decorators, null);
+    }
+
+    /** The parameters of the method. */
+    MethodSignature signature() {
+      return given != null
+          ? given
+          : MethodSignature.of(node)
+              .orElse(new MethodSignature(List.of(), List.of(), false, false));
+    }
+
     /** Whether the function is decorated as abstract. */
     boolean isAbstract() {
       return ABSTRACT.matcher(decorators).find();
@@ -106,6 +122,17 @@ final class PythonClassModel {
   /** Builds the model of the classes a module declares at its top level. */
   static PythonClassModel of(final SyntaxNode root) {
     return new PythonClassModel(PythonClassInfos.of(root));
+  }
+
+  /**
+   * Builds the model of the module's classes, and of the classes it imports from other modules
+   * under their local names, which have no syntax node. A class the module declares hides an
+   * import of the same name.
+   */
+  static PythonClassModel of(final SyntaxNode root, final Map<String, ClassInfo> imported) {
+    final Map<String, ClassInfo> all = new TreeMap<>(imported);
+    all.putAll(PythonClassInfos.of(root));
+    return new PythonClassModel(all);
   }
 
   /** The module's classes by name. */

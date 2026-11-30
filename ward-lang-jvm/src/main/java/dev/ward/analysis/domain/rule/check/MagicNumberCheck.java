@@ -29,6 +29,7 @@ public final class MagicNumberCheck implements UnitCheck {
       );
   private static final String FIELD = "fieldDeclaration";
   private static final String ANNOTATION = "annotation";
+  private static final String ANNOTATION_DEFAULT = "defaultValue";
   private static final String METHOD = "methodDeclaration";
   private static final String HASH_CODE = "hashCode";
   private static final String LONG_SUFFIX = "[lL]$";
@@ -87,7 +88,8 @@ public final class MagicNumberCheck implements UnitCheck {
     if (ignoredNumber(SyntaxWalk.text(visit.node()))) {
       return false;
     }
-    if (ConstantContext.waived(up)) {
+    if (up.stream().anyMatch(n -> ANNOTATION_DEFAULT.equals(n.kind()))
+        || ConstantContext.waived(up)) {
       return false;
     }
     return !(ignoreFieldDeclaration && up.stream().anyMatch(n -> FIELD.equals(n.kind())))

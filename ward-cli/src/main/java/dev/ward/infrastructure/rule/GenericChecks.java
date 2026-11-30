@@ -61,7 +61,8 @@ final class GenericChecks {
               filter,
               new IdentifierPatternCheck.Name(
                   TomlValues.required(toml, "name"),
-                  TomlValues.optionalStrings(toml, SKIP)
+                  TomlValues.optionalStrings(toml, SKIP),
+                  GenericPosition.of(toml)
               ),
               TomlValues.required(toml, PATTERN),
               message,
@@ -180,7 +181,8 @@ final class GenericChecks {
         TomlValues.optionalStrings(toml, "child"),
         TomlValues.optionalStrings(toml, "descendant"),
         TomlValues.optionalStrings(toml, SKIP),
-        TomlValues.optionalStrings(toml, "sibling")
+        TomlValues.optionalStrings(toml, "sibling"),
+        TomlValues.optionalStrings(toml, "empty-body")
     );
   }
 

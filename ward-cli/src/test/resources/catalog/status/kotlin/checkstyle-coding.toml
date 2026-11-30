@@ -15,7 +15,7 @@ expression-over-block-lambda = { status = "planned", issue = "#294" }
 fall-through = { status = "planned", issue = "#294" }
 final-local-variable = { status = "planned", issue = "#294" }
 hidden-field = "implemented"
-illegal-catch = { status = "planned", issue = "#294" }
+illegal-catch = "implemented"
 illegal-instantiation = "not-applicable"
 illegal-symbol = { status = "planned", issue = "#294" }
 illegal-throws = { status = "planned", issue = "#294" }
@@ -43,7 +43,7 @@ package-declaration = "not-applicable"
 parameter-assignment = { status = "planned", issue = "#294" }
 pattern-variable-assignment = "not-applicable"
 require-this = { status = "planned", issue = "#294" }
-return-count = { status = "planned", issue = "#294" }
+return-count = "implemented"
 simplify-boolean-expression = { status = "planned", issue = "#294" }
 simplify-boolean-return = { status = "planned", issue = "#294" }
 string-literal-equality = { status = "planned", issue = "#294" }

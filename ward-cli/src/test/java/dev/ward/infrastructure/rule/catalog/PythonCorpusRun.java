@@ -24,6 +24,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 /**
  * Runs Ward's Python rules (the {@code strict} preset and every security rule) over a pinned
@@ -124,9 +125,12 @@ final class PythonCorpusRun {
   }
 
   private static List<String> notAnalysed(final RuleRunResult result) {
-    return result.executionErrors().stream()
-        .filter(error -> error.path() != null)
-        .map(error -> error.path() + ": " + error.reason())
+    return Stream.concat(
+        result.executionErrors().stream()
+            .filter(error -> error.path() != null)
+            .map(error -> error.path() + ": " + error.reason()),
+        CorpusLabels.unparsed(result).stream()
+    )
         .distinct()
         .sorted()
         .toList();

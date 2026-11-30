@@ -42,7 +42,8 @@ class PresetContractTest {
 
     // When every preset is checked for both rules of a pair
     final List<String> conflicts = new ArrayList<>();
-    for (final RulePreset preset : List.of(RulePreset.STANDARD, RulePreset.STRICT)) {
+    for (final RulePreset preset :
+        List.of(RulePreset.STANDARD, RulePreset.STRICT, RulePreset.AGENT)) {
       for (final String[] pair : pairs) {
         if (selects(preset, rules.get(pair[0])) && selects(preset, rules.get(pair[1]))) {
           conflicts.add(preset.key() + ": " + pair[0] + " vs " + pair[1]);
@@ -89,8 +90,34 @@ class PresetContractTest {
     return body.contains("android") && !body.contains("android.") && !body.contains("androidx.");
   }
 
+  @Test
+  void everyRuleCategoryIsOnOneSideOfTheAgentPreset() {
+    // Given every category of the shipped rules
+    final Set<String> categories =
+        CatalogRuleDefinitions.shipped().stream()
+            .map(RuleDefinition::category)
+            .filter(category -> !category.isEmpty())
+            .collect(Collectors.toSet());
+
+    // When each is looked up on the strict and on the standard side of the agent preset
+    final List<String> unassigned =
+        categories.stream()
+            .filter(category -> !RulePreset.AGENT_STRICT_CATEGORIES.contains(category))
+            .filter(category -> !RulePreset.AGENT_STANDARD_CATEGORIES.contains(category))
+            .sorted()
+            .toList();
+
+    // Then each is on exactly one side, and no side names a category that does not exist
+    assertThat(unassigned).as("categories on neither side of the agent preset").isEmpty();
+    assertThat(RulePreset.AGENT_STRICT_CATEGORIES)
+        .doesNotContainAnyElementsOf(RulePreset.AGENT_STANDARD_CATEGORIES);
+    assertThat(categories)
+        .containsAll(RulePreset.AGENT_STRICT_CATEGORIES)
+        .containsAll(RulePreset.AGENT_STANDARD_CATEGORIES);
+  }
+
   private static boolean selects(final RulePreset preset, final RuleDefinition rule) {
-    return preset.selects(rule.presets());
+    return preset.selects(rule);
   }
 
   private static List<String[]> committedPairs() {

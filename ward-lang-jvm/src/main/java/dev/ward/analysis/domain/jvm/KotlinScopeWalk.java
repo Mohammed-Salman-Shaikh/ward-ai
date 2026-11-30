@@ -77,6 +77,7 @@ final class KotlinScopeWalk {
     handlers.put("postfixUnaryOperation", expressions::operation);
     handlers.put(ATOMIC, expressions::atomic);
     handlers.put("valueArgument", expressions::argument);
+    handlers.put("callableReference", this::callableReference);
     handlers.put(LINE_STRING_REF, this::stringReference);
     handlers.put(MULTI_LINE_STRING_REF, this::stringReference);
     SKIPPED.forEach(kind -> handlers.put(kind, node -> {}));
@@ -94,6 +95,19 @@ final class KotlinScopeWalk {
   /** A {@code $name} in a string template reads the name, which follows the dollar sign. */
   private void stringReference(final SyntaxNode node) {
     builder.reference(JavaSyntax.textOf(node).substring(1), node.span(), ReferenceAccess.READ);
+  }
+
+  /**
+   * The type position of {@code nav::pop} may be a value, so its first name is read; a name that
+   * no local declares resolves to nothing.
+   */
+  private void callableReference(final SyntaxNode node) {
+    KotlinSyntax.children(node, "userType").stream()
+        .map(KotlinSyntax::userTypeName)
+        .map(name -> name.split("\\.", 2) [0])
+        .filter(name -> !name.isEmpty())
+        .forEach(name -> builder.reference(name, node.span(), ReferenceAccess.READ));
+    generic(node);
   }
 
   void scoped(final SyntaxNode node, final ScopeKind kind, final boolean open) {

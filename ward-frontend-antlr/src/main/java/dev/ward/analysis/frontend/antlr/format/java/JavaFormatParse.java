@@ -1,5 +1,6 @@
 package dev.ward.analysis.frontend.antlr.format.java;
 
+import dev.ward.analysis.frontend.antlr.SharedPrediction;
 import dev.ward.analysis.domain.ir.AnalysisFinding;
 import dev.ward.analysis.frontend.antlr.java.JavaLexer;
 import dev.ward.analysis.frontend.antlr.java.JavaParser;
@@ -53,6 +54,7 @@ record JavaFormatParse(List<Token> tokens, OptionalInt errorLine, JavaTreeFacts 
     lexer.startFindings(UNIT_PATH);
     final CommonTokenStream stream = new CommonTokenStream(lexer);
     final JavaParser parser = new JavaParser(stream);
+    SharedPrediction.prepare(parser);
     parser.removeErrorListeners();
     final FirstErrorLine errors = new FirstErrorLine();
     parser.setErrorHandler(errors);

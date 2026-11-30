@@ -42,7 +42,7 @@ record TypeScriptGates(Framework framework, String testGate)
     if (!NodeTools.NG_TEST.equals(testGate)) {
       gates.add(SupportedQualityGates.COVERAGE);
     }
-    if (preset == QualityPreset.STRICT && !mutationUnavailable()) {
+    if (QualityPreset.strictGates(preset) && !mutationUnavailable()) {
       gates.add("stryker");
     }
     return List.copyOf(gates);

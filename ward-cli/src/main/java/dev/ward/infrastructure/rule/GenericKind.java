@@ -15,7 +15,16 @@ import org.tomlj.TomlParseResult;
 enum GenericKind {
   IDENTIFIER_PATTERN(
       "identifier-pattern",
-      List.of("name", "skip", "pattern", "exempt-attribute"),
+      List.of(
+          "name",
+          "skip",
+          "pattern",
+          "exempt-attribute",
+          "every-ancestor-kinds",
+          "every-ancestor-text",
+          "implicit-ancestor-in",
+          "implicit-ancestor-text"
+      ),
       List.of(option("pattern", RuleOptionType.REGEX))
   ),
   FORBIDDEN_NODE(
@@ -36,11 +45,19 @@ enum GenericKind {
           "spaced-text",
           "last-in",
           "not-previous-text",
-          "previous-of"
+          "previous-of",
+          "every-ancestor-kinds",
+          "every-ancestor-text",
+          "implicit-ancestor-in",
+          "implicit-ancestor-text"
       ),
       List.of(option("text", RuleOptionType.REGEX))
   ),
-  REQUIRED_NODE("required-node", List.of("child", "descendant", "skip", "sibling"), List.of()),
+  REQUIRED_NODE(
+      "required-node",
+      List.of("child", "descendant", "skip", "sibling", "empty-body"),
+      List.of()
+  ),
   COMPANION_NODE("companion-node", List.of("node", "match", "companion"), List.of()),
   COUNT("count", List.of("counted", "skip", "max"), List.of(option("max", RuleOptionType.INTEGER))),
   DEPTH("depth", List.of("reset", "max"), List.of(option("max", RuleOptionType.INTEGER))),

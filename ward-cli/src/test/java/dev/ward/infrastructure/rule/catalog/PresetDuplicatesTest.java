@@ -71,6 +71,23 @@ class PresetDuplicatesTest {
     assertThat(found).as("KeptPairs of %s that no longer duplicate", language).containsAll(kept);
   }
 
+  @ParameterizedTest(name = "{0}")
+  @EnumSource(
+      value = AnalysisLanguage.class,
+      names = {"JAVA", "KOTLIN", "TYPESCRIPT", "JAVASCRIPT", "PYTHON", "SWIFT"}
+  )
+  @DisplayName("agent lies between standard and strict, so strict's duplicate check covers it")
+  void theAgentPresetLiesBetweenStandardAndStrict(final AnalysisLanguage language) {
+    final List<RuleDefinition> agent =
+        SHIPPED.stream()
+            .filter(rule -> rule.languages().equals(Set.of(language)))
+            .filter(RulePreset.AGENT::selects)
+            .toList();
+
+    assertThat(preset(language, RulePreset.STRICT)).containsAll(agent);
+    assertThat(agent).containsAll(preset(language, RulePreset.STANDARD));
+  }
+
   @Test
   @DisplayName("a docstring is missing once")
   void aDocstringIsMissingOnce() throws IOException {

@@ -127,12 +127,14 @@ final class JsonDependencyCodec {
   static final class SymbolDto {
     String name;
     String kind;
+    String detail;
     SpanDto span;
 
     static SymbolDto from(final Symbol symbol) {
       final SymbolDto dto = new SymbolDto();
       dto.name = symbol.name();
       dto.kind = symbol.kind();
+      dto.detail = symbol.detail();
       dto.span = SpanDto.from(symbol.span());
       return dto;
     }
@@ -141,7 +143,7 @@ final class JsonDependencyCodec {
       if (name == null || kind == null) {
         throw new IllegalArgumentException("Cached symbol is incomplete");
       }
-      return new Symbol(name, span(span), kind);
+      return new Symbol(name, span(span), kind, detail == null ? "" : detail);
     }
   }
 

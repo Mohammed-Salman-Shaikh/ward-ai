@@ -69,9 +69,11 @@ category = "error-handling"
 presets = ["standard", "strict"]
 body = '''
 check = "forbidden-node"
-kinds = ["jumpExpression"]
-text = '^throw\s*(ArrayIndexOutOfBoundsException|Exception|IllegalArgumentException|IllegalMonitorStateException|IllegalStateException|IndexOutOfBoundsException|NullPointerException|RuntimeException|Throwable)\s*\(\s*\)$'
-message = "exception is thrown without a message or a cause"
+kinds = ["postfixUnaryExpression"]
+text = '^(?:throw\s*)?(?:ArrayIndexOutOfBoundsException|Exception|IllegalArgumentException|IllegalMonitorStateException|IllegalStateException|IndexOutOfBoundsException|NullPointerException|RuntimeException|Throwable)\s*\(\s*\)(?!\s*\{)'
+previous-of = "expression"
+not-previous-text = '^throw$'
+message = "exception is created without a message or a cause"
 '''
 
 [[rules]]
@@ -98,8 +100,8 @@ presets = ["strict"]
 body = '''
 check = "forbidden-node"
 kinds = ["postfixUnaryExpression"]
-text = '^TODO\('
-message = "TODO() call left in the code; implement it or remove it"
+text = '^(TODO\(|throw\s*NotImplementedError\b)'
+message = "TODO() call or NotImplementedError left in the code; implement it or remove it"
 '''
 
 [[rules]]
@@ -156,4 +158,18 @@ check = "forbidden-node"
 kinds = ["functionDeclaration"]
 text = '^(?:@\w+(?:\([^)]*\))?)*[a-z]*fun(?:equals|finalize|hashCode|toString)\([^)]*\)[^{=]*[{=][\s\S]*throw'
 message = "this method should not throw an exception"
+'''
+
+[[rules]]
+id = "ward:kotlin/illegal-catch"
+language = "kotlin"
+capability = "SYNTAX"
+severity = "error"
+category = "error-handling"
+presets = ["standard", "strict"]
+body = '''
+check = "forbidden-node"
+kinds = ["catchBlock"]
+text = '^catch\s*\(\s*\w+\s*:\s*(?:java\.lang\.)?(?:Error|Exception|RuntimeException|Throwable|IndexOutOfBoundsException|ArrayIndexOutOfBoundsException|NullPointerException|IllegalMonitorStateException)\s*\)'
+message = "catches a generic exception type; catch a more specific exception"
 '''

@@ -391,8 +391,6 @@ named-expr-without-context = "implemented"
 nan-comparison = "implemented"
 native-literals = { status = "planned", issue = "#334" }
 needless-else = { status = "planned", issue = "#334" }
-negate-equal-op = { status = "planned", issue = "#334" }
-negate-not-equal-op = { status = "planned", issue = "#334" }
 nested-min-max = "implemented"
 never-union = { status = "planned", issue = "#334" }
 new-line-after-last-paragraph = { status = "planned", issue = "#297" }
@@ -837,7 +835,7 @@ unused-private-type-alias = { status = "planned", issue = "#334" }
 unused-private-type-var = { status = "planned", issue = "#334" }
 unused-private-typed-dict = { status = "planned", issue = "#334" }
 unused-static-method-argument = { status = "planned", issue = "#334" }
-unused-unpacked-variable = { status = "planned", issue = "#334" }
+unused-unpacked-variable = "implemented"
 used-dummy-variable = { status = "planned", issue = "#334" }
 useless-class-metaclass-type = { status = "planned", issue = "#334" }
 useless-comparison = "implemented"

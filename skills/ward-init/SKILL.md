@@ -115,7 +115,16 @@ order:
    Ask whether to reconfigure. A yes here is consent for `--overwrite`. A no ends the skill with no
    changes.
 2. **Preset.** `standard` (fast, offline gates), `strict` (adds the strict Java rules,
-   coverage, build-policy with the Maven dependency rules, and mutation testing), or a custom selection. To show exactly which
+   coverage, build-policy with the Maven dependency rules, and mutation testing), `agent` (Ward 0.12.3 or later, only with
+   `--preset agent`, not in the wizard), or a custom selection. `agent` is for code that coding
+   agents write: the rules of `strict` in the categories `security`, `secrets`, `correctness`,
+   `null-safety`, `error-handling` and `concurrency`, the rules of `standard` in every other
+   category, the coverage and mutation minimums of `strict`, and the dependency gates
+   (`build-policy` on Maven and Gradle, `vulnerabilities`, `license` with the strict allow list,
+   `dependency-trust`); the edit hook stays `ward-format` and `ward`. It needs the network for the
+   dependency gates. It supports Java, Kotlin, TypeScript, JavaScript, Python and Swift; on Cargo
+   and .NET projects init refuses it. Recommend it when most code is written by agents and the
+   project already has tests. To show exactly which
    gates a preset enables in this project, run a read-only preview and read its
    `Selected quality gate` lines:
 
@@ -150,9 +159,16 @@ order:
    - Gates whose tool is `UNAVAILABLE` and whether init can install the tool (an `install` line) or
      only point to a manual guide (a `guidance` line).
    - `vulnerabilities` is a native check that matches the resolved dependencies against OSV
-     advisories. No preset enables it and it needs no tool or key. It downloads advisory data on
+     advisories. Only the `agent` preset enables it and it needs no tool or key. It downloads advisory data on
      every online run, so offer it for the `ci` profile and mention `ward check --offline` and
      `ward vulnerabilities update` for offline use.
+   - `dependency-trust` is a native check. The `agent` preset enables it, and init offers it to the
+     other presets with `--gate dependency-trust`. It fails when a declared npm or PyPI dependency does not exist in its registry
+     (`ward:deps/unknown-package`) or a resolved version is younger than `minimum-age-days`
+     (default 2, `ward:deps/minimum-release-age`). Other ecosystems are not checked. It sends
+     package names to the public registry, so private names go in `internal` (`@company/*` or an
+     exact name). Suggest it for the `pre-push` and `ci` profiles, not the edit hook. Offline it
+     reports that it could not verify and does not fail.
    - `openapi-lint`, `openapi-diff`, and `openapi-compat` are offered only when Git tracks an
      `openapi.yml`, `openapi.yaml`, or `openapi.json` in `src/main/resources` or the project root.
      When one is found, the `standard` and `strict` presets include `openapi-lint` and

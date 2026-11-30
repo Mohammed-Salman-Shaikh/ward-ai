@@ -102,7 +102,7 @@ type_
     | typeGeneric
     ;
 conditionalType
-    : unionOrIntersectionOrPrimaryType 'extends' unionOrIntersectionOrPrimaryType '?' type_ ':' type_
+    : unionOrIntersectionOrPrimaryType 'extends' (unionOrIntersectionOrPrimaryType | functionType | constructorType) '?' type_ ':' type_
     ;
 unionOrIntersectionOrPrimaryType
     : unionOrIntersectionOrPrimaryType '|' unionOrIntersectionOrPrimaryType # Union
@@ -119,15 +119,16 @@ primaryType
     | predefinedType                             # PredefinedPrimType
     // Predicates before the reference: in a member signature the reference alone can also be followed by
     // an empty `eos`, so `m(): x is T` is ambiguous and the earlier alternative must be the predicate
-    | Asserts (This | typeReference) (Is primaryType)? # AssertsPrimType
-    | (typeReference | This | Module) Is primaryType # RedefinitionOfType
+    // A predicate's type may start with a leading '|' or '&', like any union or intersection
+    | Asserts (This | typeReference) (Is ('|' | '&')? primaryType)? # AssertsPrimType
+    | (typeReference | This | Module) Is ('|' | '&')? primaryType # RedefinitionOfType
     // Before the reference: `keyof` is also a name, and `x as keyof T` would end at `keyof`
     | KeyOf primaryType                          # KeyOfType
     | typeReference                              # ReferencePrimType
     | mappedType                                 # MappedPrimType
     | objectType                                 # ObjectPrimType
     | primaryType {this.notLineTerminator()}? '[' primaryType? ']' # ArrayPrimType
-    | '[' tupleElementTypes ']'                  # TuplePrimType
+    | '[' tupleElementTypes? ']'                 # TuplePrimType
     | typeQuery                                  # QueryPrimType
     | This                                       # ThisPrimType
     | ReadOnly primaryType                       # ReadonlyPrimType
@@ -216,7 +217,7 @@ arrayType
     ;
 
 tupleType
-    : '[' tupleElementTypes ']'
+    : '[' tupleElementTypes? ']'
     ;
 
 // Tuples can have a trailing comma. See https://github.com/Microsoft/TypeScript/issues/28893
@@ -309,7 +310,7 @@ constructSignature
     ;
 
 indexSignature
-    : ReadOnly? '[' identifier ':' (Number | String) ']' typeAnnotation
+    : ReadOnly? '[' identifier ':' type_ ']' typeAnnotation
     ;
 
 methodSignature
@@ -1128,11 +1129,11 @@ jsxFragment
     ;
 
 jsxSelfClosingElement
-    : JsxOpenLt jsxElementName jsxAttribute* JsxSelfCloseEnd
+    : JsxOpenLt jsxElementName typeArguments? jsxAttribute* JsxSelfCloseEnd
     ;
 
 jsxOpeningElement
-    : JsxOpenLt jsxElementName jsxAttribute* JsxTagEnd
+    : JsxOpenLt jsxElementName typeArguments? jsxAttribute* JsxTagEnd
     ;
 
 jsxClosingElement

@@ -15,8 +15,9 @@ import java.util.Set;
 
 /**
  * Reports an expression statement that calls a method of one of the given types and drops its
- * non-void result. These types are immutable, so the call has no other effect. It reports nothing
- * when the call is unknown.
+ * non-void result. These types are immutable, so the call has no other effect. It can instead
+ * report a call by the type of its result, such as a future. It reports nothing when the call is
+ * unknown.
  */
 public final class IgnoredResultCheck implements RuleCheck {
   private static final String EXPRESSION = "expression";
@@ -26,6 +27,7 @@ public final class IgnoredResultCheck implements RuleCheck {
   private static final FactNeed NEED = new FactNeed(Set.of(EXPRESSION), Set.of(FactKind.CALL));
 
   private final Set<String> declaringTypes;
+  private final Set<String> returnTypes;
   private final String message;
 
   /**
@@ -35,7 +37,25 @@ public final class IgnoredResultCheck implements RuleCheck {
    * @param message the message reported at the statement
    */
   public IgnoredResultCheck(final Set<String> declaringTypes, final String message) {
+    this(declaringTypes, Set.of(), message);
+  }
+
+  /**
+   * Creates the check for the type of the result.
+   *
+   * @param declaringTypes the qualified names of the types whose results must be used; empty for
+   *     any type
+   * @param returnTypes the qualified names of the result types that must be used; empty for any
+   *     type
+   * @param message the message reported at the statement
+   */
+  public IgnoredResultCheck(
+      final Set<String> declaringTypes,
+      final Set<String> returnTypes,
+      final String message
+  ) {
     this.declaringTypes = Set.copyOf(declaringTypes);
+    this.returnTypes = Set.copyOf(returnTypes);
     this.message = Objects.requireNonNull(message, "message");
   }
 
@@ -72,9 +92,14 @@ public final class IgnoredResultCheck implements RuleCheck {
     }
     return facts
         .callTarget(parts.get(0).span())
-        .filter(call -> declaringTypes.contains(call.declaringType().name()))
+        .filter(this::declaredByWanted)
         .map(CallTarget::returnType)
         .filter(returned -> !VOID.equals(returned.name()))
+        .filter(returned -> returnTypes.isEmpty() || returnTypes.contains(returned.name()))
         .isPresent();
+  }
+
+  private boolean declaredByWanted(final CallTarget call) {
+    return declaringTypes.isEmpty() || declaringTypes.contains(call.declaringType().name());
   }
 }

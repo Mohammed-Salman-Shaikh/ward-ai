@@ -12,6 +12,7 @@ class NodeRuleBehaviorTest {
   private static final AnalysisLanguage TS = AnalysisLanguage.TYPESCRIPT;
   private static final AnalysisLanguage JS = AnalysisLanguage.JAVASCRIPT;
   private static final int BLOCK_LINE = 3;
+  private static final int SYNTAX_ERROR_LINE = 5;
 
   @Test
   void complexityCountsEachBranchAndLogicalOperator() {
@@ -120,14 +121,17 @@ class NodeRuleBehaviorTest {
   }
 
   @Test
-  void unitWithSyntaxErrorsIsNotCheckedAndIsReportedAsAnExecutionError() {
+  void unitWithSyntaxErrorsIsNotCheckedAndIsReportedAsOneDiagnostic() {
     final String source = "function f() {\n  void 0;\n  void 1;\n}\nconst = ;\n";
 
     final RuleRunResult result = NodeRuleRuns.run("function-length", TS, "max=2", source);
 
-    assertThat(result.findings()).isEmpty();
-    assertThat(result.executionErrors())
-        .singleElement()
-        .satisfies(error -> assertThat(error.reason()).isEqualTo("the unit has syntax errors"));
+    assertThat(result.executionErrors()).isEmpty();
+    assertThat(result.findings()).singleElement().satisfies(
+        finding -> {
+          assertThat(finding.line()).isEqualTo(SYNTAX_ERROR_LINE);
+          assertThat(finding.message()).doesNotContain("function-length");
+        }
+    );
   }
 }

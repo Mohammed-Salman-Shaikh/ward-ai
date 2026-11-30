@@ -31,6 +31,18 @@ command = "./mvnw -pl core jacoco:report"
 minimum = 85
 ```
 
+### Listed findings
+
+The top-level `max-findings` key sets how many findings each check lists in a report, in every
+format. The default is `50`, and `0` lists all of them. `ward check --max-findings <n>` overrides
+the file. A negative or non-integer value is rejected. The full count stays in the summary and in
+`findingsTotal`, whatever the limit:
+
+```toml
+version = 2
+max-findings = 0 # list every finding, for example for a SARIF upload
+```
+
 Version 1 files (`[quality-gates.<id>]`, `preset`, top-level `[profiles]`) are rejected. Regenerate
 the file with `ward init --overwrite`, or edit it by hand using this page.
 

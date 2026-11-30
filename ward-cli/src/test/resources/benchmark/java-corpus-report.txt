@@ -14,7 +14,7 @@ spring-data-examples | files 6692 | not analysed 0
 ruoyi | files 283 | not analysed 0
 mall | files 526 | not analysed 0
 eladmin | files 277 | not analysed 0
-rules 1056 | not run (need type facts) 281 | findings 145209
+rules 1062 | not run (need type facts) 283 | findings 133578
 ward:java/aa-assertion-of-arguments | findings 9 | labelled 1 | tp 1 | fp 0 | un 0
 ward:java/abbreviation-as-word-in-name | findings 396 | labelled 3 | tp 3 | fp 0 | un 0
 ward:java/abstract-class-name | findings 97 | labelled 3 | tp 3 | fp 0 | un 0
@@ -37,6 +37,7 @@ ward:java/array-equals | not run
 ward:java/array-fill-incompatible-type | not run
 ward:java/array-hash-code | not run
 ward:java/array-is-stored-directly | findings 28 | labelled 3 | tp 3 | fp 0 | un 0
+ward:java/array-record-component | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:java/array-to-string | not run
 ward:java/array-trailing-comma | findings 33 | labelled 3 | tp 3 | fp 0 | un 0
 ward:java/array-type-style | findings 1 | labelled 0 | tp 0 | fp 0 | un 0
@@ -185,6 +186,7 @@ ward:java/constant-overflow | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:java/constants-in-interface | findings 10 | labelled 1 | tp 1 | fp 0 | un 0
 ward:java/constructor-calls-overridable-method | findings 27 | labelled 3 | tp 3 | fp 0 | un 0
 ward:java/constructors-declaration-grouping | findings 2 | labelled 2 | tp 0 | fp 0 | un 2
+ward:java/control-flow-in-test | findings 722 | labelled 3 | tp 0 | fp 0 | un 3
 ward:java/control-statement-braces | findings 25 | labelled 3 | tp 3 | fp 0 | un 0
 ward:java/cookie-missing-secure | findings 2 | labelled 2 | tp 2 | fp 0 | un 0
 ward:java/covariant-equals | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
@@ -196,7 +198,7 @@ ward:java/cwo-closed-without-opened | not run
 ward:java/cyclomatic-complexity | findings 115 | labelled 3 | tp 3 | fp 0 | un 0
 ward:java/dagger-provides-null | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:java/dangerous-literal-null | not run
-ward:java/data-class | findings 259 | labelled 3 | tp 1 | fp 0 | un 2
+ward:java/data-class | findings 262 | labelled 3 | tp 1 | fp 0 | un 2
 ward:java/db-duplicate-branches | findings 3 | labelled 0 | tp 0 | fp 0 | un 0
 ward:java/db-duplicate-switch-clauses | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:java/dc-partially-constructed | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
@@ -346,7 +348,7 @@ ward:java/field-no-init | not run
 ward:java/file-length | findings 172 | labelled 3 | tp 3 | fp 0 | un 0
 ward:java/final-class | findings 28 | labelled 3 | tp 3 | fp 0 | un 0
 ward:java/final-field-could-be-static | findings 32 | labelled 3 | tp 3 | fp 0 | un 0
-ward:java/final-local-variable | findings 3583 | labelled 3 | tp 3 | fp 0 | un 0
+ward:java/final-local-variable | findings 3938 | labelled 3 | tp 3 | fp 0 | un 0
 ward:java/final-parameter-in-abstract-method | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:java/final-parameters | findings 10046 | labelled 3 | tp 3 | fp 0 | un 0
 ward:java/finalize-does-not-call-super-finalize | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
@@ -368,6 +370,7 @@ ward:java/format-string-annotation | not run
 ward:java/from-temporal-accessor | not run
 ward:java/fs-bad-date-format-flag-combo | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:java/functional-interface-method-changed | not run
+ward:java/future-return-value-ignored | not run
 ward:java/futures-get-checked-illegal-exception-type | not run
 ward:java/fuzzy-equals-should-not-be-used-in-equals-method | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:java/gc-unrelated-types | not run
@@ -448,6 +451,7 @@ ward:java/inefficient-empty-string-check | findings 0 | labelled 0 | tp 0 | fp 0
 ward:java/inefficient-string-buffering | not run
 ward:java/inexact-varargs-conditional | not run
 ward:java/infinite-recursion | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
+ward:java/inherit-doc | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:java/inject-more-than-one-scope-annotation-on-class | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:java/inject-on-member-and-constructor | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:java/inline-me-validator | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
@@ -469,6 +473,7 @@ ward:java/int-vacuous-comparison | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:java/interface-is-type | findings 2 | labelled 1 | tp 1 | fp 0 | un 0
 ward:java/interface-type-parameter-name | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:java/internal-api-usage | not run
+ward:java/invalid-inline-tag | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:java/invalid-java-bean | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:java/invalid-java-time-constant | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:java/invalid-javadoc-position | findings 22 | labelled 3 | tp 3 | fp 0 | un 0
@@ -571,7 +576,7 @@ ward:java/misleading-escaped-space | findings 0 | labelled 0 | tp 0 | fp 0 | un 
 ward:java/misplaced-null-check | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:java/misplaced-scope-annotations | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:java/missing-javadoc | findings 15156 | labelled 3 | tp 3 | fp 0 | un 0
-ward:java/missing-javadoc-type | findings 6480 | labelled 3 | tp 3 | fp 0 | un 0
+ward:java/missing-javadoc-type | findings 6481 | labelled 3 | tp 3 | fp 0 | un 0
 ward:java/missing-override | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:java/missing-override-on-record-accessor | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:java/missing-runtime-retention | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
@@ -609,7 +614,7 @@ ward:java/msf-mutable-servlet-field | findings 0 | labelled 0 | tp 0 | fp 0 | un
 ward:java/mtia-suspect-servlet-instance-field | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:java/mtia-suspect-struts-instance-field | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:java/multiline-comment-leading-asterisk-presence | findings 61 | labelled 3 | tp 3 | fp 0 | un 0
-ward:java/multiple-string-literals | findings 14394 | labelled 3 | tp 3 | fp 0 | un 0
+ward:java/multiple-string-literals | findings 1529 | labelled 3 | tp 3 | fp 0 | un 0
 ward:java/multiple-variable-declarations | findings 57 | labelled 3 | tp 3 | fp 0 | un 0
 ward:java/must-be-closed-checker | not run
 ward:java/mutable-exception | findings 17 | labelled 3 | tp 0 | fp 0 | un 3
@@ -902,6 +907,7 @@ ward:java/string-builder-init-with-char | findings 0 | labelled 0 | tp 0 | fp 0 
 ward:java/string-instantiation | not run
 ward:java/string-join | not run
 ward:java/string-literal-equality | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
+ward:java/string-splitter | not run
 ward:java/string-to-string | not run
 ward:java/substring-of-zero | not run
 ward:java/summary-javadoc | findings 4176 | labelled 3 | tp 3 | fp 0 | un 0
@@ -932,7 +938,7 @@ ward:java/tlw-two-lock-wait | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:java/todo-comment | findings 15 | labelled 3 | tp 3 | fp 0 | un 0
 ward:java/too-few-branches-for-switch | findings 24 | labelled 3 | tp 0 | fp 0 | un 3
 ward:java/too-many-fields | findings 26 | labelled 3 | tp 3 | fp 0 | un 0
-ward:java/too-many-methods | findings 325 | labelled 3 | tp 3 | fp 0 | un 0
+ward:java/too-many-methods | findings 421 | labelled 3 | tp 3 | fp 0 | un 0
 ward:java/too-many-static-imports | findings 103 | labelled 3 | tp 3 | fp 0 | un 0
 ward:java/tq-always-value-used-where-never-required | not run
 ward:java/tq-comparing-values-with-incompatible-type-qualifiers | not run
@@ -979,7 +985,7 @@ ward:java/unnecessary-cast | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:java/unnecessary-check-not-null | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:java/unnecessary-constructor | findings 39 | labelled 3 | tp 0 | fp 0 | un 3
 ward:java/unnecessary-conversion-temporary | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
-ward:java/unnecessary-fully-qualified-name | findings 4 | labelled 3 | tp 2 | fp 0 | un 1
+ward:java/unnecessary-fully-qualified-name | findings 45 | labelled 3 | tp 2 | fp 0 | un 1
 ward:java/unnecessary-interface-declaration | findings 1 | labelled 1 | tp 1 | fp 0 | un 0
 ward:java/unnecessary-lambda | findings 6 | labelled 3 | tp 0 | fp 0 | un 3
 ward:java/unnecessary-parentheses | findings 23 | labelled 2 | tp 2 | fp 0 | un 0
@@ -999,7 +1005,7 @@ ward:java/unused-anonymous-class | findings 18 | labelled 3 | tp 1 | fp 0 | un 2
 ward:java/unused-assignment | findings 25 | labelled 3 | tp 3 | fp 0 | un 0
 ward:java/unused-collection-modified-in-place | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:java/unused-formal-parameter | findings 11 | labelled 3 | tp 3 | fp 0 | un 0
-ward:java/unused-import | findings 65 | labelled 3 | tp 3 | fp 0 | un 0
+ward:java/unused-import | findings 81 | labelled 3 | tp 3 | fp 0 | un 0
 ward:java/unused-label | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:java/unused-local-variable | findings 34 | labelled 3 | tp 3 | fp 0 | un 0
 ward:java/unused-null-check-in-equals | findings 0 | labelled 0 | tp 0 | fp 0 | un 0

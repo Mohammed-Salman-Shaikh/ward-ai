@@ -27,6 +27,7 @@ public class CheckService {
   private final QualityGateFactory gateFactory;
   private final QualityGateRunner runner;
   private final PartialPorts partialPorts;
+  private final NamedGateMembers members;
 
   /** Creates the service. {@code partialPorts} reads the edited paths of a partial check. */
   @Inject
@@ -42,6 +43,25 @@ public class CheckService {
     this.gateFactory = gateFactory;
     this.runner = runner;
     this.partialPorts = partialPorts;
+    this.members = new NamedGateMembers(detector, configurationReader);
+  }
+
+  /**
+   * Caps the findings each gate of {@code report} lists: {@code requested} when given (0 lists
+   * all), otherwise {@code max-findings} of {@code ward.toml}.
+   */
+  public CheckReport limitFindings(final CheckReport report, final Integer requested) {
+    final int limit =
+        requested != null
+            ? requested
+            : configurationReader
+                .read(report.project().root().resolve(WardConfiguration.FILE_NAME))
+                .maxFindings();
+    return report.withResults(
+        report.results().stream()
+            .map(result -> result.withFindings(result.findings().withLimit(limit)))
+            .toList()
+    );
   }
 
   /** Runs the {@code default} profile gates of the project containing {@code start}. */
@@ -52,15 +72,6 @@ public class CheckService {
   /** Runs the gates of {@code requestedProfiles}; empty selects the {@code default} profile. */
   public CheckReport check(final Path start, final List<String> requestedProfiles) {
     return check(start, requestedProfiles, CheckProgressListener.NO_OP, false);
-  }
-
-  /** Runs the gates of {@code requestedProfiles}, reporting progress to {@code listener}. */
-  public CheckReport check(
-      final Path start,
-      final List<String> requestedProfiles,
-      final CheckProgressListener listener
-  ) {
-    return check(start, requestedProfiles, listener, false);
   }
 
   /** Runs the default profile gates except {@code excludedGates}, without progress output. */
@@ -113,7 +124,8 @@ public class CheckService {
         own,
         directories,
         paths,
-        (directory, memberPaths) -> checkPartial(directory, memberPaths, options)
+        (directory, memberPaths) ->
+            members.run(directory, options, named -> checkPartial(directory, memberPaths, named))
     );
   }
 
@@ -125,7 +137,13 @@ public class CheckService {
     final List<String> profiles =
         options.profiles().isEmpty() ? List.of(EditProfile.NAME) : options.profiles();
     final Optional<WardConfiguration> selected =
-        ProfileSelection.select(configurationReader, project, profiles, options.excludedGates());
+        ProfileSelection.select(
+            configurationReader,
+            project,
+            profiles,
+            options.excludedGates(),
+            options.gates()
+        );
     if (selected.isEmpty()) {
       return new CheckReport(project, List.of());
     }
@@ -234,7 +252,13 @@ public class CheckService {
     }
     final Project project = detector.detect(start).orElseThrow(ProjectNotFoundException::new);
     final Optional<WardConfiguration> selected =
-        ProfileSelection.select(configurationReader, project, requestedProfiles, excludedGates);
+        ProfileSelection.select(
+            configurationReader,
+            project,
+            requestedProfiles,
+            excludedGates,
+            options.gates()
+        );
     final CheckReport own;
     if (selected.isEmpty()) {
       own = new CheckReport(project, List.of());
@@ -254,7 +278,7 @@ public class CheckService {
         own,
         OwnLanguageMemberChecks.directories(project, partialPorts.members()),
         failFast,
-        directory -> checkWith(directory, options)
+        directory -> members.run(directory, options, named -> checkWith(directory, named))
     );
   }
 }

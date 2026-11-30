@@ -53,7 +53,7 @@ final class PresetPluginSnippets {
       final QualityPreset preset,
       final List<String> details
   ) {
-    if (preset != QualityPreset.STRICT || !gates.contains("build-policy")) {
+    if (!QualityPreset.strictGates(preset) || !gates.contains("build-policy")) {
       return pom;
     }
     String pinned = pom;

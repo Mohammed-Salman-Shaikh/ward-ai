@@ -12,14 +12,18 @@ import java.util.Set;
 /**
  * Reports each type reference written with its package when the simple name would resolve to the
  * same type: the type is imported, lies in {@code java.lang}, or lies in the unit's own package.
+ * Also reports a member read through the name of a type that encloses it, such as {@code Req.MAX}
+ * inside {@code Req}.
  */
 public final class UnnecessaryFullyQualifiedTypeCheck implements RuleCheck {
   private static final String TYPE_KIND = "classType";
+  private static final String EXPRESSION_KIND = "expression";
   private static final String PACKAGE_KIND = "packageName";
   private static final String TYPE_NAME_KIND = "typeIdentifier";
   private static final String JAVA_LANG = "java.lang";
 
   private final String message;
+  private final Optional<String> memberMessage;
 
   /**
    * Creates the check.
@@ -27,7 +31,21 @@ public final class UnnecessaryFullyQualifiedTypeCheck implements RuleCheck {
    * @param message the message; {@code {value}} is the qualified name
    */
   public UnnecessaryFullyQualifiedTypeCheck(final String message) {
+    this(message, Optional.empty());
+  }
+
+  /**
+   * Creates the check, also reporting a member read through the name of its enclosing type.
+   *
+   * @param message the message for a qualified type; {@code {value}} is the qualified name
+   * @param memberMessage the message for a qualified member, or empty to leave those unreported
+   */
+  public UnnecessaryFullyQualifiedTypeCheck(
+      final String message,
+      final Optional<String> memberMessage
+  ) {
     this.message = Objects.requireNonNull(message, "message");
+    this.memberMessage = Objects.requireNonNull(memberMessage, "memberMessage");
   }
 
   @Override
@@ -43,7 +61,22 @@ public final class UnnecessaryFullyQualifiedTypeCheck implements RuleCheck {
         );
       }
     }
+    memberMessage.ifPresent(text -> matches.addAll(ownMemberAccesses(root, text)));
     return List.copyOf(matches);
+  }
+
+  private List<RuleMatch> ownMemberAccesses(final SyntaxNode root, final String text) {
+    final List<RuleMatch> matches = new ArrayList<>();
+    for (final SyntaxWalk.Visit visit : SyntaxWalk.visits(root, Set.of(EXPRESSION_KIND))) {
+      OwnMemberQualification.qualifiedAccess(visit)
+          .ifPresent(
+              access ->
+                  matches.add(
+                      CheckSupport.at(visit.node().span(), CheckSupport.fill(text, access, ""))
+                  )
+          );
+    }
+    return matches;
   }
 
   private static Set<String> importedClasses(final SyntaxNode root) {

@@ -15,8 +15,10 @@ import dev.ward.analysis.domain.rule.check.KotlinFunctionNameCheck;
 import dev.ward.analysis.domain.rule.check.KotlinMatchingDeclarationNameCheck;
 import dev.ward.analysis.domain.rule.check.KotlinMemberNameCheck;
 import dev.ward.analysis.domain.rule.check.KotlinNameShadowingCheck;
+import dev.ward.analysis.domain.rule.check.KotlinNestingDepthCheck;
 import dev.ward.analysis.domain.rule.check.KotlinObjectPropertyCheck;
 import dev.ward.analysis.domain.rule.check.KotlinPackageDirectoryCheck;
+import dev.ward.analysis.domain.rule.check.KotlinPropertyNameCheck;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -113,6 +115,14 @@ final class KotlinDeclarationChecks {
                     TomlValues.required(toml, MESSAGE)
                 )
         ),
+        entry(
+            "kotlin-nesting-depth",
+            toml ->
+                new KotlinNestingDepthCheck(
+                    TomlValues.integer(toml, MAX),
+                    TomlValues.required(toml, MESSAGE)
+                )
+        ),
         entry("kotlin-function-count", KotlinDeclarationChecks::functionCount),
         entry(
             "kotlin-empty-when",
@@ -122,7 +132,14 @@ final class KotlinDeclarationChecks {
             "kotlin-empty-constructor",
             toml -> new KotlinEmptyConstructorCheck(TomlValues.required(toml, MESSAGE))
         ),
-        entry("kotlin-object-property", KotlinDeclarationChecks::objectProperty)
+        entry("kotlin-object-property", KotlinDeclarationChecks::objectProperty),
+        entry(
+            "kotlin-property-name",
+            toml -> new KotlinPropertyNameCheck(
+                TomlValues.required(toml, "pattern"),
+                TomlValues.required(toml, MESSAGE)
+            )
+        )
     );
   }
 

@@ -146,6 +146,7 @@ no-var = { status = "planned", issue = "#296" }
 no-void = { status = "planned", issue = "#296" }
 no-with = "implemented"
 object-shorthand = { status = "planned", issue = "#296" }
+one-var = { status = "planned", issue = "#296" }
 operator-assignment = { status = "planned", issue = "#296" }
 prefer-arrow-callback = "implemented"
 prefer-const = "implemented"

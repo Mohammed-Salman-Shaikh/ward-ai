@@ -59,7 +59,13 @@ final class ImportChecks {
         entry("redundant-import", toml -> new RedundantImportCheck(message(toml))),
         entry(
             "unnecessary-qualified-type",
-            toml -> new UnnecessaryFullyQualifiedTypeCheck(message(toml))
+            toml ->
+                new UnnecessaryFullyQualifiedTypeCheck(
+                    message(toml),
+                    flag(toml, "own-members", false)
+                        ? Optional.of(TomlValues.required(toml, "own-member-message"))
+                        : Optional.empty()
+                )
         ),
         entry(
             "import-order",

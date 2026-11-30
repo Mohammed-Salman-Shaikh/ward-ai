@@ -151,6 +151,7 @@ class LicenseGateUnknownTest {
             null,
             null,
             null,
+            null,
             LicenseFixtures.service(LicenseFixtures.inventory(), Map.of()),
             null,
             null

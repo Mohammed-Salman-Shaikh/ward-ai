@@ -10,20 +10,13 @@ import dev.ward.analysis.domain.swift.SwiftDuplicateConditionsCheck;
 import dev.ward.analysis.domain.swift.SwiftDuplicateEnumCasesCheck;
 import dev.ward.analysis.domain.swift.SwiftDuplicateImportsCheck;
 import dev.ward.analysis.domain.swift.SwiftDuplicatedDictionaryKeyCheck;
+import dev.ward.analysis.domain.swift.SwiftExplicitAclCheck;
 import dev.ward.analysis.domain.swift.SwiftForWhereCheck;
 import dev.ward.analysis.domain.swift.SwiftGenericTypeNameCheck;
+import dev.ward.analysis.domain.swift.SwiftLetVarWhitespaceCheck;
+import dev.ward.analysis.domain.swift.SwiftMissingDocsCheck;
+import dev.ward.analysis.domain.swift.SwiftImplicitReturnCheck;
 import dev.ward.analysis.domain.swift.SwiftNsobjectPreferIsEqualCheck;
-import dev.ward.analysis.domain.swift.SwiftOrphanedDocCommentCheck;
-import dev.ward.analysis.domain.swift.SwiftRedundantSendableCheck;
-import dev.ward.analysis.domain.swift.SwiftRedundantVoidReturnCheck;
-import dev.ward.analysis.domain.swift.SwiftStaticOverFinalClassCheck;
-import dev.ward.analysis.domain.swift.SwiftTypesafeArrayInitCheck;
-import dev.ward.analysis.domain.swift.SwiftUnneededOverrideCheck;
-import dev.ward.analysis.domain.swift.SwiftUnneededSynthesizedInitializerCheck;
-import dev.ward.analysis.domain.swift.SwiftUnusedClosureParameterCheck;
-import dev.ward.analysis.domain.swift.SwiftUnusedSetterValueCheck;
-import dev.ward.analysis.domain.swift.SwiftValidIbinspectableCheck;
-import dev.ward.analysis.domain.swift.SwiftVoidFunctionInTernaryCheck;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -39,7 +32,8 @@ public final class SwiftLintCheckProvider implements CheckProvider {
   public Map<String, CheckFactory> checks() {
     final Map<String, CheckFactory> checks = new LinkedHashMap<>();
     lintChecks(checks);
-    usageChecks(checks);
+    declarationChecks(checks);
+    checks.putAll(SwiftUsageChecks.checks());
     return Map.copyOf(checks);
   }
 
@@ -76,6 +70,13 @@ public final class SwiftLintCheckProvider implements CheckProvider {
         "swift-duplicated-dictionary-key",
         toml -> new SwiftDuplicatedDictionaryKeyCheck(TomlValues.required(toml, MESSAGE))
     );
+  }
+
+  private static void declarationChecks(final Map<String, CheckFactory> checks) {
+    checks.put(
+        "swift-explicit-acl",
+        toml -> new SwiftExplicitAclCheck(TomlValues.required(toml, MESSAGE))
+    );
     checks.put(
         "swift-for-where",
         toml -> new SwiftForWhereCheck(TomlValues.required(toml, MESSAGE))
@@ -85,55 +86,20 @@ public final class SwiftLintCheckProvider implements CheckProvider {
         toml -> new SwiftGenericTypeNameCheck(TomlValues.required(toml, MESSAGE))
     );
     checks.put(
+        "swift-let-var-whitespace",
+        toml -> new SwiftLetVarWhitespaceCheck(TomlValues.required(toml, MESSAGE))
+    );
+    checks.put(
+        "swift-missing-docs",
+        toml -> new SwiftMissingDocsCheck(TomlValues.required(toml, MESSAGE))
+    );
+    checks.put(
+        "swift-implicit-return",
+        toml -> new SwiftImplicitReturnCheck(TomlValues.required(toml, MESSAGE))
+    );
+    checks.put(
         "swift-nsobject-prefer-isequal",
         toml -> new SwiftNsobjectPreferIsEqualCheck(TomlValues.required(toml, MESSAGE))
-    );
-  }
-
-  private static void usageChecks(final Map<String, CheckFactory> checks) {
-    checks.put(
-        "swift-unused-closure-parameter",
-        toml -> new SwiftUnusedClosureParameterCheck(TomlValues.required(toml, MESSAGE))
-    );
-    checks.put(
-        "swift-orphaned-doc-comment",
-        toml -> new SwiftOrphanedDocCommentCheck(TomlValues.required(toml, MESSAGE))
-    );
-    checks.put(
-        "swift-redundant-sendable",
-        toml -> new SwiftRedundantSendableCheck(TomlValues.required(toml, MESSAGE))
-    );
-    checks.put(
-        "swift-redundant-void-return",
-        toml -> new SwiftRedundantVoidReturnCheck(TomlValues.required(toml, MESSAGE))
-    );
-    checks.put(
-        "swift-static-over-final-class",
-        toml -> new SwiftStaticOverFinalClassCheck(TomlValues.required(toml, MESSAGE))
-    );
-    checks.put(
-        "swift-typesafe-array-init",
-        toml -> new SwiftTypesafeArrayInitCheck(TomlValues.required(toml, MESSAGE))
-    );
-    checks.put(
-        "swift-unneeded-override",
-        toml -> new SwiftUnneededOverrideCheck(TomlValues.required(toml, MESSAGE))
-    );
-    checks.put(
-        "swift-unneeded-synthesized-initializer",
-        toml -> new SwiftUnneededSynthesizedInitializerCheck(TomlValues.required(toml, MESSAGE))
-    );
-    checks.put(
-        "swift-unused-setter-value",
-        toml -> new SwiftUnusedSetterValueCheck(TomlValues.required(toml, MESSAGE))
-    );
-    checks.put(
-        "swift-valid-ibinspectable",
-        toml -> new SwiftValidIbinspectableCheck(TomlValues.required(toml, MESSAGE))
-    );
-    checks.put(
-        "swift-void-function-in-ternary",
-        toml -> new SwiftVoidFunctionInTernaryCheck(TomlValues.required(toml, MESSAGE))
     );
   }
 

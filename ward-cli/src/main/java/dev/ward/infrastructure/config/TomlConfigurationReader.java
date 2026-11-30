@@ -22,7 +22,8 @@ public class TomlConfigurationReader implements WardConfigurationReader {
   static final String CHECKS = "checks";
 
   private static final String VERSION = "version";
-  private static final Set<String> TOP_LEVEL_KEYS = Set.of(VERSION, CHECKS);
+  private static final String MAX_FINDINGS = "max-findings";
+  private static final Set<String> TOP_LEVEL_KEYS = Set.of(VERSION, CHECKS, MAX_FINDINGS);
   private static final Set<String> RENAMED_KEYS = Set.of("quality-gates", "preset");
   private static final String PROFILES = "profiles";
   private static final String MIGRATION =
@@ -53,7 +54,22 @@ public class TomlConfigurationReader implements WardConfigurationReader {
   WardConfiguration parse(final TomlTable toml) {
     checkVersion(toml);
     rejectUnknownKeys(toml);
-    return new WardConfiguration(WardConfiguration.SUPPORTED_VERSION, parseChecks(toml));
+    return new WardConfiguration(
+        WardConfiguration.SUPPORTED_VERSION,
+        parseChecks(toml),
+        maxFindings(toml)
+    );
+  }
+
+  private static int maxFindings(final TomlTable toml) {
+    final Long value = requireLong(toml, MAX_FINDINGS);
+    if (value == null) {
+      return WardConfiguration.DEFAULT_MAX_FINDINGS;
+    }
+    if (value < 0 || value > Integer.MAX_VALUE) {
+      throw new WardException("'" + MAX_FINDINGS + "' must be 0 (no limit) or a positive number");
+    }
+    return value.intValue();
   }
 
   private static void checkVersion(final TomlTable toml) {

@@ -25,7 +25,7 @@ final class CompiledLanguageSessions {
   static LanguageFrontend rust() {
     final RustLexer lexer = new RustLexer(CharStreams.fromString(""));
     final RustParser parser = new RustParser(new CommonTokenStream(lexer));
-    return new GrammarSession<>(lexer, parser, RustParser::crate);
+    return new GrammarSession<>(lexer, parser, RustParser::crate, new RustMacroArguments());
   }
 
   /** A session over a C# lexer and parser. */

@@ -41,7 +41,7 @@ final class PythonAgentRules {
             "- Coverage: `{command}` writes the lcov report that Ward checks against the "
                 + PythonTools.coverageMinimum(preset)
                 + "% line"
-                + (preset == QualityPreset.STRICT
+                + (QualityPreset.strictGates(preset)
                     ? " and " + PythonTools.STRICT_BRANCHES + "% branch"
                     : "")
                 + " coverage minimum in `ward.toml`; do not lower it.",

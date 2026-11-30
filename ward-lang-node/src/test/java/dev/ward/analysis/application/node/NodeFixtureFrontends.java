@@ -12,6 +12,7 @@ import dev.ward.analysis.domain.node.types.DeclarationFiles;
 import dev.ward.analysis.domain.node.types.NativeNodeTypeFacts;
 import dev.ward.analysis.domain.node.types.Program;
 import dev.ward.analysis.domain.port.BuiltinNames;
+import dev.ward.analysis.domain.port.FindingSuppression;
 import dev.ward.analysis.domain.port.TypeFacts;
 import dev.ward.analysis.domain.rule.RuleCapability;
 import dev.ward.analysis.domain.scope.CachedScopes;
@@ -105,7 +106,8 @@ final class NodeFixtureFrontends {
             ),
             types,
             Set.of(),
-            Set.of()
+            Set.of(),
+            FindingSuppression.NONE
         ),
         new FrontendSupport(
             AnalysisLanguage.JAVASCRIPT,
@@ -115,7 +117,8 @@ final class NodeFixtureFrontends {
             new CachedScopes(new NodeScopeAnalysis(names(ES, BROWSER, NODE))),
             types,
             Set.of(),
-            Set.of()
+            Set.of(),
+            FindingSuppression.NONE
         )
     );
   }

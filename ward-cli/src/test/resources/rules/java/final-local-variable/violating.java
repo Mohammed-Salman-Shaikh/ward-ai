@@ -6,4 +6,15 @@ class Violating {
     final int third = 3;
     return first + second + third;
   }
+
+  void each(java.util.List<String> xs) {
+    for (String x : xs) {
+      use(x);
+    }
+    String y;
+    y = "a";
+    use(y);
+  }
+
+  void use(String value) {}
 }

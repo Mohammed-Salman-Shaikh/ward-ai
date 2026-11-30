@@ -62,6 +62,9 @@ presets = ["strict"]
 category = "style"
 detekt = ["ClassOrdering"]
 
+# Not `ward:kotlin/cognitive-complexity` (#841): Ward adds one per `&&`/`||`, detekt one per run of the same
+# operator; detekt also counts labeled jumps and recursion and nests inside run/let/apply/also/with/use
+# lambdas, and Ward does neither. The fixtures of the Ward rule show the first and last difference.
 [[rule]]
 name = "cognitive-complex-method"
 presets = ["strict"]

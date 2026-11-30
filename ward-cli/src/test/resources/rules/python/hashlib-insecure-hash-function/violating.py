@@ -33,3 +33,11 @@ def named_and_compared(data, stored, root):
     name = hashlib.md5(data).hexdigest()
     open(os.path.join(root, name))
     return name == stored
+
+
+def fstring_key(data):
+    return f"k:{hashlib.md5(data.encode()).hexdigest()}"
+
+
+def encoded_digest(q):
+    return hashlib.md5(q.encode()).hexdigest()

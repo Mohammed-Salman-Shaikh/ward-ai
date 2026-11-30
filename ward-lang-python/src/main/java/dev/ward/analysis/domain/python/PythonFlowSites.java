@@ -24,9 +24,7 @@ final class PythonFlowSites implements FlowSites {
   private static final String OPEN_INDEX = "[";
   private static final String DOT = ".";
   private static final String AWAIT = "await";
-  private static final String SUBPROCESS = "subprocess";
   private static final String HANDLE = "database-handle";
-  private static final String VECTOR = "argument-vector";
   private static final Pattern HANDLE_SOURCE =
       Pattern.compile("(?:[A-Za-z_][\\w.]*\\.)?(?:connect|cursor)\\(.*\\)", Pattern.DOTALL);
   private static final Set<String> OTHER_BODIES =
@@ -91,6 +89,7 @@ final class PythonFlowSites implements FlowSites {
     if (OTHER_BODIES.contains(node.kind())) {
       return;
     }
+    fStringCalls(node, found);
     PythonQuerySites.of(node).ifPresent(found::add);
     PythonValidatedSites.comparison(node).ifPresent(found::add);
     final List<SyntaxNode> sum = PythonQuerySites.operandsOf(node);
@@ -101,6 +100,51 @@ final class PythonFlowSites implements FlowSites {
     } else {
       node.children().forEach(child -> walk(child, found));
     }
+  }
+
+  /**
+   * The calls in the replacement fields of an f-string token. The grammar keeps the string as one
+   * token, so the callee is read from its text. shortcut: a call is found by its callee and has no
+   * argument spans, so a taint sink in a field gets no tainted argument; upgrade by parsing the
+   * field with the expression grammar.
+   */
+  private void fStringCalls(final SyntaxNode node, final List<FlowSite> found) {
+    final String text = PythonSyntax.text(node);
+    if (!node.children().isEmpty() || !PythonFStrings.isFString(text)) {
+      return;
+    }
+    for (final PythonFStrings.Call call : PythonFStrings.calls(text)) {
+      final Span span = PythonSpans.within(node.span(), text, call.from(), call.to());
+      final int dot = call.callee().lastIndexOf(DOT);
+      final String name = call.callee().substring(dot + 1);
+      final String qualifier = dot < 0 ? "" : call.callee().substring(0, dot);
+      found.add(fStringSite(name, qualifier, span));
+    }
+  }
+
+  private FlowSite fStringSite(final String name, final String qualifier, final Span span) {
+    final String imported = qualifier.isEmpty() ? imports.get(name) : null;
+    if (imported == null) {
+      return new FlowSite(
+          FlowSiteKind.CALL,
+          name,
+          qualifier,
+          validated.receiverOf(qualifier),
+          List.of(),
+          List.of(),
+          span
+      );
+    }
+    final int dot = imported.lastIndexOf(DOT);
+    return new FlowSite(
+        FlowSiteKind.CALL,
+        imported.substring(dot + 1),
+        "",
+        Optional.of(imported.substring(0, Math.max(dot, 0))).filter(module -> !module.isEmpty()),
+        List.of(),
+        List.of(),
+        span
+    );
   }
 
   /** An atom followed by trailers: each {@code .name} not called is a read, each call a site. */
@@ -148,7 +192,7 @@ final class PythonFlowSites implements FlowSites {
         FlowSiteKind.MEMBER_READ,
         chain.name(),
         qualifier,
-        receiverOf(qualifier),
+        validated.receiverOf(qualifier),
         List.of(),
         List.of(),
         chain.span()
@@ -168,12 +212,12 @@ final class PythonFlowSites implements FlowSites {
     if (imported != null) {
       final int dot = imported.lastIndexOf(DOT);
       final String module = dot < 0 ? "" : imported.substring(0, dot);
-      return withVector(
-          site(
+      return PythonCallSites.withVector(
+          PythonCallSites.site(
               imported.substring(dot + 1),
               "",
               Optional.of(module).filter(m -> !m.isEmpty()),
-              chain,
+              chain.span(),
               PythonCallArguments.spans(module, values, trailer)
           ),
           values,
@@ -181,65 +225,20 @@ final class PythonFlowSites implements FlowSites {
       );
     }
     final Optional<String> receiver =
-        receiverOf(qualifier)
+        validated.receiverOf(qualifier)
             .or(() -> Optional.of(HANDLE).filter(h -> handles.contains(qualifier)))
             .or(() -> validated.own(qualifier, chain.name()));
-    return withVector(
-        site(
+    return PythonCallSites.withVector(
+        PythonCallSites.site(
             chain.name(),
             qualifier,
             receiver,
-            chain,
+            chain.span(),
             PythonCallArguments.spans(receiver.orElse(""), values, trailer)
         ),
         values,
         trailer
     );
-  }
-
-  /** The call site, and for a vector given to {@code subprocess} the site of the vector. */
-  private static List<FlowSite> withVector(
-      final FlowSite call,
-      final List<SyntaxNode> values,
-      final SyntaxNode trailer
-  ) {
-    if (!PythonCallArguments.isVector(call.receiverType().orElse(""), values, trailer)) {
-      return List.of(call);
-    }
-    final FlowSite vector =
-        new FlowSite(
-            FlowSiteKind.CALL,
-            VECTOR,
-            "",
-            Optional.of(SUBPROCESS),
-            List.of(),
-            List.of(values.get(0).span()),
-            call.span()
-        );
-    return List.of(call, vector);
-  }
-
-  private static FlowSite site(
-      final String name,
-      final String qualifier,
-      final Optional<String> receiver,
-      final Chain chain,
-      final List<Span> spans
-  ) {
-    return new FlowSite(
-        FlowSiteKind.CALL,
-        name,
-        qualifier,
-        receiver,
-        List.of(),
-        spans,
-        chain.span()
-    );
-  }
-
-  /** The module of a dotted qualifier whose first name an import binds. */
-  private Optional<String> receiverOf(final String qualifier) {
-    return validated.receiverOf(qualifier);
   }
 
   /** The running state of one atom and its trailers. */

@@ -88,9 +88,13 @@ class FileSystemSourceUnitsTest {
   }
 
   private void write(final String path) throws IOException {
+    write(path, SOURCE);
+  }
+
+  private void write(final String path, final String text) throws IOException {
     final Path file = root.resolve(path);
     Files.createDirectories(file.getParent());
-    Files.writeString(file, SOURCE);
+    Files.writeString(file, text);
   }
 
   private List<String> paths(final Set<AnalysisLanguage> languages) {

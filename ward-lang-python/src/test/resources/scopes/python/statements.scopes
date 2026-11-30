@@ -9,8 +9,8 @@ module
     variable error @10:23
     variable index @12:9 [destructured]
     variable value @12:16 [destructured]
-    variable first @14:5 [destructured]
-    variable rest @14:13 [destructured]
+    variable first @14:5 [destructured,unpacked]
+    variable rest @14:13 [destructured,unpacked]
     variable label @16:5
     variable count @17:5
     variable note @18:5

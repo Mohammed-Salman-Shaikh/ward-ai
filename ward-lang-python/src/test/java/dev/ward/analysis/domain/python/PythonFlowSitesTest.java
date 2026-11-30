@@ -15,6 +15,12 @@ import org.junit.jupiter.api.Test;
 /** The flow sites that the Python lowering records for the taint rules. */
 class PythonFlowSitesTest {
   static List<FlowSite> sites(final String source, final String body) {
+    return everySite(source, body).stream()
+        .filter(site -> !site.annotations().equals(List.of(PythonParameterSites.ANY)))
+        .toList();
+  }
+
+  static List<FlowSite> everySite(final String source, final String body) {
     final SourceUnit unit = new SourceUnit("m.py", AnalysisLanguage.PYTHON, source);
     final ControlFlowGraph graph =
         new PythonControlFlow()
@@ -67,20 +73,6 @@ class PythonFlowSitesTest {
   void keywordAndStarArgumentsAreValues() {
     final FlowSite call = sites("def f(a, b):\n    g(x=a, *b)\n", "f").get(0);
     assertThat(call.arguments()).hasSize(2);
-  }
-
-  @Test
-  void decoratedHandlerParametersCarryTheDecoratorAndDefaultCall() {
-    final List<FlowSite> found =
-        sites("@app.get('/x')\ndef f(self, q: str, n=Query(1), request=None):\n    pass\n", "f");
-    assertThat(found).extracting(FlowSite::name).containsExactly("q", "n");
-    assertThat(found.get(0).annotations()).containsExactly("@get");
-    assertThat(found.get(1).annotations()).containsExactly("@get", "Query");
-  }
-
-  @Test
-  void undecoratedParametersAreNotSources() {
-    assertThat(sites("def f(q):\n    pass\n", "f")).isEmpty();
   }
 
   @Test

@@ -1,0 +1,69 @@
+---
+title: dependency-trust
+description: Fail when a declared dependency does not exist in its registry or was published too recently.
+---
+
+The `dependency-trust` check catches two supply-chain shapes that a coding agent can introduce: a
+dependency name that does not exist, which anyone can register later, and a version that is only
+hours or days old. `vulnerabilities` only reports versions with a known advisory, so neither shows
+up there.
+
+```toml
+[checks.dependency-trust]
+uses = "dependency-trust"
+profiles = ["pre-push", "ci"]
+minimum-age-days = 2          # 0 turns the age rule off
+internal = ["@company/*", "corp-tools"]
+```
+
+It has no `command` and starts no process. A check named `dependency-trust` needs no `uses`. Only
+the [`agent` preset](/commands/init/#the-agent-preset) enables it, because it needs the network; init
+offers it to the others as an opt-in gate. It is meant for `pre-push` and `ci`, not for the edit hook.
+
+## Rules
+
+| Rule | Reports |
+|---|---|
+| `ward:deps/unknown-package` | A **declared** dependency whose name the registry does not know. Transitive dependencies are not checked by this rule. |
+| `ward:deps/minimum-release-age` | A resolved version, direct or transitive, published less than `minimum-age-days` days ago. |
+
+A finding names the package, the version, the file and the line that declares it, and for the age
+rule the publication date. Both rules read the
+[dependency inventory](/getting-started/how-it-works/), so a version that is already in the
+lockfile is checked like a new one: there is no grandfathering.
+
+## Options
+
+| Option | Default | Meaning |
+|---|---|---|
+| `minimum-age-days` | `2` | How old a resolved version must be. `0` turns `ward:deps/minimum-release-age` off. |
+| `internal` | none | Package names that no public registry holds: an exact name, or a prefix that ends in `*`, such as `@company/*`. They are never asked about, so they are not reported as unknown and their names are not sent. |
+
+A dependency that does not come from a registry (a Git revision, a URL or a local path) is not
+checked either.
+
+## Ecosystems
+
+The first version checks **npm** (npm, pnpm, Yarn and Bun projects) against
+`https://registry.npmjs.org` and **PyPI** (uv, Poetry and pip projects) against
+`https://pypi.org`. The other ecosystems (Maven, Gradle, SwiftPM, Cargo, .NET) are not checked yet.
+The check does not fail on them, and the finished line lists them as not checked.
+
+## Network and offline
+
+The check asks each registry about a package name once per run, over HTTPS. A request carries the
+package name in its path and the client name `ward/<version>`, and nothing else, so **the names of
+your dependencies are sent to the public registry**. List private names in `internal`. Ward stores
+nothing from the answers, and logs only the registry host, the number of packages and the time,
+never the answers.
+
+Without network, with `ward check --offline`, or when a registry cannot be reached, the check
+reports that it could not verify, and names no package. It is a skipped check: it does not pass
+silently and it does not fail the build with a finding it could not confirm. The finished line says
+`could not verify dependencies` and the reason.
+
+## Run it
+
+```sh
+ward check --gate dependency-trust
+```

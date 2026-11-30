@@ -84,11 +84,19 @@ public abstract class TypeScriptParserBase extends Parser {
     return !lineTerminatorAhead();
   }
 
+  /**
+   * Whether the statement may start at the next token: a block, a function and an interface have
+   * their own rules, and {@code case} and {@code default} start the next clause of a switch, never
+   * an expression (read as a name, {@code case} would turn the clause label into a labelled
+   * statement).
+   */
   protected boolean notOpenBraceAndNotFunctionAndNotInterface() {
     final int nextTokenType = _input.LT(1).getType();
     return nextTokenType != TypeScriptParser.OpenBrace
         && nextTokenType != TypeScriptParser.Function_
-        && nextTokenType != TypeScriptParser.Interface;
+        && nextTokenType != TypeScriptParser.Interface
+        && nextTokenType != TypeScriptParser.Case
+        && nextTokenType != TypeScriptParser.Default;
   }
 
   /**

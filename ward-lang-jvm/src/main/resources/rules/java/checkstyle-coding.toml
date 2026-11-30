@@ -126,9 +126,9 @@ check = "literal"
 kinds = ["STRING_LITERAL"]
 ignore = ['""']
 ignore-contexts = ["annotation"]
-max-repeats = 1
+max-repeats = 3
 min-length = 3
-message = "string literal {value} is repeated; declare it as a constant"
+message = "string literal {value} is repeated {count} times; declare it as a constant"
 '''
 
 [[rules]]
@@ -194,7 +194,7 @@ body = '''
 check = "forbidden-node"
 kinds = ["statement"]
 # shortcut: a label named assert* is not reported, since the text of a statement has no spaces
-text = '^(?!assert)[A-Za-z_$][\w$]*:'
+text = '^(?!assert)[A-Za-z_$][\w$]*:(?!:)'
 message = "labeled statement is illegal; restructure the code without a label"
 '''
 

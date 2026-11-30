@@ -79,6 +79,7 @@ public final class BiomeUnusedParameterCheck implements RuleCheck {
   private boolean unused(final Binding binding, final UnitScopes scopes) {
     return binding.kind() == BindingKind.PARAMETER
         && !binding.has(BindingFlag.TYPE_ONLY)
+        && !binding.has(BindingFlag.PARAMETER_PROPERTY)
         && !binding.name().startsWith(IGNORED_PREFIX)
         && !(ignoreRestSiblings && binding.has(BindingFlag.DESTRUCTURED))
         && scopes.usesOf(binding).stream().noneMatch(use -> use.access() != ReferenceAccess.WRITE);

@@ -67,11 +67,11 @@ final class PythonStructuralRulesTest {
   }
 
   @Test
-  void syntaxErrorIsAnExecutionErrorNotAFinding() {
+  void syntaxErrorIsOneFindingNotAnExecutionError() {
     final RuleRunResult result = PythonRuleRuns.run("function-length", "def broken(:\n    pass\n");
 
-    assertThat(result.findings()).isEmpty();
-    assertThat(result.executionErrors()).isNotEmpty();
+    assertThat(result.findings()).hasSize(1);
+    assertThat(result.executionErrors()).isEmpty();
   }
 
   @Test

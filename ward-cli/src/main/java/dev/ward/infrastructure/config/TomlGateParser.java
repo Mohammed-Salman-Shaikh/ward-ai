@@ -51,6 +51,7 @@ final class TomlGateParser {
         TomlCrapParser.parse(where, type, gate),
         TomlCoverageParser.parse(where, type, gate),
         TomlVulnerabilitiesParser.parse(where, type, gate),
+        TomlDependencyTrustParser.parse(where, type, gate),
         TomlLicenseParser.parse(where, type, gate, command),
         TomlApiCompatParser.parse(where, type, gate),
         TomlArchitectureParser.architectureFile(where, type, gate)
@@ -87,7 +88,7 @@ final class TomlGateParser {
 
   private static String uses(final String name, final String where, final TomlTable gate) {
     if (!gate.contains(USES)) {
-      return namedVulnerabilities(name, gate);
+      return namedNative(name, gate);
     }
     final String key = where + "." + USES;
     final String uses = gate.isString(USES) ? gate.getString(USES) : null;
@@ -104,11 +105,12 @@ final class TomlGateParser {
     return uses;
   }
 
-  /** A check named {@code vulnerabilities} with no command is the native check. */
-  private static String namedVulnerabilities(final String name, final TomlTable gate) {
-    return SupportedQualityGates.VULNERABILITIES.equals(name) && !gate.contains("command")
-        ? SupportedQualityGates.VULNERABILITIES
-        : null;
+  /** A check named {@code vulnerabilities} or {@code dependency-trust} with no command is native. */
+  private static String namedNative(final String name, final TomlTable gate) {
+    final boolean nativeCheck =
+        SupportedQualityGates.VULNERABILITIES.equals(name)
+            || SupportedQualityGates.DEPENDENCY_TRUST.equals(name);
+    return nativeCheck && !gate.contains("command") ? name : null;
   }
 
   /** The declared {@code uses}, or the type the command implies. */

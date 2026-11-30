@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
@@ -138,15 +139,18 @@ class SwiftCorpusSmokeTest {
 
   /** The files a unit-wide error names, with the reason: a syntax error or a frontend failure. */
   private static List<String> notAnalysed(final RuleRunResult result) {
-    return result.executionErrors().stream()
-        .filter(error -> error.path() != null)
-        .map(
-            error ->
-                error.path()
-                    + ": "
-                    + error.reason()
-                    + (error.ruleId() == null ? "" : " (" + error.ruleId() + ")")
-        )
+    return Stream.concat(
+        result.executionErrors().stream()
+            .filter(error -> error.path() != null)
+            .map(
+                error ->
+                    error.path()
+                        + ": "
+                        + error.reason()
+                        + (error.ruleId() == null ? "" : " (" + error.ruleId() + ")")
+            ),
+        CorpusLabels.unparsed(result).stream()
+    )
         .distinct()
         .sorted()
         .toList();

@@ -17,12 +17,7 @@ public final class UnusedBindings {
   private static final Set<BindingKind> LOCAL_KINDS =
       Set.of(BindingKind.VARIABLE, BindingKind.CONSTANT);
   private static final Set<BindingFlag> EXEMPT_FLAGS =
-      Set.of(
-          BindingFlag.GLOBAL,
-          BindingFlag.NONLOCAL,
-          BindingFlag.DESTRUCTURED,
-          BindingFlag.EXPORTED
-      );
+      Set.of(BindingFlag.GLOBAL, BindingFlag.NONLOCAL, BindingFlag.EXPORTED);
 
   private UnusedBindings() {}
 
@@ -37,6 +32,18 @@ public final class UnusedBindings {
    * are not judged.
    */
   public static boolean isUnused(final Binding binding, final UnitScopes scopes) {
+    return isNeverRead(binding, scopes) && !binding.has(BindingFlag.DESTRUCTURED);
+  }
+
+  /**
+   * True when the binding is a local variable that an unpacking target bound and no use reads. The
+   * same exemptions as {@link #isUnused} apply, except for unpacking.
+   */
+  public static boolean isUnusedUnpacked(final Binding binding, final UnitScopes scopes) {
+    return binding.has(BindingFlag.UNPACKED) && isNeverRead(binding, scopes);
+  }
+
+  private static boolean isNeverRead(final Binding binding, final UnitScopes scopes) {
     return LOCAL_KINDS.contains(binding.kind())
         && !binding.name().startsWith(IGNORED_PREFIX)
         && EXEMPT_FLAGS.stream().noneMatch(binding::has)

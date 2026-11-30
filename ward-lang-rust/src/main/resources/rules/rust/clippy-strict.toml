@@ -108,7 +108,7 @@ presets = ["strict"]
 body = '''
 check = "forbidden-node"
 kinds = ["expression"]
-text = '^(\"\"\.(to_string|to_owned|into)\(\)|String::from\(\"\"\))$'
+text = '^(\"\"\.(to_string|to_owned)\(\)|String::from\(\"\"\))$'
 message = "use String::new for an empty string"
 '''
 
@@ -195,6 +195,7 @@ check = "lines"
 kinds = ["function_"]
 max = 100
 count-empty = false
+body-kind = "blockExpression"
 message = "the function has {value} lines; at most {max} are allowed"
 '''
 
@@ -236,7 +237,8 @@ presets = ["strict"]
 body = '''
 check = "forbidden-node"
 kinds = ["INTEGER_LITERAL", "FLOAT_LITERAL"]
-text = '^[1-9][0-9]{5,}(?:[iu](?:8|16|32|64|128|size)|f32|f64|\.[0-9]*)?$'
+# one ungrouped run of six digits or more: integer part, fraction part or a radix literal
+text = '^(?:[0-9]{6,}(?:\.[0-9_]*)?(?:_?[eE][+-]?[0-9_]+)?(?:_?(?:[iu](?:8|16|32|64|128|size)|f32|f64))?|[0-9][0-9_]*\.[0-9]{6,}(?:_?[eE][+-]?[0-9_]+)?(?:_?(?:[iu](?:8|16|32|64|128|size)|f32|f64))?|0x[0-9a-fA-F]{6,}(?:_?[iu](?:8|16|32|64|128|size))?|0b[01]{6,}(?:_?[iu](?:8|16|32|64|128|size))?|0o[0-7]{6,}(?:_?[iu](?:8|16|32|64|128|size))?)$'
 message = "separate the digits of a long literal with underscores"
 '''
 
@@ -278,6 +280,7 @@ presets = ["strict"]
 body = '''
 check = "forbidden-node"
 kinds = ["useDeclaration"]
-text = '^use(?!super::\*;)(?!.*prelude::\*;)(?!(.*::)?[A-Z]\w*::\*;).*::\*;$'
+text = '(?:^use|[{,])(?!(?:\w+::)*(?:\w*prelude\w*|[A-Z]\w*)::\*)(?:\w+::)*\*'
+not-parent-text = '^pub'
 message = "import the names that are used instead of a wildcard"
 '''

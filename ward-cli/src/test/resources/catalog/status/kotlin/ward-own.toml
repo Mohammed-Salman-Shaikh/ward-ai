@@ -2,6 +2,7 @@
 
 cognitive-complexity = "implemented"
 command-injection = "implemented"
+nesting-depth = "implemented"
 path-traversal = "implemented"
 sql-injection = "implemented"
 xss = "implemented"

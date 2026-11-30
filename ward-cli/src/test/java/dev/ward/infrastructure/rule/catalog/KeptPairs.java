@@ -8,6 +8,10 @@ import java.util.Map;
  * one rule out of the presets: see {@code presets/duplicates-dropped.txt}.
  */
 final class KeptPairs {
+  /** The reason of a pair whose rules only share a place. */
+  static final String OTHER =
+      "the two rules report different problems that happen to share a place";
+
   /** Pair name to the reason it stays. */
   static final Map<String, String> ALL =
       Map.ofEntries(
@@ -36,17 +40,22 @@ final class KeptPairs {
               "clone() has three separate contracts: visibility, return type and the super call"
           ),
           Map.entry(
+              "ward:java/custom-import-order + ward:java/unused-import",
+              "an import can be both unused and out of order; removing it and moving it are different fixes"
+          ),
+          Map.entry(
+              "ward:kotlin/may-be-const + ward:kotlin/undocumented-public-property",
+              "a public value can lack both const and KDoc; adding const and documenting it are different fixes"
+          ),
+          Map.entry(
               "ward:java/control-statement-braces + ward:java/ucf-useless-control-flow-next-line",
               "braces and useless control flow are different fixes"
           ),
           Map.entry(
               "ward:java/declaration-order + ward:java/public-member-in-non-public-type",
-              KeptPairs.OTHER
+              OTHER
           ),
-          Map.entry(
-              "ward:java/dmi-random-used-only-once + ward:java/insecure-random",
-              KeptPairs.OTHER
-          ),
+          Map.entry("ward:java/dmi-random-used-only-once + ward:java/insecure-random", OTHER),
           Map.entry(
               "ward:java/empty-finalizer + ward:java/fi-nullify-super",
               "finalizer contracts are separate: emptiness, visibility and the super call"
@@ -61,16 +70,13 @@ final class KeptPairs {
           ),
           Map.entry(
               "ward:java/final-class + ward:java/missing-static-method-in-non-instantiatable-class",
-              KeptPairs.OTHER
+              OTHER
           ),
-          Map.entry(
-              "ward:java/illegal-import + ward:java/unsupported-jdk-api-usage",
-              KeptPairs.OTHER
-          ),
-          Map.entry("ward:java/insecure-crypto-iv + ward:java/static-iv", KeptPairs.OTHER),
+          Map.entry("ward:java/illegal-import + ward:java/unsupported-jdk-api-usage", OTHER),
+          Map.entry("ward:java/insecure-crypto-iv + ward:java/static-iv", OTHER),
           Map.entry(
               "ward:javascript/constructor-super + ward:javascript/no-unreachable-super",
-              KeptPairs.OTHER
+              OTHER
           ),
           Map.entry(
               "ward:javascript/cookie-missing-http-only + ward:javascript/cookie-missing-same-site",
@@ -82,7 +88,7 @@ final class KeptPairs {
           ),
           Map.entry(
               "ward:javascript/javadoc-method + ward:javascript/require-empty-line-before-block-tag-group",
-              KeptPairs.OTHER
+              OTHER
           ),
           Map.entry(
               "ward:javascript/no-noninteractive-element-interactions + ward:javascript/no-static-element-interactions",
@@ -92,17 +98,14 @@ final class KeptPairs {
               "ward:javascript/no-noninteractive-element-interactions + ward:javascript/use-key-with-click-events",
               "each accessibility rule asks for a different change to the element"
           ),
-          Map.entry(
-              "ward:javascript/no-sequences + ward:javascript/no-unused-expressions",
-              KeptPairs.OTHER
-          ),
+          Map.entry("ward:javascript/no-sequences + ward:javascript/no-unused-expressions", OTHER),
           Map.entry(
               "ward:javascript/no-static-element-interactions + ward:javascript/use-key-with-click-events",
               "each accessibility rule asks for a different change to the element"
           ),
           Map.entry(
               "ward:javascript/prefer-const + ward:javascript/variable-declaration-usage-distance",
-              KeptPairs.OTHER
+              OTHER
           ),
           Map.entry(
               "ward:javascript/use-anchor-content + ward:javascript/use-valid-anchor",
@@ -112,19 +115,13 @@ final class KeptPairs {
               "ward:javascript/use-aria-props-for-role + ward:javascript/use-semantic-elements",
               "each accessibility rule asks for a different change to the element"
           ),
-          Map.entry(
-              "ward:kotlin/filename + ward:kotlin/invalid-package-declaration",
-              KeptPairs.OTHER
-          ),
-          Map.entry("ward:kotlin/invalid-javadoc-position + ward:kotlin/kdoc", KeptPairs.OTHER),
-          Map.entry("ward:python/bad-builtin + ward:python/unnecessary-map", KeptPairs.OTHER),
-          Map.entry(
-              "ward:python/consider-using-with + ward:python/unspecified-encoding",
-              KeptPairs.OTHER
-          ),
+          Map.entry("ward:kotlin/filename + ward:kotlin/invalid-package-declaration", OTHER),
+          Map.entry("ward:kotlin/invalid-javadoc-position + ward:kotlin/kdoc", OTHER),
+          Map.entry("ward:python/bad-builtin + ward:python/unnecessary-map", OTHER),
+          Map.entry("ward:python/consider-using-with + ward:python/unspecified-encoding", OTHER),
           Map.entry(
               "ward:python/global-statement + ward:python/global-variable-not-assigned",
-              KeptPairs.OTHER
+              OTHER
           ),
           Map.entry(
               "ward:python/missing-class-docstring + ward:python/too-few-public-methods",
@@ -132,24 +129,22 @@ final class KeptPairs {
           ),
           Map.entry(
               "ward:python/parameter-count + ward:python/too-many-positional-arguments",
-              KeptPairs.OTHER
+              OTHER
           ),
-          Map.entry("ward:python/path-injection + ward:python/path-traversal", KeptPairs.OTHER),
+          Map.entry("ward:python/path-injection + ward:python/path-traversal", OTHER),
+          Map.entry(
+              "ward:python/sql-built-from-parameter + ward:python/sql-string-formatting",
+              "the literal rule reads the text at the call; the parameter rule follows a parameter into a query variable"
+          ),
           Map.entry(
               "ward:python/subprocess-run-check + ward:python/subprocess-without-shell-equals-true",
-              KeptPairs.OTHER
+              OTHER
           ),
-          Map.entry(
-              "ward:python/undefined-local + ward:python/used-before-assignment",
-              KeptPairs.OTHER
-          ),
-          Map.entry(
-              "ward:python/useless-comparison + ward:python/useless-expression",
-              KeptPairs.OTHER
-          ),
+          Map.entry("ward:python/undefined-local + ward:python/used-before-assignment", OTHER),
+          Map.entry("ward:python/useless-comparison + ward:python/useless-expression", OTHER),
           Map.entry(
               "ward:typescript/constructor-super + ward:typescript/no-unreachable-super",
-              KeptPairs.OTHER
+              OTHER
           ),
           Map.entry(
               "ward:typescript/cookie-missing-http-only + ward:typescript/cookie-missing-same-site",
@@ -159,26 +154,26 @@ final class KeptPairs {
               "ward:typescript/cookie-missing-http-only + ward:typescript/cookie-missing-secure",
               "a cookie can lack each flag independently; each flag is its own fix"
           ),
+          Map.entry("ward:swift/explicit-acl + ward:swift/type-contents-order", OTHER),
+          Map.entry(
+              "ward:swift/explicit-acl + ward:swift/let-var-whitespace",
+              "a declaration can lack both an access modifier and a blank line; adding the modifier and"
+                  + " the blank line are different fixes"
+          ),
           Map.entry(
               "ward:typescript/javadoc-method + ward:typescript/require-empty-line-before-block-tag-group",
-              KeptPairs.OTHER
+              OTHER
           ),
           Map.entry(
               "ward:typescript/no-implicit-any-let + ward:typescript/no-unassigned-vars",
-              KeptPairs.OTHER
+              OTHER
           ),
-          Map.entry(
-              "ward:typescript/no-sequences + ward:typescript/no-unused-expressions",
-              KeptPairs.OTHER
-          ),
+          Map.entry("ward:typescript/no-sequences + ward:typescript/no-unused-expressions", OTHER),
           Map.entry(
               "ward:typescript/prefer-const + ward:typescript/variable-declaration-usage-distance",
-              KeptPairs.OTHER
+              OTHER
           )
       );
-
-  private static final String OTHER =
-      "the two rules report different problems that happen to share a place";
 
   private KeptPairs() {}
 }

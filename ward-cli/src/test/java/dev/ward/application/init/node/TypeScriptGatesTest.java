@@ -87,7 +87,7 @@ class TypeScriptGatesTest {
     assertThat(catalog(NO_RUNNER).presetGates(project(BuildTool.NPM), QualityPreset.STRICT))
         .containsExactly("tsc", "vitest", "coverage", "stryker");
     assertThat(catalog(NO_RUNNER).presets(project(BuildTool.NPM)))
-        .containsExactly(QualityPreset.STANDARD, QualityPreset.STRICT);
+        .containsExactly(QualityPreset.STANDARD, QualityPreset.STRICT, QualityPreset.AGENT);
   }
 
   @Test

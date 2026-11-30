@@ -283,3 +283,31 @@ kinds = ["statement"]
 text = '^new(?:java\.lang\.)?Thread\((?:[^;()]|\([^;()]*\))*\);?$'
 message = "thread created but never started; call start() on it or remove the statement"
 '''
+
+[[rules]]
+id = "ward:java/string-splitter"
+language = "java"
+capability = "TYPES"
+severity = "error"
+category = "correctness"
+presets = ["strict"]
+body = '''
+check = "call-match"
+declaring-types = ["java.lang.String", "java.util.regex.Pattern"]
+names = ["split"]
+text = '\.split\((?:"[^"]*"|[^,()"]*(?:\([^()]*\))?[^,()"]*)\)$'
+message = "split with no limit drops trailing empty strings and has other surprises; pass a limit of -1 or use a Splitter"
+'''
+
+[[rules]]
+id = "ward:java/future-return-value-ignored"
+language = "java"
+capability = "TYPES"
+severity = "error"
+category = "correctness"
+presets = ["strict"]
+body = '''
+check = "ignored-result"
+return-types = ["java.util.concurrent.Future", "java.util.concurrent.RunnableFuture", "java.util.concurrent.ScheduledFuture", "java.util.concurrent.RunnableScheduledFuture", "java.util.concurrent.CompletableFuture", "java.util.concurrent.FutureTask", "java.util.concurrent.ForkJoinTask", "com.google.common.util.concurrent.ListenableFuture", "com.google.common.util.concurrent.SettableFuture"]
+message = "the future returned here is dropped, so a failure in the task is never seen; check it or assign it to a variable named unused"
+'''

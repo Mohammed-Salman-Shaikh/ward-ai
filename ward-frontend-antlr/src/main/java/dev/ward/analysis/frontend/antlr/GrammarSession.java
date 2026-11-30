@@ -27,6 +27,7 @@ final class GrammarSession<L extends WardLexerBase, P extends Parser> implements
   private final L lexer;
   private final P parser;
   private final Function<P, ParserRuleContext> startRule;
+  private final ChildRewriter rewriter;
   private final SyntaxFindings findings = new SyntaxFindings();
 
   /**
@@ -37,6 +38,25 @@ final class GrammarSession<L extends WardLexerBase, P extends Parser> implements
    * @param startRule the grammar's entry rule
    */
   GrammarSession(final L lexer, final P parser, final Function<P, ParserRuleContext> startRule) {
+    this(lexer, parser, startRule, ChildRewriter.NONE);
+  }
+
+  /**
+   * Binds the generated lexer and parser, and the change to the children of the trees they produce.
+   *
+   * @param lexer the generated lexer
+   * @param parser the generated parser, reading the lexer's tokens
+   * @param startRule the grammar's entry rule
+   * @param rewriter the change to the children of rule nodes
+   */
+  GrammarSession(
+      final L lexer,
+      final P parser,
+      final Function<P,
+      ParserRuleContext> startRule,
+      final ChildRewriter rewriter
+  ) {
+    this.rewriter = rewriter;
     this.lexer = lexer;
     this.parser = parser;
     this.startRule = startRule;
@@ -51,6 +71,7 @@ final class GrammarSession<L extends WardLexerBase, P extends Parser> implements
     lexer.startFindings(unit.path());
     lexer.setInputStream(CharStreams.fromString(unit.text()));
     parser.setInputStream(new CommonTokenStream(lexer));
+    SharedPrediction.prepare(parser);
     LOG.fine(() -> "parse started: " + parser.getClass().getSimpleName());
     final ParserRuleContext root = startRule.apply(parser);
     final List<AnalysisFinding> diagnostics = new ArrayList<>(lexer.findings());
@@ -58,7 +79,8 @@ final class GrammarSession<L extends WardLexerBase, P extends Parser> implements
     diagnostics.sort(
         Comparator.comparingInt(AnalysisFinding::line).thenComparingInt(AnalysisFinding::column)
     );
-    final ParseResult result = new ParseResult(SyntaxTreeMapper.map(root, parser), diagnostics);
+    final ParseResult result =
+        new ParseResult(SyntaxTreeMapper.map(root, parser, rewriter), diagnostics);
     LOG.fine(
         () ->
             "parse finished: "

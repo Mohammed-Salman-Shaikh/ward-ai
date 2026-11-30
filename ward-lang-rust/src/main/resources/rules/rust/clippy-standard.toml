@@ -288,11 +288,7 @@ severity = "warning"
 category = "style"
 presets = ["standard", "strict"]
 body = '''
-check = "forbidden-node"
-kinds = ["expression"]
-text = '^[A-Za-z_][\w.]*\.len\(\)(==0|!=0|>0|>=1|<1)$|^0(==|!=|<)[A-Za-z_][\w.]*\.len\(\)$'
-ancestor-kinds = ["function_"]
-not-ancestor-text = '^(const|async|unsafe)*fnis_empty\('
+check = "rust-len-zero"
 message = "use is_empty instead of comparing the length with zero"
 '''
 
@@ -306,7 +302,7 @@ presets = ["standard", "strict"]
 body = '''
 check = "forbidden-node"
 kinds = ["expression"]
-text = '^([A-Za-z_][\w.]*)>=\w+&&\1<=?\w+$|^([A-Za-z_][\w.]*)<\w+\|\|\2>=?\w+$'
+text = '^([A-Za-z_][\w.]*)>=(?:-?\d[\w.]*|[A-Z][A-Z0-9_]*(?:::[A-Z][A-Z0-9_]*)*)&&\1<=?(?:-?\d[\w.]*|[A-Z][A-Z0-9_]*(?:::[A-Z][A-Z0-9_]*)*)$|^([A-Za-z_][\w.]*)<(?:-?\d[\w.]*|[A-Z][A-Z0-9_]*(?:::[A-Z][A-Z0-9_]*)*)\|\|\2>=?(?:-?\d[\w.]*|[A-Z][A-Z0-9_]*(?:::[A-Z][A-Z0-9_]*)*)$'
 message = "use the contains method of a range"
 '''
 
@@ -318,9 +314,7 @@ severity = "warning"
 category = "style"
 presets = ["standard", "strict"]
 body = '''
-check = "forbidden-node"
-kinds = ["expression"]
-text = '\.map\((Clone::clone|ToOwned::to_owned|\|(\w+)\|\*\2|\|(\w+)\|\3\.clone\(\))\)$'
+check = "rust-map-clone"
 message = "use cloned or copied instead of mapping with a clone"
 '''
 
@@ -404,7 +398,7 @@ presets = ["standard", "strict"]
 body = '''
 check = "forbidden-node"
 kinds = ["ifExpression"]
-text = '^if[^{}]*\{(true\}else\{false|false\}else\{true)\}$'
+text = '^if[^{}]*\{(?:(?:true|false)\}else\{(?:true|false)|return(?:true|false);?\}else\{return(?:true|false);?)\}$'
 message = "the condition can be returned instead of the two literals"
 '''
 
@@ -546,7 +540,7 @@ presets = ["standard", "strict"]
 body = '''
 check = "forbidden-node"
 kinds = ["macroInvocation", "macroInvocationSemi"]
-text = '^print!\(\"(?:[^\"\\]++|\\[^n\"])*+\\n\"(?:,.*)?\);?$'
+text = '^print!\(\"(?:[^\"\\]++|\\[^nr\"]|\\r(?!\\n\"))*+\\n\"(?:,.*)?\);?$'
 message = "use println instead of print with a trailing newline"
 '''
 
@@ -572,9 +566,7 @@ severity = "warning"
 category = "style"
 presets = ["standard", "strict"]
 body = '''
-check = "forbidden-node"
-kinds = ["closureExpression"]
-text = '^\|(\w+)\|(?!\1\b)[A-Za-z_][\w:]*\(\1\)$'
+check = "rust-redundant-closure"
 message = "the closure only calls a function with its argument; pass the function itself"
 '''
 
@@ -616,6 +608,7 @@ presets = ["standard", "strict"]
 body = '''
 check = "forbidden-node"
 kinds = ["constantItem", "staticItem"]
+not-parent-path = "associatedItem"
 text = '^(const|static)[^=]*:&\x27static'
 message = "constants and statics are already 'static; drop the lifetime"
 '''
@@ -731,7 +724,7 @@ presets = ["standard", "strict"]
 body = '''
 check = "forbidden-node"
 kinds = ["macroInvocation", "macroInvocationSemi"]
-text = '^format!\(\"(?:[^\"{}\\]++|\\.)*+\"\);?$'
+text = '^format!\((?:\"(?:[^\"{}\\]++|\\.|\{\{|\}\})*+\"|r(#*)\"(?:(?!\"\1)[^{}]|\{\{|\}\})*+\"\1)\);?$'
 message = "formatting a literal without arguments; use to_string or to_owned"
 '''
 
@@ -745,7 +738,7 @@ presets = ["standard", "strict"]
 body = '''
 check = "forbidden-node"
 kinds = ["macroInvocation", "macroInvocationSemi"]
-text = '^write!\([A-Za-z_][\w.]*,\"(?:[^\"\\]++|\\[^n\"])*+\\n\"(?:,.*)?\);?$'
+text = '^write!\([A-Za-z_][\w.]*,\"(?:[^\"\\]++|\\[^nr\"]|\\r(?!\\n\"))*+\\n\"(?:,.*)?\);?$'
 message = "use writeln instead of write with a trailing newline"
 '''
 
@@ -773,7 +766,7 @@ presets = ["standard", "strict"]
 body = '''
 check = "forbidden-node"
 kinds = ["INTEGER_LITERAL"]
-text = '^0[0-9][0-9_]*'
+text = '^0(?=[0-9_]*[1-9])[0-9][0-9_]*'
 message = "a leading zero looks like an octal literal; remove it"
 '''
 

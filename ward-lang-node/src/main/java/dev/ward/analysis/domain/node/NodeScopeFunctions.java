@@ -13,6 +13,14 @@ import java.util.Set;
 final class NodeScopeFunctions {
   private static final Set<String> DECLARATIONS =
       Set.of("functionDeclaration", "generatorFunctionDeclaration");
+  private static final Set<String> METHODS =
+      Set.of(
+          "methodDefinition",
+          "generatorMethod",
+          "constructorDeclaration",
+          "getAccessor",
+          "setAccessor"
+      );
   private static final String SINGLE = "singleExpression";
   private static final String IDENTIFIER = "identifier";
 
@@ -43,11 +51,12 @@ final class NodeScopeFunctions {
   }
 
   /**
-   * A function without body. An overload signature owns its parameters, so they are not declared in
+   * A function or method without body. An overload signature owns its parameters, so they are not declared in
    * the enclosing scope; another wrapper is walked without a scope of its own.
    */
   private void bodyless(final SyntaxNode node) {
-    final boolean signature = DECLARATIONS.contains(node.kind()) && !walk.expressionFunction;
+    final boolean signature = isMethodSignature(node)
+        || DECLARATIONS.contains(node.kind()) && !walk.expressionFunction;
     walk.expressionFunction = "anonymousFunction".equals(node.kind());
     if (signature) {
       walk.builder.open(ScopeKind.FUNCTION, node.span());
@@ -59,6 +68,13 @@ final class NodeScopeFunctions {
       walk.generic(node);
     }
     walk.expressionFunction = false;
+  }
+
+  /** A method kind, or a class member with a call signature: {@code on(a: string): number;}. */
+  private static boolean isMethodSignature(final SyntaxNode node) {
+    return METHODS.contains(node.kind())
+        || "propertyMemberDeclaration".equals(node.kind())
+        && NodeFlowSyntax.firstOf(NodeFlowSyntax.parts(node), "callSignature") != null;
   }
 
   static boolean hasBody(final List<SyntaxNode> parts) {
@@ -83,6 +99,7 @@ final class NodeScopeFunctions {
   void parameter(final SyntaxNode node) {
     final List<SyntaxNode> parts = NodeFlowSyntax.parts(node);
     SyntaxNode pattern = null;
+    final boolean property = parts.stream().anyMatch(NodeScopeFunctions::isPropertyModifier);
     for (final SyntaxNode part : parts) {
       if (pattern == null && isPatternHolder(part)) {
         pattern = part;
@@ -90,13 +107,26 @@ final class NodeScopeFunctions {
             part,
             walk.builder.current(),
             BindingKind.PARAMETER,
-            walk.signature ? Set.of(BindingFlag.TYPE_ONLY) : Set.of(),
+            parameterFlags(property),
             false
         );
       } else {
         walk.visit(part);
       }
     }
+  }
+
+  private Set<BindingFlag> parameterFlags(final boolean property) {
+    if (walk.signature) {
+      return Set.of(BindingFlag.TYPE_ONLY);
+    }
+    return property ? Set.of(BindingFlag.PARAMETER_PROPERTY) : Set.of();
+  }
+
+  private static boolean isPropertyModifier(final SyntaxNode part) {
+    return "accessibilityModifier".equals(part.kind()) || "readonly".equals(
+        NodeFlowSyntax.text(part)
+    );
   }
 
   static boolean isPatternHolder(final SyntaxNode part) {

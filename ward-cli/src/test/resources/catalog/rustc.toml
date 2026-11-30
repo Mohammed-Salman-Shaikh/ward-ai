@@ -80,11 +80,6 @@ category = "style"
 rustc = ["no-mangle-const-items"]
 
 [[rule]]
-name = "no-mangle-generic-items"
-category = "style"
-rustc = ["no-mangle-generic-items"]
-
-[[rule]]
 name = "non-ascii-idents"
 rustc = ["non-ascii-idents"]
 
@@ -121,6 +116,11 @@ rustc = ["redundant-lifetimes"]
 [[rule]]
 name = "redundant-semicolons"
 rustc = ["redundant-semicolons"]
+
+[[rule]]
+name = "repeated-reprs"
+category = "style"
+rustc = ["repeated-reprs"]
 
 [[rule]]
 name = "rust-unconditional-recursion"
@@ -262,6 +262,11 @@ rustc = ["unused-unsafe"]
 [[rule]]
 name = "unused-variables"
 rustc = ["unused-variables"]
+
+[[rule]]
+name = "unused-visibilities"
+category = "style"
+rustc = ["unused-visibilities"]
 
 [[rule]]
 name = "while-true"

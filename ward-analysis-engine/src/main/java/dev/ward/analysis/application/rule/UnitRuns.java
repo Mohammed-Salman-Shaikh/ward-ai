@@ -4,26 +4,24 @@ import dev.ward.analysis.domain.ir.AnalysisLanguage;
 import dev.ward.analysis.domain.ir.SourceUnit;
 import dev.ward.analysis.domain.ir.SyntaxNode;
 import dev.ward.analysis.domain.port.AnalysisFailedException;
-import dev.ward.analysis.domain.port.TypeFacts;
+import dev.ward.analysis.domain.port.FindingSuppression;
 import dev.ward.analysis.domain.rule.CompiledRule;
 import dev.ward.analysis.domain.rule.DependencyView;
 import dev.ward.analysis.domain.rule.FactNeed;
 import dev.ward.analysis.domain.rule.RuleExecutionError;
+import dev.ward.analysis.domain.rule.RuleMatch;
 import dev.ward.analysis.domain.rule.UnitViews;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.concurrent.locks.Lock;
-import java.util.concurrent.locks.ReentrantLock;
-import java.util.stream.Collectors;
 
 /**
  * Runs the prepared per-file rules of one engine run over its units, rule by rule or file by file.
  * Both orders record the same findings and errors. Safe for the threads of one run: nothing here
  * changes during the run except the graphs that {@link RelatedFlows} gathers, which are safe to
- * share, and each call works on trees and a collector of its own. The type-fact sources keep
- * mutable models of the project, so they are asked under one lock, one unit at a time.
+ * share, and each call works on trees and a collector of its own. The type-fact sources are asked
+ * under one lock ({@link LockedTypeSources}).
  */
 final class UnitRuns {
   private final Map<AnalysisLanguage, FrontendSupport> support;
@@ -39,15 +37,7 @@ final class UnitRuns {
       final List<PreparedRule> prepared,
       final DependencySnapshot snapshot
   ) {
-    final Lock typeSources = new ReentrantLock();
-    this.support =
-        support.values().stream()
-            .collect(
-                Collectors.toUnmodifiableMap(
-                    FrontendSupport::language,
-                    frontend -> withLockedTypes(frontend, typeSources)
-                )
-            );
+    this.support = LockedTypeSources.of(support);
     this.prepared = List.copyOf(prepared);
     this.needs = Map.copyOf(PreparedRule.needs(prepared));
     this.nodeKinds = PreparedRule.nodeKinds(prepared);
@@ -106,8 +96,8 @@ final class UnitRuns {
               trees.types(rule, unit, root.get(), collector),
               work.nodes().of(rule, unit, root.get())
           );
-      rule.matches(root.get(), dependencies, views, unit)
-          .forEach(match -> collector.finding(RuleFindings.of(rule.definition(), unit, match)));
+      final List<RuleMatch> matches = rule.matches(root.get(), dependencies, views, unit);
+      report(rule, unit, root.get(), matches, collector);
     } catch (final AnalysisFailedException exception) {
       collector.recordError(
           new RuleExecutionError(rule.definition().id(), unit.path(), "the rule could not run")
@@ -124,29 +114,23 @@ final class UnitRuns {
     }
   }
 
-  /** Returns {@code frontend} with a type-fact source that answers only while it holds the lock. */
-  private static FrontendSupport withLockedTypes(final FrontendSupport frontend, final Lock lock) {
-    return new FrontendSupport(
-        frontend.language(),
-        frontend.frontend(),
-        frontend.capabilities(),
-        frontend.lowering(),
-        frontend.scopes(),
-        frontend.types().map(facts -> locked(facts, lock)),
-        frontend.manifests(),
-        frontend.projectLanguages()
-    );
-  }
-
-  private static TypeFacts locked(final TypeFacts facts, final Lock lock) {
-    return (unit, spans, kinds) -> {
-      lock.lock();
-      try {
-        return facts.factsOf(unit, spans, kinds);
-      } finally {
-        lock.unlock();
-      }
-    };
+  /** Records the matches that the unit's own declarations do not hide, as findings of the rule. */
+  private void report(
+      final CompiledRule rule,
+      final SourceUnit unit,
+      final SyntaxNode root,
+      final List<RuleMatch> matches,
+      final RuleRunCollector collector
+  ) {
+    if (matches.isEmpty()) {
+      return;
+    }
+    final FindingSuppression.Declared declared =
+        support.get(unit.language()).suppression().read(unit, root);
+    final String id = rule.definition().id();
+    matches.stream()
+        .filter(match -> !declared.hides(id, match.span()))
+        .forEach(match -> collector.finding(RuleFindings.of(rule.definition(), unit, match)));
   }
 
   /** Only a rule that reads {@code SYMBOLS} or {@code SCOPES} sees the files around the unit. */

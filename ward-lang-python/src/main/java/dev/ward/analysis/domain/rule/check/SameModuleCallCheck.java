@@ -60,12 +60,29 @@ public final class SameModuleCallCheck implements RuleCheck {
       if (head.find() && closes(text, head.end() - 1)) {
         final FunctionSignatures.Signature signature = functions.get(head.group(1));
         final String inside = text.substring(head.end(), text.length() - 1);
-        if (signature != null && violates(signature, ArgumentList.split(inside))) {
+        if (signature != null
+            && !shadowed(visit.ancestors(), head.group(1))
+            && violates(signature, ArgumentList.split(inside))) {
           found.add(new RuleMatch(visit.node().span(), message));
         }
       }
     }
     return List.copyOf(found);
+  }
+
+  /** True when a function around the call takes a parameter of this name. */
+  private static boolean shadowed(final List<SyntaxNode> ancestors, final String name) {
+    return ancestors.stream()
+        .filter(node -> "funcdef".equals(node.kind()))
+        .map(
+            node -> FunctionSignatures.signature(
+                SyntaxWalk.text(FunctionSignatures.parameters(node))
+            )
+        )
+        .anyMatch(
+            signature -> FunctionSignatures.names(signature.positional()).contains(name)
+                || FunctionSignatures.names(signature.keywordOnly()).contains(name)
+        );
   }
 
   /** True when the bracket at {@code open} closes at the last character of the text. */

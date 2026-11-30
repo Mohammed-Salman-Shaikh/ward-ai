@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.IntStream;
 
 /**
@@ -14,6 +15,9 @@ import java.util.stream.IntStream;
  */
 public final class PrecedingCommentCheck implements RuleCheck {
   private static final String AT = "@";
+  private static final String PUBLIC = "public";
+  private static final Set<String> IMPLICITLY_PUBLIC_PARENTS =
+      Set.of("interfaceDeclaration", "annotationTypeDeclaration");
 
   private final DeclarationFilter filter;
   private final Optional<String> exemptAnnotation;
@@ -42,7 +46,7 @@ public final class PrecedingCommentCheck implements RuleCheck {
     for (final SyntaxWalk.Visit visit : SyntaxWalk.visits(root, filter.kinds())) {
       final Declaration declaration = Declaration.of(visit, filter.modifierKinds());
       final List<String> modifiers = declaration.modifiers();
-      if (CheckSupport.admits(modifiers, filter.required(), filter.excluded())
+      if (CheckSupport.admits(effective(visit, modifiers), filter.required(), filter.excluded())
           && !hasExemptAnnotation(modifiers)
           && !enclosedByHidden(visit)
           && !documented(declaration)) {
@@ -66,8 +70,26 @@ public final class PrecedingCommentCheck implements RuleCheck {
   }
 
   private boolean lacksRequired(final SyntaxWalk.Visit ancestor) {
-    final List<String> modifiers = Declaration.of(ancestor, filter.modifierKinds()).modifiers();
+    final List<String> modifiers =
+        effective(ancestor, Declaration.of(ancestor, filter.modifierKinds()).modifiers());
     return filter.required().map(required -> !modifiers.contains(required)).orElse(false);
+  }
+
+  /** A type declared in an interface or annotation is implicitly public. */
+  private List<String> effective(final SyntaxWalk.Visit visit, final List<String> modifiers) {
+    final List<SyntaxNode> ancestors = visit.ancestors();
+    final boolean inInterface =
+        ancestors.reversed().stream()
+            .filter(ancestor -> filter.kinds().contains(ancestor.kind()))
+            .findFirst()
+            .map(parent -> IMPLICITLY_PUBLIC_PARENTS.contains(parent.kind()))
+            .orElse(false);
+    if (!inInterface) {
+      return modifiers;
+    }
+    final List<String> result = new ArrayList<>(modifiers);
+    result.add(PUBLIC);
+    return List.copyOf(result);
   }
 
   private boolean hasExemptAnnotation(final List<String> modifiers) {

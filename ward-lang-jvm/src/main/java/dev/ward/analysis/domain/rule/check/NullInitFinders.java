@@ -9,7 +9,9 @@ import java.util.function.BiConsumer;
 /** The rules about fields that must not be null and are not set by every constructor. */
 final class NullInitFinders {
   private static final Set<String> NULLNESS = Set.of("NonNull", "Nonnull", "NotNull");
-  private static final String INITIALIZER = "Initializer";
+  private static final Set<String> INITIALIZERS =
+      Set.of("Initializer", "BeforeEach", "BeforeAll", "Before", "BeforeClass");
+  private static final Set<String> JPA_TYPES = Set.of("Entity", "Embeddable", "MappedSuperclass");
 
   private NullInitFinders() {}
 
@@ -33,7 +35,10 @@ final class NullInitFinders {
     final List<NullHit> hits = new ArrayList<>();
     for (final NullModel.Type type : unit.types()) {
       for (final NullModel.Method method : type.methods()) {
-        if (method.constructor() && method.body() != null && !delegates(method)) {
+        if (method.constructor()
+            && method.body() != null
+            && !delegates(method)
+            && !jpaConstructor(type, method)) {
           final List<String> missing = missing(type, method);
           if (!missing.isEmpty()) {
             hits.add(NullHit.at(method.node(), String.join(", ", missing)));
@@ -85,8 +90,18 @@ final class NullInitFinders {
         type.initializers().stream().anyMatch(init -> NullFlow.assigns(init, name, Set.of()));
     return block
         || type.methods().stream()
-            .filter(method -> method.notes().has(INITIALIZER))
+            .filter(method -> INITIALIZERS.stream().anyMatch(method.notes()::has))
             .anyMatch(method -> NullFlow.assigns(method.body(), name, Set.of()));
+  }
+
+  /** The empty no-argument constructor that JPA needs to create an entity. */
+  private static boolean jpaConstructor(
+      final NullModel.Type type,
+      final NullModel.Method constructor
+  ) {
+    return constructor.params().isEmpty()
+        && "{}".equals(SyntaxWalk.text(constructor.body()))
+        && type.annotations().stream().anyMatch(JPA_TYPES::contains);
   }
 
   private static boolean delegates(final NullModel.Method constructor) {

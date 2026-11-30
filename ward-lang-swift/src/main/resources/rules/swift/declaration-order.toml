@@ -15,3 +15,27 @@ kinds = ["class_body", "struct_body", "extension_body", "protocol_body"]
 group-by = "function_name"
 message = "method '{value}' is not declared with its overloads"
 '''
+
+[[rules]]
+id = "ward:swift/type-contents-order"
+language = "swift"
+capability = "SYNTAX"
+severity = "warning"
+category = "style"
+presets = ["strict"]
+body = '''
+check = "swift-type-contents-order"
+message = "this {kind} comes after a member kind that should be declared later in the type"
+'''
+
+[[rules]]
+id = "ward:swift/explicit-acl"
+language = "swift"
+capability = "SYNTAX"
+severity = "warning"
+category = "style"
+presets = ["strict"]
+body = '''
+check = "swift-explicit-acl"
+message = "this declaration should state its access level explicitly"
+'''

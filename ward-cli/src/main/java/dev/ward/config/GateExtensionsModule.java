@@ -4,6 +4,7 @@ import dagger.Module;
 import dagger.Provides;
 import dev.ward.application.gate.AnalysisPorts;
 import dev.ward.application.gate.CrapPorts;
+import dev.ward.application.gate.DependencyTrustGates;
 import dev.ward.application.gate.FormatGates;
 import dev.ward.application.gate.GateExtensions;
 import dev.ward.application.gate.PolicyGatePorts;
@@ -39,6 +40,7 @@ interface GateExtensionsModule {
         reporting.secrets(),
         reporting.crap(),
         reporting.vulnerabilities(),
+        reporting.dependencyTrust(),
         policy.license(),
         policy.buildPolicy(),
         policy.apiCompat()
@@ -60,9 +62,10 @@ interface GateExtensionsModule {
   static ReportingGatePorts reportingGates(
       final SecretGates secrets,
       final CrapPorts crap,
-      final VulnerabilityGates vulnerabilities
+      final VulnerabilityGates vulnerabilities,
+      final DependencyTrustGates dependencyTrust
   ) {
-    return new ReportingGatePorts(secrets, crap, vulnerabilities);
+    return new ReportingGatePorts(secrets, crap, vulnerabilities, dependencyTrust);
   }
 
   /** Gathers what the {@code crap} gate reads: a coverage report reader and the file facts. */

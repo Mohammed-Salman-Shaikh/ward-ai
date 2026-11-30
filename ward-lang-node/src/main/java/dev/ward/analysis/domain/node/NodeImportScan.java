@@ -114,7 +114,7 @@ final class NodeImportScan {
   ) {
     final List<SyntaxNode> leaves = NodeLeaves.of(part);
     if (STAR.equals(NodeLeaves.text(leaves.get(0)))) {
-      bindings.add(new Binding(leaves.get(leaves.size() - 1), STAR, specifier, false, site));
+      bindings.add(new Binding(leaves.get(leaves.size() - 1), STAR, specifier, typeOnly, site));
     } else {
       bindings.add(new Binding(leaves.get(0), DEFAULT, specifier, typeOnly, site));
     }

@@ -66,6 +66,20 @@ macroInvocationSemi
     | simplePath NOT LCURLYBRACE tokenTree* RCURLYBRACE
     ;
 
+// The arguments of a macro such as format! or vec!, read as expressions: the frontend parses the
+// tokens of a call of one of those macros again with this rule. A named format argument such as
+// `div = div` is not an assignment; it comes first so that it wins over one.
+macroArguments
+    : ((macroNamedArgument | expression) (
+        SEMI expression
+        | (COMMA (macroNamedArgument | expression))* COMMA?
+    ))?
+    ;
+
+macroNamedArgument
+    : identifier EQ expression
+    ;
+
 // 3.1
 macroRulesDefinition
     : KW_MACRORULES NOT identifier macroRulesDef
@@ -412,8 +426,8 @@ attr
 
 attrInput
     : delimTokenTree
-    | EQ literalExpression
-    ; // w/o suffix
+    | EQ expression
+    ;
 
 //metaItem
 // : simplePath ( EQ literalExpression //w | LPAREN metaSeq RPAREN )? ; metaSeq: metaItemInner (COMMA metaItemInner)* COMMA?;
@@ -437,9 +451,11 @@ letStatement
     : outerAttribute* KW_LET patternNoTopAlt (COLON type_)? (EQ expression (KW_ELSE blockExpression)?)? SEMI
     ;
 
+// A block-like expression first: when it can also be the left operand of an operator, rustc ends
+// the statement after it, so `if c {} *x = 1;` is two statements. A `.` or `?` still continues it.
 expressionStatement
-    : expression SEMI
-    | expressionWithBlock SEMI?
+    : expressionWithBlock SEMI?
+    | expression SEMI
     ;
 
 // 8.2
@@ -767,7 +783,8 @@ restPattern
 
 rangePattern
     : rangePatternBound DOTDOTEQ rangePatternBound # InclusiveRangePattern
-    | rangePatternBound DOTDOT                    # HalfOpenRangePattern
+    | rangePatternBound DOTDOT rangePatternBound? # HalfOpenRangePattern
+    | (DOTDOTEQ | DOTDOT) rangePatternBound       # PrefixRangePattern
     | rangePatternBound DOTDOTDOT rangePatternBound # ObsoleteRangePattern
     ;
 

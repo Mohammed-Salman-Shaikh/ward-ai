@@ -132,6 +132,7 @@ options.min-confidence = { type = "enum", values = ["proven", "possible"] }
 body = '''
 check = "taint"
 min-confidence = "proven"
+scope = "server"
 specs = ["taint/node/sources.toml", "taint/node/ward-server-side-request-forgery.toml"]
 message = "untrusted data from {source} chooses the address that {sink} requests; check the host against an allow-list"
 '''
@@ -147,6 +148,7 @@ options.min-confidence = { type = "enum", values = ["proven", "possible"] }
 body = '''
 check = "taint"
 min-confidence = "proven"
+scope = "server"
 specs = ["taint/node/sources.toml", "taint/node/ward-server-side-request-forgery.toml"]
 message = "untrusted data from {source} chooses the address that {sink} requests; check the host against an allow-list"
 '''

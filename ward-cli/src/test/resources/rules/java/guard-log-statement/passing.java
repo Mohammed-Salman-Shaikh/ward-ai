@@ -6,4 +6,12 @@ final class Service {
       log.debug("name " + name);
     }
   }
+
+  void fail(Logger log, String id) {
+    log.error("failed {}", id);
+  }
+
+  void lazy(Logger log, String id) {
+    log.info(() -> "lazy " + id);
+  }
 }

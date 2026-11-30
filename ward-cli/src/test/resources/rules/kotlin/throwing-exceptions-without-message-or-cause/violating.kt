@@ -11,3 +11,16 @@ fun check(value: Int) {
         throw IllegalStateException("five")
     }
 }
+
+fun trace() = Exception().stackTrace.run { copyOfRange(1, size) }
+
+fun kept() {
+    val failure = RuntimeException()
+    println(failure)
+}
+
+fun qualified() = java.lang.Exception().message
+
+fun early(): Array<StackTraceElement> {
+    return Throwable().stackTrace
+}

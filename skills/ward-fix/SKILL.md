@@ -93,9 +93,17 @@ Order the failing gates so that early fixes do not create work for later ones:
 5. Tests: `tests`, `vitest`, `jest`, `bun-test`, `ng-test`, `pytest`, `swift-test`
 6. `coverage` or `swift-coverage`, then `mutation`, `stryker` or `mutmut` (they measure the tests,
    so they come last), then `crap` (it reads the coverage report those checks write)
-7. Security and dependencies: `secrets`, `vulnerabilities`, `license`
+7. Security and dependencies: `secrets`, `vulnerabilities`, `dependency-trust`, `license`
 8. Contracts with a baseline: `api-compat`, `openapi-diff`, `openapi-compat` (they compare with a
    release tag or another revision, so fix them when the code has stopped changing)
+
+A `dependency-trust` finding names a package, its version and the manifest line. For
+`ward:deps/unknown-package`, check the name against the registry's own page: it is usually a name an
+agent invented or mistyped, so correct it or remove it, and never register the name yourself. For
+`ward:deps/minimum-release-age`, ask the user whether to pin an older version or wait; the age
+limit is theirs to change. A private package belongs in the `internal` option of the check, which
+is a `ward.toml` change that goes to `ward-tune`. A `could not verify` line is a skipped check, not
+a finding: there is nothing to fix.
 
 Within a gate, group the findings by `rule`. When `findingsTruncated` is `true`, the JSON lists only
 50; read the full tool report the gate writes (for example `.ward/reports/` or `build/reports/`)
@@ -153,10 +161,11 @@ For each approved rule:
      `ward:javascript/weak-hash`): fix the weakness in the code. Validate or encode the untrusted
      value, bind it as a parameter, or use the safe API the finding's message names. Never suppress
      the rule, never change its severity, and never add a sanitizer only to hide the finding.
-2. Re-run the profile and read only that gate:
+2. Re-run only that gate and read its result (`--gate` takes the check name from `ward.toml` and
+   ignores profiles; the final profile run in Step 5 still covers every gate):
 
    ```sh
-   ward check --profile <profile> --format json
+   ward check --gate <check-name> --format json
    ```
 
 3. Report the remaining count for the rule. Do not start the next rule while the current one still

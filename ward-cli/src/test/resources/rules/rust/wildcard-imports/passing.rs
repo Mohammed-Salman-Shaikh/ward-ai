@@ -16,3 +16,22 @@ pub fn weight(kind: Kind) -> u32 {
         Large => 2,
     }
 }
+
+pub use shapes::*;
+pub(crate) use inner::*;
+use tools::prelude::*;
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+}
+
+#[cfg(all(test, not(loom)))]
+mod loom_free_tests {
+  use super::*;
+}
+
+#[cfg(all(not(loom), test))]
+mod other_tests {
+  use super::*;
+}

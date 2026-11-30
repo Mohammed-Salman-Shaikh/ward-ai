@@ -13,6 +13,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Reports one NullAway-style nullness rule from the annotations and syntax of a single file. It
@@ -23,12 +25,21 @@ import java.util.TreeMap;
 public final class NullnessCheck implements RuleCheck {
   private static final Map<String, NullFinder> FINDERS = finders();
   private static final FactNeed NEED = new FactNeed(NullSyntax.TYPES, Set.of(FactKind.ANNOTATIONS));
+  private static final FactNeed CALL_NEED =
+      new FactNeed(
+          Stream.concat(NullSyntax.TYPES.stream(), Stream.of("expression"))
+              .collect(Collectors.toUnmodifiableSet()),
+          Set.of(FactKind.ANNOTATIONS, FactKind.CALL)
+      );
+  private static final String PASS_NULLABLE = "pass-nullable";
 
   private final NullFinder finder;
   private final String message;
+  private final FactNeed need;
 
-  private NullnessCheck(final NullFinder finder, final String message) {
+  private NullnessCheck(final NullFinder finder, final String message, final FactNeed need) {
     this.finder = finder;
+    this.need = need;
     this.message = Objects.requireNonNull(message, "message");
   }
 
@@ -49,12 +60,12 @@ public final class NullnessCheck implements RuleCheck {
     if (found == null) {
       throw new IllegalArgumentException("unknown nullness rule: " + name);
     }
-    return new NullnessCheck(found, message);
+    return new NullnessCheck(found, message, PASS_NULLABLE.equals(name) ? CALL_NEED : NEED);
   }
 
   @Override
   public FactNeed needs() {
-    return NEED;
+    return need;
   }
 
   @Override
@@ -80,7 +91,11 @@ public final class NullnessCheck implements RuleCheck {
             .findFirst()
             .map(visit -> NullPackages.marked(facts.at(visit.node().span()).scopes()))
             .orElse(false);
-    final NullFinder.Unit unit = new NullFinder.Unit(root, NullModel.types(root, packageMarked));
+    final NullFinder.Unit unit = new NullFinder.Unit(
+        root,
+        NullModel.types(root, packageMarked),
+        facts::callTarget
+    );
     return finder.find(unit).stream()
         .map(hit -> CheckSupport.at(hit.node().span(), CheckSupport.fill(message, hit.value(), "")))
         .toList();

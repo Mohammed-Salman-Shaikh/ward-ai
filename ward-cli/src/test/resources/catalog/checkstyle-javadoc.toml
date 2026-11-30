@@ -159,13 +159,12 @@ checkstyle = ["JavadocVariable"]
 
 [[rule]]
 name = "missing-javadoc-method"
-ids = { java = "ward:java/missing-javadoc" }
+ids = { java = "ward:java/missing-javadoc", swift = "ward:swift/missing-docs" }
 detekt = ["UndocumentedPublicFunction"]
 pmd = ["CommentRequired"]
 checkstyle = ["MissingJavadocMethod"]
 swiftlint = ["missing_docs"]
 errorprone = ["MissingJavadoc"]
-ruff = ["D102", "D103"]
 
 [[rule]]
 name = "missing-javadoc-package"
@@ -178,7 +177,6 @@ checkstyle = ["MissingJavadocPackage"]
 name = "missing-javadoc-type"
 detekt = ["UndocumentedPublicClass"]
 checkstyle = ["MissingJavadocType"]
-ruff = ["D101"]
 
 [[rule]]
 name = "non-empty-atclause-description"

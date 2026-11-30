@@ -12,3 +12,10 @@ class Pair {
   Pair() {
   }
 }
+
+@NullMarked
+class Plain {
+  private String id;
+
+  protected Plain() {}
+}

@@ -54,6 +54,12 @@ and so on), not after a tool. `ward rules list --category <category>` lists one 
 `categories` under `[select]` in `ward-rules.toml` keeps only the listed ones. Read the category
 names from the `ward rules list` output of the installed version; do not guess them.
 
+Under `preset = "agent"` the category also decides the preset: `security`, `secrets`,
+`correctness`, `null-safety`, `error-handling` and `concurrency` take the rules of `strict`, every
+other category those of `standard`. To tighten one style rule, `include` it; do not switch the
+whole file to `strict`. To relax a rule of a defect category, exclude it only with its own approval
+and reason, as for any weakening.
+
 ## Step 2: Scope the tuning
 
 List the gates with `enabled = true`. This skill tunes these:

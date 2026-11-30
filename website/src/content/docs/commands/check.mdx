@@ -6,7 +6,7 @@ description: Run configured quality gates.
 `ward check` runs the quality gates configured in `ward.toml` and reports the result.
 
 ```sh
-ward check [-C <dir>] [--format text|json|sarif] [--severity error|warning|info] [--output <path>] [--profile <name>[,...]] [--path <path>] [--fail-fast] [--jobs <n>|auto] [--learn-after <n>]
+ward check [-C <dir>] [--format text|json|sarif] [--severity error|warning|info] [--output <path>] [--profile <name>[,...]] [--gate <name>[,...]] [--path <path>] [--fail-fast] [--jobs <n>|auto] [--learn-after <n>] [--max-findings <n>]
 ```
 
 ## Options
@@ -15,14 +15,16 @@ ward check [-C <dir>] [--format text|json|sarif] [--severity error|warning|info]
 |---|---|---|
 | `-C`, `--directory <dir>` | Check the project in `<dir>` instead of the current directory. | current directory |
 | `--profile <name>[,...]` | Run the checks in these profiles. Repeat or comma-separate to select the union. | `default`, or `edit` when `--path` is given |
+| `--gate <name>[,...]` | Run only the checks with these `[checks.<name>]` names, without profiles. Repeat or comma-separate. See [Running one gate](#running-one-gate). Cannot be combined with `--profile`. | all checks of the selected profiles |
 | `--format text\|json\|sarif` | Report format. See [Output formats](#output-formats). Any other value is a usage error. | `text` |
 | `--severity error\|warning\|info` | Which findings and output to show. See [Severity](#severity). | `warning` |
 | `--output <path>` | Write the JSON or SARIF report to a file. See [Writing the report to a file](#writing-the-report-to-a-file). | stdout |
 | `--path <path>` | Run a [partial check](#partial-checks) for an edited file. Repeat for several. | no partial check |
 | `--fail-fast` | Stop after the first gate that does not pass. | off |
 | `--jobs <n>\|auto` | Work on up to `n` threads at once: checks, and the files that the `ward` check analyzes; `auto` is one per processor. See [Parallel checks](#parallel-checks). | `WARD_JOBS`, or `1` |
+| `--max-findings <n>` | List at most `n` findings per gate, in every format; `0` lists all. A negative value is a usage error. Overrides `max-findings` in [ward.toml](/configuration/ward-toml/#listed-findings). The full count stays in the summary. | `50` |
 | `--learn-after <n>` | Record recurring rule findings after `n` occurrences. Must be at least `1`. See [Learning](#learning). | off |
-| `--offline` | Make no network request. The [`vulnerabilities`](/configuration/vulnerabilities/) check then reads its stored databases, and ends with an execution error that names `ward vulnerabilities update` when one is missing, stale or corrupt. Other gates are not affected. | off |
+| `--offline` | Make no network request. The [`vulnerabilities`](/configuration/vulnerabilities/) check then reads its stored databases, and ends with an execution error that names `ward vulnerabilities update` when one is missing, stale or corrupt. Other gates are not affected. The [`dependency-trust`](/configuration/dependency-trust/) check asks no registry and is reported as not verified. | off |
 | `--verbose` | Print diagnostics to stderr. See [Verbose diagnostics](#verbose-diagnostics). | off |
 
 An invalid option value is a usage error and produces no partial report.
@@ -35,6 +37,26 @@ An invalid option value is a usage error and produces no partial report.
 - With `--fail-fast`, Ward stops after the first gate that fails, is unavailable, or hits an
   execution error. Later gates are listed as skipped (`not run (fail-fast)`).
 - A gate whose standalone tool is missing is reported as unavailable.
+
+### Running one gate
+
+`--gate <name>[,...]` runs only the checks you name, by their `[checks.<name>]` name in
+`ward.toml`, for example to see whether a failing gate passes now without running a whole profile.
+The option may be repeated or comma-separated, and the gates run in `ward.toml` order.
+
+```sh
+ward check --gate vulnerabilities
+ward check --gate tests,coverage
+ward check --gate ward --path src/Foo.java
+```
+
+- `--gate` ignores profiles and cannot be combined with `--profile`; doing so is a usage error.
+- A check with `enabled = false` still runs when you name it.
+- An unknown name is an error that lists the available checks.
+- With `--path`, only the named gates run, and only on those paths.
+- In a Turborepo root with members of another language, the name must exist in the root
+  `ward.toml`. A member that does not define it is skipped.
+- The JSON, SARIF and text reports have the same shape as for a profile run.
 
 ### Parallel checks
 
@@ -53,7 +75,7 @@ Ward decides which checks may overlap; `ward.toml` needs no change:
 - `ward-format`, `secrets`, and `ward` without `java-classpath` read the sources and write only
   under `.ward`. They run next to any other check.
 - Every other check runs one at a time, in the order of `ward.toml`. This covers every check with a
-  `command`, and `coverage`, `crap`, `license`, `vulnerabilities` and `build-policy`, which read
+  `command`, and `coverage`, `crap`, `license`, `vulnerabilities`, `dependency-trust` and `build-policy`, which read
   the reports of a command or may start the build tool. So `coverage` still runs after `tests`.
 
 `--jobs` is one limit for the whole command. A running check counts as one job, and so does each
@@ -173,7 +195,7 @@ executed gate:
   gate id.
 - Locations are relative to the Git repository root, so a project in `apps/api` reports
   `apps/api/src/...`. Outside a Git work tree they are relative to the project root.
-- At most 50 results are listed per gate. The run's `properties.findingsTotal` and
+- At most `--max-findings` results (default 50) are listed per gate. The run's `properties.findingsTotal` and
   `findingsHidden` hold the full and hidden counts, and `properties.findingsTruncated` is `true`
   when results were left out. The number left out is `findingsTotal` minus `findingsHidden` minus
   the results listed for that run; the text format prints it as `… N more`.
@@ -197,6 +219,7 @@ normal text report:
 
 ```sh
 ward check --profile ci --format sarif --output build/ward.sarif
+ward check --profile ci --format sarif --max-findings 0 --output build/ward.sarif
 ```
 
 - The path is resolved against the current working directory.

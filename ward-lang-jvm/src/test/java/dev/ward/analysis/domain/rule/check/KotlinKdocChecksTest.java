@@ -38,6 +38,27 @@ class KotlinKdocChecksTest {
   }
 
   @Test
+  void undocumentedFunctionSkipsTestSourceSetsAsDetektDoes() {
+    final String source =
+        """
+        /** Tests. */
+        class GreeterTest {
+            fun greets() {}
+        }
+        """;
+    final KotlinUndocumentedDeclarationCheck check =
+        new KotlinUndocumentedDeclarationCheck("functionDeclaration", MESSAGE);
+
+    assertThat(run(check, "src/test/kotlin/a/GreeterTest.kt", source)).isEmpty();
+    assertThat(run(check, "app/src/androidTest/kotlin/a/GreeterTest.kt", source)).isEmpty();
+    assertThat(run(check, "lib/src/commonTest/kotlin/a/GreeterTest.kt", source)).isEmpty();
+    assertThat(positions(run(check, "src/main/kotlin/a/Greeter.kt", source)))
+        .containsExactly("3:5");
+    assertThat(positions(run(check, "src/main/kotlin/test/Greeter.kt", source)))
+        .containsExactly("3:5");
+  }
+
+  @Test
   void missingKdocTypeReportsPublicTypesWithoutAComment() {
     final String source =
         """

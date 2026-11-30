@@ -3,6 +3,7 @@ package dev.ward.analysis.domain.rule.check;
 import dev.ward.analysis.domain.ir.SyntaxNode;
 import dev.ward.analysis.domain.rule.RuleMatch;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -10,9 +11,10 @@ import java.util.Set;
 
 /**
  * Reports literals (the filter's kinds) whose text is not in {@code ignore} and that have no
- * ancestor in {@code ignoreContexts}. With a repeat limit, a literal is reported only from its
- * occurrence beyond that limit. The user options are {@code ignore}, {@code ignore-contexts},
- * {@code max-repeats} and {@code min-length}.
+ * ancestor in {@code ignoreContexts}. With a repeat limit, a literal that occurs more often than
+ * the limit is reported once, at its first occurrence, with the number of occurrences as
+ * {@code {count}}. The user options are {@code ignore}, {@code ignore-contexts}, {@code
+ * max-repeats} and {@code min-length}.
  */
 public final class LiteralCheck implements UnitCheck {
   /** The repeat limit that turns repeat counting off. */
@@ -73,18 +75,27 @@ public final class LiteralCheck implements UnitCheck {
 
   @Override
   public List<RuleMatch> check(final SyntaxNode root, final SourceFile file) {
-    final Map<String, Integer> seen = new HashMap<>();
-    return filter.select(root, file).stream()
-        .filter(this::notAllowed)
-        .filter(visit -> beyondLimit(seen, SyntaxWalk.text(visit.node())))
-        .map(
-            visit ->
-                CheckSupport.at(
-                    visit.node().span(),
-                    CheckSupport.fill(message, SyntaxWalk.text(visit.node()), "")
-                )
-        )
+    final List<SyntaxWalk.Visit> visits =
+        filter.select(root, file).stream().filter(this::notAllowed).toList();
+    if (maxRepeats == NO_REPEAT_LIMIT) {
+      return visits.stream().map(visit -> report(visit, 1)).toList();
+    }
+    final Map<String, Integer> counts = new HashMap<>();
+    visits.forEach(visit -> counts.merge(SyntaxWalk.text(visit.node()), 1, Integer::sum));
+    final Set<String> reported = new HashSet<>();
+    return visits.stream()
+        .filter(visit -> counts.get(SyntaxWalk.text(visit.node())) > maxRepeats)
+        .filter(visit -> reported.add(SyntaxWalk.text(visit.node())))
+        .map(visit -> report(visit, counts.get(SyntaxWalk.text(visit.node()))))
         .toList();
+  }
+
+  private RuleMatch report(final SyntaxWalk.Visit visit, final int count) {
+    final String text = SyntaxWalk.text(visit.node());
+    return CheckSupport.at(
+        visit.node().span(),
+        CheckSupport.fill(message, text, "").replace("{count}", Integer.toString(count))
+    );
   }
 
   private boolean notAllowed(final SyntaxWalk.Visit visit) {
@@ -100,11 +111,6 @@ public final class LiteralCheck implements UnitCheck {
             && QUOTE_CHARS.indexOf(text.charAt(0)) >= 0
             && text.charAt(text.length() - 1) == text.charAt(0);
     return quoted ? text.length() - QUOTES : text.length();
-  }
-
-  private boolean beyondLimit(final Map<String, Integer> seen, final String text) {
-    final int occurrence = seen.merge(text, 1, Integer::sum);
-    return maxRepeats == NO_REPEAT_LIMIT || occurrence > maxRepeats;
   }
 
   /**

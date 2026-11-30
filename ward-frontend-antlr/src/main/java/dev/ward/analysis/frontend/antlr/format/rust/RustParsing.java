@@ -1,5 +1,6 @@
 package dev.ward.analysis.frontend.antlr.format.rust;
 
+import dev.ward.analysis.frontend.antlr.SharedPrediction;
 import dev.ward.analysis.domain.format.FormatToken;
 import dev.ward.analysis.domain.ir.AnalysisFinding;
 import dev.ward.analysis.frontend.antlr.rust.RustLexer;
@@ -59,6 +60,7 @@ final class RustParsing {
     final CommonTokenStream stream = new CommonTokenStream(lexer);
     stream.fill();
     final RustParser parser = new RustParser(stream);
+    SharedPrediction.prepare(parser);
     parser.removeErrorListeners();
     final FirstSyntaxError errors = new FirstSyntaxError();
     parser.setErrorHandler(errors);

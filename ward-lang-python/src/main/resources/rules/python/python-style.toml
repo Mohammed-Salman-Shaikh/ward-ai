@@ -28,6 +28,18 @@ message = "local variable '{value}' is never read"
 '''
 
 [[rules]]
+id = "ward:python/unused-unpacked-variable"
+language = "python"
+capability = "SCOPES"
+severity = "error"
+category = "correctness"
+presets = ["strict"]
+body = '''
+check = "unused-unpacked-binding"
+message = "unpacked variable '{value}' is never read"
+'''
+
+[[rules]]
 id = "ward:python/single-string-used-for-slots"
 language = "python"
 capability = "SYNTAX"
@@ -138,6 +150,10 @@ kinds = ["comparison"]
 text = "(?:==|!=)(?:\\[\\]|\\{\\}|\\(\\)|''|\"\"|list\\(\\)|dict\\(\\)|tuple\\(\\)|set\\(\\)|str\\(\\))|^(?:\\[\\]|\\{\\}|\\(\\)|''|\"\")(?:==|!=)"
 # A value read with .get and no default, or annotated as optional, may be None: None and "" differ.
 not-scope-text = '(?:(?<![\w.])|(?<=if|elif|while|and|or|not|return|assert))%name%=[\w.]+\.get\([^,()]+\)|(?:(?<![\w.])|(?<=if|elif|while|and|or|not|return|assert))%name%:[^,)=]*(?:Optional|None)|(?:(?<![\w.])|(?<=if|elif|while|and|or|not|return|assert))%name%(?:isNone|isnotNone|==None|!=None)'
+# Only a name known to be a list, dict, set, tuple or str: a literal or constructor assignment, an
+# annotation, a .get with an empty default, or a loop over .split. Other operands (a queryset, an
+# array, a call result) are not equivalent to a truthiness test.
+scope-text = '(?<![\w.])%name%(?::[^=,)]*)?=(?:\[|\{|\(|""|\x27\x27|(?:list|dict|set|tuple|str)\()|(?<![\w.])%name%:(?:list|dict|set|frozenset|tuple|str)\b|(?<![\w.])%name%=[\w.]+\.get\([^()]+,(?:""|\x27\x27|\[\]|\{\})\)|for%name%in[\w.]+\.split\('
 message = "comparison to an empty literal; test the value's truth instead"
 '''
 
@@ -227,7 +243,7 @@ message = "class has no docstring"
 [[rules]]
 id = "ward:python/missing-function-docstring"
 language = "python"
-capability = "SYNTAX"
+capability = "SCOPES"
 severity = "error"
 category = "style"
 presets = ["standard", "strict"]

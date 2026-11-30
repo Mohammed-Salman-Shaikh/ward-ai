@@ -60,7 +60,8 @@ public final class SwiftOrphanedDocCommentCheck implements RuleCheck {
     return next;
   }
 
-  private static boolean isDoc(final SyntaxNode item) {
+  /** Whether {@code item} is a doc comment. */
+  static boolean isDoc(final SyntaxNode item) {
     if (!COMMENT.equals(item.kind())) {
       return false;
     }

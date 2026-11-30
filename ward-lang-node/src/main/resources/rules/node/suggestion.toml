@@ -1053,8 +1053,8 @@ presets = ["standard", "strict"]
 body = '''
 check = "forbidden-node"
 kinds = ["catchProduction"]
-text = '^catch\(([\w$]+)\)\{throw\1;?\}$'
-message = "the catch clause only rethrows the error; remove the catch clause"
+text = '(?s)^catch\(([\w$]+)\)\{(throw\1;?|(?!.*(?:(?<![\w$.])|(?<=throw|return|typeof|await|void|delete|yield|case|new|in|of))\1(?:(?![\w$])|(?=as|satisfies|instanceof|in|of))).*)\}$'
+message = "the catch binding is never read; use catch without a binding or read the error"
 '''
 
 [[rules]]
@@ -1067,8 +1067,8 @@ presets = ["standard", "strict"]
 body = '''
 check = "forbidden-node"
 kinds = ["catchProduction"]
-text = '^catch\(([\w$]+)\)\{throw\1;?\}$'
-message = "the catch clause only rethrows the error; remove the catch clause"
+text = '(?s)^catch\(([\w$]+)\)\{(throw\1;?|(?!.*(?:(?<![\w$.])|(?<=throw|return|typeof|await|void|delete|yield|case|new|in|of))\1(?:(?![\w$])|(?=as|satisfies|instanceof|in|of))).*)\}$'
+message = "the catch binding is never read; use catch without a binding or read the error"
 '''
 
 [[rules]]
@@ -1487,7 +1487,7 @@ presets = ["strict"]
 body = '''
 check = "forbidden-node"
 kinds = ["singleExpression"]
-text = '^`[^`$\\\r\n]*`$'
+text = '^`[^`$\\\r\n"\x27]*`$'
 message = "use a plain string; the template literal has no placeholders"
 '''
 
@@ -1501,7 +1501,7 @@ presets = ["strict"]
 body = '''
 check = "forbidden-node"
 kinds = ["singleExpression"]
-text = '^`[^`$\\\r\n]*`$'
+text = '^`[^`$\\\r\n"\x27]*`$'
 message = "use a plain string; the template literal has no placeholders"
 '''
 [[rules]]
@@ -1774,6 +1774,7 @@ check = "required-node"
 kinds = ["functionDeclaration>'async'", "arrowFunctionDeclaration>'async'", "propertyMemberDeclaration>propertyMemberBase>'async'"]
 descendant = ["'await'", "yieldStatement"]
 skip = ["functionDeclaration", "anonymousFunction", "arrowFunctionDeclaration"]
+empty-body = ["functionBody"]
 message = "async function has no 'await' expression"
 '''
 
@@ -1789,6 +1790,7 @@ check = "required-node"
 kinds = ["functionDeclaration>'async'", "anonymousFunction>'async'", "arrowFunctionDeclaration>'async'", "methodDefinition>'async'"]
 descendant = ["'await'", "yieldStatement"]
 skip = ["functionDeclaration", "anonymousFunction", "arrowFunctionDeclaration"]
+empty-body = ["functionBody", "arrowFunctionBody>singleExpression>objectLiteral"]
 message = "async function has no 'await' expression"
 '''
 

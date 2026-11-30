@@ -6,3 +6,25 @@ struct Sales {
 enum User {
     case `default`
 }
+func label(_ language: Language, _ money: Money) -> String {
+    switch language {
+    case .fr: return "French"
+    case .NZD: return "dollar"
+    default: return ""
+    }
+}
+func unwrap(_ value: Item?) -> Int {
+    switch value {
+    case .some(let item): return item.count
+    case .none: return 0
+    }
+}
+func handle(_ value: Int?, items: [Int]) {
+    if let count = value { _ = count }
+    _ = items.map { item in item }
+    for (index, element) in items.enumerated() { _ = index + element }
+}
+struct Fine {
+    init(data: Int) {}
+    static let appGoToLogin = "a"
+}

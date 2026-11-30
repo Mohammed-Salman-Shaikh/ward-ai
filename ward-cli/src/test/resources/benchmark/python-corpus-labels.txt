@@ -180,11 +180,7 @@ ward:python/unused-loop-control-variable | hc/api/management/commands/sendreport
 ward:python/unused-loop-control-variable | hc/lib/date.py:110 | tp | the body repeats without reading the loop variable
 ward:python/unused-loop-control-variable | hc/lib/date.py:128 | tp | the body repeats without reading the loop variable
 ward:python/unused-loop-control-variable | hc/lib/date.py:141 | tp | the body repeats without reading the loop variable
-ward:python/use-implicit-booleaness-not-comparison | hc/accounts/management/commands/createsuperuser.py:33 | tp | a string is compared with the empty string
-ward:python/use-implicit-booleaness-not-comparison | hc/api/models.py:952 | tp | a string is compared with the empty string
-ward:python/use-implicit-booleaness-not-comparison | hc/front/forms.py:43 | tp | a string is compared with the empty string
 ward:python/use-implicit-booleaness-not-comparison | hc/api/views.py:333 | tp | a string is compared with the empty string
-ward:python/use-implicit-booleaness-not-comparison | hc/integrations/github/forms.py:15 | tp | a string is compared with the empty string
 ward:python/use-implicit-booleaness-not-len | hc/front/views.py:1133 | tp | len() of a list is the condition
 ward:python/use-maxsplit-arg | hc/api/models.py:1110 | tp | only the first part of the split is read
 ward:python/use-maxsplit-arg | hc/api/models.py:1471 | tp | only the first part of the split is read

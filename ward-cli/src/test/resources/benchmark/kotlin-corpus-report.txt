@@ -8,7 +8,7 @@
 okio | files 313 | not analysed 0
 spring-petclinic-kotlin | files 38 | not analysed 0
 ktor-samples | files 151 | not analysed 0
-rules 159 | not run (need type facts) 10 | findings 5123
+rules 168 | not run (need type facts) 10 | findings 6672
 ward:kotlin/array-primitive | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:kotlin/avoid-referential-equality | not run
 ward:kotlin/backing-property-naming | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
@@ -56,6 +56,7 @@ ward:kotlin/has-platform-type | not run
 ward:kotlin/header-splitting | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:kotlin/hidden-field | findings 76 | labelled 3 | tp 3 | fp 0 | un 0
 ward:kotlin/ignored-return-value | not run
+ward:kotlin/illegal-catch | findings 46 | labelled 3 | tp 3 | fp 0 | un 0
 ward:kotlin/illegal-token-text | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:kotlin/implicit-default-locale | findings 1 | labelled 1 | tp 1 | fp 0 | un 0
 ward:kotlin/inject-dispatcher | findings 12 | labelled 0 | tp 0 | fp 0 | un 0
@@ -72,20 +73,24 @@ ward:kotlin/javadoc-missing-leading-asterisk | findings 0 | labelled 0 | tp 0 | 
 ward:kotlin/javadoc-paragraph | findings 1 | labelled 1 | tp 1 | fp 0 | un 0
 ward:kotlin/jndi-injection | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:kotlin/kdoc | findings 41 | labelled 2 | tp 0 | fp 0 | un 2
+ward:kotlin/labeled-expression | findings 79 | labelled 3 | tp 3 | fp 0 | un 0
 ward:kotlin/large-class | findings 4 | labelled 3 | tp 3 | fp 0 | un 0
 ward:kotlin/lateinit-usage | findings 11 | labelled 3 | tp 3 | fp 0 | un 0
 ward:kotlin/ldap-injection | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
+ward:kotlin/line-length | findings 96 | labelled 3 | tp 3 | fp 0 | un 0
 ward:kotlin/log-forging | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:kotlin/loop-with-too-many-jump-statements | findings 11 | labelled 3 | tp 3 | fp 0 | un 0
-ward:kotlin/magic-number | findings 2909 | labelled 3 | tp 3 | fp 0 | un 0
+ward:kotlin/magic-number | findings 2656 | labelled 3 | tp 3 | fp 0 | un 0
 ward:kotlin/map-get-with-not-null-assertion-operator | not run
 ward:kotlin/matching-declaration-name | findings 11 | labelled 3 | tp 3 | fp 0 | un 0
 ward:kotlin/may-be-const | findings 40 | labelled 3 | tp 3 | fp 0 | un 0
 ward:kotlin/member-name-equals-class-name | findings 1 | labelled 1 | tp 0 | fp 0 | un 1
+ward:kotlin/missing-javadoc-method | findings 974 | labelled 3 | tp 3 | fp 0 | un 0
 ward:kotlin/missing-javadoc-type | findings 272 | labelled 3 | tp 3 | fp 0 | un 0
 ward:kotlin/multiline-comment-leading-asterisk-presence | findings 72 | labelled 3 | tp 3 | fp 0 | un 0
 ward:kotlin/multiple-variable-declarations | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:kotlin/nested-classes-visibility | findings 2 | labelled 0 | tp 0 | fp 0 | un 0
+ward:kotlin/nesting-depth | findings 10 | labelled 3 | tp 3 | fp 0 | un 0
 ward:kotlin/new-line-at-end-of-file | findings 63 | labelled 0 | tp 0 | fp 0 | un 0
 ward:kotlin/no-consecutive-comments | findings 31 | labelled 3 | tp 3 | fp 0 | un 0
 ward:kotlin/no-empty-file | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
@@ -93,7 +98,7 @@ ward:kotlin/no-finalizer | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:kotlin/no-name-shadowing | findings 70 | labelled 3 | tp 3 | fp 0 | un 0
 ward:kotlin/no-single-line-block-comment | findings 34 | labelled 3 | tp 3 | fp 0 | un 0
 ward:kotlin/no-unit-return | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
-ward:kotlin/not-implemented-declaration | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
+ward:kotlin/not-implemented-declaration | findings 1 | labelled 0 | tp 0 | fp 0 | un 0
 ward:kotlin/object-extends-throwable | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:kotlin/object-literal-to-lambda | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:kotlin/object-property-naming | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
@@ -102,23 +107,25 @@ ward:kotlin/overload-methods-declaration-order | findings 44 | labelled 3 | tp 3
 ward:kotlin/parameter-count | findings 11 | labelled 3 | tp 3 | fp 0 | un 0
 ward:kotlin/path-injection | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:kotlin/print-stack-trace | findings 1 | labelled 0 | tp 0 | fp 0 | un 0
-ward:kotlin/property-name | findings 99 | labelled 3 | tp 3 | fp 0 | un 0
+ward:kotlin/property-name | findings 92 | labelled 3 | tp 3 | fp 0 | un 0
 ward:kotlin/redundant-higher-order-map-usage | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:kotlin/redundant-suspend-modifier | not run
 ward:kotlin/regex-injection | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:kotlin/regexp-singleline | findings 4 | labelled 0 | tp 0 | fp 0 | un 0
 ward:kotlin/require-empty-line-before-block-tag-group | findings 6 | labelled 3 | tp 3 | fp 0 | un 0
 ward:kotlin/rethrow-caught-exception | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
+ward:kotlin/return-count | findings 67 | labelled 3 | tp 3 | fp 0 | un 0
 ward:kotlin/return-from-finally | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:kotlin/safe-cast | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:kotlin/script-injection | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
-ward:kotlin/serial-version-uid-in-serializable-class | findings 1 | labelled 0 | tp 0 | fp 0 | un 0
+ward:kotlin/serial-version-uid-in-serializable-class | findings 6 | labelled 2 | tp 2 | fp 0 | un 0
 ward:kotlin/server-side-request-forgery | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:kotlin/session-attribute-injection | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:kotlin/single-line-javadoc | findings 1 | labelled 1 | tp 1 | fp 0 | un 0
 ward:kotlin/sleep-instead-of-delay | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:kotlin/spread-operator | findings 19 | labelled 3 | tp 3 | fp 0 | un 0
 ward:kotlin/sql-injection | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
+ward:kotlin/string-literal-duplication | findings 346 | labelled 3 | tp 3 | fp 0 | un 0
 ward:kotlin/string-template | findings 1 | labelled 1 | tp 1 | fp 0 | un 0
 ward:kotlin/summary-javadoc | findings 48 | labelled 3 | tp 2 | fp 0 | un 1
 ward:kotlin/suspend-fun-with-coroutine-scope-receiver | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
@@ -131,6 +138,7 @@ ward:kotlin/todo-comment | findings 3 | labelled 2 | tp 2 | fp 0 | un 0
 ward:kotlin/too-many-functions | findings 115 | labelled 3 | tp 3 | fp 0 | un 0
 ward:kotlin/trailing-whitespace | findings 4 | labelled 0 | tp 0 | fp 0 | un 0
 ward:kotlin/type-name | findings 2 | labelled 2 | tp 2 | fp 0 | un 0
+ward:kotlin/undocumented-public-property | findings 172 | labelled 3 | tp 3 | fp 0 | un 0
 ward:kotlin/unnecessary-abstract-class | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:kotlin/unnecessary-apply | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:kotlin/unnecessary-filter | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
@@ -146,10 +154,11 @@ ward:kotlin/unsafe-cast | not run
 ward:kotlin/unsafe-reflection | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:kotlin/untrusted-deserialization | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:kotlin/untrusted-redirect | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
+ward:kotlin/unused-imports | findings 12 | labelled 2 | tp 2 | fp 0 | un 0
 ward:kotlin/unused-local-variable | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:kotlin/unused-parameter | findings 1 | labelled 1 | tp 1 | fp 0 | un 0
 ward:kotlin/unused-private-class | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
-ward:kotlin/unused-private-member | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
+ward:kotlin/unused-private-member | findings 1 | labelled 0 | tp 0 | fp 0 | un 0
 ward:kotlin/unused-unary-operator | findings 4 | labelled 0 | tp 0 | fp 0 | un 0
 ward:kotlin/use-any-or-none-instead-of-find | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:kotlin/use-array-literals-in-annotations | findings 1 | labelled 1 | tp 1 | fp 0 | un 0

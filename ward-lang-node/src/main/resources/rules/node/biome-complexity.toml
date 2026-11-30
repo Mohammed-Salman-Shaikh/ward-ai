@@ -70,6 +70,7 @@ body = '''
 check = "forbidden-node"
 kinds = ["statement"]
 parent = ["statementList", "sourceElement"]
+not-parent-path = "statementList>caseClause|defaultClause"
 text = '^\{(?![\s\S]*(?<![\w$])(let|const|class|function)[\w$])[\s\S]*\}$'
 message = "unnecessary nested block; remove the braces"
 '''
@@ -86,6 +87,7 @@ body = '''
 check = "forbidden-node"
 kinds = ["statement"]
 parent = ["statementList", "sourceElement"]
+not-parent-path = "statementList>caseClause|defaultClause"
 text = '^\{(?![\s\S]*(?<![\w$])(let|const|class|function)[\w$])[\s\S]*\}$'
 message = "unnecessary nested block; remove the braces"
 '''

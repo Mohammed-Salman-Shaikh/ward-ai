@@ -98,6 +98,7 @@ class XcodeTestGateTest {
             null,
             null,
             null,
+            null,
             null
         );
     return new QualityGateFactory(executor, ports, null)

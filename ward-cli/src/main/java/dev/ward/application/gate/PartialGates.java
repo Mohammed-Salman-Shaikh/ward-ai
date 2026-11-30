@@ -142,6 +142,7 @@ final class PartialGates {
         gate.crap(),
         gate.coverage(),
         gate.vulnerabilities(),
+        gate.dependencyTrust(),
         gate.license(),
         gate.apiCompat(),
         null

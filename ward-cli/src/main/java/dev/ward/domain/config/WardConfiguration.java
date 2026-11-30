@@ -8,11 +8,28 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** Parsed {@code ward.toml}. Gates keep their declaration order. */
-public record WardConfiguration(int version, Map<String, GateConfiguration> checks) {
+/**
+ * Parsed {@code ward.toml}. Gates keep their declaration order.
+ *
+ * @param version the configuration version
+ * @param checks the gates by name
+ * @param maxFindings the most findings a report lists per gate; 0 lists all
+ */
+public record WardConfiguration(
+    int version,
+    Map<String,
+    GateConfiguration> checks,
+    int maxFindings
+) {
+  public static final int DEFAULT_MAX_FINDINGS = 50;
   public static final String FILE_NAME = "ward.toml";
   public static final int SUPPORTED_VERSION = 2;
   public static final String DEFAULT_PROFILE = "default";
+
+  /** Creates a configuration with the default finding limit. */
+  public WardConfiguration(final int version, final Map<String, GateConfiguration> checks) {
+    this(version, checks, DEFAULT_MAX_FINDINGS);
+  }
 
   /** Copies the checks, keeping their order. */
   public WardConfiguration {
@@ -61,6 +78,19 @@ public record WardConfiguration(int version, Map<String, GateConfiguration> chec
           }
         }
     );
+    return new WardConfiguration(version, selected, maxFindings);
+  }
+
+  /** Returns only the checks with the listed names, enabled, keeping declaration order. */
+  public WardConfiguration onlyNames(final Collection<String> names) {
+    final Map<String, GateConfiguration> selected = new LinkedHashMap<>();
+    checks.forEach(
+        (name, check) -> {
+          if (names.contains(name)) {
+            selected.put(name, check.withEnabled(true));
+          }
+        }
+    );
     return new WardConfiguration(version, selected);
   }
 
@@ -74,7 +104,7 @@ public record WardConfiguration(int version, Map<String, GateConfiguration> chec
           }
         }
     );
-    return new WardConfiguration(version, selected);
+    return new WardConfiguration(version, selected, maxFindings);
   }
 
   /**
@@ -89,7 +119,7 @@ public record WardConfiguration(int version, Map<String, GateConfiguration> chec
           }
         }
     );
-    return new WardConfiguration(version, remaining);
+    return new WardConfiguration(version, remaining, maxFindings);
   }
 
   private void requireKnownProfiles(final Set<String> selectedNames) {

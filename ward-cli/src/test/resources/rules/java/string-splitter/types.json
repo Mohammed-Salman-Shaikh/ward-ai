@@ -1,0 +1,50 @@
+{
+  "5:12-5:27": {
+    "call": {
+      "declaring": {"name": "java.lang.String"},
+      "name": "split",
+      "params": [{"name": "java.lang.String"}],
+      "returns": {"name": "java.lang.String", "array": 1}
+    }
+  },
+  "5:12-5:31": {
+    "call": {
+      "declaring": {"name": "java.lang.String"},
+      "name": "split",
+      "params": [{"name": "java.lang.String"}, {"name": "int", "primitive": true}],
+      "returns": {"name": "java.lang.String", "array": 1}
+    }
+  },
+  "9:22-9:36": {
+    "call": {
+      "declaring": {"name": "java.lang.String"},
+      "name": "split",
+      "params": [{"name": "java.lang.String"}],
+      "returns": {"name": "java.lang.String", "array": 1}
+    }
+  },
+  "9:22-9:40": {
+    "call": {
+      "declaring": {"name": "java.lang.String"},
+      "name": "split",
+      "params": [{"name": "java.lang.String"}, {"name": "int", "primitive": true}],
+      "returns": {"name": "java.lang.String", "array": 1}
+    }
+  },
+  "10:23-10:41": {
+    "call": {
+      "declaring": {"name": "java.util.regex.Pattern"},
+      "name": "split",
+      "params": [{"name": "java.lang.CharSequence"}],
+      "returns": {"name": "java.lang.String", "array": 1}
+    }
+  },
+  "10:23-10:45": {
+    "call": {
+      "declaring": {"name": "java.util.regex.Pattern"},
+      "name": "split",
+      "params": [{"name": "java.lang.CharSequence"}, {"name": "int", "primitive": true}],
+      "returns": {"name": "java.lang.String", "array": 1}
+    }
+  }
+}

@@ -144,6 +144,9 @@ final class NodeScopeExpressions {
    */
   void undeclared(final SyntaxNode statement) {
     final List<SyntaxNode> parts = NodeFlowSyntax.parts(statement);
+    if (patternAssignment(parts)) {
+      return;
+    }
     final SyntaxNode list = NodeFlowSyntax.firstOf(parts, "variableDeclarationList");
     for (final SyntaxNode declaration :
         list == null
@@ -157,6 +160,22 @@ final class NodeScopeExpressions {
         inner.forEach(this::readAll);
       }
     }
+  }
+
+  /**
+   * {@code [a, b] = value} as a statement: the grammar reads it as a binding pattern with an
+   * initializer and no keyword. The value is read, then the pattern's names are written.
+   */
+  private boolean patternAssignment(final List<SyntaxNode> parts) {
+    final SyntaxNode pattern = NodeFlowSyntax.firstOf(parts, "bindingPattern");
+    final SyntaxNode initializer = NodeFlowSyntax.firstOf(parts, "initializer");
+    if (pattern == null || initializer == null) {
+      return false;
+    }
+    final List<SyntaxNode> value = NodeFlowSyntax.parts(initializer);
+    visit.accept(value.get(value.size() - 1));
+    names.target(pattern, false);
+    return true;
   }
 
   /** {@code name = value} as a statement: the grammar reads it as a declaration without keyword. */

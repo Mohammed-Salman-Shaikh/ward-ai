@@ -9,9 +9,9 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
- * Reports each local variable that is declared with an initializer, is not final, and is never
- * assigned again after its declaration, as Checkstyle's FinalLocalVariable does for that case. A
- * variable declared without an initializer, and a loop variable, are not reported.
+ * Reports each local variable that is not final and is never reassigned: one declared with an
+ * initializer and never assigned again, one declared without an initializer and assigned exactly
+ * once by a plain statement of the same block, and an enhanced-for variable the loop never assigns.
  *
  * <p>Shortcut: a later assignment is found by the target's text, so an assignment to a field of the
  * same name in the same block keeps the local from being reported.
@@ -20,9 +20,7 @@ public final class FinalLocalVariableCheck implements UnitCheck {
   private static final Pattern NAME = Pattern.compile("[A-Za-z_$][\\w$]*");
   private static final String FINAL = "final";
   private static final String DECLARATOR = "variableDeclarator";
-  private static final int OPERAND_COUNT = 2;
   private static final Set<String> NOT_ENTERED = Set.of("block", "classBody");
-  private static final Set<String> INCREMENTS = Set.of("'++'", "'--'");
 
   private final String message;
 
@@ -49,7 +47,35 @@ public final class FinalLocalVariableCheck implements UnitCheck {
         }
       }
     }
+    matchEnhancedFor(root, matches);
     return List.copyOf(matches);
+  }
+
+  private void matchEnhancedFor(final SyntaxNode root, final List<RuleMatch> matches) {
+    for (final SyntaxWalk.Visit visit : SyntaxWalk.visits(root, Set.of("enhancedForControl"))) {
+      final SyntaxNode control = visit.node();
+      final SyntaxNode loop =
+          visit.ancestors().reversed().stream()
+              .filter(a -> "statement".equals(a.kind()))
+              .findFirst()
+              .orElse(control);
+      final SyntaxNode name =
+          control.children().stream()
+              .filter(c -> "variableDeclaratorId".equals(c.kind()))
+              .findFirst()
+              .map(id -> SyntaxWalk.leaves(id).get(0))
+              .orElse(null);
+      if (name != null && !isFinal(control) && !declaredFinalOrReassigned(loop, name)) {
+        matches.add(
+            CheckSupport.at(name.span(), CheckSupport.fill(message, SyntaxWalk.text(name), ""))
+        );
+      }
+    }
+  }
+
+  private static boolean declaredFinalOrReassigned(final SyntaxNode loop, final SyntaxNode name) {
+    final String text = SyntaxWalk.text(name);
+    return !NAME.matcher(text).matches() || LocalReassignments.reassigns(loop, text);
   }
 
   private void matchInitialized(
@@ -59,37 +85,18 @@ public final class FinalLocalVariableCheck implements UnitCheck {
       final List<RuleMatch> matches
   ) {
     for (final SyntaxNode declarator : declarators(declaration)) {
-      if (declarator.children().stream().noneMatch(c -> "variableInitializer".equals(c.kind()))) {
-        continue;
-      }
+      final boolean initialized =
+          declarator.children().stream().anyMatch(c -> "variableInitializer".equals(c.kind()));
       final SyntaxNode name = SyntaxWalk.leaves(declarator).get(0);
       final String text = SyntaxWalk.text(name);
+      final List<SyntaxNode> later = statements.subList(index + 1, statements.size());
       if (NAME.matcher(text).matches()
-          && statements.subList(index + 1, statements.size()).stream()
-              .noneMatch(statement -> reassigns(statement, text))) {
+          && (initialized
+              ? LocalReassignments.neverReassigned(later, text)
+              : LocalReassignments.assignedOnce(later, text))) {
         matches.add(CheckSupport.at(name.span(), CheckSupport.fill(message, text, "")));
       }
     }
-  }
-
-  private static boolean reassigns(final SyntaxNode statement, final String name) {
-    return SyntaxWalk.descendants(statement).stream()
-        .filter(node -> "expression".equals(node.kind()))
-        .anyMatch(node -> assigns(node, name) || increments(node, name));
-  }
-
-  private static boolean assigns(final SyntaxNode node, final String name) {
-    return Assignments.isAssignment(node) && name.equals(Assignments.target(node));
-  }
-
-  private static boolean increments(final SyntaxNode node, final String name) {
-    if (node.children().size() != OPERAND_COUNT) {
-      return false;
-    }
-    final SyntaxNode first = node.children().get(0);
-    final SyntaxNode second = node.children().get(1);
-    return (INCREMENTS.contains(first.kind()) && name.equals(SyntaxWalk.text(second)))
-        || (INCREMENTS.contains(second.kind()) && name.equals(SyntaxWalk.text(first)));
   }
 
   private static List<SyntaxNode> localDeclarations(final SyntaxNode statement) {

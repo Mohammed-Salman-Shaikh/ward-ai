@@ -80,6 +80,16 @@ public class CheckCommand implements Callable<Integer> {
   private List<String> profiles = new ArrayList<>();
 
   @Option(
+      names = "--gate",
+      split = ",",
+      paramLabel = "<name>",
+      description =
+          "Run only the check(s) with this name from ward.toml, ignoring profiles and the enabled"
+              + " flag; may be repeated or comma-separated. Cannot be combined with --profile."
+  )
+  private final List<String> gates = new ArrayList<>();
+
+  @Option(
       names = "--path",
       paramLabel = "<path>",
       description = "Edited path to check partially; may be repeated."
@@ -121,6 +131,15 @@ public class CheckCommand implements Callable<Integer> {
           "Write the json or sarif report to this file and print the text report on stdout."
   )
   private Path outputFile;
+
+  @Option(
+      names = "--max-findings",
+      paramLabel = "<n>",
+      converter = MaxFindingsConverter.class,
+      description =
+          "List at most n findings per gate; 0 lists all (default: max-findings of ward.toml, or 50)."
+  )
+  private Integer maxFindings;
 
   private final CheckService service;
   private final TextReportRenderer textRenderer;
@@ -172,6 +191,17 @@ public class CheckCommand implements Callable<Integer> {
     }
   }
 
+  static final class MaxFindingsConverter implements ITypeConverter<Integer> {
+    @Override
+    public Integer convert(final String value) {
+      final int max = Integer.parseInt(value);
+      if (max < 0) {
+        throw new IllegalArgumentException("expected 0 (no limit) or a positive number");
+      }
+      return max;
+    }
+  }
+
   static final class SeverityCandidates implements Iterable<String> {
     @Override
     public Iterator<String> iterator() {
@@ -201,7 +231,7 @@ public class CheckCommand implements Callable<Integer> {
     validateOptions();
     collaborators.runMode().useOffline(offline);
     profiles = profiles.stream().map(String::trim).toList();
-    final CheckReport report = runChecks();
+    final CheckReport report = service.limitFindings(runChecks(), maxFindings);
     final LearningOutcome learning =
         learnAfter == null ? null : collaborators.learning().learn(report, learnAfter);
     if (learning != null) {
@@ -221,6 +251,12 @@ public class CheckCommand implements Callable<Integer> {
       throw new picocli.CommandLine.ParameterException(
           spec.commandLine(),
           "--learn-after must be at least 1"
+      );
+    }
+    if (!gates.isEmpty() && !profiles.isEmpty()) {
+      throw new picocli.CommandLine.ParameterException(
+          spec.commandLine(),
+          "--gate cannot be combined with --profile"
       );
     }
     if (outputFile != null && format == Format.TEXT) {
@@ -274,10 +310,7 @@ public class CheckCommand implements Callable<Integer> {
 
   private CheckReport runServiceCheck(final CheckProgressListener listener) {
     if (paths.isEmpty()) {
-      return service.checkWith(
-          options.directory(),
-          new CheckRunOptions(profiles, listener, failFast, Set.of(), jobs())
-      );
+      return service.checkWith(options.directory(), runOptions(listener));
     }
     final Path workingDirectory = options.directory().toAbsolutePath().normalize();
     final List<Path> resolved =
@@ -289,16 +322,19 @@ public class CheckCommand implements Callable<Integer> {
                         : workingDirectory.resolve(path).normalize()
             )
             .toList();
-    return service.checkPartial(
-        workingDirectory,
-        resolved,
-        new CheckRunOptions(profiles, listener, failFast, Set.of(), jobs())
-    );
+    return service.checkPartial(workingDirectory, resolved, runOptions(listener));
   }
 
-  /** The job limit; {@code auto} is one job per processor. */
-  private int jobs() {
-    return jobs == JobsConverter.AUTO_JOBS ? collaborators.processors() : jobs;
+  private CheckRunOptions runOptions(final CheckProgressListener listener) {
+    return new CheckRunOptions(
+        profiles,
+        listener,
+        failFast,
+        Set.of(),
+        // auto is one job per processor
+        jobs == JobsConverter.AUTO_JOBS ? collaborators.processors() : jobs,
+        Set.copyOf(gates.stream().map(String::trim).toList())
+    );
   }
 
   private PrintWriter output() {

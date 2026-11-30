@@ -117,7 +117,11 @@ final class InitQuestions {
           preset.id()
               + " is not available yet for "
               + project.buildTool().displayName()
-              + " projects; use --preset "
+              + " projects"
+              + (preset == QualityPreset.AGENT
+                  ? "; it supports " + QualityPreset.AGENT_LANGUAGES + " projects"
+                  : "")
+              + "; use --preset "
               + offered.getFirst().id()
               + "."
       );

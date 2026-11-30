@@ -12,6 +12,7 @@ class GateFindingsTest {
   private static final int REPORTED = 120;
   private static final int WARNINGS = 60;
   private static final int ERRORS = 3;
+  private static final int CONFIGURED_LIMIT = 10;
 
   private static Finding finding(final int line) {
     return new Finding(
@@ -44,6 +45,25 @@ class GateFindingsTest {
     assertThat(findings.visible(SeverityThreshold.ERROR).items()).hasSize(GateFindings.LIMIT);
     assertThat(findings.visible(SeverityThreshold.ERROR).truncated()).isTrue();
     assertThat(findings.isEmpty()).isFalse();
+  }
+
+  @Test
+  void aConfiguredLimitCapsTheVisibleFindingsAndZeroKeepsAll() {
+    final List<Finding> all =
+        IntStream.rangeClosed(1, REPORTED).mapToObj(GateFindingsTest::finding).toList();
+    final GateFindings findings = GateFindings.of(all);
+
+    final GateFindings.Visible ten = findings.withLimit(CONFIGURED_LIMIT).visible(
+        SeverityThreshold.ERROR
+    );
+    final GateFindings.Visible every = findings.withLimit(0).visible(SeverityThreshold.ERROR);
+
+    assertThat(ten.items()).hasSize(CONFIGURED_LIMIT);
+    assertThat(ten.truncated()).isTrue();
+    assertThat(ten.total()).isEqualTo(REPORTED);
+    assertThat(every.items()).hasSize(REPORTED);
+    assertThat(every.truncated()).isFalse();
+    assertThatThrownBy(() -> findings.withLimit(-1)).isInstanceOf(IllegalArgumentException.class);
   }
 
   @Test

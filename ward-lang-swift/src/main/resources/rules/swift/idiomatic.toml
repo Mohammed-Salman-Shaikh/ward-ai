@@ -458,8 +458,8 @@ severity = "warning"
 category = "style"
 body = '''
 check = "forbidden-node"
-kinds = ["declaration_modifier"]
-text = '^fileprivate$'
+kinds = ["access_level_modifier"]
+text = '^fileprivate(\s*\(\s*set\s*\))?$'
 message = "fileprivate should be avoided"
 '''
 
@@ -595,7 +595,6 @@ language = "swift"
 capability = "SYNTAX"
 severity = "warning"
 category = "style"
-presets = ["strict"]
 body = '''
 check = "forbidden-node"
 kinds = ["class_declaration", "struct_declaration", "enum_declaration", "protocol_declaration", "function_declaration", "variable_declaration", "constant_declaration", "typealias_declaration"]
@@ -617,6 +616,18 @@ check = "forbidden-node"
 kinds = ["function_declaration"]
 inside = ["top_level"]
 not-inside = ["class_body", "struct_body", "extension_body", "protocol_body", "union_style_enum", "raw_value_style_enum"]
-text = '^func[^\w(]'
+text = '^(?:@\w+(?:\([^)]*\))?|[a-z]+(?:\([^)]*\))?)*func[/=\-+!*%<>&|^~?.]'
 message = "operator should be declared as a static function in its type"
+'''
+
+[[rules]]
+id = "ward:swift/implicit-return"
+language = "swift"
+capability = "SYNTAX"
+severity = "warning"
+category = "style"
+presets = ["strict"]
+body = '''
+check = "swift-implicit-return"
+message = "a body of a single expression returns it implicitly, so drop the return"
 '''

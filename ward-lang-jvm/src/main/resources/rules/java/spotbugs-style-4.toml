@@ -12,6 +12,8 @@ check = "forbidden-node"
 kinds = ["expression"]
 inside = ["statement>'for'", "statement>'while'", "statement>'do'"]
 text = '^\w+\+=.*"'
+# A target declared in the method as a number is a sum, not a string concatenation.
+not-scope-text = '(?<![\w.])(?:byte|short|int|long|float|double|char|Integer|Long|Double|Float|Short|Byte|BigDecimal|BigInteger|AtomicInteger|AtomicLong)%name%[=;,):]'
 message = "string is concatenated in a loop; use a StringBuilder"
 '''
 

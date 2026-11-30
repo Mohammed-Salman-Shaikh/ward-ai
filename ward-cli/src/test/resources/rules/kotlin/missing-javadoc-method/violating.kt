@@ -1,0 +1,17 @@
+fun top() {}
+
+/** Tools. */
+class Tools {
+  fun run() {}
+
+  /** Documented. */
+  fun walk() {}
+
+  companion object {
+    fun create(): Tools = Tools()
+  }
+}
+
+interface Shape {
+  fun area(): Int
+}

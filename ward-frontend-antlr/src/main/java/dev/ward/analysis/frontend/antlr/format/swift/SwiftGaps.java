@@ -104,25 +104,14 @@ final class SwiftGaps {
       final Token token,
       final String between
   ) {
-    return switch (spacing(before, previous, token, between)) {
+    final Spacing closing = closing(before, previous, token, between);
+    final Spacing opening = closing == null ? opening(previous, token) : closing;
+    final Spacing spacing = opening == null ? operator(before, previous, token) : opening;
+    return switch (spacing) {
       case SPACE -> SPACE_DOC;
       case NONE -> EMPTY;
       case KEEP -> between.isEmpty() ? EMPTY : SPACE_DOC;
     };
-  }
-
-  private static Spacing spacing(
-      final Token before,
-      final Token previous,
-      final Token token,
-      final String between
-  ) {
-    final Spacing closing = closing(before, previous, token, between);
-    if (closing != null) {
-      return closing;
-    }
-    final Spacing opening = opening(previous, token);
-    return opening == null ? operator(before, previous, token) : opening;
   }
 
   /** Spacing that depends on closing brackets, member dots, calls, subscripts and postfix marks. */
@@ -159,7 +148,10 @@ final class SwiftGaps {
     final String prev = previous.getText();
     final String text = token.getText();
     if (DOT.equals(text)) {
-      return afterDot(prev, operandEnd);
+      // `a .~ b`: a dot that starts an operator keeps the space before it
+      return !between.isEmpty() && SwiftTokens.startsDotOperator(token)
+          ? Spacing.SPACE
+          : afterDot(prev, operandEnd);
     }
     if (DOT.equals(prev)) {
       return Spacing.NONE;
@@ -168,13 +160,16 @@ final class SwiftGaps {
       // `#available(...)` and `#selector(...)` take their bracket like a call
       return isCallee(prev, between, operandEnd) ? Spacing.NONE : Spacing.SPACE;
     }
-    if (SwiftTokens.POSTFIX.contains(text)) {
-      final boolean operand = SwiftTokens.isOperandEnd(previous) || CLOSE_BRACE.equals(prev);
-      final boolean attached =
-          operand && between.isEmpty() || SwiftTokens.isKeywordMark(previous, token);
-      return attached ? Spacing.NONE : Spacing.SPACE;
-    }
-    return null;
+    return SwiftTokens.POSTFIX.contains(text) ? postfix(previous, token, between) : null;
+  }
+
+  /** A postfix mark attaches to the operand or keyword it follows, with no space between. */
+  private static Spacing postfix(final Token previous, final Token token, final String between) {
+    final boolean operand =
+        SwiftTokens.isOperandEnd(previous) || CLOSE_BRACE.equals(previous.getText());
+    final boolean attached =
+        operand && between.isEmpty() || SwiftTokens.isKeywordMark(previous, token);
+    return attached ? Spacing.NONE : Spacing.SPACE;
   }
 
   /**

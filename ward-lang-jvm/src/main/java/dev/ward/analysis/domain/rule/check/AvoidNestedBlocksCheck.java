@@ -47,7 +47,10 @@ public final class AvoidNestedBlocksCheck implements RuleCheck {
   private static boolean isNested(final List<SyntaxNode> up) {
     final SyntaxNode parent = up.get(up.size() - 1);
     final SyntaxNode grandparent = up.get(up.size() - 2);
-    return STATEMENT.equals(parent.kind()) && BLOCK_STATEMENT.equals(grandparent.kind());
+    // a try, synchronized or similar statement also holds a block, but has more children
+    return STATEMENT.equals(parent.kind())
+        && parent.children().size() == 1
+        && BLOCK_STATEMENT.equals(grandparent.kind());
   }
 
   private static boolean onlyInCase(final List<SyntaxNode> up) {

@@ -9,3 +9,8 @@ class Limits {
 
     override fun hashCode(): Int = 17
 }
+
+@ProtoNumber(112)
+var memo: ByteArray = empty
+
+fun take(l: List<Int>) = l.take(10)

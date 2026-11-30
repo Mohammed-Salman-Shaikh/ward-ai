@@ -44,6 +44,9 @@ public abstract class TypeScriptLexerBase extends WardLexerBase {
   /** The template literals the lexer is inside, and the braces inside their substitutions. */
   protected final TemplateNesting templates = new TemplateNesting();
 
+  /** The type arguments of a JSX element name, which the lexer reads in the default mode. */
+  protected final JsxTypeArguments jsxTypeArguments = new JsxTypeArguments();
+
   /**
    * Stores values of nested modes. By default mode is strict or defined externally
    * (useStrictDefault)
@@ -51,6 +54,9 @@ public abstract class TypeScriptLexerBase extends WardLexerBase {
   private final Deque<Boolean> scopeStrictModes = new ArrayDeque<>();
 
   private Optional<Token> lastToken = Optional.empty();
+
+  /** The default-channel token before {@link #lastToken}, to tell {@code function* <T>}. */
+  private Optional<Token> previousToken = Optional.empty();
 
   /** Default value of strict mode Can be defined externally by setUseStrictDefault */
   private boolean useStrictDefault;
@@ -112,7 +118,29 @@ public abstract class TypeScriptLexerBase extends WardLexerBase {
   }
 
   private boolean isJsxExpressionPosition() {
-    return lastToken.isEmpty() || !NO_JSX_AFTER.contains(lastToken.get().getType());
+    return lastToken.isEmpty()
+        || !NO_JSX_AFTER.contains(lastToken.get().getType())
+        && !afterFunctionKeyword()
+        && !afterMemberName();
+  }
+
+  /**
+   * A {@code <} after {@code a.get} opens type arguments: a name after a dot is a member even when
+   * it is lexed as a contextual keyword such as {@code get}, {@code set} or {@code of}.
+   */
+  private boolean afterMemberName() {
+    return previousToken
+        .map(Token::getType)
+        .map(type -> type == TypeScriptLexer.Dot || type == TypeScriptLexer.QuestionMarkDot)
+        .orElse(false);
+  }
+
+  /** A {@code <} after {@code function} or {@code function*} opens type parameters, not JSX. */
+  private boolean afterFunctionKeyword() {
+    final int last = lastToken.get().getType();
+    return last == TypeScriptLexer.Function_
+        || last == TypeScriptLexer.Multiply
+        && previousToken.map(token -> token.getType() == TypeScriptLexer.Function_).orElse(false);
   }
 
   /**
@@ -166,6 +194,7 @@ public abstract class TypeScriptLexerBase extends WardLexerBase {
 
     if (next.getChannel() == Token.DEFAULT_CHANNEL) {
       // Keep track of the last token on the default channel.
+      this.previousToken = lastToken;
       this.lastToken = Optional.of(next);
     }
 
@@ -194,11 +223,13 @@ public abstract class TypeScriptLexerBase extends WardLexerBase {
   public void reset() {
     scopeStrictModes.clear();
     lastToken = Optional.empty();
+    previousToken = Optional.empty();
     useStrictDefault = false;
     useStrictCurrent = false;
     templates.reset();
     braceNesting = 0;
     jsxContainers.clear();
+    jsxTypeArguments.leave();
     super.reset();
   }
 

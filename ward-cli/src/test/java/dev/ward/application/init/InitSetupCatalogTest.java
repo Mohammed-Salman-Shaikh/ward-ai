@@ -99,7 +99,11 @@ class InitSetupCatalogTest {
     final Project maven =
         new ProjectDetector(new FileSystemProjectInspection()).detect(dir).orElseThrow();
     assertThat(catalog.presets(maven))
-        .containsExactly(QualityPreset.STANDARD, QualityPreset.STRICT);
+        .containsExactly(QualityPreset.STANDARD, QualityPreset.STRICT, QualityPreset.AGENT);
+    assertThat(QualityPreset.AGENT.rules().jacocoMinimums())
+        .isEqualTo(QualityPreset.STRICT.rules().jacocoMinimums());
+    assertThat(QualityPreset.AGENT.rules().mutationThreshold())
+        .isEqualTo(STRICT_MUTATION_THRESHOLD);
     assertThat(JavaPresetGates.STANDARD).containsExactly(COMPILE, TESTS, "coverage");
     assertThat(QualityPreset.STRICT.rules().jacocoMinimums())
         .containsEntry("LINE", STRICT_LINE_MINIMUM)
