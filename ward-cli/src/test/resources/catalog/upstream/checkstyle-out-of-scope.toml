@@ -1,4 +1,4 @@
-# Rules of checkstyle-14.3.0 that Ward does not implement, with the reason for each group.
+# Rules of checkstyle-14.5.0 that Ward does not implement, with the reason for each group.
 
 [[group]]
 reason = "formatting: covered by ward format"
@@ -7,7 +7,9 @@ rules = [
   "CommentsIndentation",
   "EmptyForInitializerPad",
   "EmptyForIteratorPad",
+  "ClassHeaderWrapOpenjdk",
   "EmptyLineSeparator",
+  "EmptyLineWrappingInBlock",
   "FileTabCharacter",
   "GenericWhitespace",
   "Indentation",
@@ -16,6 +18,7 @@ rules = [
   "NoWhitespaceAfter",
   "NoWhitespaceBefore",
   "NoWhitespaceBeforeCaseDefaultColon",
+  "OpenjdkMethodParameterAlignment",
   "OpenjdkMethodThrowsAlignment",
   "OperatorWrap",
   "ParenPad",
@@ -75,3 +78,11 @@ reason = "user-supplied XPath: MatchXpath runs an expression the user writes, an
 rules = [
   "MatchXpath",
 ]
+
+[[group]]
+reason = "comment layout: where a block comment ends and how full its Javadoc lines are is a layout preference; ward format does not reflow comments and Ward has no rule on it, the line width is the only limit"
+rules = [
+  "BlockCommentEndPosition",
+  "JavadocUtilizingTrailingSpace",
+]
+

@@ -1,5 +1,5 @@
-# Error Prone 2.52.0 bug patterns (group = default severity).
-# Generated with: git clone --depth 1 --branch v2.52.0 https://github.com/google/error-prone, then the name of every @BugPattern(name = ...) annotation (class name when absent) under **/src/main/java; the official index is https://errorprone.info/bugpatterns.
+# Error Prone 2.53.0 bug patterns (group = default severity).
+# Generated with: git clone --depth 1 --branch v2.53.0 https://github.com/google/error-prone, then the name of every @BugPattern(name = ...) annotation (class name when absent) under **/src/main/java; the official index is https://errorprone.info/bugpatterns.
 # format: <rule id><TAB><group>
 ASTHelpersSuggestions	WARNING
 AddNullMarkedToClass	SUGGESTION
@@ -60,6 +60,7 @@ BinderIdentityRestoredDangerously	WARNING
 BindingToUnqualifiedCommonType	WARNING
 BooleanLiteral	WARNING
 BooleanParameter	SUGGESTION
+BootclasspathShadowing	WARNING
 BoxedPrimitiveConstructor	WARNING
 BoxedPrimitiveEquality	ERROR
 BoxingComparator	WARNING
@@ -122,6 +123,7 @@ DereferenceWithNullBranch	ERROR
 DifferentNameButSame	WARNING
 DirectInvocationOnMock	WARNING
 DiscardedPostfixExpression	ERROR
+DiscouragedHashKey	WARNING
 DistinctVarargsChecker	WARNING
 DoNotCall	ERROR
 DoNotCallSuggester	WARNING
@@ -511,6 +513,7 @@ ShortCircuitBoolean	WARNING
 ShouldHaveEvenArgs	ERROR
 SimplifyTestParameter	SUGGESTION
 SingleTestParameter	SUGGESTION
+SingleValueTestParameter	SUGGESTION
 SizeGreaterThanOrEqualsZero	ERROR
 StatementSwitchToExpressionSwitch	WARNING
 StaticAssignmentInConstructor	WARNING

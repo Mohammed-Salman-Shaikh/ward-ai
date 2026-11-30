@@ -1,5 +1,5 @@
-# Checkstyle 14.3.0: every concrete check, filter and file filter module of checkstyle-14.3.0.jar.
-# Generated with: java Cs.java ~/.m2/repository/com/puppycrawl/tools/checkstyle/14.3.0/checkstyle-14.3.0.jar
+# Checkstyle 14.5.0: every concrete check, filter and file filter module of checkstyle-14.5.0.jar.
+# Generated with: java Cs.java ~/.m2/repository/com/puppycrawl/tools/checkstyle/14.5.0/checkstyle-14.5.0.jar
 # (Cs.java loads each public non-abstract class named *Check, *Filter, SuppressWarningsHolder, Checker, TreeWalker in com.puppycrawl.tools.checkstyle and prints <package>:<Name> without the Check suffix.)
 # format: <rule id><TAB><group>
 AbbreviationAsWordInName	naming
@@ -22,11 +22,13 @@ AvoidNoArgumentSuperConstructorCall	coding
 AvoidStarImport	imports
 AvoidStaticImport	imports
 BeforeExecutionExclusionFileFilter	filefilters
+BlockCommentEndPosition	javadoc
 BooleanExpressionComplexity	metrics
 CatchParameterName	naming
 Checker	checkstyle
 ClassDataAbstractionCoupling	metrics
 ClassFanOutComplexity	metrics
+ClassHeaderWrapOpenjdk	indentation
 ClassMemberImpliedModifier	modifier
 ClassTypeParameterName	naming
 CommentsIndentation	indentation
@@ -44,9 +46,11 @@ EmptyCatchBlock	blocks
 EmptyForInitializerPad	whitespace
 EmptyForIteratorPad	whitespace
 EmptyLineSeparator	whitespace
+EmptyLineWrappingInBlock	whitespace
 EmptyStatement	coding
 EqualsAvoidNull	coding
 EqualsHashCode	coding
+ExceptionThrowShouldUseContext	coding
 ExecutableStatementCount	sizes
 ExplicitInitialization	coding
 ExpressionOverBlockLambda	coding
@@ -56,6 +60,7 @@ FileTabCharacter	whitespace
 FinalClass	design
 FinalLocalVariable	coding
 FinalParameters	checks
+FinalPatternVariable	coding
 GenericWhitespace	whitespace
 GoogleMethodName	naming
 GoogleNonConstantFieldName	naming
@@ -105,6 +110,7 @@ JavadocSeeTagOrder	javadoc
 JavadocTagContinuationIndentation	javadoc
 JavadocThrowsOrder	javadoc
 JavadocType	javadoc
+JavadocUtilizingTrailingSpace	javadoc
 JavadocVariable	javadoc
 LambdaBodyLength	sizes
 LambdaParameterName	naming
@@ -146,6 +152,7 @@ NestedIfDepth	coding
 NestedTryDepth	coding
 NewlineAtEndOfFile	checks
 NoArrayTrailingComma	coding
+NoCauseGetMessageInExceptionConstructor	coding
 NoClone	coding
 NoCodeInFile	checks
 NoEnumTrailingComma	coding
@@ -159,6 +166,7 @@ NumericalPrefixesInfixesSuffixesCharacterCase	checks
 OneStatementPerLine	coding
 OneTopLevelClass	design
 OpenjdkAnnotationLocation	annotation
+OpenjdkMethodParameterAlignment	whitespace
 OpenjdkMethodThrowsAlignment	indentation
 OperatorWrap	whitespace
 OrderedProperties	checks
@@ -181,6 +189,8 @@ RecordComponentNumber	sizes
 RecordTypeParameterName	naming
 RedundantImport	imports
 RedundantModifier	modifier
+RedundantModifierCompactSource	modifier
+RedundantThis	coding
 Regexp	regexp
 RegexpHeader	header
 RegexpMultiline	regexp
