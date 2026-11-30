@@ -7,6 +7,8 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.PosixFilePermissions;
+import java.util.ArrayList;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class WardCliMaxFindingsTest extends WardCliIntegrationSupport {
@@ -34,14 +36,10 @@ class WardCliMaxFindingsTest extends WardCliIntegrationSupport {
   }
 
   private JsonTree json(final String... extra) {
-    final String[] args = new String[5 + extra.length];
-    args[0] = CHECK;
-    args[1] = FORMAT_OPTION;
-    args[2] = JSON;
-    args[3] = "-C";
-    args[4] = project.toString();
-    System.arraycopy(extra, 0, args, 5, extra.length);
-    run(args);
+    final List<String> args =
+        new ArrayList<>(List.of(CHECK, FORMAT_OPTION, JSON, "-C", project.toString()));
+    args.addAll(List.of(extra));
+    run(args.toArray(String[]::new));
     return JsonTree.parse(out.toString()).get(CHECKS).get(0);
   }
 

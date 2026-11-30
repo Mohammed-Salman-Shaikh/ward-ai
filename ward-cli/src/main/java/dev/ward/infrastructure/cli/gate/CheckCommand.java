@@ -331,14 +331,10 @@ public class CheckCommand implements Callable<Integer> {
         listener,
         failFast,
         Set.of(),
-        jobs(),
+        // auto is one job per processor
+        jobs == JobsConverter.AUTO_JOBS ? collaborators.processors() : jobs,
         Set.copyOf(gates.stream().map(String::trim).toList())
     );
-  }
-
-  /** The job limit; {@code auto} is one job per processor. */
-  private int jobs() {
-    return jobs == JobsConverter.AUTO_JOBS ? collaborators.processors() : jobs;
   }
 
   private PrintWriter output() {

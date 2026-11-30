@@ -80,6 +80,7 @@ class WardPartialPlanTest {
             null,
             null,
             null,
+            null,
             null
         );
     return PartialCheckPlan.create(

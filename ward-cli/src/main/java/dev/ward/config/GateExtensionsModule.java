@@ -31,8 +31,7 @@ interface GateExtensionsModule {
       final AnalysisPorts analysis,
       final FormatGates format,
       final ReportingGatePorts reporting,
-      final PolicyGatePorts policy,
-      final DependencyTrustGates dependencyTrust
+      final PolicyGatePorts policy
   ) {
     return new GateExtensions(
         openApi,
@@ -41,7 +40,7 @@ interface GateExtensionsModule {
         reporting.secrets(),
         reporting.crap(),
         reporting.vulnerabilities(),
-        dependencyTrust,
+        reporting.dependencyTrust(),
         policy.license(),
         policy.buildPolicy(),
         policy.apiCompat()
@@ -63,9 +62,10 @@ interface GateExtensionsModule {
   static ReportingGatePorts reportingGates(
       final SecretGates secrets,
       final CrapPorts crap,
-      final VulnerabilityGates vulnerabilities
+      final VulnerabilityGates vulnerabilities,
+      final DependencyTrustGates dependencyTrust
   ) {
-    return new ReportingGatePorts(secrets, crap, vulnerabilities);
+    return new ReportingGatePorts(secrets, crap, vulnerabilities, dependencyTrust);
   }
 
   /** Gathers what the {@code crap} gate reads: a coverage report reader and the file facts. */

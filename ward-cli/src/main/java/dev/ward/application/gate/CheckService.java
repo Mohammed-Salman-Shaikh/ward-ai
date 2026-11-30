@@ -13,10 +13,8 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import java.util.function.Function;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import java.util.stream.Collectors;
 import javax.inject.Inject;
 
 /** Runs the quality gates configured in {@code ward.toml} for a project. */
@@ -29,6 +27,7 @@ public class CheckService {
   private final QualityGateFactory gateFactory;
   private final QualityGateRunner runner;
   private final PartialPorts partialPorts;
+  private final NamedGateMembers members;
 
   /** Creates the service. {@code partialPorts} reads the edited paths of a partial check. */
   @Inject
@@ -44,6 +43,7 @@ public class CheckService {
     this.gateFactory = gateFactory;
     this.runner = runner;
     this.partialPorts = partialPorts;
+    this.members = new NamedGateMembers(detector, configurationReader);
   }
 
   /**
@@ -72,15 +72,6 @@ public class CheckService {
   /** Runs the gates of {@code requestedProfiles}; empty selects the {@code default} profile. */
   public CheckReport check(final Path start, final List<String> requestedProfiles) {
     return check(start, requestedProfiles, CheckProgressListener.NO_OP, false);
-  }
-
-  /** Runs the gates of {@code requestedProfiles}, reporting progress to {@code listener}. */
-  public CheckReport check(
-      final Path start,
-      final List<String> requestedProfiles,
-      final CheckProgressListener listener
-  ) {
-    return check(start, requestedProfiles, listener, false);
   }
 
   /** Runs the default profile gates except {@code excludedGates}, without progress output. */
@@ -134,7 +125,7 @@ public class CheckService {
         directories,
         paths,
         (directory, memberPaths) ->
-            inMember(directory, options, named -> checkPartial(directory, memberPaths, named))
+            members.run(directory, options, named -> checkPartial(directory, memberPaths, named))
     );
   }
 
@@ -287,32 +278,7 @@ public class CheckService {
         own,
         OwnLanguageMemberChecks.directories(project, partialPorts.members()),
         failFast,
-        directory -> inMember(directory, options, named -> checkWith(directory, named))
+        directory -> members.run(directory, options, named -> checkWith(directory, named))
     );
-  }
-
-  /**
-   * Runs {@code run} in a member with the named gates it defines; a member that defines none of
-   * them is skipped, because only the root must know the name.
-   */
-  private CheckReport inMember(
-      final Path directory,
-      final CheckRunOptions options,
-      final Function<CheckRunOptions,
-      CheckReport> run
-  ) {
-    if (options.gates().isEmpty()) {
-      return run.apply(options);
-    }
-    final Project project = detector.detect(directory).orElseThrow(ProjectNotFoundException::new);
-    final Set<String> defined =
-        configurationReader.read(project.root().resolve(WardConfiguration.FILE_NAME))
-            .checks()
-            .keySet();
-    final Set<String> own =
-        options.gates().stream().filter(defined::contains).collect(Collectors.toSet());
-    return own.isEmpty()
-        ? new CheckReport(project, List.of())
-        : run.apply(options.withGates(own));
   }
 }

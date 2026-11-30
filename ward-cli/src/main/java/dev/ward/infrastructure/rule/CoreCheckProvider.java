@@ -5,8 +5,6 @@ import static java.util.Map.entry;
 import dev.ward.analysis.application.rule.CheckFactory;
 import dev.ward.analysis.application.rule.CheckProvider;
 import dev.ward.analysis.application.rule.TomlValues;
-import dev.ward.analysis.domain.ir.Confidence;
-import dev.ward.analysis.domain.rule.RuleConfigurationException;
 import dev.ward.analysis.domain.rule.check.CognitiveComplexityCheck;
 import dev.ward.analysis.domain.rule.check.CognitiveTokens;
 import dev.ward.analysis.domain.rule.check.CountedKinds;
@@ -16,7 +14,6 @@ import dev.ward.analysis.domain.rule.check.LinesCheck;
 import dev.ward.analysis.domain.rule.check.PrecedingCommentCheck;
 import dev.ward.analysis.domain.rule.check.ReassignedBindingCheck;
 import dev.ward.analysis.domain.rule.check.RuleCheck;
-import dev.ward.analysis.domain.rule.check.TaintCheck;
 import dev.ward.analysis.domain.rule.check.TextPatternCheck;
 import dev.ward.analysis.domain.rule.check.UndefinedNameCheck;
 import dev.ward.analysis.domain.rule.check.UnreachableCodeCheck;
@@ -42,24 +39,12 @@ public final class CoreCheckProvider implements CheckProvider {
   private static final String MODIFIERS = "modifiers";
   private static final String REQUIRED = "required";
   private static final String EXCLUDED = "excluded";
-  private static final String SPECS = "specs";
   private static final String COUNT_EMPTY = "count-empty";
-  private static final String MIN_CONFIDENCE = "min-confidence";
 
   @Override
   public Map<String, CheckFactory> checks() {
     return Map.ofEntries(
-        entry(
-            "lines",
-            toml ->
-                new LinesCheck(
-                    TomlValues.strings(toml, KINDS),
-                    TomlValues.integer(toml, MAX),
-                    TomlValues.required(toml, MESSAGE),
-                    Optional.ofNullable(toml.getBoolean(COUNT_EMPTY)).orElse(true),
-                    Optional.ofNullable(toml.getString("body-kind")).orElse("")
-                )
-        ),
+        entry("lines", CoreCheckProvider::lines),
         entry("descendant-count", CoreCheckProvider::descendantCount),
         // A whole-run rule: DuplicateCodeFindings reports its copies, so no unit has a match here.
         entry("duplicate-code", toml -> root -> List.of()),
@@ -96,32 +81,20 @@ public final class CoreCheckProvider implements CheckProvider {
                     TomlValues.required(toml, MESSAGE)
                 )
         ),
-        entry(
-            "taint",
-            toml ->
-                new TaintCheck(
-                    TaintSpecFiles.load(SpecPaths.of(toml, SPECS)),
-                    TomlValues.required(toml, MESSAGE),
-                    minConfidence(toml),
-                    "server".equals(toml.getString("scope"))
-                )
-        ),
+        entry("taint", TaintCheckFactory::create),
         entry("preceding-comment", CoreCheckProvider::precedingComment),
         entry("secret-scan", SecretScanFactory::create)
     );
   }
 
-  /** The {@code min-confidence} of a taint body: {@code proven} unless it says {@code possible}. */
-  private static Confidence minConfidence(final TomlParseResult toml) {
-    final String key = Optional.ofNullable(toml.getString(MIN_CONFIDENCE))
-        .orElse(Confidence.PROVEN.key());
-    return Confidence.byKey(key)
-        .orElseThrow(
-            () ->
-                new RuleConfigurationException(
-                    "'" + MIN_CONFIDENCE + "' must be proven or possible, not '" + key + "'"
-                )
-        );
+  private static RuleCheck lines(final TomlParseResult toml) {
+    return new LinesCheck(
+        TomlValues.strings(toml, KINDS),
+        TomlValues.integer(toml, MAX),
+        TomlValues.required(toml, MESSAGE),
+        Optional.ofNullable(toml.getBoolean(COUNT_EMPTY)).orElse(true),
+        Optional.ofNullable(toml.getString("body-kind")).orElse("")
+    );
   }
 
   private static RuleCheck undefinedName(final TomlParseResult toml) {

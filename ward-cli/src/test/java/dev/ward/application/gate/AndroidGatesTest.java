@@ -115,6 +115,7 @@ class AndroidGatesTest {
             null,
             null,
             null,
+            null,
             null
         );
     return new QualityGateFactory(executor, ports, null)
