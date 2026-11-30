@@ -105,9 +105,10 @@ ward:rust/unwrap-used | ripgrep/crates/cli/src/process.rs:113 | tp | the code at
 ward:rust/unwrap-used | ripgrep/crates/cli/src/process.rs:115 | tp | the code at the line is what the rule describes
 ward:rust/unwrap-used | tokio/benches/time_timeout.rs:16 | tp | the code at the line is what the rule describes
 ward:rust/useless-format | ripgrep/crates/searcher/examples/search-stdin.rs:21 | tp | the code at the line is what the rule describes
-ward:rust/wildcard-imports | tokio/tokio/src/fs/mocks.rs:177 | fp | use super::* in a file that its parent declares as #[cfg(test)] mod mocks; test code that a per-file run cannot see
 ward:rust/wildcard-imports | tokio/tokio/src/net/windows/named_pipe.rs:43 | tp | the code at the line is what the rule describes
 ward:rust/wildcard-imports | tokio/tokio/src/process/mod.rs:1664 | tp | a glob import of super in a module that is not test code
+ward:rust/wildcard-imports | tokio/tokio/src/sync/oneshot.rs:384 | tp | a glob import of a child module in a module that is not test code
+ward:rust/wildcard-imports | tokio/tokio/src/util/linked_list.rs:468 | un | use super::* in a module under cfg(any(test, fuzzing)), which is test code that fuzzing builds also compile
 ward:rust/write-with-newline | ripgrep/crates/core/flags/doc/help.rs:148 | tp | the code at the line is what the rule describes
 ward:rust/write-with-newline | ripgrep/crates/core/flags/doc/help.rs:98 | tp | the code at the line is what the rule describes
 ward:rust/write-with-newline | ripgrep/crates/core/flags/doc/man.rs:61 | tp | the code at the line is what the rule describes

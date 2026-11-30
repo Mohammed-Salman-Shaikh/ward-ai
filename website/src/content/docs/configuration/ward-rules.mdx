@@ -198,7 +198,8 @@ on an item that carries `#[allow(...)]` or `#[expect(...)]` for that lint, nor i
 file whose inner attribute `#![allow(...)]` names it. The rules `unwrap-used`, `expect-used`,
 `panic`, `dbg-macro`, `print-stdout`, `print-stderr`, `indexing-slicing` and `wildcard-imports` also
 report nothing in test code: `#[cfg(test)]` items (also `#[cfg(all(test, ...))]`), `#[test]`
-functions, `tests.rs` files and files under a `tests` directory.
+functions, `tests.rs` files, files under a `tests` directory, and files that their parent module
+declares as `#[cfg(test)] mod x;` (also with `#[path = "..."]`).
 
 C# is the other exception, because `#pragma warning` belongs to the language. A C# rule that has
 counterpart analyzer ids in the rule catalog (`attribute-list-split` follows StyleCop `SA1133`,
