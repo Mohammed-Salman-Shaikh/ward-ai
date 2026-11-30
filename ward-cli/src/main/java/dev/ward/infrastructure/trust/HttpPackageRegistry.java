@@ -7,7 +7,6 @@ import dev.ward.domain.trust.PackageRegistry;
 import dev.ward.domain.trust.RegistryUnavailableException;
 import java.net.URI;
 import java.time.Instant;
-import java.time.format.DateTimeParseException;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
@@ -75,13 +74,6 @@ public abstract class HttpPackageRegistry implements PackageRegistry {
 
   /** Parses a timestamp of the registry, or returns null when it is not one. */
   protected static Instant instant(final Object value) {
-    if (!(value instanceof String text)) {
-      return null;
-    }
-    try {
-      return Instant.parse(text);
-    } catch (DateTimeParseException e) {
-      return null;
-    }
+    return RegistryTimes.parse(value).orElse(null);
   }
 }

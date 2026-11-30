@@ -114,6 +114,6 @@ class DependencyTrustGateTest {
         gate.direct(LEFT_PAD, LEFT_PAD_VERSION)
     );
     assertThat(result.status()).isEqualTo(GateStatus.PASSED);
-    assertThat(result.summary()).contains("1 packages checked", "npm", "all trusted");
+    assertThat(result.summary()).contains("1 packages checked", "npm 1", "all trusted");
   }
 }

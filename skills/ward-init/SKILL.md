@@ -163,9 +163,9 @@ order:
      every online run, so offer it for the `ci` profile and mention `ward check --offline` and
      `ward vulnerabilities update` for offline use.
    - `dependency-trust` is a native check. The `agent` preset enables it, and init offers it to the
-     other presets with `--gate dependency-trust`. It fails when a declared npm or PyPI dependency does not exist in its registry
+     other presets with `--gate dependency-trust`. It fails when a declared dependency does not exist in the registry of its ecosystem
      (`ward:deps/unknown-package`) or a resolved version is younger than `minimum-age-days`
-     (default 2, `ward:deps/minimum-release-age`). Other ecosystems are not checked. It sends
+     (default 2, `ward:deps/minimum-release-age`). A package whose source gives no publication date is listed as not checked. It sends
      package names to the public registry, so private names go in `internal` (`@company/*` or an
      exact name). Suggest it for the `pre-push` and `ci` profiles, not the edit hook. Offline it
      reports that it could not verify and does not fail.

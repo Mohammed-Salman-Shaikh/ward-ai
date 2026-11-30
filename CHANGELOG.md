@@ -8,6 +8,10 @@ still change behavior. Breaking changes are called out under **Changed**.
 
 ## [Unreleased]
 
+### Changed
+
+- The `dependency-trust` check (#933) now covers every ecosystem whose dependency inventory Ward reads: Maven and Gradle against Maven Central, SwiftPM against the GitHub tag of the package, Cargo against crates.io and .NET against nuget.org, besides npm and PyPI. Every package it cannot check is listed with its reason instead of being counted as trusted: a Git, URL, path or snapshot source, a version without a publication date, a SwiftPM host other than github.com, a transitive package the registry does not know. It also checks the projects nested under the root, such as the npm project in `website/`, and prints how many packages it checked per ecosystem.
+
 ## [0.12.3] - 2026-11-29
 
 Single-gate runs with `ward check --gate`, a configurable number of listed findings, a `dependency-trust` check for unknown packages and brand-new versions, and an `agent` preset for code that coding agents write; plus the false positives, missed findings, parser gaps and new rules found by comparing Ward with the reference tools of each language on real projects (#796), a file that does not parse reported as one finding instead of failing the gate, and Swift and Rust analysis that finishes on large projects.
