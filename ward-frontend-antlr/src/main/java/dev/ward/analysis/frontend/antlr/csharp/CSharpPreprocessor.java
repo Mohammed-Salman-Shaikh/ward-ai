@@ -134,13 +134,14 @@ final class CSharpPreprocessor {
 
   private List<Token> collectLine() {
     final List<Token> tokens = new ArrayList<>();
-    Token token;
-    do {
-      token = lexer.rawNextToken();
+    boolean more = true;
+    while (more) {
+      final Token token = lexer.rawNextToken();
       if (token.getChannel() != Lexer.HIDDEN) {
         tokens.add(token);
       }
-    } while (token.getType() != CSharpLexer.DIRECTIVE_NEW_LINE && token.getType() != Token.EOF);
+      more = token.getType() != CSharpLexer.DIRECTIVE_NEW_LINE && token.getType() != Token.EOF;
+    }
     return tokens;
   }
 }

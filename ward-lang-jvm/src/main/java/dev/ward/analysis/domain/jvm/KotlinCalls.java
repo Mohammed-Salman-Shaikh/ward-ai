@@ -34,10 +34,10 @@ final class KotlinCalls {
     final List<SyntaxNode> parts = KotlinFlowSyntax.parts(value);
     if (!POSTFIX.equals(value.kind())
         || parts.size() != 2
-        || !KotlinCalls.startsWithCall(parts.subList(1, 2))) {
+        || !startsWithCall(parts.subList(1, 2))) {
       return "";
     }
-    return KotlinCalls.nameOf(parts.get(0));
+    return nameOf(parts.get(0));
   }
 
   static boolean startsWithCall(final List<SyntaxNode> operations) {

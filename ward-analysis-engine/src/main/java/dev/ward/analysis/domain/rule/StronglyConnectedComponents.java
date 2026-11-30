@@ -85,12 +85,14 @@ final class StronglyConnectedComponents {
       return;
     }
     final List<String> component = new ArrayList<>();
-    String member;
-    do {
-      member = stack.pop();
-      onStack.remove(member);
+    for (final String member : stack) {
       component.add(member);
-    } while (!member.equals(node));
+      if (member.equals(node)) {
+        break;
+      }
+    }
+    component.forEach(member -> stack.pop());
+    onStack.removeAll(component);
     component.sort(null);
     components.add(List.copyOf(component));
   }
