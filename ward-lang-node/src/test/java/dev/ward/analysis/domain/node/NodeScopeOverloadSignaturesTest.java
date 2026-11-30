@@ -9,6 +9,9 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class NodeScopeOverloadSignaturesTest {
+  /** The overload signatures and the implementation, each with its own parameters. */
+  private static final int SIGNATURES = 3;
+
   private static final String OVERLOADS =
       """
       class Overloads {
@@ -29,7 +32,7 @@ class NodeScopeOverloadSignaturesTest {
         scopes.bindings().stream().filter(b -> b.kind() == BindingKind.PARAMETER).toList();
     for (final String name : List.of("a", "b")) {
       assertThat(parameters.stream().filter(b -> name.equals(b.name())))
-          .hasSize(3)
+          .hasSize(SIGNATURES)
           .extracting(Binding::scope)
           .doesNotHaveDuplicates();
     }

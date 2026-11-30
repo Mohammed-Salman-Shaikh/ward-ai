@@ -76,10 +76,10 @@ public final class KotlinUndocumentedDeclarationCheck implements UnitCheck {
     final List<SyntaxNode> ancestors = visit.ancestors();
     return !ancestors.isEmpty()
         && MEMBER_PARENTS.contains(ancestors.get(ancestors.size() - 1).kind())
-        && KotlinDocs.isPublic(visit.node())
-        && KotlinDocs.hasNoModifier(visit.node(), OVERRIDE)
+        && KotlinModifiers.isPublic(visit.node())
+        && KotlinModifiers.hasNoModifier(visit.node(), OVERRIDE)
         && ancestors.stream()
             .filter(ancestor -> TYPES.contains(ancestor.kind()))
-            .allMatch(KotlinDocs::isPublic);
+            .allMatch(KotlinModifiers::isPublic);
   }
 }

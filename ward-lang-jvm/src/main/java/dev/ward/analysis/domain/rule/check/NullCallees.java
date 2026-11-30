@@ -90,22 +90,30 @@ final class NullCallees {
       final Set<String> calls,
       final List<NullHit> hits
   ) {
-    if (!target.declaringAnnotations().contains(MARKED)
-        || target.declaringAnnotations().contains(UNMARKED)
-        || target.isVarargs()
-        || target.parameters().size() != args.size()
-        || target.parameterAnnotations().size() != args.size()) {
+    if (!marksEveryArgument(target, args.size())) {
       return;
     }
     for (int index = 0; index < args.size(); index++) {
-      final boolean nullable =
-          target.parameterAnnotations().get(index).stream()
-              .anyMatch(note -> note.endsWith(".Nullable") || note.endsWith(".CheckForNull"));
-      if (!nullable
-          && !PRIMITIVES.contains(target.parameters().get(index).name())
-          && NullFlow.nullish(args.get(index), names, calls)) {
+      if (nonNullReference(target, index) && NullFlow.nullish(args.get(index), names, calls)) {
         hits.add(NullHit.at(args.get(index), SyntaxWalk.text(args.get(index))));
       }
     }
+  }
+
+  /** Whether the callee is {@code @NullMarked}, not varargs, and describes each argument. */
+  private static boolean marksEveryArgument(final CallTarget target, final int arguments) {
+    return target.declaringAnnotations().contains(MARKED)
+        && !target.declaringAnnotations().contains(UNMARKED)
+        && !target.isVarargs()
+        && target.parameters().size() == arguments
+        && target.parameterAnnotations().size() == arguments;
+  }
+
+  /** Whether the parameter at {@code index} is a reference that is not {@code @Nullable}. */
+  private static boolean nonNullReference(final CallTarget target, final int index) {
+    final boolean nullable =
+        target.parameterAnnotations().get(index).stream()
+            .anyMatch(note -> note.endsWith(".Nullable") || note.endsWith(".CheckForNull"));
+    return !nullable && !PRIMITIVES.contains(target.parameters().get(index).name());
   }
 }

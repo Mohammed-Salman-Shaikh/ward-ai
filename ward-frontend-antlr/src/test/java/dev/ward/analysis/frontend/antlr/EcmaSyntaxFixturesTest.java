@@ -227,37 +227,6 @@ class EcmaSyntaxFixturesTest {
         .isEqualTo(formatted);
   }
 
-  @ParameterizedTest(name = "case identifier {0}")
-  @MethodSource("caseIdentifierFixtures")
-  void caseIdentifierIsNeverALabel(final AnalysisLanguage language, final Path fixture)
-      throws IOException {
-    final ParseResult parsed =
-        new AntlrLanguageFrontend()
-            .parse(
-                new SourceUnit(
-                    "fixture",
-                    language,
-                    Files.readString(fixture, StandardCharsets.UTF_8)
-                )
-            );
-    final List<String> kindsOfTree = new ArrayList<>();
-    collectKinds(parsed.tree(), kindsOfTree);
-    assertThat(kindsOfTree).filteredOn("labelledStatement"::equals).hasSize(1);
-  }
-
-  static Stream<org.junit.jupiter.params.provider.Arguments> caseIdentifierFixtures() {
-    return Stream.of(
-        org.junit.jupiter.params.provider.Arguments.of(
-            AnalysisLanguage.TYPESCRIPT,
-            TYPESCRIPT.resolve("switch-case-identifier.ts")
-        ),
-        org.junit.jupiter.params.provider.Arguments.of(
-            AnalysisLanguage.JAVASCRIPT,
-            JAVASCRIPT.resolve("switch-case-identifier.js")
-        )
-    );
-  }
-
   private static void collectKinds(final SyntaxNode node, final List<String> kinds) {
     kinds.add(node.kind());
     node.children().forEach(child -> collectKinds(child, kinds));

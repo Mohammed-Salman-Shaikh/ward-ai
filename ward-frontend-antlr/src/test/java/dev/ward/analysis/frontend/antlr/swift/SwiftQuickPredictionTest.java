@@ -35,9 +35,6 @@ class SwiftQuickPredictionTest {
 
   private static final int MANY_OBSERVERS = 280;
 
-  /** The generated test class has about this many lines, like the file of #880. */
-  private static final int TEST_CLASS_LINES = 500;
-
   /** The longest lookahead allowed; the adaptive prediction alone read to the end of the class. */
   private static final long SHORT_LOOKAHEAD = 40;
 
@@ -89,7 +86,7 @@ class SwiftQuickPredictionTest {
   @ValueSource(ints = {ISSUE_OBSERVERS, MANY_OBSERVERS})
   void testClassOfTheIssueIsDecidedWithinAFewTokens(final int observers) {
     // Given
-    final String source = testClass(observers, "");
+    final String source = SwiftGeneratedTestClass.source(observers, "");
     final SwiftParser parser = parser(source);
     parser.setProfile(true);
 
@@ -109,7 +106,7 @@ class SwiftQuickPredictionTest {
   @Test
   void unparsableTestClassReportsItsErrorsWithinAFewTokens() {
     // Given
-    final String source = testClass(ISSUE_OBSERVERS, "    let broken = ) ( ]");
+    final String source = SwiftGeneratedTestClass.source(ISSUE_OBSERVERS, "    let broken = ) ( ]");
     final SwiftParser parser = parser(source);
     parser.setProfile(true);
 
@@ -124,53 +121,6 @@ class SwiftQuickPredictionTest {
     // Then
     assertThat(parser.getNumberOfSyntaxErrors()).isPositive();
     assertThat(longestLookahead(parser)).isLessThanOrEqualTo(SHORT_LOOKAHEAD);
-  }
-
-  /**
-   * A test class of the shape of #880: observer properties with generic arguments, a {@code setUp}
-   * that observes each of them, and tests that build their parameters with lens operators.
-   */
-  private static String testClass(final int observers, final String extraLine) {
-    final List<String> lines = new ArrayList<>();
-    lines.add("import XCTest");
-    lines.add("");
-    lines.add("final class ViewModelTests: TestCase {");
-    lines.add("  private let vm: ViewModelType = ViewModel()");
-    for (int index = 0; index < observers; index++) {
-      lines.add(observer(index));
-    }
-    lines.add("");
-    lines.add("  override func setUp() {");
-    lines.add("    super.setUp()");
-    for (int index = 0; index < observers; index++) {
-      lines.add("    self.vm.outputs.out" + index + ".observe(self.out" + index + ".observer)");
-    }
-    lines.add("  }");
-    for (int test = 0; lines.size() < TEST_CLASS_LINES; test++) {
-      lines.addAll(testMethod(test, observers, extraLine));
-    }
-    lines.add("}");
-    return String.join("\n", lines) + "\n";
-  }
-
-  private static String observer(final int index) {
-    final String type = index % 2 == 0 ? "Bool" : "[String]";
-    return "  private let out" + index + " = TestObserver<" + type + ", Never>()";
-  }
-
-  private static List<String> testMethod(final int test, final int observers, final String extra) {
-    final List<String> lines = new ArrayList<>();
-    lines.add("");
-    lines.add("  func testCase" + test + "() {");
-    lines.add("    let params = .defaults |> Params.lens.flag" + test + " .~ true");
-    if (!extra.isEmpty()) {
-      lines.add(extra);
-    }
-    lines.add("    self.vm.inputs.configureWith(params: params)");
-    lines.add("    self.vm.inputs.viewDidLoad()");
-    lines.add("    self.out" + test % observers + ".assertValues([true])");
-    lines.add("  }");
-    return lines;
   }
 
   private static long longestLookahead(final SwiftParser parser) {

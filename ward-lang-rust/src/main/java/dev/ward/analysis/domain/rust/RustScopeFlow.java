@@ -52,7 +52,7 @@ final class RustScopeFlow {
           pattern,
           BindingKind.CONSTANT,
           initialized,
-          RustTrees.silencesUnused(node)
+          RustAttributes.silencesUnused(node)
       );
     }
   }

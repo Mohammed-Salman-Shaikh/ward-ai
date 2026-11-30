@@ -24,6 +24,9 @@ import java.util.stream.Collectors;
  * index or glob-import on purpose there.
  */
 public final class RustSuppression implements FindingSuppression {
+  private static final char OPEN = '(';
+  private static final char CLOSE = ')';
+  private static final char SEPARATOR = ',';
   private static final Pattern STRING = Pattern.compile("\"(?:\\\\.|[^\"\\\\])*\"");
   private static final Pattern LEVEL = Pattern.compile("#!?\\[(?:allow|expect)\\((.*)\\)\\]");
   private static final Pattern TEST_ATTRIBUTE =
@@ -111,11 +114,11 @@ public final class RustSuppression implements FindingSuppression {
     int start = 0;
     for (int index = 0; index < list.length(); index++) {
       final char character = list.charAt(index);
-      if (character == '(') {
+      if (character == OPEN) {
         depth++;
-      } else if (character == ')') {
+      } else if (character == CLOSE) {
         depth--;
-      } else if (character == ',' && depth == 0) {
+      } else if (character == SEPARATOR && depth == 0) {
         terms.add(list.substring(start, index).trim());
         start = index + 1;
       }

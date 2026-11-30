@@ -122,40 +122,15 @@ public record FrontendSupport(
       final ControlFlowLowering lowering,
       final ScopeAnalysis scopes
   ) {
-    this(language, frontend, capabilities, lowering, scopes, Optional.empty(), Set.of(), Set.of());
-  }
-
-  /**
-   * Creates a frontend with no declared suppression.
-   *
-   * @param language the language the frontend parses
-   * @param frontend the parser
-   * @param capabilities the capabilities the frontend provides
-   * @param lowering the control-flow lowering
-   * @param scopes the scope analysis
-   * @param types the native type-fact source
-   * @param manifests the manifest names
-   * @param projectLanguages the other languages whose files the project checks read
-   */
-  public FrontendSupport(
-      final AnalysisLanguage language,
-      final LanguageFrontend frontend,
-      final Set<RuleCapability> capabilities,
-      final ControlFlowLowering lowering,
-      final ScopeAnalysis scopes,
-      final Optional<TypeFacts> types,
-      final Set<String> manifests,
-      final Set<AnalysisLanguage> projectLanguages
-  ) {
     this(
         language,
         frontend,
         capabilities,
         lowering,
         scopes,
-        types,
-        manifests,
-        projectLanguages,
+        Optional.empty(),
+        Set.of(),
+        Set.of(),
         FindingSuppression.NONE
     );
   }

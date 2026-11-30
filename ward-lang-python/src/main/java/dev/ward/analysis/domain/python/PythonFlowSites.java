@@ -24,9 +24,7 @@ final class PythonFlowSites implements FlowSites {
   private static final String OPEN_INDEX = "[";
   private static final String DOT = ".";
   private static final String AWAIT = "await";
-  private static final String SUBPROCESS = "subprocess";
   private static final String HANDLE = "database-handle";
-  private static final String VECTOR = "argument-vector";
   private static final Pattern HANDLE_SOURCE =
       Pattern.compile("(?:[A-Za-z_][\\w.]*\\.)?(?:connect|cursor)\\(.*\\)", Pattern.DOTALL);
   private static final Set<String> OTHER_BODIES =
@@ -131,7 +129,7 @@ final class PythonFlowSites implements FlowSites {
           FlowSiteKind.CALL,
           name,
           qualifier,
-          receiverOf(qualifier),
+          validated.receiverOf(qualifier),
           List.of(),
           List.of(),
           span
@@ -194,7 +192,7 @@ final class PythonFlowSites implements FlowSites {
         FlowSiteKind.MEMBER_READ,
         chain.name(),
         qualifier,
-        receiverOf(qualifier),
+        validated.receiverOf(qualifier),
         List.of(),
         List.of(),
         chain.span()
@@ -214,12 +212,12 @@ final class PythonFlowSites implements FlowSites {
     if (imported != null) {
       final int dot = imported.lastIndexOf(DOT);
       final String module = dot < 0 ? "" : imported.substring(0, dot);
-      return withVector(
-          site(
+      return PythonCallSites.withVector(
+          PythonCallSites.site(
               imported.substring(dot + 1),
               "",
               Optional.of(module).filter(m -> !m.isEmpty()),
-              chain,
+              chain.span(),
               PythonCallArguments.spans(module, values, trailer)
           ),
           values,
@@ -227,65 +225,20 @@ final class PythonFlowSites implements FlowSites {
       );
     }
     final Optional<String> receiver =
-        receiverOf(qualifier)
+        validated.receiverOf(qualifier)
             .or(() -> Optional.of(HANDLE).filter(h -> handles.contains(qualifier)))
             .or(() -> validated.own(qualifier, chain.name()));
-    return withVector(
-        site(
+    return PythonCallSites.withVector(
+        PythonCallSites.site(
             chain.name(),
             qualifier,
             receiver,
-            chain,
+            chain.span(),
             PythonCallArguments.spans(receiver.orElse(""), values, trailer)
         ),
         values,
         trailer
     );
-  }
-
-  /** The call site, and for a vector given to {@code subprocess} the site of the vector. */
-  private static List<FlowSite> withVector(
-      final FlowSite call,
-      final List<SyntaxNode> values,
-      final SyntaxNode trailer
-  ) {
-    if (!PythonCallArguments.isVector(call.receiverType().orElse(""), values, trailer)) {
-      return List.of(call);
-    }
-    final FlowSite vector =
-        new FlowSite(
-            FlowSiteKind.CALL,
-            VECTOR,
-            "",
-            Optional.of(SUBPROCESS),
-            List.of(),
-            List.of(values.get(0).span()),
-            call.span()
-        );
-    return List.of(call, vector);
-  }
-
-  private static FlowSite site(
-      final String name,
-      final String qualifier,
-      final Optional<String> receiver,
-      final Chain chain,
-      final List<Span> spans
-  ) {
-    return new FlowSite(
-        FlowSiteKind.CALL,
-        name,
-        qualifier,
-        receiver,
-        List.of(),
-        spans,
-        chain.span()
-    );
-  }
-
-  /** The module of a dotted qualifier whose first name an import binds. */
-  private Optional<String> receiverOf(final String qualifier) {
-    return validated.receiverOf(qualifier);
   }
 
   /** The running state of one atom and its trailers. */

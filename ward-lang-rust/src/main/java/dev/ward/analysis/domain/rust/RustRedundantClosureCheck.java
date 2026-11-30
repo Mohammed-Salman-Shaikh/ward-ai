@@ -29,6 +29,10 @@ public final class RustRedundantClosureCheck extends RustTypedCheck {
               + "\\(\\3\\)\\)$"
       );
   private static final String CLOSURE = "closureExpression";
+  /** The group of the callee in {@link #ANNOTATED}. */
+  private static final int ANNOTATED_CALLEE = 3;
+  /** The group of the callee in {@link #ITEM}. */
+  private static final int ITEM_CALLEE = 4;
   private static final String REFERENCE = "&";
   private static final String MUTABLE_REFERENCE = "&mut";
   private static final String INTO_ITER = "into_iter";
@@ -50,10 +54,10 @@ public final class RustRedundantClosureCheck extends RustTypedCheck {
     final String callee;
     if (annotated.matches()) {
       argument = annotated.group(2);
-      callee = annotated.group(3);
+      callee = annotated.group(ANNOTATED_CALLEE);
     } else if (item.matches()) {
       argument = itemType(item, scope);
-      callee = item.group(4);
+      callee = item.group(ITEM_CALLEE);
     } else {
       return null;
     }

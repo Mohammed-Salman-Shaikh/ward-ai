@@ -32,7 +32,7 @@ public final class KotlinMissingKdocTypeCheck implements UnitCheck {
     final List<RuleMatch> matches = new ArrayList<>();
     for (final SyntaxWalk.Visit visit : SyntaxWalk.visits(root, TYPES)) {
       final SyntaxNode type = visit.node();
-      if (KotlinDocs.isPublic(type) && docs.documenting(type).isEmpty()) {
+      if (KotlinModifiers.isPublic(type) && docs.documenting(type).isEmpty()) {
         matches.add(CheckSupport.at(type.span(), message));
       }
     }

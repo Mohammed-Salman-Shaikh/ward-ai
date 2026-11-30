@@ -131,26 +131,11 @@ final class RustBodyLowering {
 
   private void item(final SyntaxNode item) {
     final SyntaxNode macro = RustTrees.child(item, MACRO_ITEM);
-    if (macro != null && RustTrees.configured(item)) {
+    if (macro != null && RustAttributes.configured(item)) {
       flow.add(item, false);
     } else if (macro != null) {
       jumps.macroStatement(item, RustTrees.child(macro, "macroInvocationSemi"));
     }
-  }
-
-  /**
-   * Lowers a block-like expression under a {@code #[cfg(..)]} attribute: another configuration
-   * compiles it out, so the flow also goes around it and a jump inside it ends no later code.
-   */
-  private void configured(final SyntaxNode node) {
-    final int body = flow.newBlock();
-    final int after = flow.newBlock();
-    flow.edge(flow.current(), body, FlowEdgeKind.NORMAL);
-    flow.edge(flow.current(), after, FlowEdgeKind.NORMAL);
-    flow.moveTo(body);
-    withBlock(node);
-    flow.edge(flow.current(), after, FlowEdgeKind.NORMAL);
-    flow.moveTo(after);
   }
 
   private void expression(final SyntaxNode node) {
@@ -208,11 +193,23 @@ final class RustBodyLowering {
     }
   }
 
+  /**
+   * Lowers a block-like expression, which may be under a {@code #[cfg(..)]} attribute: another
+   * configuration compiles that one out, so the flow also goes around it and a jump inside it ends
+   * no later code.
+   */
   private void withConfiguration(final SyntaxNode attributed, final SyntaxNode inner) {
-    if (RustTrees.configured(attributed)) {
-      configured(inner);
-    } else {
+    if (!RustAttributes.configured(attributed)) {
       withBlock(inner);
+      return;
     }
+    final int body = flow.newBlock();
+    final int after = flow.newBlock();
+    flow.edge(flow.current(), body, FlowEdgeKind.NORMAL);
+    flow.edge(flow.current(), after, FlowEdgeKind.NORMAL);
+    flow.moveTo(body);
+    withBlock(inner);
+    flow.edge(flow.current(), after, FlowEdgeKind.NORMAL);
+    flow.moveTo(after);
   }
 }

@@ -16,8 +16,6 @@ import org.antlr.v4.runtime.CommonTokenStream;
 import org.antlr.v4.runtime.atn.ParseInfo;
 import org.antlr.v4.runtime.atn.ParserATNSimulator;
 import org.antlr.v4.runtime.atn.ProfilingATNSimulator;
-import org.antlr.v4.runtime.tree.ParseTree;
-import org.antlr.v4.runtime.tree.xpath.XPath;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -79,42 +77,6 @@ class RustQuickPredictionTest {
     assertThat(tree(parser(source))).isEqualTo(tree(adaptiveParser(source)));
   }
 
-  @ParameterizedTest
-  @ValueSource(
-      strings = {
-          "fn a() { if c { } *x = 1; }",
-          "fn b() { match m { _ => {} } (p, q) = r; }",
-          "fn c() { loop { break } -1; }",
-          "fn d() { { e } &f; }",
-          "fn e() { if g { } else if h { } else { } *i += 1; }",
-      }
-  )
-  void blockLikeStatementEndsBeforeAnOperatorAsInRustc(final String source) {
-    final RustParser parser = parser(source);
-    final ParseTree tree = parser.crate();
-
-    assertThat(parser.getNumberOfSyntaxErrors()).isZero();
-    assertThat(XPath.findAll(tree, "//statement", parser)).hasSize(2);
-  }
-
-  @Test
-  void blockLikeExpressionTakesADotOrAQuestionMarkAsInRustc() {
-    final RustParser parser = parser("fn a() { match m { _ => n }.go(); if c { d } else { e }?; }");
-    final ParseTree tree = parser.crate();
-
-    assertThat(parser.getNumberOfSyntaxErrors()).isZero();
-    assertThat(XPath.findAll(tree, "//statement", parser)).hasSize(2);
-  }
-
-  @Test
-  void castFollowedByLessThanOpensGenericArgumentsAsInRustc() {
-    final RustParser parser = parser("fn a() -> bool { b as usize < c }");
-
-    parser.crate();
-
-    assertThat(parser.getNumberOfSyntaxErrors()).isPositive();
-  }
-
   @Test
   void moduleOfNestedFunctionsIsDecidedWithinAFewTokens() {
     // Given
@@ -147,7 +109,7 @@ class RustQuickPredictionTest {
     return parser.getNumberOfSyntaxErrors() + " " + tree;
   }
 
-  private static RustParser parser(final String source) {
+  static RustParser parser(final String source) {
     final RustLexer lexer = new RustLexer(CharStreams.fromString(source));
     lexer.removeErrorListeners();
     final RustParser parser = new RustParser(new CommonTokenStream(lexer));

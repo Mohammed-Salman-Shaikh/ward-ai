@@ -44,6 +44,9 @@ public abstract class TypeScriptLexerBase extends WardLexerBase {
   /** The template literals the lexer is inside, and the braces inside their substitutions. */
   protected final TemplateNesting templates = new TemplateNesting();
 
+  /** The type arguments of a JSX element name, which the lexer reads in the default mode. */
+  protected final JsxTypeArguments jsxTypeArguments = new JsxTypeArguments();
+
   /**
    * Stores values of nested modes. By default mode is strict or defined externally
    * (useStrictDefault)
@@ -71,12 +74,6 @@ public abstract class TypeScriptLexerBase extends WardLexerBase {
 
   /** The brace nesting of each open JSX expression container, innermost on top. */
   private final Deque<Integer> jsxContainers = new ArrayDeque<>();
-
-  /**
-   * The angle-bracket depth inside the type arguments of a JSX element name, like {@code
-   * <List<T>>}; zero outside them. Type arguments hold no JSX, so one counter is enough.
-   */
-  private int jsxTypeArgumentDepth;
 
   /** Whether JSX syntax is recognized; set per unit from the file extension. */
   private boolean jsxEnabled;
@@ -144,40 +141,6 @@ public abstract class TypeScriptLexerBase extends WardLexerBase {
     return last == TypeScriptLexer.Function_
         || last == TypeScriptLexer.Multiply
         && previousToken.map(token -> token.getType() == TypeScriptLexer.Function_).orElse(false);
-  }
-
-  /** Enters the type arguments after a JSX element name; they are lexed in the default mode. */
-  protected void enterJsxTypeArguments() {
-    jsxTypeArgumentDepth = 1;
-  }
-
-  /**
-   * Tells whether a {@code >} closes the type arguments of a JSX element name and so returns to
-   * the tag.
-   *
-   * @return {@code true} at the outermost closing angle bracket of those type arguments
-   */
-  protected boolean atJsxTypeArgumentsEnd() {
-    return jsxTypeArgumentDepth == 1;
-  }
-
-  /** Leaves the type arguments of a JSX element name. */
-  protected void leaveJsxTypeArguments() {
-    jsxTypeArgumentDepth = 0;
-  }
-
-  /** Counts a nested {@code <} inside the type arguments of a JSX element name. */
-  protected void jsxAngleOpened() {
-    if (jsxTypeArgumentDepth > 0) {
-      jsxTypeArgumentDepth++;
-    }
-  }
-
-  /** Counts a nested {@code >} inside the type arguments of a JSX element name. */
-  protected void jsxAngleClosed() {
-    if (jsxTypeArgumentDepth > 0) {
-      jsxTypeArgumentDepth--;
-    }
   }
 
   /**
@@ -266,7 +229,7 @@ public abstract class TypeScriptLexerBase extends WardLexerBase {
     templates.reset();
     braceNesting = 0;
     jsxContainers.clear();
-    jsxTypeArgumentDepth = 0;
+    jsxTypeArguments.leave();
     super.reset();
   }
 

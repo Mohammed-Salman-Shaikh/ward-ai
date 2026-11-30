@@ -54,7 +54,7 @@ final class PythonDefinitions {
     }
     bindings.defineIn(outer, parts.get(NAME), BindingKind.FUNCTION);
     builder.open(ScopeKind.FUNCTION, node.span());
-    bindings.declareParameters(parameters);
+    parameters.forEach(name -> bindings.define(name, BindingKind.PARAMETER));
     visit.accept(parts.get(parts.size() - 1));
     builder.close();
     closeTypeParameters(generic);
@@ -101,7 +101,7 @@ final class PythonDefinitions {
     final List<SyntaxNode> parameters =
         bindings.parameters(PythonSyntax.children(node, "varargslist").stream().findFirst());
     builder.open(ScopeKind.LAMBDA, node.span());
-    bindings.declareParameters(parameters);
+    parameters.forEach(name -> bindings.define(name, BindingKind.PARAMETER));
     visit.accept(node.children().get(node.children().size() - 1));
     builder.close();
   }

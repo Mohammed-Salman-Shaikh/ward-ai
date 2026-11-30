@@ -461,14 +461,14 @@ public final class ForbiddenNodeCheck implements UnitCheck {
     }
 
     private boolean isLast(final SyntaxWalk.Visit visit) {
-      final List<SyntaxNode> chain = chain(visit);
-      final int at = indexOf(chain, lastIn);
-      return at > 0 && lastChild(chain.get(at - 1)) == chain.get(at);
+      final List<SyntaxNode> chain = VisitChains.chain(visit);
+      final int at = VisitChains.indexOf(chain, lastIn);
+      return at > 0 && VisitChains.lastChild(chain.get(at - 1)) == chain.get(at);
     }
 
     private boolean previousOk(final SyntaxWalk.Visit visit) {
-      final List<SyntaxNode> chain = chain(visit);
-      final int at = indexOf(chain, previousOf);
+      final List<SyntaxNode> chain = VisitChains.chain(visit);
+      final int at = VisitChains.indexOf(chain, previousOf);
       if (at <= 0) {
         return true;
       }
@@ -477,25 +477,6 @@ public final class ForbiddenNodeCheck implements UnitCheck {
       return own <= 0
           || notPreviousText.isEmpty()
           || !notPreviousText.get().matcher(SyntaxWalk.text(siblings.get(own - 1))).find();
-    }
-
-    private static List<SyntaxNode> chain(final SyntaxWalk.Visit visit) {
-      final List<SyntaxNode> chain = new ArrayList<>(visit.ancestors());
-      chain.add(visit.node());
-      return chain;
-    }
-
-    private static int indexOf(final List<SyntaxNode> chain, final String kind) {
-      for (int i = chain.size() - 1; i >= 0; i--) {
-        if (kind.equals(chain.get(i).kind())) {
-          return i;
-        }
-      }
-      return -1;
-    }
-
-    private static SyntaxNode lastChild(final SyntaxNode parent) {
-      return parent.children().get(parent.children().size() - 1);
     }
   }
 }

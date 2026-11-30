@@ -17,10 +17,10 @@ import java.util.Set;
  * nothing.
  */
 final class PythonParameterSites {
-  private static final String CALL_OPEN = "(";
-  private static final String DECORATOR_MARK = "@";
   /** Carried by every parameter, so a specification can treat any parameter as an input. */
   static final String ANY = "#parameter";
+  private static final String CALL_OPEN = "(";
+  private static final String DECORATOR_MARK = "@";
   private static final Set<String> NOT_INPUT = Set.of("self", "cls", "request", "response");
 
   private PythonParameterSites() {}

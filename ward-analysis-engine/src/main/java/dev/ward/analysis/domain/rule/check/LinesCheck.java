@@ -10,6 +10,9 @@ import java.util.Set;
 
 /** Fails each node of the given kinds that spans more lines than the limit. */
 public final class LinesCheck implements RuleCheck {
+  /** The fewest leaves a body has with code between its braces. */
+  private static final int MIN_BODY_LEAVES = 2;
+
   private final Set<String> kinds;
   private final int max;
   private final String message;
@@ -107,7 +110,7 @@ public final class LinesCheck implements RuleCheck {
             .findFirst()
             .map(SyntaxWalk::leaves)
             .orElse(List.of());
-    if (leaves.size() < 2) {
+    if (leaves.size() < MIN_BODY_LEAVES) {
       return 0;
     }
     final Set<Integer> codeLines = new HashSet<>();

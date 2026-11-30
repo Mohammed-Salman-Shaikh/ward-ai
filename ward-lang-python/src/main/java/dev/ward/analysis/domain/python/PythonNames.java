@@ -41,8 +41,20 @@ final class PythonNames {
   private static final Set<String> LISTS =
       Set.of("testlist_star_expr", "testlist", "exprlist", "testlist_comp");
   private static final String COMMA = ",";
+  private static final String ATOM = "atom";
+  private static final String PARENTHESIS = "(";
+  private static final String BRACKET = "[";
+  private static final int BRACKETED_PARTS = 3;
 
   private PythonNames() {}
+
+  /** Whether {@code atom} is one operand in parentheses or brackets, as in {@code (a)}. */
+  static boolean isBracketed(final SyntaxNode atom) {
+    final String open = PythonSyntax.text(atom.children().get(0));
+    return ATOM.equals(atom.kind())
+        && atom.children().size() == BRACKETED_PARTS
+        && (PARENTHESIS.equals(open) || BRACKET.equals(open));
+  }
 
   /** Descends through the nodes that wrap a single operand. */
   static SyntaxNode unwrap(final SyntaxNode node) {
