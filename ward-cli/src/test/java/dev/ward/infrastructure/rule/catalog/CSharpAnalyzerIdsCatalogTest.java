@@ -21,12 +21,17 @@ class CSharpAnalyzerIdsCatalogTest {
       if (row.status(AnalysisLanguage.CSHARP).status() != CatalogStatus.IMPLEMENTED) {
         continue;
       }
-      final Set<String> expected = new HashSet<>();
-      TOOLS.forEach(tool -> expected.addAll(row.counterparts().getOrDefault(tool, List.of())));
+      final Set<String> expected = counterpartIds(row);
       final String id = row.idFor(AnalysisLanguage.CSHARP);
       assertThat(CSharpAnalyzerIds.forRule(id)).as(id).isEqualTo(expected);
       mapped += expected.isEmpty() ? 0 : 1;
     }
     assertThat(mapped).isPositive();
+  }
+
+  private static Set<String> counterpartIds(final CatalogRow row) {
+    final Set<String> ids = new HashSet<>();
+    TOOLS.forEach(tool -> ids.addAll(row.counterparts().getOrDefault(tool, List.of())));
+    return ids;
   }
 }

@@ -12,6 +12,7 @@ class GateFindingsTest {
   private static final int REPORTED = 120;
   private static final int WARNINGS = 60;
   private static final int ERRORS = 3;
+  private static final int CONFIGURED_LIMIT = 10;
 
   private static Finding finding(final int line) {
     return new Finding(
@@ -52,10 +53,12 @@ class GateFindingsTest {
         IntStream.rangeClosed(1, REPORTED).mapToObj(GateFindingsTest::finding).toList();
     final GateFindings findings = GateFindings.of(all);
 
-    final GateFindings.Visible ten = findings.withLimit(10).visible(SeverityThreshold.ERROR);
+    final GateFindings.Visible ten = findings.withLimit(CONFIGURED_LIMIT).visible(
+        SeverityThreshold.ERROR
+    );
     final GateFindings.Visible every = findings.withLimit(0).visible(SeverityThreshold.ERROR);
 
-    assertThat(ten.items()).hasSize(10);
+    assertThat(ten.items()).hasSize(CONFIGURED_LIMIT);
     assertThat(ten.truncated()).isTrue();
     assertThat(ten.total()).isEqualTo(REPORTED);
     assertThat(every.items()).hasSize(REPORTED);

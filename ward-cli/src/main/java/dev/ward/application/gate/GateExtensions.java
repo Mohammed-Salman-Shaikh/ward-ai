@@ -62,32 +62,6 @@ public record GateExtensions(
     this(openApi, analysis, format, null, null, null, null, null, null, null);
   }
 
-  /** Creates the extensions without the {@code dependency-trust} gate. */
-  public GateExtensions(
-      final OpenApiGates openApi,
-      final AnalysisPorts analysis,
-      final FormatGates format,
-      final SecretGates secrets,
-      final CrapPorts crap,
-      final VulnerabilityGates vulnerabilities,
-      final LicenseService license,
-      final BuildPolicyGates buildPolicy,
-      final ApiCompatGates apiCompat
-  ) {
-    this(
-        openApi,
-        analysis,
-        format,
-        secrets,
-        crap,
-        vulnerabilities,
-        null,
-        license,
-        buildPolicy,
-        apiCompat
-    );
-  }
-
   /**
    * Builds the {@code license} gate of {@code check}, with the default settings when the check sets
    * none.

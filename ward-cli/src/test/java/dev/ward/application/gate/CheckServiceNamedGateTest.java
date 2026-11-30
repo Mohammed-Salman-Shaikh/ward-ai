@@ -17,11 +17,8 @@ import org.junit.jupiter.api.io.TempDir;
 
 /** {@code --gate}: named checks run alone, whatever their profiles or enabled flag. */
 class CheckServiceNamedGateTest {
-  private static final List<String> TESTS = List.of("make", "tests");
-  private static final List<String> COVERAGE = List.of("make", "coverage");
-  private static final List<String> VULNERABILITIES = List.of("make", "vulns");
-  private static final String README = "README.md";
-  private static final String ROOT = """
+  static final List<String> COVERAGE = List.of("make", "coverage");
+  static final String ROOT = """
       version = 2
       [checks.tests]
       command = "make tests"
@@ -32,6 +29,9 @@ class CheckServiceNamedGateTest {
       enabled = false
       command = "make vulns"
       """;
+  private static final List<String> TESTS = List.of("make", "tests");
+  private static final List<String> VULNERABILITIES = List.of("make", "vulns");
+  private static final String README = "README.md";
 
   @TempDir Path dir;
 
@@ -89,42 +89,11 @@ class CheckServiceNamedGateTest {
     assertThat(executor.commands).containsExactly(COVERAGE);
   }
 
-  @Test
-  void aMemberWithoutTheNamedGateIsSkipped() throws IOException {
-    Files.createDirectories(dir.resolve(".git"));
-    write("package.json", "{\"name\": \"repo\", \"workspaces\": [\"apps/*\"]}");
-    write("turbo.json", "{\"tasks\": {}}");
-    write("ward.toml", ROOT);
-    write("apps/api/package.json", "{\"name\": \"api\"}");
-    write("apps/api/pom.xml", "<project><artifactId>api</artifactId></project>");
-    write("apps/api/ward.toml", "version = 2\n[checks.lint]\ncommand = \"make lint\"\n");
-
-    run(Set.of("coverage"));
-
-    assertThat(executor.commands).containsExactly(COVERAGE);
-    assertThat(executor.workingDirectories).containsExactly(dir);
-  }
-
-  @Test
-  void aMemberThatDefinesTheNamedGateRunsIt() throws IOException {
-    Files.createDirectories(dir.resolve(".git"));
-    write("package.json", "{\"name\": \"repo\", \"workspaces\": [\"apps/*\"]}");
-    write("turbo.json", "{\"tasks\": {}}");
-    write("ward.toml", ROOT);
-    write("apps/api/package.json", "{\"name\": \"api\"}");
-    write("apps/api/pom.xml", "<project><artifactId>api</artifactId></project>");
-    write("apps/api/ward.toml", "version = 2\n[checks.coverage]\ncommand = \"make api-cov\"\n");
-
-    run(Set.of("coverage"));
-
-    assertThat(executor.commands).containsExactly(COVERAGE, List.of("make", "api-cov"));
-  }
-
   private CheckReport run(final Set<String> gates) {
     return CheckServiceFixtures.checks(executor).checkWith(dir, options(gates));
   }
 
-  private static CheckRunOptions options(final Set<String> gates) {
+  static CheckRunOptions options(final Set<String> gates) {
     return new CheckRunOptions(List.of(), CheckProgressListener.NO_OP, false, Set.of(), 1, gates);
   }
 

@@ -6,9 +6,11 @@ package dev.ward.application.gate;
  * @param secrets builds the {@code secrets} gate, or {@code null}
  * @param crap gives the {@code crap} gate its report readers, or {@code null}
  * @param vulnerabilities builds the {@code vulnerabilities} gate, or {@code null}
+ * @param dependencyTrust builds the {@code dependency-trust} gate, or {@code null}
  */
 public record ReportingGatePorts(
     SecretGates secrets,
     CrapPorts crap,
-    VulnerabilityGates vulnerabilities
+    VulnerabilityGates vulnerabilities,
+    DependencyTrustGates dependencyTrust
 ) {}
