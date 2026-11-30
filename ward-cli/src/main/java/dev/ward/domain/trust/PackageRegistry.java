@@ -10,6 +10,15 @@ public interface PackageRegistry {
   Ecosystem ecosystem();
 
   /**
+   * Returns why this registry cannot answer for {@code name}, or empty when it can: a SwiftPM
+   * package on a Git host whose tag dates the registry does not read is such a name. A package it
+   * cannot answer for is reported as not checked, never as trusted and never as unknown.
+   */
+  default Optional<String> unsupported(final String name) {
+    return Optional.empty();
+  }
+
+  /**
    * Returns whether the registry knows {@code name}.
    *
    * @throws RegistryUnavailableException if the registry cannot be asked or answers unexpectedly

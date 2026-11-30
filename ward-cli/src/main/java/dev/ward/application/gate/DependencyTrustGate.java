@@ -13,8 +13,9 @@ import dev.ward.domain.gate.GateResult;
 import dev.ward.domain.gate.GateStatus;
 import dev.ward.domain.gate.QualityGate;
 import dev.ward.domain.project.Project;
+import java.util.Comparator;
 import java.util.List;
-import java.util.Set;
+import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
@@ -101,14 +102,17 @@ final class DependencyTrustGate implements QualityGate {
             + " packages checked"
             + (registries.isEmpty() ? "" : " (" + registries + ")")
             + (result.findings().isEmpty()
-                ? ", all trusted"
+                ? (result.checked() == 0 ? "" : ", all trusted")
                 : ", " + result.findings().size() + " untrusted");
     return result.notChecked().isEmpty()
         ? checked
-        : checked + "; not checked, no registry support yet: " + names(result.notChecked());
+        : checked + "; not checked: " + result.describeNotChecked();
   }
 
-  private static String names(final Set<Ecosystem> ecosystems) {
-    return ecosystems.stream().map(Ecosystem::osvName).sorted().collect(Collectors.joining(", "));
+  private static String names(final Map<Ecosystem, Integer> counts) {
+    return counts.entrySet().stream()
+        .sorted(Comparator.comparing(entry -> entry.getKey().osvName()))
+        .map(entry -> entry.getKey().osvName() + " " + entry.getValue())
+        .collect(Collectors.joining(", "));
   }
 }

@@ -87,10 +87,10 @@ Some gates need extra input:
   Only the `agent` preset enables it. Init offers it for every toolchain, writes it with
   `uses = "vulnerabilities"` in the `ci` profile, and asks no install question. See
   [vulnerabilities](/configuration/vulnerabilities/).
-- **`dependency-trust`**: a native check that fails on an npm or PyPI dependency that does not exist
+- **`dependency-trust`**: a native check that fails on a dependency that does not exist in the registry of its ecosystem
   or was published too recently. Only the `agent` preset enables it. Init offers it for every
-  toolchain and writes it with `uses = "dependency-trust"` in the `pre-push` and `ci` profiles; other
-  ecosystems are listed as not checked. See [dependency-trust](/configuration/dependency-trust/).
+  toolchain and writes it with `uses = "dependency-trust"` in the `pre-push` and `ci` profiles; a package
+  whose source gives no publication date is listed as not checked. See [dependency-trust](/configuration/dependency-trust/).
 
 ### The agent preset
 

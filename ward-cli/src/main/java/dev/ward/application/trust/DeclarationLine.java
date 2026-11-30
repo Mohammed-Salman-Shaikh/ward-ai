@@ -25,6 +25,16 @@ final class DeclarationLine {
         return Optional.of(i + 1);
       }
     }
+    final Optional<Integer> full = wordLine(lines, name);
+    return full.isPresent() ? full : wordLine(lines, shortName(name));
+  }
+
+  /** The part of a Maven {@code group:artifact} or Swift {@code host/path} name that a manifest repeats. */
+  private static String shortName(final String name) {
+    return name.substring(Math.max(name.lastIndexOf(':'), name.lastIndexOf('/')) + 1);
+  }
+
+  private static Optional<Integer> wordLine(final List<String> lines, final String name) {
     final Pattern word =
         Pattern.compile("(?<![a-z0-9-])" + Pattern.quote(normalize(name)) + "(?![a-z0-9-])");
     for (int i = 0; i < lines.size(); i++) {
@@ -36,6 +46,9 @@ final class DeclarationLine {
   }
 
   private static String normalize(final String text) {
-    return text.toLowerCase(Locale.ROOT).replace('_', '-').replace('.', '-');
+    return text.toLowerCase(Locale.ROOT)
+        .replaceAll("\\.git(?![a-z0-9])", "")
+        .replace('_', '-')
+        .replace('.', '-');
   }
 }
