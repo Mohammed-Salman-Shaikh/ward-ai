@@ -175,12 +175,16 @@ final class UnitResultCache {
       final List<FrontendSupport> frontends,
       final List<RuleDefinition> rules
   ) {
-    return new DependencyAnalysis(frontends, dependencies, engine.limit())
-        .analyze(
-            units,
-            new AnalysisSummaryCache(cache, codec, engineVersion),
-            DependencyReads.summarized(rules)
-        );
+    final long started = System.nanoTime();
+    final DependencySnapshot snapshot =
+        new DependencyAnalysis(frontends, dependencies, engine.limit())
+            .analyze(
+                units,
+                new AnalysisSummaryCache(cache, codec, engineVersion),
+                DependencyReads.summarized(rules)
+            );
+    StageLog.summaries(units.size(), started);
+    return snapshot;
   }
 
   private UnitKeys unitKeys(

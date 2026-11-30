@@ -168,7 +168,7 @@ public final class TaintFile {
         && !TaintRelevance.mayFind(own, spec)) {
       return spec;
     }
-    final RoundCores cores = new RoundCores(SummaryRounds.prints(methods, memo));
+    final RoundCores cores = new RoundCores(SummaryRounds.prints(methods, memo), methods);
     Map<String, MethodSummary> known = Map.of();
     for (int round = 0; round < MAX_ROUNDS; round++) {
       final Map<String, MethodSummary> next = SummaryRounds.summarize(

@@ -10,10 +10,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
 /** When a method keeps its result from an earlier round of its file. */
 class RoundCoresTest {
+  private static final int THOUSANDS = 5000;
   private static final SummaryMemo.Core CORE = new SummaryMemo.Core(
       Optional.empty(),
       Map.of(),
@@ -30,7 +33,7 @@ class RoundCoresTest {
   @Test
   void aMethodIsAnalysedInTheFirstRound() {
     final LocalMethod method = getterOf("source");
-    final RoundCores cores = new RoundCores(Map.of());
+    final RoundCores cores = new RoundCores(Map.of(), Map.of(method.key(), method));
 
     assertThat(cores.reuse(method)).isEmpty();
     cores.keep(method, CORE);
@@ -40,7 +43,7 @@ class RoundCoresTest {
   @Test
   void aMethodKeepsItsResultWhenNoChangedNameIsCalledByIt() {
     final LocalMethod method = getterOf("source");
-    final RoundCores cores = new RoundCores(Map.of());
+    final RoundCores cores = new RoundCores(Map.of(), Map.of(method.key(), method));
     cores.keep(method, CORE);
 
     cores.changed(Set.of("other"));
@@ -52,7 +55,7 @@ class RoundCoresTest {
   @Test
   void aMethodIsAnalysedAgainWhenItCallsAChangedName() {
     final LocalMethod method = getterOf("source");
-    final RoundCores cores = new RoundCores(Map.of());
+    final RoundCores cores = new RoundCores(Map.of(), Map.of(method.key(), method));
     cores.keep(method, CORE);
 
     cores.changed(Set.of("source", "other"));
@@ -106,12 +109,27 @@ class RoundCoresTest {
             1
         );
     final LocalMethod method = LocalMethod.index(List.of(graph)).values().iterator().next();
-    final RoundCores cores = new RoundCores(Map.of());
+    final RoundCores cores = new RoundCores(Map.of(), Map.of(method.key(), method));
     cores.keep(method, CORE);
 
     cores.changed(Set.of("isSafe"));
     assertThat(cores.reuse(method)).isEmpty();
     cores.changed(Set.of("unrelated"));
     assertThat(cores.reuse(method)).contains(CORE);
+  }
+
+  @Test
+  void aRoundThatChangedThousandsOfNamesReachesOnlyTheMethodsThatCallOne() {
+    final LocalMethod method = getterOf("source");
+    final RoundCores cores = new RoundCores(Map.of(), Map.of(method.key(), method));
+    cores.keep(method, CORE);
+    final Set<String> many =
+        IntStream.range(0, THOUSANDS).mapToObj(index -> "m" + index).collect(Collectors.toSet());
+
+    cores.changed(many);
+    assertThat(cores.reuse(method)).contains(CORE);
+    many.add("source");
+    cores.changed(many);
+    assertThat(cores.reuse(method)).isEmpty();
   }
 }

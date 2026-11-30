@@ -5,9 +5,11 @@ import dev.ward.analysis.domain.ir.FlowSite;
 import dev.ward.analysis.domain.ir.FlowSiteKind;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * What the analysis of each method gave in the rounds of one file. The entries that a round adds to
@@ -17,12 +19,14 @@ import java.util.Set;
 final class RoundCores {
   private final Map<String, SummaryMemo.Print> prints;
   private final Map<String, SummaryMemo.Core> cores = new HashMap<>();
-  private final Map<String, Set<String>> names = new HashMap<>();
-  private Set<String> changed;
+  private final Map<String, LocalMethod> methods;
+  private Map<String, List<String>> callers;
+  private Set<String> reached;
 
   /** Creates the state of a file whose methods have the fingerprints {@code prints}. */
-  RoundCores(final Map<String, SummaryMemo.Print> prints) {
+  RoundCores(final Map<String, SummaryMemo.Print> prints, final Map<String, LocalMethod> methods) {
     this.prints = prints;
+    this.methods = methods;
   }
 
   /** The fingerprint of a method, read once for the rounds of the file. */
@@ -30,15 +34,26 @@ final class RoundCores {
     return prints.get(method.key());
   }
 
-  /** Tells which names the last round changed; before the first call every method is analysed. */
+  /**
+   * Tells which names the last round changed; before the first call every method is analysed. The
+   * methods that call one of them are found through an index of callers read once per file, so a
+   * round costs what the changed names reach, not the sites of every method.
+   */
   void changed(final Set<String> now) {
-    this.changed = now;
+    if (callers == null) {
+      callers = callersOf(methods);
+    }
+    final Set<String> hit = new HashSet<>();
+    for (final String name : now) {
+      hit.addAll(callers.getOrDefault(name, List.of()));
+    }
+    reached = hit;
   }
 
   /** The result of an earlier round for a method that no changed name reaches. */
   Optional<SummaryMemo.Core> reuse(final LocalMethod method) {
-    final SummaryMemo.Core known = changed == null ? null : cores.get(method.key());
-    if (known == null || reaches(method)) {
+    final SummaryMemo.Core known = reached == null ? null : cores.get(method.key());
+    if (known == null || reached.contains(method.key())) {
       return Optional.empty();
     }
     return Optional.of(known);
@@ -50,14 +65,15 @@ final class RoundCores {
     return core;
   }
 
-  private boolean reaches(final LocalMethod method) {
-    final Set<String> called = names.computeIfAbsent(method.key(), key -> namesOf(method));
-    for (final String name : changed) {
-      if (called.contains(name)) {
-        return true;
-      }
-    }
-    return false;
+  private static Map<String, List<String>> callersOf(final Map<String, LocalMethod> methods) {
+    return methods.values().stream()
+        .flatMap(method -> namesOf(method).stream().map(name -> Map.entry(name, method.key())))
+        .collect(
+            Collectors.groupingBy(
+                Map.Entry::getKey,
+                Collectors.mapping(Map.Entry::getValue, Collectors.toList())
+            )
+        );
   }
 
   /** The called names, and the validators that the uses of validated arguments name. */
