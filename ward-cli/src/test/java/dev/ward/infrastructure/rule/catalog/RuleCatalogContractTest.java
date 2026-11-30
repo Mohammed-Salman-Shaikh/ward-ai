@@ -30,9 +30,11 @@ class RuleCatalogContractTest {
   // Issues split out of roadmaps #455 (TypeScript and JavaScript engine and grammar) and #457
   // (Swift module-aware dead code), and the OpenAPI lint rules of roadmap #515 (#522) and the
   // OpenAPI breaking-change rules (#523), and the Rust Clippy and rustc rules that story R4 left
-  // planned (#681 types, #682 syntax, #683 Cargo.toml).
+  // planned (#681 types, #682 syntax, #683 Cargo.toml), and #932, the Java rules that upstream tool
+  // upgrades added after the Java roadmaps closed.
+  private static final int UPSTREAM_UPGRADE_ISSUE = 932;
   private static final Set<Integer> ENGINE_ISSUES =
-      Set.of(462, 466, 522, 523, 538, 681, 682, 683);
+      Set.of(462, 466, 522, 523, 538, 681, 682, 683, UPSTREAM_UPGRADE_ISSUE);
   // The C# rules that story C4 left planned (#677 to #680).
   private static final int FIRST_CSHARP_ISSUE = 677;
   private static final int LAST_CSHARP_ISSUE = 680;
@@ -144,9 +146,11 @@ class RuleCatalogContractTest {
       if (row.counterparts().containsKey("checkstyle")) {
         for (final AnalysisLanguage language : row.languages(CatalogStatus.PLANNED)) {
           final int issue = Integer.parseInt(row.status(language).issue().substring(1));
-          assertThat(issue)
-              .as("issue of %s in %s", row.name(), language)
-              .isBetween(FIRST_STYLE_ISSUE, LAST_STYLE_ISSUE);
+          if (issue != UPSTREAM_UPGRADE_ISSUE) {
+            assertThat(issue)
+                .as("issue of %s in %s", row.name(), language)
+                .isBetween(FIRST_STYLE_ISSUE, LAST_STYLE_ISSUE);
+          }
         }
       }
     }

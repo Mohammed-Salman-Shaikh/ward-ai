@@ -1,5 +1,5 @@
-# Java parity report: Ward rules against Checkstyle 14.3.0, PMD 7.29.0, SpotBugs 4.9.7,
-# Error Prone 2.50.0 with NullAway 0.14.2.
+# Java parity report: Ward rules against Checkstyle 14.5.0, PMD 7.30.0, SpotBugs 4.10.5,
+# Error Prone 2.53.0 with NullAway 0.14.4.
 # rule, tool, tool id, outcome, note. Regenerate with -Dward.parity.write=true.
 # - no-counterpart: 53
 # checkstyle agree: 79
@@ -8,11 +8,11 @@
 # checkstyle approximation: 18
 # checkstyle tool-silent: 8
 # errorprone agree: 20
-# errorprone agree-lines: 65
+# errorprone agree-lines: 66
 # errorprone anchor-differs: 1
 # errorprone approximation: 9
 # errorprone not-comparable: 120
-# errorprone tool-silent: 15
+# errorprone tool-silent: 14
 # nullaway agree-lines: 5
 # nullaway anchor-differs: 1
 # nullaway approximation: 2
@@ -21,13 +21,13 @@
 # pmd agree: 106
 # pmd agree-lines: 105
 # pmd anchor-differs: 19
-# pmd approximation: 24
-# pmd tool-silent: 35
+# pmd approximation: 25
+# pmd tool-silent: 34
 # spotbugs agree-lines: 168
-# spotbugs anchor-differs: 40
+# spotbugs anchor-differs: 39
 # spotbugs approximation: 17
 # spotbugs not-comparable: 125
-# spotbugs tool-silent: 121
+# spotbugs tool-silent: 122
 aa-assertion-of-arguments	spotbugs	AA_ASSERTION_OF_ARGUMENTS	tool-silent	the tool reports nothing on the fixture, which may need its configuration, resolved types or a bytecode shape
 abbreviation-as-word-in-name	checkstyle	AbbreviationAsWordInName	approximation	Ward's default pattern rejects any two consecutive capitals, as Google style does; Checkstyle allows up to four by default
 abstract-class-name	checkstyle	AbstractClassName	agree-lines	
@@ -204,7 +204,7 @@ constant-overflow	errorprone	ConstantOverflow	approximation	Error Prone reports 
 constants-in-interface	pmd	ConstantsInInterface	agree-lines	
 constructor-calls-overridable-method	pmd	ConstructorCallsOverridableMethod	agree	
 constructors-declaration-grouping	checkstyle	ConstructorsDeclarationGrouping	agree	
-control-flow-in-test	pmd	ControlFlowInTest	tool-silent	the tool reports nothing on the fixture, which may need its configuration, resolved types or a bytecode shape
+control-flow-in-test	pmd	ControlFlowInTest	approximation	PMD 7.30 allows loops by default (property allowLoops) and reports only the if and switch inside them (lines 8 and 19); Ward reports every loop as well (lines 7 and 16)
 control-statement-braces	pmd	ControlStatementBraces	anchor-differs	tool lines [3, 4, 5, 8], on passing [], fixture [3, 4, 5, 6]
 cookie-missing-secure	-	-	no-counterpart	
 coupling-between-objects	pmd	CouplingBetweenObjects	agree-lines	
@@ -257,7 +257,7 @@ dm-boxed-primitive-for-compare	spotbugs	DM_BOXED_PRIMITIVE_FOR_COMPARE	agree-lin
 dm-boxed-primitive-for-parsing	spotbugs	DM_BOXED_PRIMITIVE_FOR_PARSING	agree-lines	
 dm-boxed-primitive-tostring	spotbugs	DM_BOXED_PRIMITIVE_TOSTRING	agree-lines	
 dm-convert-case	spotbugs	DM_CONVERT_CASE	agree-lines	
-dm-default-encoding	spotbugs	DM_DEFAULT_ENCODING	agree-lines	
+dm-default-encoding	spotbugs	DM_DEFAULT_ENCODING	tool-silent	the tool reports nothing on the fixture, which may need its configuration, resolved types or a bytecode shape
 dm-exit	spotbugs	DM_EXIT	agree-lines	
 dm-fp-number-ctor	spotbugs	DM_FP_NUMBER_CTOR	agree-lines	
 dm-gc	spotbugs	DM_GC	agree-lines	
@@ -1015,7 +1015,7 @@ simplify-boolean-return	checkstyle	SimplifyBooleanReturn	agree
 simplify-boolean-return	pmd	SimplifyBooleanReturns	approximation	PMD also reports the passing fixture's if with a return in its branch (line 3); Ward does not
 simplify-conditional	pmd	SimplifyConditional	agree	
 sing-singleton-getter-not-synchronized	spotbugs	SING_SINGLETON_GETTER_NOT_SYNCHRONIZED	agree-lines	
-sing-singleton-has-nonprivate-constructor	spotbugs	SING_SINGLETON_HAS_NONPRIVATE_CONSTRUCTOR	anchor-differs	tool lines [2], on passing [], fixture [1]
+sing-singleton-has-nonprivate-constructor	spotbugs	SING_SINGLETON_HAS_NONPRIVATE_CONSTRUCTOR	tool-silent	the tool reports nothing on the fixture, which may need its configuration, resolved types or a bytecode shape
 sing-singleton-implements-clone-method	spotbugs	SING_SINGLETON_IMPLEMENTS_CLONE_METHOD	tool-silent	the tool reports nothing on the fixture, which may need its configuration, resolved types or a bytecode shape
 sing-singleton-implements-cloneable	spotbugs	SING_SINGLETON_IMPLEMENTS_CLONEABLE	tool-silent	the tool reports nothing on the fixture, which may need its configuration, resolved types or a bytecode shape
 sing-singleton-implements-serializable	spotbugs	SING_SINGLETON_IMPLEMENTS_SERIALIZABLE	tool-silent	the tool reports nothing on the fixture, which may need its configuration, resolved types or a bytecode shape
@@ -1088,7 +1088,7 @@ throws-count	checkstyle	ThrowsCount	agree-lines
 throws-method-throws-clause-basic-exception	spotbugs	THROWS_METHOD_THROWS_CLAUSE_BASIC_EXCEPTION	anchor-differs	tool lines [1], on passing [], fixture [2]
 throws-method-throws-clause-throwable	spotbugs	THROWS_METHOD_THROWS_CLAUSE_THROWABLE	anchor-differs	tool lines [1], on passing [], fixture [2]
 throws-method-throws-runtimeexception	spotbugs	THROWS_METHOD_THROWS_RUNTIMEEXCEPTION	tool-silent	the tool reports nothing on the fixture, which may need its configuration, resolved types or a bytecode shape
-tlw-two-lock-wait	spotbugs	TLW_TWO_LOCK_WAIT	tool-silent	the tool reports nothing on the fixture, which may need its configuration, resolved types or a bytecode shape
+tlw-two-lock-wait	spotbugs	TLW_TWO_LOCK_WAIT	agree-lines	
 todo-comment	checkstyle	TodoComment	agree-lines	
 too-few-branches-for-switch	pmd	TooFewBranchesForSwitch	agree	
 too-many-fields	pmd	TooManyFields	agree-lines	
@@ -1219,7 +1219,7 @@ uwf-unwritten-field	spotbugs	UWF_UNWRITTEN_FIELD	anchor-differs	tool lines [5], 
 uwf-unwritten-public-or-protected-field	spotbugs	UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD	anchor-differs	tool lines [7], on passing [], fixture [3]
 va-format-string-uses-newline	spotbugs	VA_FORMAT_STRING_USES_NEWLINE	agree-lines	
 va-primitive-array-passed-to-object-vararg	spotbugs	VA_PRIMITIVE_ARRAY_PASSED_TO_OBJECT_VARARG	tool-silent	the tool reports nothing on the fixture, which may need its configuration, resolved types or a bytecode shape
-value-class-identity	errorprone	ValueClassIdentity	tool-silent	the tool reports nothing on the fixture, which may need its configuration, resolved types or a bytecode shape
+value-class-identity	errorprone	ValueClassIdentity	agree-lines	
 var-type-name	errorprone	VarTypeName	not-comparable	the fixture does not compile
 variable-can-be-inlined	pmd	VariableCanBeInlined	agree-lines	
 variable-declaration-usage-distance	checkstyle	VariableDeclarationUsageDistance	tool-silent	the tool reports nothing on the fixture, which may need its configuration, resolved types or a bytecode shape

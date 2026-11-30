@@ -30,3 +30,10 @@ not-applicable = { python = "Java declaration modifiers; Python has no modifier 
 detekt = ["RedundantVisibilityModifierRule"]
 pmd = ["UnnecessaryModifier"]
 checkstyle = ["RedundantModifier"]
+
+[[rule]]
+name = "redundant-modifier-compact-source"
+category = "style"
+presets = ["strict"]
+not-applicable = { kotlin = "Java compact source files (unnamed classes); no counterpart in this language", typescript = "Java compact source files (unnamed classes); no counterpart in this language", javascript = "Java compact source files (unnamed classes); no counterpart in this language", python = "Java compact source files (unnamed classes); no counterpart in this language", swift = "Java compact source files (unnamed classes); no counterpart in this language" }
+checkstyle = ["RedundantModifierCompactSource"]

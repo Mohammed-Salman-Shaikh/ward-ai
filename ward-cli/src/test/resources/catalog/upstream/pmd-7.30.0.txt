@@ -1,7 +1,6 @@
-# PMD 7.29.0 Java rules.
-# Generated with: unzip pmd-java-7.29.0.jar "category/java/*.xml" and grep every <rule name="..."> per category file.
+# PMD 7.30.0 Java rules.
+# Generated with: unzip pmd-java-7.30.0.jar "category/java/*.xml" and grep every <rule name="..."> per category file (a deprecated alias keeps the first category; sorted by id).
 # format: <rule id><TAB><group>
-# ControlFlowInTest is new in PMD 7.30.0 (not in the 7.29.0 jar); added by hand until regenerated.
 AbstractClassWithoutAbstractMethod	bestpractices
 AbstractClassWithoutAnyMethod	design
 AccessorClassGeneration	bestpractices

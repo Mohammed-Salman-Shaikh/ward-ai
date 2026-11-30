@@ -20,8 +20,8 @@ final class JavaParityReport {
   private static final int NOTE_FIELDS = 4;
   private static final List<String> HEADER =
       List.of(
-          "# Java parity report: Ward rules against Checkstyle 14.3.0, PMD 7.29.0, SpotBugs 4.9.7,",
-          "# Error Prone 2.50.0 with NullAway 0.14.2.",
+          "# Java parity report: Ward rules against Checkstyle 14.5.0, PMD 7.30.0, SpotBugs 4.10.5,",
+          "# Error Prone 2.53.0 with NullAway 0.14.4.",
           "# rule, tool, tool id, outcome, note. Regenerate with -Dward.parity.write=true."
       );
 

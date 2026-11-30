@@ -24,7 +24,7 @@ resolve() {
   "$mvnw" -q -B -f "$dir/pom.xml" dependency:build-classpath -Dmdep.outputFile="$dir/cp.txt"
 }
 
-resolve checkstyle com.puppycrawl.tools:checkstyle:14.3.0
-resolve pmd net.sourceforge.pmd:pmd-cli:7.29.0 net.sourceforge.pmd:pmd-java:7.29.0
-resolve spotbugs com.github.spotbugs:spotbugs:4.9.7
-resolve errorprone com.google.errorprone:error_prone_core:2.50.0 com.uber.nullaway:nullaway:0.14.2
+resolve checkstyle com.puppycrawl.tools:checkstyle:14.5.0
+resolve pmd net.sourceforge.pmd:pmd-cli:7.30.0 net.sourceforge.pmd:pmd-java:7.30.0
+resolve spotbugs com.github.spotbugs:spotbugs:4.10.5
+resolve errorprone com.google.errorprone:error_prone_core:2.53.0 com.uber.nullaway:nullaway:0.14.4
