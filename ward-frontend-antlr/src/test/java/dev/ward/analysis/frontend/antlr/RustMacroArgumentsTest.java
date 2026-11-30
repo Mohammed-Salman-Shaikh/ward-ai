@@ -10,6 +10,9 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class RustMacroArgumentsTest {
+  /** The column of {@code String::from} in the {@code vec!} line of the first test. */
+  private static final int ARGUMENT_COLUMN = 18;
+
   private static SyntaxNode parse(final String source) {
     return new AntlrLanguageFrontend()
         .parse(new SourceUnit("m.rs", AnalysisLanguage.RUST, source))
@@ -43,7 +46,7 @@ class RustMacroArgumentsTest {
 
     assertThat(calls).isNotEmpty();
     assertThat(calls.get(0).span().startLine()).isEqualTo(2);
-    assertThat(calls.get(0).span().startColumn()).isEqualTo(18);
+    assertThat(calls.get(0).span().startColumn()).isEqualTo(ARGUMENT_COLUMN);
   }
 
   @Test

@@ -67,48 +67,14 @@ public final class NodeArrayCallbackReturnCheck implements RuleCheck {
   }
 
   private void collect(final SyntaxNode node, final FlowView flow, final List<RuleMatch> matches) {
-    final Optional<String> method = targetMethod(node);
+    final Optional<String> method = Calls.targetMethod(node);
     if (method.isPresent()) {
-      firstArgumentFunction(node)
+      Calls.firstArgumentFunction(node)
           .ifPresent(function -> checkCallback(function, method.get(), flow, matches));
     }
     for (final SyntaxNode child : node.children()) {
       collect(child, flow, matches);
     }
-  }
-
-  /** The array method name of a member call, when the name is one of the target methods. */
-  private static Optional<String> targetMethod(final SyntaxNode call) {
-    final List<SyntaxNode> children = call.children();
-    if (children.size() != 2
-        || !ARGUMENTS.equals(children.get(1).kind())
-        || !SINGLE.equals(children.get(0).kind())) {
-      return Optional.empty();
-    }
-    final List<SyntaxNode> member = children.get(0).children();
-    if (member.size() != MEMBER_PARTS || !DOT.equals(LeafText.of(member.get(1)))) {
-      return Optional.empty();
-    }
-    final String name = LeafText.of(member.get(2));
-    return TARGET_METHODS.matcher(name).matches() ? Optional.of(name) : Optional.empty();
-  }
-
-  /** The function that is the first argument of a call, when it is one. */
-  private static Optional<SyntaxNode> firstArgumentFunction(final SyntaxNode call) {
-    final List<SyntaxNode> items = new ArrayList<>();
-    for (final SyntaxNode child : call.children().get(1).children()) {
-      items.addAll(ARGUMENT_LIST.equals(child.kind()) ? child.children() : List.of(child));
-    }
-    return items.stream()
-        .filter(item -> ARGUMENT.equals(item.kind()))
-        .findFirst()
-        .flatMap(
-            argument ->
-                argument.children().stream()
-                    .filter(c -> SINGLE.equals(c.kind()))
-                    .findFirst()
-                    .flatMap(NodeArrayCallbackReturnCheck::functionOf)
-        );
   }
 
   /** The arrow or function of an expression; a function expression may wrap an arrow. */
@@ -192,6 +158,43 @@ public final class NodeArrayCallbackReturnCheck implements RuleCheck {
       return valued && !(options.allowVoid() && Voids.voidedReturn(statement));
     }
     return !options.allowImplicit() && !valued;
+  }
+
+  /** The member calls of an array method and the callback they pass first. */
+  private static final class Calls {
+    /** The array method name of a member call, when the name is one of the target methods. */
+    static Optional<String> targetMethod(final SyntaxNode call) {
+      final List<SyntaxNode> children = call.children();
+      if (children.size() != 2
+          || !ARGUMENTS.equals(children.get(1).kind())
+          || !SINGLE.equals(children.get(0).kind())) {
+        return Optional.empty();
+      }
+      final List<SyntaxNode> member = children.get(0).children();
+      if (member.size() != MEMBER_PARTS || !DOT.equals(LeafText.of(member.get(1)))) {
+        return Optional.empty();
+      }
+      final String name = LeafText.of(member.get(2));
+      return TARGET_METHODS.matcher(name).matches() ? Optional.of(name) : Optional.empty();
+    }
+
+    /** The function that is the first argument of a call, when it is one. */
+    static Optional<SyntaxNode> firstArgumentFunction(final SyntaxNode call) {
+      final List<SyntaxNode> items = new ArrayList<>();
+      for (final SyntaxNode child : call.children().get(1).children()) {
+        items.addAll(ARGUMENT_LIST.equals(child.kind()) ? child.children() : List.of(child));
+      }
+      return items.stream()
+          .filter(item -> ARGUMENT.equals(item.kind()))
+          .findFirst()
+          .flatMap(
+              argument ->
+                  argument.children().stream()
+                      .filter(c -> SINGLE.equals(c.kind()))
+                      .findFirst()
+                      .flatMap(NodeArrayCallbackReturnCheck::functionOf)
+          );
+    }
   }
 
   /** The reachability of the end of a body, and the returns in it. */

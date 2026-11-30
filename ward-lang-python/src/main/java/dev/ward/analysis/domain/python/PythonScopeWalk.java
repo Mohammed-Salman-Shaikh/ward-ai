@@ -59,9 +59,10 @@ final class PythonScopeWalk {
     handlers.put("global_stmt", statement -> bindings.alias(statement, BindingFlag.GLOBAL));
     handlers.put("nonlocal_stmt", statement -> bindings.alias(statement, BindingFlag.NONLOCAL));
     handlers.put("type_stmt", statements::typeAlias);
-    handlers.put("pattern_capture_target", statements::patternCapture);
-    handlers.put("attr", statements::attribute);
-    handlers.put("keyword_pattern", statements::keywordPattern);
+    final PythonPatterns patterns = new PythonPatterns(bindings, this::visit);
+    handlers.put("pattern_capture_target", patterns::patternCapture);
+    handlers.put("attr", patterns::attribute);
+    handlers.put("keyword_pattern", patterns::keywordPattern);
     handlers.put("trailer", this::trailer);
     handlers.put("argument", this::argument);
     handlers.put("atom", this::atom);

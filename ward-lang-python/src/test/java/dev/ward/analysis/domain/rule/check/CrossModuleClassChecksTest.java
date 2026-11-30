@@ -26,11 +26,11 @@ import org.junit.jupiter.api.Test;
 
 /** The class checks that read a base class of another module through the engine's scope view. */
 final class CrossModuleClassChecksTest {
+  static final String BASE_RUN = "class Base:\n    def run(self, a, b):\n        pass\n";
+  static final String IMPORT = "from base import Base\n";
   private static final String BASE = "src/base.py";
   private static final String CHILD = "src/child.py";
   private static final String MESSAGE = "message";
-  private static final String BASE_RUN = "class Base:\n    def run(self, a, b):\n        pass\n";
-  private static final String IMPORT = "from base import Base\n";
 
   private static SourceUnit unit(final String path, final String source) {
     return new SourceUnit(path, AnalysisLanguage.PYTHON, source);
@@ -41,7 +41,7 @@ final class CrossModuleClassChecksTest {
   }
 
   /** Runs {@code check} over {@link #CHILD} with the view the engine builds from every file. */
-  private static List<RuleMatch> run(final RuleCheck check, final Map<String, String> files) {
+  static List<RuleMatch> run(final RuleCheck check, final Map<String, String> files) {
     final PythonFileSummarizer summarizer = new PythonFileSummarizer();
     final List<FileSummary> summaries =
         files.entrySet().stream()
@@ -66,7 +66,7 @@ final class CrossModuleClassChecksTest {
     return check.matches(root, FlowView.NONE, view, child);
   }
 
-  private static Map<String, String> files(final String base, final String child) {
+  static Map<String, String> files(final String base, final String child) {
     final Map<String, String> files = new LinkedHashMap<>();
     files.put(BASE, base);
     files.put(CHILD, child);
@@ -75,10 +75,6 @@ final class CrossModuleClassChecksTest {
 
   private static SignatureOverrideCheck differs() {
     return new SignatureOverrideCheck(SignatureOverrideCheck.Problem.DIFFERS, MESSAGE);
-  }
-
-  private static PythonDocstringCheck missingFunction() {
-    return new PythonDocstringCheck(PythonDocstringCheck.Problem.MISSING_FUNCTION, MESSAGE);
   }
 
   @Test
@@ -114,17 +110,5 @@ final class CrossModuleClassChecksTest {
         "from elsewhere import Root\nclass Base(Root):\n    def run(self, a, b):\n        pass\n";
     final String child = IMPORT + "class Child(Base):\n    def run(self):\n        pass\n";
     assertThat(run(differs(), files(base, child))).isEmpty();
-  }
-
-  @Test
-  void overrideOfBaseInAnotherModuleNeedsNoDocstring() {
-    final String child = IMPORT + "class Child(Base):\n    def run(self, a, b):\n        pass\n";
-    assertThat(run(missingFunction(), files(BASE_RUN, child))).isEmpty();
-  }
-
-  @Test
-  void newMethodOfChildOfBaseInAnotherModuleStillNeedsDocstring() {
-    final String child = IMPORT + "class Child(Base):\n    def walk(self):\n        pass\n";
-    assertThat(run(missingFunction(), files(BASE_RUN, child))).hasSize(1);
   }
 }

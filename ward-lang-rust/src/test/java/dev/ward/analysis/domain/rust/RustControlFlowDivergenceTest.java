@@ -2,6 +2,7 @@ package dev.ward.analysis.domain.rust;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.ward.analysis.domain.ir.BasicBlock;
 import dev.ward.analysis.domain.ir.ControlFlowGraph;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -83,7 +84,7 @@ class RustControlFlowDivergenceTest {
     final List<Integer> dead =
         graph.blocks().stream()
             .filter(block -> block.accesses().stream().anyMatch(a -> "dead".equals(a.name())))
-            .map(block -> block.id())
+            .map(BasicBlock::id)
             .toList();
     return RustFlowFixtures.reachable(graph).containsAll(dead) && !dead.isEmpty();
   }

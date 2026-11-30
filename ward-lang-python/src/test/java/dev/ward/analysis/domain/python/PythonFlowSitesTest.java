@@ -20,7 +20,7 @@ class PythonFlowSitesTest {
         .toList();
   }
 
-  private static List<FlowSite> everySite(final String source, final String body) {
+  static List<FlowSite> everySite(final String source, final String body) {
     final SourceUnit unit = new SourceUnit("m.py", AnalysisLanguage.PYTHON, source);
     final ControlFlowGraph graph =
         new PythonControlFlow()
@@ -73,28 +73,6 @@ class PythonFlowSitesTest {
   void keywordAndStarArgumentsAreValues() {
     final FlowSite call = sites("def f(a, b):\n    g(x=a, *b)\n", "f").get(0);
     assertThat(call.arguments()).hasSize(2);
-  }
-
-  @Test
-  void decoratedHandlerParametersCarryTheDecoratorAndDefaultCall() {
-    final List<FlowSite> found =
-        sites("@app.get('/x')\ndef f(self, q: str, n=Query(1), request=None):\n    pass\n", "f");
-    assertThat(found).extracting(FlowSite::name).containsExactly("q", "n");
-    assertThat(found.get(0).annotations()).containsExactly(PythonParameterSites.ANY, "@get");
-    assertThat(found.get(1).annotations())
-        .containsExactly(PythonParameterSites.ANY, "@get", "Query");
-  }
-
-  @Test
-  void undecoratedParametersAreNotSources() {
-    assertThat(sites("def f(q):\n    pass\n", "f")).isEmpty();
-  }
-
-  @Test
-  void everyParameterButTheReceiverCarriesTheAnyAnnotation() {
-    final List<FlowSite> found = everySite("def f(self, q, n=1):\n    pass\n", "f");
-    assertThat(found).extracting(FlowSite::name).containsExactly("q", "n");
-    assertThat(found).allSatisfy(site -> assertThat(site.annotations()).contains("#parameter"));
   }
 
   @Test

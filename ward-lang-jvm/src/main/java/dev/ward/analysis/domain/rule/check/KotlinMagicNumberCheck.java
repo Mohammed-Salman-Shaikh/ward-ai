@@ -2,8 +2,6 @@ package dev.ward.analysis.domain.rule.check;
 
 import dev.ward.analysis.domain.ir.SyntaxNode;
 import dev.ward.analysis.domain.rule.RuleMatch;
-import java.math.BigDecimal;
-import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -20,8 +18,6 @@ import java.util.Set;
 public final class KotlinMagicNumberCheck implements UnitCheck {
   private static final Set<String> LITERALS =
       Set.of("IntegerLiteral", "LongLiteral", "HexLiteral", "BinLiteral", "RealLiteral");
-  private static final Set<BigDecimal> IGNORED =
-      Set.of(BigDecimal.valueOf(-1), BigDecimal.ZERO, BigDecimal.ONE, BigDecimal.valueOf(2));
   private static final String CONST = "const";
   private static final String ARGUMENT = "valueArgument";
   private static final String POSTFIX = "postfixUnaryExpression";
@@ -31,14 +27,7 @@ public final class KotlinMagicNumberCheck implements UnitCheck {
   private static final String HASH_CODE = "hashCode";
   private static final String PREFIX = "prefixUnaryExpression";
   private static final String MINUS = "-";
-  private static final String HEX = "0x";
-  private static final String BINARY = "0b";
-  private static final String UNDERSCORE = "_";
-  private static final String SUFFIXES = "lLfFdD";
   private static final String VALUE = "{value}";
-  private static final int PREFIX_LENGTH = 2;
-  private static final int RADIX_HEX = 16;
-  private static final int RADIX_BINARY = 2;
 
   private final String message;
 
@@ -81,7 +70,7 @@ public final class KotlinMagicNumberCheck implements UnitCheck {
       final boolean exempt,
       final List<RuleMatch> matches
   ) {
-    if (!exempt && isMagic(text)) {
+    if (!exempt && KotlinMagicValues.isMagic(text)) {
       matches.add(CheckSupport.at(literal.span(), message.replace(VALUE, text)));
     }
   }
@@ -125,44 +114,5 @@ public final class KotlinMagicNumberCheck implements UnitCheck {
     return leaves.size() == 2
         && MINUS.equals(KotlinDocs.text(leaves.get(0)))
         && LITERALS.contains(leaves.get(1).kind());
-  }
-
-  private static boolean isMagic(final String text) {
-    final BigDecimal value = value(text);
-    return value != null && !IGNORED.contains(value.stripTrailingZeros());
-  }
-
-  /** Returns the numeric value of a literal with its sign, or null when its form is unknown. */
-  private static BigDecimal value(final String literal) {
-    if (literal.startsWith(MINUS)) {
-      final BigDecimal magnitude = value(literal.substring(MINUS.length()));
-      return magnitude == null ? null : magnitude.negate();
-    }
-    final String text = literal.replace(UNDERSCORE, "");
-    try {
-      if (text.regionMatches(true, 0, HEX, 0, PREFIX_LENGTH)) {
-        return integer(text.substring(PREFIX_LENGTH), RADIX_HEX);
-      }
-      if (text.regionMatches(true, 0, BINARY, 0, PREFIX_LENGTH)) {
-        return integer(text.substring(PREFIX_LENGTH), RADIX_BINARY);
-      }
-      return new BigDecimal(stripSuffix(text));
-    } catch (NumberFormatException malformed) {
-      return null;
-    }
-  }
-
-  /** Parses the digits of a hexadecimal or binary literal, whose letters are not suffixes. */
-  private static BigDecimal integer(final String digits, final int radix) {
-    final String body =
-        digits.endsWith("L") || digits.endsWith("l")
-            ? digits.substring(0, digits.length() - 1)
-            : digits;
-    return new BigDecimal(new BigInteger(body, radix));
-  }
-
-  private static String stripSuffix(final String text) {
-    final int last = text.length() - 1;
-    return last >= 0 && SUFFIXES.indexOf(text.charAt(last)) >= 0 ? text.substring(0, last) : text;
   }
 }

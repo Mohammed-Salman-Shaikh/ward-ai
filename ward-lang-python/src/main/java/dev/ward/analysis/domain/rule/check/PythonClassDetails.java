@@ -2,12 +2,14 @@ package dev.ward.analysis.domain.rule.check;
 
 import dev.ward.analysis.domain.ir.SyntaxNode;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /**
  * The text that a file's summary keeps for each of its top-level classes, so a class check in
@@ -71,21 +73,27 @@ public final class PythonClassDetails {
     if (lines.length == 0 || !HEADER.equals(lines[0])) {
       return Optional.empty();
     }
-    final Map<String, PythonClassModel.Method> methods = new HashMap<>();
-    for (int index = 1; index < lines.length; index++) {
-      final String[] fields = lines[index].split(FIELD, FIELDS);
-      if (fields.length == FIELDS) {
-        methods.put(
-            fields[0],
-            new PythonClassModel.Method(
-                fields[0],
-                null,
-                fields[1],
-                MethodSignature.parse(fields[2])
-            )
-        );
-      }
-    }
+    final Map<String, PythonClassModel.Method> methods =
+        Arrays.stream(lines, 1, lines.length)
+            .map(line -> line.split(FIELD, FIELDS))
+            .filter(fields -> fields.length == FIELDS)
+            .collect(
+                Collectors.toMap(
+                    fields -> fields[0],
+                    PythonClassDetails::method,
+                    (earlier, later) -> later,
+                    HashMap::new
+                )
+            );
     return Optional.of(methods);
+  }
+
+  private static PythonClassModel.Method method(final String... fields) {
+    return new PythonClassModel.Method(
+        fields[0],
+        null,
+        fields[1],
+        MethodSignature.parse(fields[2])
+    );
   }
 }

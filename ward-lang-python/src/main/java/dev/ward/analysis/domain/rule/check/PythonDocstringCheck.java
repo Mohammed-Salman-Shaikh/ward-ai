@@ -6,7 +6,6 @@ import dev.ward.analysis.domain.rule.FlowView;
 import dev.ward.analysis.domain.rule.RuleMatch;
 import dev.ward.analysis.domain.rule.ScopeView;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -37,13 +36,10 @@ public final class PythonDocstringCheck implements RuleCheck {
     UNDOCUMENTED_PARAM
   }
 
-  private static final String BLOCK = "block";
   private static final String FUNCDEF = "funcdef";
-  private static final String TYPED_PARAMETER = "tfpdef";
   private static final Set<String> IMPLICIT_PARAMETERS = Set.of("self", "cls");
   private static final String PRIVATE_PREFIX = "_";
   private static final String ARGS_SECTION = "Args:";
-  private static final String IDENTIFIER = "\\w+";
   private static final int NAME_INDEX = 1;
 
   private final Problem problem;
@@ -120,7 +116,7 @@ public final class PythonDocstringCheck implements RuleCheck {
       if (!isPrivate(node)
           && DocstringText.docstring(node).isEmpty()
           && !nestedInFunction(visit.ancestors())
-          && !overrides(node, visit.ancestors(), classes, imported)) {
+          && !DocstringOverrides.overrides(node, visit.ancestors(), classes, imported)) {
         found.add(new RuleMatch(node.span(), message));
       }
     }
@@ -129,53 +125,6 @@ public final class PythonDocstringCheck implements RuleCheck {
 
   private static boolean nestedInFunction(final List<SyntaxNode> ancestors) {
     return ancestors.stream().anyMatch(ancestor -> FUNCDEF.equals(ancestor.kind()));
-  }
-
-  private static boolean overrides(
-      final SyntaxNode function,
-      final List<SyntaxNode> ancestors,
-      final Map<String,
-      ClassIndex.Info> classes,
-      final Map<String,
-      PythonClassModel.ClassInfo> imported
-  ) {
-    final String owner = ClassIndex.enclosingClass(ancestors);
-    final ClassIndex.Info info = classes.get(owner);
-    final String name = SyntaxWalk.text(SyntaxWalk.leaves(function).get(NAME_INDEX));
-    return info != null && inheritsMember(info, name, classes, imported, new HashSet<>());
-  }
-
-  private static boolean inheritsMember(
-      final ClassIndex.Info info,
-      final String member,
-      final Map<String,
-      ClassIndex.Info> classes,
-      final Map<String,
-      PythonClassModel.ClassInfo> imported,
-      final Set<String> seen
-  ) {
-    for (final String base : info.bases()) {
-      final String simple = base.replaceAll("\\[.*", "").replaceAll(".*\\.", "").strip();
-      final ClassIndex.Info parent = classes.get(simple);
-      if (parent == null
-          ? base.equals(simple) && importedMember(imported, simple, member)
-          : seen.add(simple)
-              && (parent.members().contains(member)
-                  || inheritsMember(parent, member, classes, imported, seen))) {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  private static boolean importedMember(
-      final Map<String,
-      PythonClassModel.ClassInfo> imported,
-      final String name,
-      final String member
-  ) {
-    final PythonClassModel.ClassInfo base = imported.get(name);
-    return base != null && base.methods().containsKey(member);
   }
 
   private List<RuleMatch> undocumentedParams(final SyntaxNode root) {
@@ -198,40 +147,12 @@ public final class PythonDocstringCheck implements RuleCheck {
     }
     final Set<String> documented = DocstringText.documented(text);
     final List<RuleMatch> found = new ArrayList<>();
-    for (final String parameter : parameters(function)) {
+    for (final String parameter : DocstringParameters.of(function)) {
       if (!documented.contains(parameter) && !IMPLICIT_PARAMETERS.contains(parameter)) {
         found.add(new RuleMatch(doc.span(), message));
       }
     }
     return found;
-  }
-
-  /** The names of the parameters of {@code function}, from its signature before the body. */
-  private static List<String> parameters(final SyntaxNode function) {
-    final List<String> names = new ArrayList<>();
-    final int bodyStart = bodyStart(function);
-    for (final SyntaxWalk.Visit visit : SyntaxWalk.visits(function, Set.of(TYPED_PARAMETER))) {
-      final SyntaxNode parameter = visit.node();
-      if (parameter.span().startOffset() < bodyStart) {
-        firstIdentifier(parameter).ifPresent(names::add);
-      }
-    }
-    return names;
-  }
-
-  private static int bodyStart(final SyntaxNode function) {
-    return function.children().stream()
-        .filter(child -> BLOCK.equals(child.kind()))
-        .findFirst()
-        .map(child -> child.span().startOffset())
-        .orElse(Integer.MAX_VALUE);
-  }
-
-  private static Optional<String> firstIdentifier(final SyntaxNode parameter) {
-    return SyntaxWalk.leaves(parameter).stream()
-        .map(SyntaxWalk::text)
-        .filter(text -> text.matches(IDENTIFIER))
-        .findFirst();
   }
 
   private static boolean isPrivate(final SyntaxNode scope) {

@@ -22,12 +22,8 @@ import java.util.function.Consumer;
  */
 final class PythonBindings {
   private static final String STAR_EXPR = "star_expr";
-  private static final String ATOM = "atom";
-  private static final String PARENTHESIS = "(";
-  private static final String BRACKET = "[";
   private static final String TYPED = "tfpdef";
   private static final String UNTYPED = "vfpdef";
-  private static final int BRACKETED_PARTS = 3;
   private static final int ANNOTATION = 2;
   private static final Set<ScopeKind> NAMED_EXPRESSION_SCOPES =
       Set.of(ScopeKind.MODULE, ScopeKind.FUNCTION, ScopeKind.LAMBDA, ScopeKind.CLASS);
@@ -60,18 +56,11 @@ final class PythonBindings {
       PythonNames.elements(inner).forEach(element -> target(element, true, unpacking));
     } else if (STAR_EXPR.equals(inner.kind())) {
       target(inner.children().get(1), true, unpacking);
-    } else if (isBracketed(inner)) {
+    } else if (PythonNames.isBracketed(inner)) {
       target(inner.children().get(1), destructured, unpacking);
     } else {
       expression.accept(inner);
     }
-  }
-
-  private static boolean isBracketed(final SyntaxNode atom) {
-    final String open = PythonSyntax.text(atom.children().get(0));
-    return ATOM.equals(atom.kind())
-        && atom.children().size() == BRACKETED_PARTS
-        && (PARENTHESIS.equals(open) || BRACKET.equals(open));
   }
 
   /** Assigns {@code name}: declares it in this scope unless a binding or alias covers it. */
@@ -93,7 +82,7 @@ final class PythonBindings {
         );
       }
     } else if (here.isEmpty()) {
-      final Set<BindingFlag> flags = flags(identifier);
+      final Set<BindingFlag> flags = flagsIn(builder.current(), identifier);
       if (destructured) {
         flags.add(BindingFlag.DESTRUCTURED);
       }
@@ -131,7 +120,7 @@ final class PythonBindings {
   /** Declares a function, class or parameter name in the current scope. */
   void define(final SyntaxNode name, final BindingKind kind) {
     final String identifier = PythonNames.identifier(name);
-    builder.declare(identifier, kind, name.span(), flags(identifier));
+    builder.declare(identifier, kind, name.span(), flagsIn(builder.current(), identifier));
   }
 
   /** Declares a function or class name in {@code scope}, which may not be the current one. */
@@ -142,10 +131,6 @@ final class PythonBindings {
     } else {
       builder.declareIn(scope, identifier, kind, name.span(), flagsIn(scope, identifier));
     }
-  }
-
-  private Set<BindingFlag> flags(final String name) {
-    return flagsIn(builder.current(), name);
   }
 
   private Set<BindingFlag> flagsIn(final int scope, final String name) {
@@ -168,11 +153,6 @@ final class PythonBindings {
       }
     }
     return names;
-  }
-
-  /** Declares the collected parameters in the current scope. */
-  void declareParameters(final List<SyntaxNode> names) {
-    names.forEach(name -> define(name, BindingKind.PARAMETER));
   }
 
   /** Records {@code global x} or {@code nonlocal x} as an alias binding in a function. */
