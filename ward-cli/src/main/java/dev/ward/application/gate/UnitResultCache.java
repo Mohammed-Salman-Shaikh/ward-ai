@@ -160,7 +160,7 @@ final class UnitResultCache {
     wholeRunFindings.addAll(engine.runProject(units, frontends, rules, files));
     return new CachedRun(
         ArchitectureRun.withErrors(
-            merged(reused, analyzed, wholeRunFindings),
+            merged(reused, analyzed, wholeRunFindings, units, frontends),
             rules,
             snapshot,
             units
@@ -236,12 +236,18 @@ final class UnitResultCache {
   private static RuleRunResult merged(
       final List<AnalysisFinding> reused,
       final RuleRunResult analyzed,
-      final List<AnalysisFinding> graphFindings
+      final List<AnalysisFinding> graphFindings,
+      final List<SourceUnit> units,
+      final List<FrontendSupport> frontends
   ) {
     final List<AnalysisFinding> all = new ArrayList<>(reused);
     all.addAll(analyzed.findings());
     all.addAll(graphFindings);
     all.sort(AnalysisFindingOrder.ORDER);
-    return new RuleRunResult(all, analyzed.executionErrors(), analyzed.notRun());
+    return new RuleRunResult(
+        RuleEngine.withoutDeclared(all, units, frontends),
+        analyzed.executionErrors(),
+        analyzed.notRun()
+    );
   }
 }

@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.SortedMap;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 /**
@@ -70,7 +71,44 @@ public final class RuleEngine {
     final List<PreparedRule> prepared = PreparedRule.all(rules, support, matcher, collector);
     final UnitRuns runs = new UnitRuns(support, prepared, snapshot);
     analyzed(units, runs).forEach(collector::addAll);
-    return collector.result();
+    final RuleRunResult result = collector.result();
+    return new RuleRunResult(
+        withoutDeclared(result.findings(), units, frontends),
+        result.executionErrors(),
+        result.notRun()
+    );
+  }
+
+  /**
+   * Drops the findings that the files of the whole run declare acceptable, such as a Rust file that
+   * its parent declares as {@code #[cfg(test)] mod x;}. A caller that keeps findings between runs
+   * applies it to all of them, with every unit of the project.
+   *
+   * @param findings the findings of a run
+   * @param units the units of the project
+   * @param frontends the frontends that read what the units declare
+   * @return the findings that remain
+   */
+  public static List<AnalysisFinding> withoutDeclared(
+      final List<AnalysisFinding> findings,
+      final List<SourceUnit> units,
+      final List<FrontendSupport> frontends
+  ) {
+    final List<Predicate<AnalysisFinding>> declared =
+        frontends.stream()
+            .map(
+                support ->
+                    support.suppression()
+                        .project(
+                            units.stream()
+                                .filter(unit -> unit.language() == support.language())
+                                .toList()
+                        )
+            )
+            .toList();
+    return findings.stream()
+        .filter(finding -> declared.stream().noneMatch(hides -> hides.test(finding)))
+        .toList();
   }
 
   /**
