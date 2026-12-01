@@ -93,6 +93,7 @@ delegationSpecifier
     : constructorInvocation
     | userType
     | explicitDelegation
+    | typeModifierList? functionType
     ;
 
 // The braces after a supertype call are the class body, never a trailing lambda.
@@ -266,7 +267,7 @@ typeReference
     ;
 
 functionType
-    : (functionTypeReceiver NL* DOT NL*)? functionTypeParameters NL* ARROW (NL* type)
+    : contextModifier? (functionTypeReceiver NL* DOT NL*)? functionTypeParameters NL* ARROW (NL* type)
     ;
 
 functionTypeReceiver
@@ -413,7 +414,7 @@ valueArguments
     ;
 
 typeArguments
-    : LANGLE NL* typeProjection (NL* COMMA typeProjection)* (NL* COMMA)? NL* RANGLE QUEST?
+    : LANGLE NL* typeProjection (NL* COMMA NL* typeProjection)* (NL* COMMA)? NL* RANGLE QUEST?
     ;
 
 typeProjection
@@ -684,7 +685,7 @@ functionModifierList
     ;
 
 contextParameters
-    : LPAREN (parameter (COMMA parameter)* COMMA?)? RPAREN
+    : LPAREN NL* ((parameter | type) (NL* COMMA NL* (parameter | type))* (NL* COMMA)?)? NL* RPAREN
     ;
 
 contextModifier

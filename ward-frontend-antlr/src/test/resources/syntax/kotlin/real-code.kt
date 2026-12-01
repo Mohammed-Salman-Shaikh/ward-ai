@@ -117,3 +117,12 @@ fun drip(count: Int, clock: () -> Float) {
     val first = 0..<count
     println(first)
 }
+
+fun evaluate(input: Any?): String =
+    run {
+        when (val value = input) {
+            is Int -> "int"
+            is String -> "string"
+            else -> "other"
+        }
+    }
