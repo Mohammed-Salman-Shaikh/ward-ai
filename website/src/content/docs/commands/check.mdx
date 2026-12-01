@@ -210,7 +210,14 @@ executed gate:
 | `info` | All findings and the complete captured output |
 
 The threshold changes presentation only. Gate status, verdict, policies, learning, counts, and exit
-code stay the same.
+code stay the same, so the status of a gate follows its own findings (for the `vulnerabilities` gate,
+its `minimum-severity`), never `--severity`.
+
+A gate that did not pass never shows an empty list: when every finding is below the threshold, the
+gate lists all of them, and `findingsHidden` is `0`. When some are shown and others hidden, the text
+report ends the gate with `(N below --severity <level>; --severity info shows them)`, and
+`findingsHidden` holds N. A passed gate hides findings below the threshold, which `--severity info`
+shows.
 
 ### Writing the report to a file
 

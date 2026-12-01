@@ -71,7 +71,9 @@ base score of the CVSS v3.x vector. A CVSS v4-only advisory has severity `unknow
 
 `minimum-severity` decides what is reported. An `unknown` severity is always reported and fails the
 gate. A critical or high finding is an `error`, a moderate or unknown one a `warning`, a low one a
-`note`. The `--severity` flag of `ward check` only hides findings of a gate that already failed.
+`note`. The `--severity` flag of `ward check` never changes the status: a failed gate lists all its
+advisories when every one is below the flag, and otherwise hides the ones below it and says how many
+(`--severity info` shows them). To stop low advisories from failing the gate, raise `minimum-severity`.
 
 ## Versions that cannot be compared
 

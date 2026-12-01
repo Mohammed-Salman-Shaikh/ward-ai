@@ -219,6 +219,19 @@ public record GateResult(
     );
   }
 
+  /**
+   * Returns the findings a report shows. {@code threshold} hides findings of a passed gate only: a
+   * gate that did not pass lists its findings in full when all of them are below the threshold, so
+   * it never fails with an empty list.
+   */
+  public GateFindings.Visible visibleFindings(final SeverityThreshold threshold) {
+    final GateFindings.Visible visible = findings.visible(threshold);
+    if (passed() || !visible.items().isEmpty()) {
+      return visible;
+    }
+    return findings.visible(SeverityThreshold.INFO);
+  }
+
   /** Returns whether the gate passed. */
   public boolean passed() {
     return status == GateStatus.PASSED;
