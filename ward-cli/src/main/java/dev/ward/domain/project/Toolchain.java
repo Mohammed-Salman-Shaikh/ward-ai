@@ -8,5 +8,7 @@ public enum Toolchain {
   GO,
   RUST,
   DOTNET,
-  SWIFT
+  SWIFT,
+  /** No build tool: a directory with {@code ward.toml} and no root manifest. */
+  NONE
 }

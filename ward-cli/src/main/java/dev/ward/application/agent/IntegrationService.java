@@ -74,7 +74,9 @@ public final class IntegrationService {
                             + SupportedAgents.idsText()
                     )
             );
-    final Project project = detector.detect(start).orElseThrow(ProjectNotFoundException::new);
+    final Project project = detector.detect(start).orElseThrow(
+        () -> new ProjectNotFoundException(start)
+    );
     // Agent sessions start at the repository root, so nested projects install there when they can.
     final boolean shared = adapter.installsAtRepositoryRoot();
     final IntegrationResult result =

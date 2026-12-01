@@ -16,7 +16,7 @@ final class ToolchainSupport {
 
   /** The toolchains that have no dependency adapter yet, so they contribute no edges. */
   static final Set<Toolchain> WITHOUT_SUPPORT =
-      EnumSet.of(Toolchain.PYTHON, Toolchain.GO, Toolchain.RUST, Toolchain.DOTNET);
+      EnumSet.of(Toolchain.PYTHON, Toolchain.GO, Toolchain.RUST, Toolchain.DOTNET, Toolchain.NONE);
 
   private ToolchainSupport() {}
 }

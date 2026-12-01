@@ -8,6 +8,7 @@ import dev.ward.domain.init.InitGateOption;
 import dev.ward.domain.init.InitPlan;
 import dev.ward.domain.init.InitResult;
 import dev.ward.domain.init.InitSelection;
+import dev.ward.domain.project.BuildTool;
 import dev.ward.domain.project.Project;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -71,7 +72,10 @@ public class InitService {
    * @throws ProjectNotFoundException if no supported project is found
    */
   public Project project(final Path start) {
-    return detector.detect(start).orElseThrow(ProjectNotFoundException::new);
+    return detector
+        .detect(start)
+        .filter(project -> project.buildTool() != BuildTool.NONE)
+        .orElseThrow(() -> new ProjectNotFoundException(start));
   }
 
   /**

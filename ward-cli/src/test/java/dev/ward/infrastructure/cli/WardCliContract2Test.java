@@ -116,6 +116,6 @@ class WardCliContract2Test extends WardCliIntegrationSupport {
   @Test
   void checkOutsideAProjectIsAnError(@TempDir final Path empty) {
     assertThat(run(CHECK, "-C", empty.toString())).isEqualTo(ExitCodes.ERROR);
-    assertThat(err.toString()).contains("No supported project detected.");
+    assertThat(err.toString()).contains("No supported project detected in ");
   }
 }

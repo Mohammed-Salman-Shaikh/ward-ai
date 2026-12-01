@@ -19,7 +19,9 @@ public enum BuildTool {
   SWIFTPM("SwiftPM", Toolchain.SWIFT, "swift"),
   XCODE("Xcode", Toolchain.SWIFT, "xcodebuild"),
   TUIST("Tuist", Toolchain.SWIFT, "xcodebuild"),
-  XCODEGEN("XcodeGen", Toolchain.SWIFT, "xcodebuild");
+  XCODEGEN("XcodeGen", Toolchain.SWIFT, "xcodebuild"),
+  /** No root manifest: Ward reads the sources and runs the gates that need no build tool. */
+  NONE("sources only", Toolchain.NONE, "");
 
   private final String displayName;
   private final Toolchain toolchain;

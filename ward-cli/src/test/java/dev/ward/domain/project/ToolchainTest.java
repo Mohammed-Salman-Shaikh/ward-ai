@@ -35,7 +35,8 @@ class ToolchainTest {
                 Map.entry(BuildTool.SWIFTPM, Toolchain.SWIFT),
                 Map.entry(BuildTool.XCODE, Toolchain.SWIFT),
                 Map.entry(BuildTool.TUIST, Toolchain.SWIFT),
-                Map.entry(BuildTool.XCODEGEN, Toolchain.SWIFT)
+                Map.entry(BuildTool.XCODEGEN, Toolchain.SWIFT),
+                Map.entry(BuildTool.NONE, Toolchain.NONE)
             )
         );
   }
