@@ -3,12 +3,12 @@ final class Check {
     return text.getBytes();
   }
 
-  String decode(byte[] data) {
-    return new String(data);
+  String decode(byte[] bytes) {
+    return new String(bytes);
   }
 
-  String part(byte[] data) {
-    return new String(data, 1, 2);
+  String part(byte[] bytes) {
+    return new String(bytes, 1, 2);
   }
 
   String decodeValue(String value) {

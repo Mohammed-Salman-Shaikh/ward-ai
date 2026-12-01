@@ -28,4 +28,8 @@ final class Check {
   String fromText(String text) {
     return new String(text.toCharArray());
   }
+
+  String fromCodePoint(int point) {
+    return new String(Character.toChars(point));
+  }
 }
