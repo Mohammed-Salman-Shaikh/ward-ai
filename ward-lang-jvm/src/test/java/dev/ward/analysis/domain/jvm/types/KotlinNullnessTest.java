@@ -75,4 +75,19 @@ class KotlinNullnessTest {
     assertThat(probe.nullness("vNul")).isEqualTo(Nullness.UNKNOWN);
     assertThat(probe.nullness("vOk")).isEqualTo(Nullness.NON_NULL);
   }
+
+  @Test
+  void typeVariableAndUnresolvedAliasTypesAreUnknownBecauseTheyMayBeNullable() {
+    final Probe variable = kt("  fun <T> f(t: T) = t?.hashCode()\n");
+    assertThat(variable.nullness("t")).isEqualTo(Nullness.UNKNOWN);
+
+    final Probe classVariable = kt("class B<T>(val n: T) { fun f(t: T) = t?.hashCode() }\n");
+    assertThat(classVariable.nullness("t")).isEqualTo(Nullness.UNKNOWN);
+
+    final Probe alias = kt("  fun f(x: Alias) = x?.length\n");
+    assertThat(alias.nullness("x")).isEqualTo(Nullness.UNKNOWN);
+
+    final Probe nullable = kt("  fun f(s: String?) = s?.length\n");
+    assertThat(nullable.nullness("s")).isEqualTo(Nullness.NULLABLE);
+  }
 }

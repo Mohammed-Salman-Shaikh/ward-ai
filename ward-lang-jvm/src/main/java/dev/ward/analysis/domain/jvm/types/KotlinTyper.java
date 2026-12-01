@@ -59,11 +59,12 @@ final class KotlinTyper {
 
   private void declare(final SyntaxNode holder, final Ctx ctx) {
     final Optional<SyntaxNode> written = Syntax.child(holder, TYPE);
+    final Optional<JType> resolved = written.flatMap(type -> KotlinTypes.type(type, ctx.scope()));
     Syntax.child(holder, SIMPLE_IDENTIFIER)
         .ifPresent(
             name -> {
-              session.variable(name, written.flatMap(type -> KotlinTypes.type(type, ctx.scope())));
-              nullness.remember(name, KotlinNullness.writtenNullness(written));
+              session.variable(name, resolved);
+              nullness.remember(name, KotlinNullness.writtenNullness(written, resolved));
             }
         );
   }
@@ -83,7 +84,7 @@ final class KotlinTyper {
                           session.variable(name, type);
                           nullness.remember(
                               name,
-                              KotlinNullness.propertyNullness(property, written, false)
+                              KotlinNullness.propertyNullness(property, written, type, false)
                           );
                         }
                     );
@@ -127,7 +128,10 @@ final class KotlinTyper {
                   name,
                   written.or(() -> initial.type().filter(type -> !Types.isNull(type)))
               );
-              nullness.remember(name, KotlinNullness.propertyNullness(node, writtenNode, literal));
+              nullness.remember(
+                  name,
+                  KotlinNullness.propertyNullness(node, writtenNode, written, literal)
+              );
             }
         );
   }

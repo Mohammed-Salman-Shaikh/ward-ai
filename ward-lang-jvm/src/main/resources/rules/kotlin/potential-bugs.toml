@@ -71,7 +71,8 @@ body = '''
 check = "forbidden-node"
 kinds = ["functionDeclaration"]
 # The header stops at the first { or =, so a function that holds an iterator object is not reported.
-text = '^[^{=]*?overridefunnext\s*\(\s*\)(?![\s\S]*NoSuchElementException)'
+# A call of another iterator's next() delegates the exhausted case to it, so it is not reported.
+text = '^[^{=]*?overridefunnext\s*\(\s*\)(?![\s\S]*(?:NoSuchElementException|\.next\(\)))'
 message = "next does not throw NoSuchElementException when the iterator is exhausted"
 '''
 

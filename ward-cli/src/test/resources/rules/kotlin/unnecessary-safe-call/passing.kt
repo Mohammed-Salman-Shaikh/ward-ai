@@ -5,3 +5,8 @@ class App {
         }
     }
 }
+
+class Nullable {
+    fun g(s: String?) = s?.length
+    fun <T> h(t: T) = t?.hashCode()
+}
