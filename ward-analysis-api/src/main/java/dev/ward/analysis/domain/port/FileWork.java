@@ -26,6 +26,14 @@ public interface FileWork {
    */
   <T> T time(String path, Phase phase, String label, Supplier<T> work);
 
+  /**
+   * Runs {@code wait}, which blocks the calling thread on work of other files, such as a lock. An
+   * observer does not charge that time to the file the thread is working on.
+   */
+  default void waiting(final Runnable wait) {
+    wait.run();
+  }
+
   /** Like {@link #time(String, Phase, String, Supplier)} for work with no result. */
   default void time(final String path, final Phase phase, final String label, final Runnable work) {
     time(
