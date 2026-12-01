@@ -81,7 +81,8 @@ final class FlowTypes {
       next++;
     }
     next = type(next, false);
-    if (next > 0 && tokens.is(next, JavaScriptLexer.Colon)) {
+    if (next > 0
+        && (tokens.is(next, JavaScriptLexer.Colon) || tokens.is(next, JavaScriptLexer.Extends))) {
       next = type(next + 1, false);
     }
     if (next > 0 && tokens.is(next, JavaScriptLexer.Assign)) {

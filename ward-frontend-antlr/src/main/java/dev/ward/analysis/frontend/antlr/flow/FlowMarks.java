@@ -64,12 +64,19 @@ final class FlowMarks {
     return at + 1;
   }
 
-  int componentAlias(final int at) {
+  /** {@code as} renames a component prop, is a cast after a value, and renames in specifiers. */
+  int as(final int at) {
     final FlowFrame frame = state.frames().top();
-    if (frame.kind() == FlowFrame.Kind.PARAMS && frame.component() && blanker.previous(at) >= 0) {
-      blanker.blank(blanker.previous(at), at + 1);
+    final int previous = blanker.previous(at);
+    if (previous < 0 || frame.kind() == FlowFrame.Kind.SPECIFIERS) {
+      return at + 1;
     }
-    return at + 1;
+    if (frame.kind() == FlowFrame.Kind.PARAMS && frame.component()) {
+      blanker.blank(previous, at + 1);
+      return at + 1;
+    }
+    final int end = tokens.is(previous, JavaScriptLexer.Multiply) ? -1 : types.type(at + 1, false);
+    return end > 0 ? blanker.blankThrough(at, end) : at + 1;
   }
 
   /** A {@code +} or {@code -} before a class property name is its variance. */

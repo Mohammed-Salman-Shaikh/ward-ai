@@ -31,6 +31,14 @@ class FlowSyntaxFixturesTest {
     }
   }
 
+  private static final Path UNMARKED = Path.of("src/test/resources/syntax/flow-unmarked");
+
+  static List<Path> unmarkedFixtures() throws IOException {
+    try (Stream<Path> files = Files.list(UNMARKED)) {
+      return files.sorted().toList();
+    }
+  }
+
   private static ParseResult parse(final String text) {
     return new AntlrLanguageFrontend()
         .parse(new SourceUnit("fixture.js", AnalysisLanguage.JAVASCRIPT, text));
@@ -43,17 +51,25 @@ class FlowSyntaxFixturesTest {
     assertThat(parse(text).diagnostics()).as("diagnostics of %s", fixture).isEmpty();
   }
 
-  @Test
-  void theSameAnnotationsWithoutThePragmaStayASyntaxError() throws IOException {
-    final String text =
-        Files.readString(FLOW.resolve("annotations.js"), StandardCharsets.UTF_8)
-            .replace("// @flow", "// plain");
-    assertThat(parse(text).diagnostics()).isNotEmpty();
+  @ParameterizedTest(name = "unmarked flow {0}")
+  @MethodSource("unmarkedFixtures")
+  void flowWithoutThePragmaParses(final Path fixture) throws IOException {
+    final String text = Files.readString(fixture, StandardCharsets.UTF_8);
+    assertThat(parse(text).diagnostics()).as("diagnostics of %s", fixture).isEmpty();
   }
 
   @Test
-  void aNoFlowFileIsNotStripped() {
-    assertThat(parse("// @noflow\nconst x: number = 1;\n").diagnostics()).isNotEmpty();
+  void theSameAnnotationsWithoutThePragmaParseToo() throws IOException {
+    final String text =
+        Files.readString(FLOW.resolve("annotations.js"), StandardCharsets.UTF_8)
+            .replace("// @flow", "// plain");
+    assertThat(parse(text).diagnostics()).isEmpty();
+  }
+
+  @Test
+  void aFileThatIsNotFlowKeepsItsSyntaxError() {
+    assertThat(parse("// @flow\nconst x = ;\n").diagnostics()).isNotEmpty();
+    assertThat(parse("const x = ;\n").diagnostics()).isNotEmpty();
   }
 
   @Test
@@ -62,7 +78,7 @@ class FlowSyntaxFixturesTest {
       // A component declaration becomes a function declaration of the same length.
       final String text =
           Files.readString(fixture, StandardCharsets.UTF_8)
-              .replace("component Label", "function  Label");
+              .replaceAll("\\bcomponent (?=[A-Z])", "function  ");
       final String stripped = FlowStripper.strip(text);
       assertThat(stripped).as("length of %s", fixture).hasSameSizeAs(text);
       for (int i = 0; i < text.length(); i++) {
