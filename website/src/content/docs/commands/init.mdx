@@ -691,7 +691,9 @@ error that names the generator.
   `.xcscheme` files in each `xcshareddata/xcschemes` folder. Schemes Xcode creates for each target
   are not counted. One shared scheme is used. With
   several, the wizard asks, or `--scheme <name>` chooses one; `--yes` without `--scheme` fails and
-  names the schemes. The test platform is `iOS Simulator`, or `macOS` when every target builds only
+  names the schemes. Ward lists them with `xcodebuild -list`, without package updates, and stops
+  waiting after 120 seconds with a message that asks for `--scheme`; with `--scheme <name>` it does
+  not run the listing and uses the name as given. The test platform is `iOS Simulator`, or `macOS` when every target builds only
   for macOS.
 - **Project files.** Ward never edits the project's `Package.swift` or `project.pbxproj`.
 - **Configs.** Init writes `.editorconfig` when the project has none. The `.editorconfig` indentation

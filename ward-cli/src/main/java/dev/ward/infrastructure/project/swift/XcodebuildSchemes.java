@@ -3,16 +3,19 @@ package dev.ward.infrastructure.project.swift;
 import dev.ward.domain.config.WardException;
 import dev.ward.domain.json.JsonCodec;
 import dev.ward.domain.json.JsonCodecException;
+import dev.ward.domain.process.Command;
 import dev.ward.domain.process.CommandExecutor;
 import dev.ward.domain.process.CommandResult;
 import dev.ward.domain.project.swift.XcodeSchemes;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.logging.Logger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -24,6 +27,13 @@ import javax.inject.Inject;
  * does.
  */
 public final class XcodebuildSchemes implements XcodeSchemes {
+  /**
+   * How long {@code xcodebuild -list} may run: it can block on remote Swift package resolution, and
+   * a listing of a project with cached packages takes seconds.
+   */
+  static final Duration LIST_LIMIT = Duration.ofSeconds(120);
+
+  private static final Logger LOGGER = Logger.getLogger(XcodebuildSchemes.class.getName());
   private static final String WORKSPACE_SUFFIX = ".xcworkspace";
   private static final String PROJECT_SUFFIX = ".xcodeproj";
   private static final String PROJECT_FILE = "project.pbxproj";
@@ -48,7 +58,16 @@ public final class XcodebuildSchemes implements XcodeSchemes {
 
   @Override
   public List<String> schemes(final Path root) {
-    final List<String> command = new ArrayList<>(List.of("xcodebuild", "-list", "-json"));
+    final List<String> command = new ArrayList<>(
+        List.of(
+            "xcodebuild",
+            "-list",
+            "-json",
+            // Listing schemes needs no package updates; they make it wait on the network.
+            "-skipPackageUpdates",
+            "-disableAutomaticPackageResolution"
+        )
+    );
     final Optional<String> workspace = workspace(root);
     if (workspace.isPresent()) {
       command.addAll(List.of("-workspace", workspace.get()));
@@ -57,8 +76,18 @@ public final class XcodebuildSchemes implements XcodeSchemes {
           List.of("-project", named(root, PROJECT_SUFFIX).findFirst().orElseThrow(this::noXcode))
       );
     }
-    final CommandResult result = executor.execute(List.copyOf(command), root);
-    if (result.hasExecutionError() || !result.succeeded()) {
+    LOGGER.fine(() -> "listing Xcode schemes with a limit of " + LIST_LIMIT.toSeconds() + "s");
+    final CommandResult result = executor.execute(new Command(command, root), LIST_LIMIT);
+    if (result.hasExecutionError()) {
+      LOGGER.warning("xcodebuild -list did not complete: " + result.executionError());
+      throw new WardException(
+          "xcodebuild -list did not finish within "
+              + LIST_LIMIT.toSeconds()
+              + " seconds (Xcode may be resolving Swift packages); resolve the packages in Xcode"
+              + " first or choose the scheme with --scheme."
+      );
+    }
+    if (!result.succeeded()) {
       throw new WardException("xcodebuild -list failed; Ward could not read the Xcode schemes.");
     }
     // xcodebuild also lists schemes Xcode creates for each target; only the shared ones are the

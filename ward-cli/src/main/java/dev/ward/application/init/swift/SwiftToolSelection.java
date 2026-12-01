@@ -9,10 +9,12 @@ import dev.ward.domain.project.Project;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
+import java.util.logging.Logger;
 
 /** Picks the Swift tool configuration of a SwiftPM or Xcode project from what it contains. */
 final class SwiftToolSelection {
   private static final int SINGLE_SCHEME = 1;
+  private static final Logger LOGGER = Logger.getLogger(SwiftToolSelection.class.getName());
 
   private SwiftToolSelection() {}
 
@@ -27,30 +29,24 @@ final class SwiftToolSelection {
         preset,
         ports.sources().of(root),
         xcode ? ports.xcode().workspace(root) : Optional.empty(),
-        xcode
-            ? scheme(ports.xcode().schemes(root), Optional.ofNullable(project.xcodeScheme()))
-            : null,
+        xcode ? xcodeScheme(project, ports) : null,
         xcode ? (ports.xcode().macOsOnly(root) ? "macOS" : "iOS Simulator") : null
     );
   }
 
-  /**
-   * The scheme {@code requested} names, or the one shared scheme when there is only one. Several
-   * schemes need a choice, and a named scheme must be one of them.
-   */
-  static String scheme(final List<String> schemes, final Optional<String> requested) {
-    if (requested.isPresent()) {
-      if (!schemes.contains(requested.get())) {
-        throw new WardException(
-            "No Xcode scheme named "
-                + requested.get()
-                + "; the project's schemes are "
-                + String.join(", ", schemes)
-                + "."
-        );
-      }
-      return requested.get();
+  /** The named scheme as given, without listing the schemes, which can block on Xcode. */
+  private static String xcodeScheme(final Project project, final SwiftPorts ports) {
+    if (project.xcodeScheme() != null) {
+      LOGGER.fine("using the Xcode scheme given with --scheme; not listing schemes");
+      return project.xcodeScheme();
     }
+    return scheme(ports.xcode().schemes(project.root()));
+  }
+
+  /**
+   * The one shared scheme of the project. Several schemes need a choice with {@code --scheme}.
+   */
+  static String scheme(final List<String> schemes) {
     if (schemes.isEmpty()) {
       throw new WardException(
           "No shared Xcode scheme was found; share one in Xcode's scheme settings."

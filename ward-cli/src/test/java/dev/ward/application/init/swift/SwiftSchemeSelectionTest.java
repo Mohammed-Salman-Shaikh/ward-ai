@@ -48,17 +48,36 @@ class SwiftSchemeSelectionTest {
   }
 
   @Test
-  void anUnknownSchemeFailsNamingTheSchemes() {
-    assertThatThrownBy(() -> testCommand(List.of("Shop", "ShopWidgets"), Optional.of("Nope")))
-        .isInstanceOf(WardException.class)
-        .hasMessageContaining("Nope")
-        .hasMessageContaining("Shop, ShopWidgets");
+  void aNamedSchemeIsUsedWithoutListingTheSchemes() {
+    final XcodeSchemes failing =
+        new XcodeSchemes() {
+          @Override
+          public Optional<String> workspace(final Path root) {
+            return Optional.empty();
+          }
+
+          @Override
+          public List<String> schemes(final Path root) {
+            throw new AssertionError("xcodebuild -list must not run when --scheme is given");
+          }
+
+          @Override
+          public boolean macOsOnly(final Path root) {
+            return false;
+          }
+        };
+
+    assertThat(testCommand(failing, Optional.of("Nope"))).containsSequence("-scheme", "Nope");
   }
 
   private static List<String> testCommand(
       final List<String> schemes,
       final Optional<String> scheme
   ) {
+    return testCommand(xcode(schemes), scheme);
+  }
+
+  private static List<String> testCommand(final XcodeSchemes xcode, final Optional<String> scheme) {
     final InitInputs inputs =
         new InitInputs(
             new FakeEnvironmentInspection(),
@@ -68,7 +87,7 @@ class SwiftSchemeSelectionTest {
             Optional.empty(),
             (root, tool) -> Optional.empty(),
             WorkspaceMembers.none(),
-            new SwiftPorts(xcode(schemes), root -> List.of()),
+            new SwiftPorts(xcode, root -> List.of()),
             BuildModulePlanning.none()
         );
     final Project project = XCODE.withXcodeScheme(scheme.orElse(null));
