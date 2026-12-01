@@ -15,6 +15,7 @@ import dev.ward.analysis.domain.rule.check.IllegalCatchCheck;
 import dev.ward.analysis.domain.rule.check.IllegalThrowsCheck;
 import dev.ward.analysis.domain.rule.check.MissingSwitchDefaultCheck;
 import dev.ward.analysis.domain.rule.check.ReturnCountCheck;
+import dev.ward.analysis.domain.rule.check.SuspiciousEqualsNameCheck;
 import java.util.List;
 import java.util.Map;
 
@@ -71,7 +72,16 @@ final class CodingChecks {
     return Map.ofEntries(
         entry(
             "equals-hash-code",
-            toml -> new EqualsHashCodeCheck(TomlValues.required(toml, MESSAGE))
+            toml ->
+                new EqualsHashCodeCheck(
+                    TomlValues.optionalStrings(toml, "kinds"),
+                    toml.getBoolean("at-type", () -> false),
+                    TomlValues.required(toml, MESSAGE)
+                )
+        ),
+        entry(
+            "suspicious-equals-name",
+            toml -> new SuspiciousEqualsNameCheck(TomlValues.required(toml, MESSAGE))
         ),
         entry(
             "covariant-equals",

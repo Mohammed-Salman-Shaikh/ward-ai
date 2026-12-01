@@ -828,7 +828,7 @@ outer-type-filename	checkstyle	OuterTypeFilename	agree-lines
 outer-type-number	checkstyle	OuterTypeNumber	agree	
 overlapping-qualifier-and-scope-annotation	errorprone	OverlappingQualifierAndScopeAnnotation	not-comparable	the fixture does not compile
 overload-methods-declaration-order	checkstyle	OverloadMethodsDeclarationOrder	agree	
-override-both-equals-and-hashcode	pmd	OverrideBothEqualsAndHashcode	anchor-differs	tool lines [5], on passing [], fixture [1]
+override-both-equals-and-hashcode	pmd	OverrideBothEqualsAndHashcode	anchor-differs	tool lines [14, 23, 43, 5], on passing [], fixture [1, 10, 19, 41]
 overrides-javax-injectable-method	errorprone	OverridesJavaxInjectableMethod	not-comparable	the fixture does not compile
 overriding-methods-must-invoke-super	spotbugs	OVERRIDING_METHODS_MUST_INVOKE_SUPER	not-comparable	the fixture does not compile
 overriding-thread-run	pmd	OverridingThreadRun	agree-lines	

@@ -542,9 +542,9 @@ capability = "SYNTAX"
 severity = "error"
 category = "correctness"
 body = '''
-check = "forbidden-node"
+check = "equals-hash-code"
 kinds = ["classDeclaration"]
-text = '(?s)^(?:(?=.*booleanequals\((?:final)?Object\w+\)\{)(?!.*inthashCode\(\)\{)|(?=.*inthashCode\(\)\{)(?!.*booleanequals\((?:final)?Object\w+\)\{))'
+at-type = true
 message = "class overrides only one of equals and hashCode"
 '''
 
@@ -657,9 +657,7 @@ severity = "error"
 category = "correctness"
 presets = ["standard", "strict"]
 body = '''
-check = "forbidden-node"
-kinds = ["methodDeclaration"]
-text = '^[^({]*[^\W_]equals\((?!(?:final)?(?:java\.lang\.)?Object\w*\))'
+check = "suspicious-equals-name"
 message = "equals with a parameter other than Object overloads Object.equals instead of overriding it"
 '''
 

@@ -75,7 +75,7 @@ final class DeclaredMethods {
                 parameter.children().stream()
                     .filter(child -> TYPE_TYPE.equals(child.kind()))
                     .findFirst()
-                    .map(type -> simpleName(SyntaxWalk.text(type)))
+                    .map(type -> simpleName(TypeMethods.typeText(type)))
                     .orElse("")
         )
         .toList();
