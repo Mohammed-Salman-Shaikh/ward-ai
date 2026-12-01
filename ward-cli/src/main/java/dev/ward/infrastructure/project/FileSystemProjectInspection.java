@@ -19,6 +19,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import javax.inject.Inject;
 import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilder;
@@ -35,6 +37,8 @@ public final class FileSystemProjectInspection implements ProjectInspection {
   static final String GIT = ".git";
 
   /** Framework markers in precedence order; the first framework whose group matches wins. */
+  private static final Logger LOGGER =
+      Logger.getLogger(FileSystemProjectInspection.class.getName());
   private static final List<FrameworkGroup> FRAMEWORK_GROUPS =
       List.of(
           new FrameworkGroup(Framework.SPRING_BOOT, "org.springframework.boot"),
@@ -116,7 +120,13 @@ public final class FileSystemProjectInspection implements ProjectInspection {
     try {
       return ListedFileProjects.project(dir);
     } catch (IOException e) {
-      throw new IllegalStateException("Could not inspect project directory " + dir, e);
+      // An unreadable directory (for example one behind macOS privacy controls) holds no project.
+      LOGGER.log(
+          Level.FINE,
+          () -> "event=directory-skipped name=" + dir.getFileName() + " error="
+              + e.getClass().getSimpleName()
+      );
+      return Optional.empty();
     }
   }
 
