@@ -25,6 +25,7 @@ body = '''
 check = "forbidden-node"
 kinds = ["interfaceBodyDeclaration"]
 text = '^(?:@\w+(?:\([^()]*\))?|public|abstract|strictfp)*(?:default|static)(?!class|interface|enum|record|@interface)(?:<[^>]*>)?[\w.<>,?\[\]]+\('
+scope-text = 'import(?:static)?(?:android\.|androidx\.)'
 message = "static and default interface methods are not supported on Android before 7.0"
 '''
 

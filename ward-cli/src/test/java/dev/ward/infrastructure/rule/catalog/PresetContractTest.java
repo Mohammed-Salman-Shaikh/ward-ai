@@ -17,8 +17,8 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Contracts of the presets over the whole shipped catalog (#698): no preset enables two rules that
- * contradict each other (#685, #695), and a rule written for a platform is not part of a preset of
- * a language that runs on every platform (#686).
+ * contradict each other (#685, #695), and a rule written for a platform is not shipped for a
+ * language that runs on every platform without an Android type or injector gating it (#686, #940).
  */
 class PresetContractTest {
   private static final String NO_PREFIX = "no-";
@@ -67,11 +67,10 @@ class PresetContractTest {
   }
 
   @Test
-  void aPlatformRuleIsNotInAPresetOfAPlatformFreeLanguage() {
+  void aPlatformRuleOfAPlatformFreeLanguageIsGatedByAndroidTypes() {
     final List<String> platform =
         CatalogRuleDefinitions.shipped().stream()
             .filter(rule -> PLATFORM_FREE.stream().anyMatch(rule::covers))
-            .filter(rule -> !rule.presets().isEmpty())
             .filter(PresetContractTest::namesAndroidWithoutAndroidTypes)
             .map(RuleDefinition::id)
             .sorted()
@@ -86,7 +85,10 @@ class PresetContractTest {
    */
   private static boolean namesAndroidWithoutAndroidTypes(final RuleDefinition rule) {
     final String body =
-        rule.body().toLowerCase(Locale.ROOT).replaceAll("android(?:support)?injection", "");
+        rule.body()
+            .toLowerCase(Locale.ROOT)
+            .replace("\\.", ".")
+            .replaceAll("android(?:support)?injection", "");
     return body.contains("android") && !body.contains("android.") && !body.contains("androidx.");
   }
 
