@@ -38,7 +38,6 @@ ward:java/invalid-param | ward:java/javadoc-method
 ward:java/is-field-not-guarded | ward:java/guarded-by
 ward:java/long-literal-lower-case-suffix | ward:java/long-literal-ending-with-lowercase-l
 ward:java/magic-number | ward:java/avoid-literals-in-if-condition
-ward:java/mc-overridable-method-call-in-constructor | ward:java/constructor-calls-overridable-method
 ward:java/member-name | ward:java/google-non-constant-field-name
 ward:java/method-name | ward:java/google-method-name
 ward:java/missing-deprecated | ward:java/dep-ann

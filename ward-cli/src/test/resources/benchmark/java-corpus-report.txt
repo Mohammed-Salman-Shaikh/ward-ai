@@ -556,7 +556,6 @@ ward:java/loose-package-coupling | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:java/lossy-primitive-compare | not run
 ward:java/math-round-int-long | not run
 ward:java/mc-overridable-method-call-in-clone | findings 1 | labelled 1 | tp 1 | fp 0 | un 0
-ward:java/mc-overridable-method-call-in-constructor | findings 27 | labelled 3 | tp 3 | fp 0 | un 0
 ward:java/mc-overridable-method-call-in-read-object | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:java/mdb-and-session-bean-naming-convention | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:java/me-enum-field-setter | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
