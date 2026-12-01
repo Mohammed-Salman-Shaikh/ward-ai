@@ -41,7 +41,7 @@ final class UnitRuns {
       final FileWork fileWork
   ) {
     this.fileWork = fileWork;
-    this.support = LockedTypeSources.of(support);
+    this.support = LockedTypeSources.of(support, fileWork);
     this.prepared = List.copyOf(prepared);
     this.needs = Map.copyOf(PreparedRule.needs(prepared));
     this.nodeKinds = PreparedRule.nodeKinds(prepared);

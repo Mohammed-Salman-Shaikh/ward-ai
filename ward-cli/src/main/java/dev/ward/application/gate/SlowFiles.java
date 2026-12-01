@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.LongAdder;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
@@ -37,7 +38,17 @@ public final class SlowFiles implements FileWork {
   /** A piece of work that has not ended, and how long it has run. */
   record Overdue(String path, String label, long nanos) {}
 
-  private record Flight(String path, String label, long start, AtomicBoolean reported) {}
+  private record Flight(
+      String path,
+      String label,
+      long start,
+      AtomicBoolean reported,
+      AtomicLong waited
+  ) {
+    long running(final long now) {
+      return now - start - waited.get();
+    }
+  }
 
   private static final class Totals {
     private final LongAdder parse = new LongAdder();
@@ -57,12 +68,29 @@ public final class SlowFiles implements FileWork {
   ) {
     final Thread thread = Thread.currentThread();
     final long start = clock.getAsLong();
-    flights.put(thread, new Flight(path, label, start, new AtomicBoolean()));
+    final Flight flight = new Flight(path, label, start, new AtomicBoolean(), new AtomicLong());
+    flights.put(thread, flight);
     try {
       return work.get();
     } finally {
       flights.remove(thread);
-      totals.computeIfAbsent(path, key -> new Totals()).add(phase, clock.getAsLong() - start);
+      totals.computeIfAbsent(path, key -> new Totals()).add(
+          phase,
+          flight.running(clock.getAsLong())
+      );
+    }
+  }
+
+  @Override
+  public void waiting(final Runnable wait) {
+    final Flight flight = flights.get(Thread.currentThread());
+    final long start = clock.getAsLong();
+    try {
+      wait.run();
+    } finally {
+      if (flight != null) {
+        flight.waited().addAndGet(clock.getAsLong() - start);
+      }
     }
   }
 
@@ -86,9 +114,9 @@ public final class SlowFiles implements FileWork {
   List<Overdue> overdue() {
     final long now = clock.getAsLong();
     return flights.values().stream()
-        .filter(flight -> now - flight.start() >= thresholdNanos)
+        .filter(flight -> flight.running(now) >= thresholdNanos)
         .filter(flight -> flight.reported().compareAndSet(false, true))
-        .map(flight -> new Overdue(flight.path(), flight.label(), now - flight.start()))
+        .map(flight -> new Overdue(flight.path(), flight.label(), flight.running(now)))
         .toList();
   }
 }

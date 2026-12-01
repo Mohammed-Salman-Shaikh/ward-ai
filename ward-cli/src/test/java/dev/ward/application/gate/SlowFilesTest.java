@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 
 class SlowFilesTest {
   private static final long SECOND = 1_000_000_000L;
+  private static final long BATCH = 800L;
   private static final int TOP = 10;
   private static final int FILES = 12;
   private static final long JUST_BEFORE = 29L;
@@ -81,5 +82,40 @@ class SlowFilesTest {
     ).isInstanceOf(IllegalStateException.class);
 
     assertThat(files.slowest(1).get(0).parse()).isEqualTo(SECOND);
+  }
+
+  @Test
+  void timeWaitingForAnotherFileIsNotChargedToTheFile() {
+    files.time(
+        "tiny.swift",
+        Phase.ANALYSIS,
+        "rule",
+        () -> {
+          files.waiting(() -> now.addAndGet(BATCH * SECOND));
+          now.addAndGet(SECOND);
+        }
+    );
+    files.time("slow.swift", Phase.ANALYSIS, "rule", () -> now.addAndGet(2 * SECOND));
+
+    final List<SlowFiles.FileTime> slowest = files.slowest(2);
+
+    assertThat(slowest.get(0)).isEqualTo(new SlowFiles.FileTime("slow.swift", 0, 2 * SECOND));
+    assertThat(slowest.get(1)).isEqualTo(new SlowFiles.FileTime("tiny.swift", 0, SECOND));
+  }
+
+  @Test
+  void waitingIsNotCountedAsOverdueWork() {
+    final List<SlowFiles.Overdue> seen = new ArrayList<>();
+    files.time(
+        "a",
+        Phase.ANALYSIS,
+        "rule",
+        () -> {
+          files.waiting(() -> now.addAndGet(BATCH * SECOND));
+          seen.addAll(files.overdue());
+        }
+    );
+
+    assertThat(seen).isEmpty();
   }
 }
