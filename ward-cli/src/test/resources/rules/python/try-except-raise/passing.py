@@ -8,7 +8,14 @@ try:
     run()
 except KeyboardInterrupt:
     raise
-except Exception:
+except BaseException:
+    log()
+
+try:
+    run()
+except KeyboardInterrupt:
+    raise
+except:
     log()
 
 try:

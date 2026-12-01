@@ -67,8 +67,7 @@ final class PythonExceptionTypes {
   private static Map<String, String> parents() {
     final Map<String, String> parents = new HashMap<>();
     parents.put(EXCEPTION, BASE);
-    // shortcut: the idiom guards these before a broad `except Exception`, so that clause counts.
-    link(parents, EXCEPTION, "KeyboardInterrupt", "SystemExit", "GeneratorExit");
+    link(parents, BASE, "KeyboardInterrupt", "SystemExit", "GeneratorExit");
     link(parents, "ArithmeticError", "ZeroDivisionError", "OverflowError", "FloatingPointError");
     link(parents, "LookupError", "KeyError", "IndexError");
     link(parents, "ValueError", UNICODE);
