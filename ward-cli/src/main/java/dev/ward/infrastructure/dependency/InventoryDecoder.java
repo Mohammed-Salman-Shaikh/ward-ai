@@ -72,7 +72,11 @@ final class InventoryDecoder {
         text(map, "source"),
         text(map, "declaredIn"),
         requiredBy,
-        requested
+        requested,
+        list(map.get("configurations")).stream()
+            .map(Object::toString)
+            .collect(Collectors.toSet()),
+        map.get("line") instanceof Number line ? line.intValue() : 0
     );
   }
 

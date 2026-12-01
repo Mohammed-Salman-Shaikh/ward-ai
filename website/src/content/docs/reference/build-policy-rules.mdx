@@ -104,6 +104,13 @@ before Maven chose one. It is the check of Maven Enforcer's `dependencyConvergen
 lockfile, which can hold several versions of a package, it counts the versions that the lockfile
 lists.
 
+For Gradle, which picks the highest version inside each configuration, two versions in the build do
+not mean two on one classpath. The rule compares the runtime classpaths only (`runtimeClasspath`,
+`testRuntimeClasspath` and any configuration whose name ends in `runtimeClasspath`): it reports a
+package that two of them resolve to different versions, and the finding names the configurations of
+each version. A version that only a compile classpath or an annotation processor path holds, or
+that a configuration requested and Gradle raised, is not reported.
+
 `require-upper-bound` reports a Maven package whose resolved version is lower than a version that a
 dependency requests, such as `commons-lang3` resolved to 3.0 because the project declares it, while
 `commons-text` asks for 3.12.0. It is the check of Maven Enforcer's `requireUpperBoundDeps`. Versions

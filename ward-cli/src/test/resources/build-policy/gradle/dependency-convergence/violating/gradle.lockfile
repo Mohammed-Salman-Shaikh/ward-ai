@@ -1,0 +1,5 @@
+org.example:processor:1.0.0=annotationProcessor
+org.example:test-support:2.0.0=testCompileClasspath,testRuntimeClasspath
+org.jspecify:jspecify:1.0.0=runtimeClasspath
+org.jspecify:jspecify:1.0.1=compileClasspath,testCompileClasspath,testRuntimeClasspath
+empty=testAnnotationProcessor
