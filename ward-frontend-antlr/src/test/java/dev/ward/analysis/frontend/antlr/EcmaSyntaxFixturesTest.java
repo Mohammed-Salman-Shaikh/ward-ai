@@ -38,6 +38,10 @@ class EcmaSyntaxFixturesTest {
   private static final Map<String, List<String>> TYPESCRIPT_KINDS =
       Map.ofEntries(
           Map.entry("accessor-field.ts", List.of("accessorModifier")),
+          Map.entry(
+              "trailing-comma-parameters.ts",
+              List.of("formalParameterList", "constructorDeclaration")
+          ),
           Map.entry("class-modifiers.ts", List.of("overrideModifier", "propertyMemberBase")),
           Map.entry("definite-assignment.ts", List.of("variableDeclaration", "'!'")),
           Map.entry("generator-forms.ts", List.of("yieldStatement", "typeParameters")),
@@ -141,6 +145,10 @@ class EcmaSyntaxFixturesTest {
           Map.entry("legacy-escapes.js", List.of("StringLiteral")),
           Map.entry("logical-assignment.js", List.of("assignmentOperator")),
           Map.entry("decorators.js", List.of("decorator")),
+          Map.entry(
+              "trailing-comma-parameters.js",
+              List.of("formalParameterList", "arrowFunctionParameters")
+          ),
           Map.entry("export-named.js", List.of("exportAliasName")),
           Map.entry("import-attributes.js", List.of("importAttributes")),
           Map.entry("import-meta.js", List.of("importMetaExpression")),
@@ -226,6 +234,16 @@ class EcmaSyntaxFixturesTest {
     assertThat(textOf(safety.formatSafely(formatter, options, formatted), formatted))
         .as("second format")
         .isEqualTo(formatted);
+  }
+
+  @Test
+  void loneOrDoubledCommaInParametersStaysASyntaxError() {
+    for (final String source : List.of("function f(,) {}", "function f(a,,) {}", "(,) => 1;")) {
+      final ParseResult parsed =
+          new AntlrLanguageFrontend()
+              .parse(new SourceUnit("fixture", AnalysisLanguage.JAVASCRIPT, source));
+      assertThat(parsed.diagnostics()).as(source).isNotEmpty();
+    }
   }
 
   private static void collectKinds(final SyntaxNode node, final List<String> kinds) {
