@@ -14,7 +14,7 @@ spring-data-examples | files 6692 | not analysed 0
 ruoyi | files 283 | not analysed 0
 mall | files 526 | not analysed 0
 eladmin | files 277 | not analysed 0
-rules 1061 | not run (need type facts) 289 | findings 133531
+rules 1061 | not run (need type facts) 291 | findings 133524
 ward:java/aa-assertion-of-arguments | findings 9 | labelled 1 | tp 1 | fp 0 | un 0
 ward:java/abbreviation-as-word-in-name | findings 396 | labelled 3 | tp 3 | fp 0 | un 0
 ward:java/abstract-class-name | findings 97 | labelled 3 | tp 3 | fp 0 | un 0
@@ -299,7 +299,7 @@ ward:java/ei-expose-static-rep2 | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:java/empty-block | findings 1 | labelled 0 | tp 0 | fp 0 | un 0
 ward:java/empty-catch-block | findings 10 | labelled 2 | tp 2 | fp 0 | un 0
 ward:java/empty-finalizer | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
-ward:java/empty-if | findings 8 | labelled 0 | tp 0 | fp 0 | un 0
+ward:java/empty-if | findings 1 | labelled 0 | tp 0 | fp 0 | un 0
 ward:java/empty-method-in-abstract-class-should-be-abstract | findings 2 | labelled 2 | tp 2 | fp 0 | un 0
 ward:java/empty-statement | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:java/enum-comparison | not run
@@ -465,7 +465,7 @@ ward:java/instantiable-utility-class | findings 92 | labelled 3 | tp 3 | fp 0 | 
 ward:java/instantiation-to-get-class | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:java/insufficient-string-buffer-declaration | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:java/int-bad-comparison-with-int-value | not run
-ward:java/int-bad-comparison-with-nonnegative-value | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
+ward:java/int-bad-comparison-with-nonnegative-value | not run
 ward:java/int-bad-comparison-with-signed-byte | not run
 ward:java/int-bad-rem-by-1 | findings 1 | labelled 0 | tp 0 | fp 0 | un 0
 ward:java/int-vacuous-bit-operation | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
@@ -880,7 +880,7 @@ ward:java/single-method-singleton | findings 12 | labelled 3 | tp 3 | fp 0 | un 
 ward:java/singleton-class-returning-new-instance | findings 1 | labelled 1 | tp 1 | fp 0 | un 0
 ward:java/singular-field | findings 14 | labelled 4 | tp 1 | fp 0 | un 3
 ward:java/sio-superfluous-instanceof | not run
-ward:java/size-greater-than-or-equals-zero | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
+ward:java/size-greater-than-or-equals-zero | not run
 ward:java/sp-spin-on-field | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:java/sql-bad-prepared-statement-access | not run
 ward:java/sql-bad-resultset-access | not run

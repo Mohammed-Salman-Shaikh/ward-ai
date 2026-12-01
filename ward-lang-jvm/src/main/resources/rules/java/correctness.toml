@@ -335,14 +335,14 @@ message = "{value} adds a collection to itself"
 [[rules]]
 id = "ward:java/int-bad-comparison-with-nonnegative-value"
 language = "java"
-capability = "SYNTAX"
+capability = "TYPES"
 severity = "error"
 category = "correctness"
 presets = ["standard", "strict"]
 body = '''
-check = "forbidden-node"
-kinds = ["expression"]
-text = '\.(size|length)\(\)\s*(<\s*0(?![\w.])|>=\s*0(?![\w.]))|\b0\s*(>|<=)\s*[\w.]+\.(size|length)\(\)'
+check = "nonnegative-size-comparison"
+types = ["java.util.Collection", "java.util.Map", "java.lang.CharSequence"]
+comparisons = ["size>=0", "size<0", "0>size", "0<=size"]
 message = "{value} compares a size or length, which is never negative, with zero or less"
 '''
 
@@ -575,6 +575,7 @@ body = '''
 check = "forbidden-node"
 kinds = ["statement"]
 text = '^new[\w.]*(Exception|Error|Throwable)\(.*\);$'
+not-parent-path = "blockStatement>switchRuleOutcome>switchLabeledRule>switchExpression>expression"
 message = "exception is created but not thrown"
 '''
 

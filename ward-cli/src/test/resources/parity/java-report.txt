@@ -23,10 +23,10 @@
 # pmd anchor-differs: 19
 # pmd approximation: 26
 # pmd tool-silent: 34
-# spotbugs agree-lines: 167
+# spotbugs agree-lines: 168
 # spotbugs anchor-differs: 39
 # spotbugs approximation: 18
-# spotbugs not-comparable: 125
+# spotbugs not-comparable: 124
 # spotbugs tool-silent: 122
 aa-assertion-of-arguments	spotbugs	AA_ASSERTION_OF_ARGUMENTS	tool-silent	the tool reports nothing on the fixture, which may need its configuration, resolved types or a bytecode shape
 abbreviation-as-word-in-name	checkstyle	AbbreviationAsWordInName	approximation	Ward's default pattern rejects any two consecutive capitals, as Google style does; Checkstyle allows up to four by default
@@ -553,7 +553,7 @@ instantiable-utility-class	pmd	InstantiableUtilityClass	agree-lines
 instantiation-to-get-class	pmd	InstantiationToGetClass	agree	
 insufficient-string-buffer-declaration	pmd	InsufficientStringBufferDeclaration	agree-lines	
 int-bad-comparison-with-int-value	spotbugs	INT_BAD_COMPARISON_WITH_INT_VALUE	agree-lines	
-int-bad-comparison-with-nonnegative-value	spotbugs	INT_BAD_COMPARISON_WITH_NONNEGATIVE_VALUE	not-comparable	the fixture does not compile
+int-bad-comparison-with-nonnegative-value	spotbugs	INT_BAD_COMPARISON_WITH_NONNEGATIVE_VALUE	agree-lines	
 int-bad-comparison-with-signed-byte	spotbugs	INT_BAD_COMPARISON_WITH_SIGNED_BYTE	agree-lines	
 int-bad-rem-by-1	spotbugs	INT_BAD_REM_BY_1	agree-lines	
 int-vacuous-bit-operation	spotbugs	INT_VACUOUS_BIT_OPERATION	agree-lines	
@@ -828,7 +828,7 @@ outer-type-filename	checkstyle	OuterTypeFilename	agree-lines
 outer-type-number	checkstyle	OuterTypeNumber	agree	
 overlapping-qualifier-and-scope-annotation	errorprone	OverlappingQualifierAndScopeAnnotation	not-comparable	the fixture does not compile
 overload-methods-declaration-order	checkstyle	OverloadMethodsDeclarationOrder	agree	
-override-both-equals-and-hashcode	pmd	OverrideBothEqualsAndHashcode	anchor-differs	tool lines [5], on passing [], fixture [1]
+override-both-equals-and-hashcode	pmd	OverrideBothEqualsAndHashcode	anchor-differs	tool lines [14, 23, 43, 5], on passing [], fixture [1, 10, 19, 41]
 overrides-javax-injectable-method	errorprone	OverridesJavaxInjectableMethod	not-comparable	the fixture does not compile
 overriding-methods-must-invoke-super	spotbugs	OVERRIDING_METHODS_MUST_INVOKE_SUPER	not-comparable	the fixture does not compile
 overriding-thread-run	pmd	OverridingThreadRun	agree-lines	
