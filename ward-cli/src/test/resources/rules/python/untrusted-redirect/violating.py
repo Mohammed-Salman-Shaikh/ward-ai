@@ -1,6 +1,7 @@
 from urllib.parse import urlparse
 from flask import redirect, request
 from django.http import HttpResponseRedirect
+from django.utils.http import url_has_allowed_host_and_scheme
 
 
 def go():
@@ -90,4 +91,27 @@ def relative_only(url):
     if parsed.netloc:
         return False
     return parsed.path.startswith("/")
+
+
+def go_checked_for_another_value(request):
+    nxt = request.GET.get("next")
+    other = request.GET.get("other")
+    if url_has_allowed_host_and_scheme(other, allowed_hosts={request.get_host()}):
+        return redirect(nxt)
+    return redirect("/")
+
+
+def go_when_the_framework_check_does_not_exit(request):
+    nxt = request.GET.get("next")
+    if not url_has_allowed_host_and_scheme(nxt, allowed_hosts={request.get_host()}):
+        print("rejected")
+    return redirect(nxt)
+
+
+def go_after_the_checked_value_is_changed(request):
+    nxt = request.GET.get("next")
+    if url_has_allowed_host_and_scheme(nxt, allowed_hosts={request.get_host()}):
+        nxt = request.GET.get("other")
+        return redirect(nxt)
+    return redirect("/")
 

@@ -1,6 +1,7 @@
 from urllib.parse import urlencode, urljoin, urlparse
 
 from django.urls import reverse
+from django.utils.http import url_has_allowed_host_and_scheme
 from flask import abort, redirect, request, url_for
 
 
@@ -104,3 +105,24 @@ def go_guarded_else_branch():
         return redirect("/")
     else:
         return redirect(target)
+
+
+def go_checked_by_the_framework(request):
+    nxt = request.GET.get("next")
+    if url_has_allowed_host_and_scheme(nxt, allowed_hosts={request.get_host()}):
+        return redirect(nxt)
+    return redirect("/")
+
+
+def go_checked_by_the_framework_and_more(request):
+    nxt = request.GET.get("next")
+    if nxt and url_has_allowed_host_and_scheme(nxt, allowed_hosts={request.get_host()}):
+        return redirect(nxt)
+    return redirect("/")
+
+
+def go_rejected_by_the_framework(request):
+    nxt = request.GET.get("next")
+    if not url_has_allowed_host_and_scheme(nxt, allowed_hosts={request.get_host()}):
+        return redirect("/")
+    return redirect(nxt)

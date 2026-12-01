@@ -70,3 +70,12 @@ name = "?"
 [[sanitizers]]
 kind = "validated"
 name = "host"
+
+# Django's own check: past a branch that holds only when url_has_allowed_host_and_scheme(value, ...)
+# is true, the value has a host the application allows, or none. A use of the value that the
+# guarded statements make is named after the check and its argument position, as for a validator
+# of the program.
+[[sanitizers]]
+kind = "validated"
+name = "host:url_has_allowed_host_and_scheme@0"
+receiver = "django.utils.http"
