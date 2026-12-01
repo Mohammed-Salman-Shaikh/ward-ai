@@ -55,7 +55,7 @@ class InitUnsupportedToolchainTest {
     final int exit = init.run("", "--integration", "none", "--yes");
 
     assertThat(exit).as(init.output()).isEqualTo(ExitCodes.ERROR);
-    assertThat(init.output()).contains("No supported project detected.");
+    assertThat(init.output()).contains("No supported project detected in ");
     assertThat(ProjectSnapshot.of(root)).isEqualTo(before);
   }
 }

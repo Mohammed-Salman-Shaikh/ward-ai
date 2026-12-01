@@ -106,7 +106,9 @@ public class CheckService {
       final List<Path> paths,
       final CheckRunOptions options
   ) {
-    final Project project = detector.detect(start).orElseThrow(ProjectNotFoundException::new);
+    final Project project = detector.detect(start).orElseThrow(
+        () -> new ProjectNotFoundException(start)
+    );
     final List<Path> directories =
         OwnLanguageMemberChecks.directories(project, partialPorts.members());
     if (directories.isEmpty()) {
@@ -196,7 +198,9 @@ public class CheckService {
       final List<String> requestedProfiles,
       final Set<String> types
   ) {
-    final Project project = detector.detect(start).orElseThrow(ProjectNotFoundException::new);
+    final Project project = detector.detect(start).orElseThrow(
+        () -> new ProjectNotFoundException(start)
+    );
     final WardConfiguration selected =
         configurationReader
             .read(project.root().resolve(WardConfiguration.FILE_NAME))
@@ -250,7 +254,9 @@ public class CheckService {
     if (requestedProfiles.contains(EditProfile.NAME)) {
       return checkPartial(start, List.of(), options);
     }
-    final Project project = detector.detect(start).orElseThrow(ProjectNotFoundException::new);
+    final Project project = detector.detect(start).orElseThrow(
+        () -> new ProjectNotFoundException(start)
+    );
     final Optional<WardConfiguration> selected =
         ProfileSelection.select(
             configurationReader,

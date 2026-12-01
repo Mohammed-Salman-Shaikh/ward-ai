@@ -54,6 +54,19 @@ public class QualityGateFactory {
           SupportedQualityGates.ANDROID_COVERAGE,
           SupportedQualityGates.API_COMPAT
       );
+  // These run or read the build of the project: a sources-only project has none to run.
+  private static final Set<String> BUILD_TOOL_GATES =
+      Set.of(
+          "tests",
+          "compile",
+          SupportedQualityGates.COVERAGE,
+          SupportedQualityGates.CRAP,
+          SupportedQualityGates.MUTATION,
+          SupportedQualityGates.STRYKER,
+          SupportedQualityGates.MUTMUT,
+          SupportedQualityGates.CARGO_MUTANTS,
+          SupportedQualityGates.STRYKER_NET
+      );
   private static final String STRYKER_REPORT_HINT =
       "Enable Stryker's json reporter in the command, for example with"
           + " --reporters clear-text,progress,json.";
@@ -159,14 +172,30 @@ public class QualityGateFactory {
     return configuration.checks().values().stream()
         .<QualityGate> map(
             check ->
-                check.enabled()
+                check.enabled() && !needsMissingBuild(check, project)
                     ? TypedQualityGate.of(
                         check,
                         createGate(check, project, focus.getOrDefault(check.name(), List.of()))
                     )
-                    : new TypedQualityGate(check.type(), new SkippedQualityGate(check.name()))
+                    : new TypedQualityGate(check.type(), skipped(check, project))
         )
         .toList();
+  }
+
+  private static boolean needsMissingBuild(final GateConfiguration check, final Project project) {
+    return project != null
+        && project.buildTool() == BuildTool.NONE
+        && BUILD_TOOL_GATES.contains(check.type());
+  }
+
+  private static SkippedQualityGate skipped(final GateConfiguration check, final Project project) {
+    return needsMissingBuild(check, project) && check.enabled()
+        ? new SkippedQualityGate(
+            check.name(),
+            "Needs a build tool; no root build found. Run it from a nested build or add a root"
+                + " manifest."
+        )
+        : new SkippedQualityGate(check.name());
   }
 
   private static void requireSupportedType(final GateConfiguration check) {

@@ -167,13 +167,21 @@ Project root: /path/to/package
 A directory with a `ward.toml` and no root manifest (no `pom.xml`, `build.gradle(.kts)`,
 `package.json`, `pyproject.toml` or other marker) is still a project. `ward detect` reports it with
 `Build tool: sources only`; its languages are those of the builds below it (Java when it has none).
-`ward check` analyses the sources of every language it finds and runs the gates that need no build
-tool, such as `ward`, `ward-format` and `secrets`. A gate whose command needs a build tool runs that
-command from the directory, so give it a path that exists there. `ward init` does not configure such
-a project: run it in a nested build, or `ward init` from the repository root to choose among the
-builds it finds.
 
-Without a `ward.toml` and without a manifest, the result is still `No supported project detected.`
+`ward check` analyses the sources of every language it finds and runs the gates that need no build
+tool, such as `ward`, `ward-format` and `secrets`. The gates that need a build (`tests`, `compile`,
+`coverage`, `crap`, `mutation`, `stryker`, `mutmut`, `cargo-mutants` and `stryker-net`) are
+skipped, and the report says that no root build was found. The `vulnerabilities` and
+`dependency-trust` gates read each build nested below the root, and list a nested build they cannot
+read as not scanned.
+
+`ward init` does not configure a sources-only directory itself. Run it from a nested build, or add
+a root manifest. Without any nested build, it stops with `No supported project detected in <dir>.`
+
+Without a `ward.toml` and without a manifest, `ward check` and `ward init` stop with
+`No supported project detected in <dir>.`, where `<dir>` is the directory checked, relative to the
+current directory (or absolute when outside it), and `ward detect` prints
+`No supported project detected.`
 
 ## Where the search stops
 

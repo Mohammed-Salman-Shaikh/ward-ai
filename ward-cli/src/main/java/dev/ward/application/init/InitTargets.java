@@ -3,6 +3,7 @@ package dev.ward.application.init;
 import dev.ward.application.project.ProjectDetector;
 import dev.ward.application.project.ProjectNotFoundException;
 import dev.ward.domain.config.WardException;
+import dev.ward.domain.project.BuildTool;
 import dev.ward.domain.project.DiscoveredProject;
 import dev.ward.domain.project.Project;
 import dev.ward.domain.project.WorkspaceMember;
@@ -79,9 +80,11 @@ public record InitTargets(
     if (discovered.isEmpty()) {
       // No supported project below: an unsupported containing project must not get JVM files.
       throw containing
-          .filter(InitToolchains::unknown)
+          .filter(
+              project -> project.buildTool() != BuildTool.NONE && InitToolchains.unknown(project)
+          )
           .<RuntimeException> map(project -> new WardException(InitToolchains.unsupported(project)))
-          .orElseGet(ProjectNotFoundException::new);
+          .orElseGet(() -> new ProjectNotFoundException(base));
     }
     return new InitTargets(discovered, true, discovered.size() > 1);
   }

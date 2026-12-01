@@ -85,7 +85,7 @@ public final class FileSystemProjectInspection implements ProjectInspection {
             ProjectRoots.inRepository(ProjectRoots.aggregatorOf(project.get(), limit));
         LOGGER.log(
             Level.INFO,
-            () -> "event=project-root start=" + from + " root=" + root.root() + " reason="
+            () -> "event=project-root root=" + root.root().getFileName() + " reason="
                 + ProjectRoots.reason(from, root.root(), limit)
         );
         return Optional.of(root);
