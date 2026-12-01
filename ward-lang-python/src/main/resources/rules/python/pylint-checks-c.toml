@@ -339,6 +339,7 @@ presets = ["standard", "strict"]
 body = '''
 check = "handler-body"
 body = "(?s)raise\\b.*"
+unless-later = true
 message = "the except handler raises immediately"
 '''
 

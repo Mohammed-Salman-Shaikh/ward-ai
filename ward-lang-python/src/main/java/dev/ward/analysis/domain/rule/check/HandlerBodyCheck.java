@@ -20,6 +20,7 @@ public final class HandlerBodyCheck implements RuleCheck {
 
   private final Pattern body;
   private final boolean sole;
+  private final boolean unlessLater;
   private final String message;
 
   /**
@@ -31,8 +32,27 @@ public final class HandlerBodyCheck implements RuleCheck {
    * @param message the message of each finding
    */
   public HandlerBodyCheck(final Pattern body, final boolean sole, final String message) {
+    this(body, sole, false, message);
+  }
+
+  /**
+   * Creates the check.
+   *
+   * @param body the pattern the handler body's text must match
+   * @param sole whether the {@code try} must hold one statement and one handler, with no else or
+   *     finally
+   * @param unlessLater whether a handler whose types a later handler catches is left out
+   * @param message the message of each finding
+   */
+  public HandlerBodyCheck(
+      final Pattern body,
+      final boolean sole,
+      final boolean unlessLater,
+      final String message
+  ) {
     this.body = Objects.requireNonNull(body, "body");
     this.sole = sole;
+    this.unlessLater = unlessLater;
     this.message = Objects.requireNonNull(message, "message");
   }
 
@@ -53,10 +73,20 @@ public final class HandlerBodyCheck implements RuleCheck {
     for (int index = 0; index + BODY_OFFSET < children.size(); index++) {
       final SyntaxNode clause = children.get(index);
       if (EXCEPT_CLAUSE.equals(clause.kind())
-          && body.matcher(SyntaxWalk.text(children.get(index + BODY_OFFSET)).strip()).matches()) {
+          && body.matcher(SyntaxWalk.text(children.get(index + BODY_OFFSET)).strip()).matches()
+          && !(unlessLater && caughtLater(children, index))) {
         found.add(new RuleMatch(clause.span(), message));
       }
     }
+  }
+
+  private static boolean caughtLater(final List<SyntaxNode> children, final int index) {
+    final List<String> later =
+        children.subList(index + 1, children.size()).stream()
+            .filter(c -> EXCEPT_CLAUSE.equals(c.kind()))
+            .map(SyntaxWalk::spacedText)
+            .toList();
+    return PythonExceptionTypes.caughtByLater(SyntaxWalk.spacedText(children.get(index)), later);
   }
 
   private static boolean single(final SyntaxNode attempt) {
