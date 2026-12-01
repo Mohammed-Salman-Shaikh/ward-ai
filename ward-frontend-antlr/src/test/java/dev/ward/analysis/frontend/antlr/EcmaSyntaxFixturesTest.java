@@ -241,11 +241,13 @@ class EcmaSyntaxFixturesTest {
   @Test
   void loneOrDoubledCommaInParametersStaysASyntaxError() {
     for (final String source : List.of("function f(,) {}", "function f(a,,) {}", "(,) => 1;")) {
-      final ParseResult parsed =
-          new AntlrLanguageFrontend()
-              .parse(new SourceUnit("fixture", AnalysisLanguage.JAVASCRIPT, source));
-      assertThat(parsed.diagnostics()).as(source).isNotEmpty();
+      assertThat(parseJavaScript(source).diagnostics()).as(source).isNotEmpty();
     }
+  }
+
+  private static ParseResult parseJavaScript(final String source) {
+    return new AntlrLanguageFrontend()
+        .parse(new SourceUnit("fixture", AnalysisLanguage.JAVASCRIPT, source));
   }
 
   private static void collectKinds(final SyntaxNode node, final List<String> kinds) {
