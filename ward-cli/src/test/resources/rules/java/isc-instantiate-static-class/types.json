@@ -217,7 +217,46 @@
       "abstract": false
     }
   },
-  "8:16-8:30": {
+  "8:16-8:28": {
+    "members": {
+      "inheritedMethods": [],
+      "methods": [
+        {
+          "declaring": {
+            "name": "app.Util"
+          },
+          "name": "<init>",
+          "params": [],
+          "returns": {
+            "name": "void",
+            "primitive": false
+          }
+        },
+        {
+          "declaring": {
+            "name": "app.Util"
+          },
+          "name": "helper",
+          "params": [],
+          "returns": {
+            "name": "int",
+            "primitive": true
+          },
+          "static": true
+        }
+      ],
+      "ancestors": [
+        {
+          "name": "java.lang.Object"
+        }
+      ]
+    },
+    "shape": {
+      "kind": "class",
+      "abstract": false
+    }
+  },
+  "5:12-5:26": {
     "members": {
       "inheritedMethods": [],
       "methods": [
@@ -252,45 +291,6 @@
       ],
       "annotations": [
         "org.springframework.context.annotation.Configuration"
-      ]
-    },
-    "shape": {
-      "kind": "class",
-      "abstract": false
-    }
-  },
-  "9:16-9:28": {
-    "members": {
-      "inheritedMethods": [],
-      "methods": [
-        {
-          "declaring": {
-            "name": "app.Util"
-          },
-          "name": "<init>",
-          "params": [],
-          "returns": {
-            "name": "void",
-            "primitive": false
-          }
-        },
-        {
-          "declaring": {
-            "name": "app.Util"
-          },
-          "name": "helper",
-          "params": [],
-          "returns": {
-            "name": "int",
-            "primitive": true
-          },
-          "static": true
-        }
-      ],
-      "ancestors": [
-        {
-          "name": "java.lang.Object"
-        }
       ]
     },
     "shape": {

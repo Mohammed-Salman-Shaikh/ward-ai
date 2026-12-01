@@ -17,9 +17,8 @@ import java.util.Set;
 /**
  * Reports {@code new T(...)} where {@code T} is a plain class with only static methods and static
  * fields, so that the instance carries nothing. It reports nothing when the members or the shape of
- * the class are unknown, when the creation has a class body (an anonymous subclass), when the class
- * is annotated (a framework may need an instance), or when a supertype contributes an instance
- * field or method.
+ * the class are unknown, when the creation has a class body (an anonymous subclass), or when a
+ * supertype contributes an instance field or method.
  */
 public final class StaticClassInstantiationCheck extends FactsCheck {
   private static final String EXPRESSION = "expression";
@@ -83,7 +82,6 @@ public final class StaticClassInstantiationCheck extends FactsCheck {
     final List<CallTarget> methods =
         members.methods().stream().filter(method -> !method.name().startsWith("<")).toList();
     return !methods.isEmpty()
-        && members.annotations().isEmpty()
         && methods.stream().allMatch(CallTarget::isStatic)
         && members.fields().stream().allMatch(FieldRef::isStatic)
         && members.inheritedFields().stream().allMatch(FieldRef::isStatic)
