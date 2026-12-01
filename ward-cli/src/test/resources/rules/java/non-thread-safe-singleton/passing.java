@@ -18,3 +18,21 @@ class Defaulted {
     this.context = context;
   }
 }
+
+class PerRequest {
+  private Object cached;
+  private final Object source = new Object();
+
+  Object cached() {
+    if (cached == null) {
+      cached = new Object();
+    }
+    return cached;
+  }
+
+  void reset() {
+    if (this.cached == null) {
+      this.cached = new StringBuilder();
+    }
+  }
+}

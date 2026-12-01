@@ -20,7 +20,8 @@ import java.util.Set;
 
 /**
  * Reports a method of an anonymous class that nothing can call: it is not private, abstract or a
- * special method, it overrides no method of the supertype, and no call or method reference in the
+ * special method, it is not marked {@code @Override} (the compiler guarantees that such a method
+ * overrides one, which a caller can reach through the supertype), it overrides no method of the supertype, and no call or method reference in the
  * file names it with that many arguments. The type of the class cannot be named, so a method that
  * the supertype does not declare is dead unless the same expression calls it. It reports nothing
  * when the members of the supertype are unknown.
@@ -31,6 +32,7 @@ public final class UncallableAnonymousMethodCheck implements RuleCheck {
   private static final String METHOD = "methodDeclaration";
   private static final String IDENTIFIER = "identifier";
   private static final String OBJECT = "java.lang.Object";
+  private static final String OVERRIDE = "@override";
   private static final int SHORTEST = 2;
   private static final Set<String> SPECIAL = Set.of("readResolve", "writeReplace");
   private static final Set<String> HIDING = Set.of("private", "abstract");
@@ -149,6 +151,7 @@ public final class UncallableAnonymousMethodCheck implements RuleCheck {
             || name.indexOf('$') >= 0
             || SPECIAL.contains(name) && arity == 0
             || modifiers.contains("inject")
+            || modifiers.contains(OVERRIDE)
             || HIDING.stream().anyMatch(modifiers::contains);
     final String key = name + "/" + arity;
     final boolean isStatic = modifiers.contains("static");
