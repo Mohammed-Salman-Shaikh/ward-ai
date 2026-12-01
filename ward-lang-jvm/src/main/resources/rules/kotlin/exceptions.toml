@@ -54,9 +54,7 @@ severity = "error"
 category = "error-handling"
 presets = ["standard", "strict"]
 body = '''
-check = "forbidden-node"
-kinds = ["catchBlock"]
-text = '^catch\s*\(\s*(\w+)\s*:[^)]*\)\s*\{\s*throw\s*\1\s*\}$'
+check = "kotlin-rethrow-catch"
 message = "the caught exception is only rethrown; remove the catch block"
 '''
 

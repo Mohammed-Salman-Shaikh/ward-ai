@@ -60,6 +60,7 @@ subprocess-popen-preexec-fn	subprocess-popen-preexec-fn	tool-silent
 super-without-brackets	super-without-brackets	tool-silent
 too-few-public-methods	too-few-public-methods	tool-extra
 too-many-nested-blocks	too-many-nested-blocks	tool-silent
+try-except-raise	try-except-raise	tool-extra
 typevar-double-variance	typevar-double-variance	tool-silent
 typevar-name-mismatch	typevar-name-mismatch	tool-silent
 undocumented-param	missing-any-param-doc	tool-silent

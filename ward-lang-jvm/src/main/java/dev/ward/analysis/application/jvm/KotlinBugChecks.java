@@ -13,6 +13,7 @@ import dev.ward.analysis.domain.rule.check.KotlinNullableOperationCheck.Operatio
 import dev.ward.analysis.domain.rule.check.KotlinPlatformTypeCheck;
 import dev.ward.analysis.domain.rule.check.KotlinRedundantSuspendCheck;
 import dev.ward.analysis.domain.rule.check.KotlinReferentialEqualityCheck;
+import dev.ward.analysis.domain.rule.check.KotlinRethrowCatchCheck;
 import dev.ward.analysis.domain.rule.check.KotlinUnreachableCatchCheck;
 import dev.ward.analysis.domain.rule.check.KotlinUnsafeCastCheck;
 import dev.ward.analysis.domain.rule.check.UnreachableStatementCheck;
@@ -113,6 +114,10 @@ final class KotlinBugChecks {
         entry(
             "kotlin-unreachable-catch",
             toml -> new KotlinUnreachableCatchCheck(TomlValues.required(toml, MESSAGE))
+        ),
+        entry(
+            "kotlin-rethrow-catch",
+            toml -> new KotlinRethrowCatchCheck(TomlValues.required(toml, MESSAGE))
         ),
         entry(
             "kotlin-platform-type",
