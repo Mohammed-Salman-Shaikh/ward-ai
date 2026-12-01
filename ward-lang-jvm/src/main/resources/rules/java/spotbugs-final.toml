@@ -302,6 +302,7 @@ presets = ["standard", "strict"]
 body = '''
 check = "constructor-calls-overridable-method"
 methods = ["readObject"]
+parameter-types = ["ObjectInputStream", "java.io.ObjectInputStream"]
 message = "readObject() calls the overridable method {value}; make it private, static or final"
 '''
 

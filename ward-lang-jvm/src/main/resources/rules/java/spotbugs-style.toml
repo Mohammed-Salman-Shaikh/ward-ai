@@ -42,7 +42,7 @@ presets = ["standard", "strict"]
 body = '''
 check = "forbidden-node"
 kinds = ["expression"]
-text = '^[\w.]*getConnection\(.*,"[^"]+"\)$'
+text = '^[\w.]*getConnection\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*,"[^"]+"\)$'
 message = "database password is a constant string; read it from configuration"
 '''
 
@@ -56,7 +56,7 @@ presets = ["standard", "strict"]
 body = '''
 check = "forbidden-node"
 kinds = ["expression"]
-text = '^[\w.]*getConnection\(.*,""\)$'
+text = '^[\w.]*getConnection\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*,""\)$'
 message = "database password is empty"
 '''
 
