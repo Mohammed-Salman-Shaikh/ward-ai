@@ -39,6 +39,32 @@ class KotlinStringTemplateReadsTest {
     assertThat(scopes.scopes().stream().filter(Scope::open).count()).isZero();
   }
 
+  @Test
+  void aSingleDollarNameInAMultiDollarStringIsLiteralText() {
+    final UnitScopes scopes =
+        JvmScopeFixtures.kotlin(
+            "fun h(): String {\n  val plain = 1\n  val named = 2\n"
+                + "  return $$\"$plain ${plain} $$named\"\n}\n"
+        );
+
+    assertThat(accessesOf(scopes, "named")).contains(ReferenceAccess.READ);
+    assertThat(accessesOf(scopes, "plain")).doesNotContain(ReferenceAccess.READ);
+  }
+
+  @Test
+  void onlyTheFullDollarCountInterpolatesInAThreeDollarString() {
+    final UnitScopes scopes =
+        JvmScopeFixtures.kotlin(
+            "fun k(): String {\n  val a = 1\n  val b = 2\n  val c = 3\n"
+                + "  return $$$\"\"\"$a $$b $$$c $$${a + b}\"\"\"\n}\n"
+        );
+
+    for (final String name : List.of("a", "b", "c")) {
+      assertThat(accessesOf(scopes, name).stream().filter(ReferenceAccess.READ::equals).count())
+          .isEqualTo(1);
+    }
+  }
+
   private static List<ReferenceAccess> accessesOf(final UnitScopes scopes, final String name) {
     return scopes.bindings().stream()
         .filter(binding -> name.equals(binding.name()))

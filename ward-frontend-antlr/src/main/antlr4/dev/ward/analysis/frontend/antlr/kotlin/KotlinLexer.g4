@@ -23,6 +23,49 @@ options {
 
 import UnicodeClasses;
 
+@members {
+    // Dollar count of the string literal opened at each mode depth: in a string opened with N
+    // dollars (at least 1), only a run of exactly N dollars before a name or a brace interpolates.
+    // A close action would turn the closing quote token from a literal into a symbolic name, so a
+    // later literal at the same depth overwrites the entry instead.
+    private final java.util.Map<Integer, Integer> stringDollars = new java.util.HashMap<>();
+
+    @Override
+    public void reset() {
+        super.reset();
+        stringDollars.clear();
+    }
+
+    private int leadingDollars() {
+        final String text = getText();
+        int count = 0;
+        while (count < text.length() && text.charAt(count) == '$') {
+            count++;
+        }
+        return count;
+    }
+
+    private void openString() {
+        stringDollars.put(_modeStack.size(), Math.max(1, leadingDollars()));
+    }
+
+    // Keeps the token as an interpolation when its dollar run is the string's count; otherwise it
+    // becomes literal text that ends before the part that may still interpolate.
+    private boolean interpolates(final int textType) {
+        final int run = leadingDollars();
+        final int need = stringDollars.getOrDefault(_modeStack.size() - 1, 1);
+        if (run == need) {
+            return true;
+        }
+        final int keep = run > need ? run - need : run;
+        final int rewind = getText().length() - keep;
+        getInterpreter().setCharPositionInLine(getCharPositionInLine() - rewind);
+        _input.seek(_input.index() - rewind);
+        setType(textType);
+        return false;
+    }
+}
+
 ShebangLine: '#!' ~[\u000A\u000D]* -> channel(HIDDEN);
 
 DelimitedComment: '/*' ( DelimitedComment | .)*? '*/' -> channel(HIDDEN);
@@ -176,8 +219,8 @@ REIFIED     : 'reified';
 
 //
 
-QUOTE_OPEN        : '$'* '"'   -> pushMode(LineString);
-TRIPLE_QUOTE_OPEN : '$'* '"""' -> pushMode(MultiLineString);
+QUOTE_OPEN        : '$'* '"'   { openString(); } -> pushMode(LineString);
+TRIPLE_QUOTE_OPEN : '$'* '"""' { openString(); } -> pushMode(MultiLineString);
 
 RealLiteral: FloatLiteral | DoubleLiteral;
 
@@ -345,9 +388,9 @@ Inside_AS_SAFE          : AS_SAFE          -> type(AS_SAFE);
 Inside_EQEQ             : EQEQ             -> type(EQEQ);
 Inside_EQEQEQ           : EQEQEQ           -> type(EQEQEQ);
 Inside_SINGLE_QUOTE     : SINGLE_QUOTE     -> type(SINGLE_QUOTE);
-Inside_QUOTE_OPEN       : QUOTE_OPEN       -> pushMode(LineString), type(QUOTE_OPEN);
+Inside_QUOTE_OPEN       : '$'* '"' { openString(); } -> pushMode(LineString), type(QUOTE_OPEN);
 Inside_TRIPLE_QUOTE_OPEN:
-    TRIPLE_QUOTE_OPEN -> pushMode(MultiLineString), type(TRIPLE_QUOTE_OPEN)
+    '$'* '"""' { openString(); } -> pushMode(MultiLineString), type(TRIPLE_QUOTE_OPEN)
 ;
 
 Inside_VAL         : VAL            -> type(VAL);
@@ -454,13 +497,13 @@ mode LineString;
 
 QUOTE_CLOSE: '"' -> popMode;
 
-LineStrRef: FieldIdentifier;
+LineStrRef: '$'+ Identifier { interpolates(LineStrText); };
 
 LineStrText: ~('\\' | '"' | '$')+ | '$';
 
 LineStrEscapedChar: '\\' . | UniCharacterLiteral;
 
-LineStrExprStart: '${' -> pushMode(DEFAULT_MODE);
+LineStrExprStart: '$'+ '{' { if (interpolates(LineStrText)) { pushMode(DEFAULT_MODE); } };
 
 mode MultiLineString;
 
@@ -468,12 +511,12 @@ TRIPLE_QUOTE_CLOSE: MultiLineStringQuote? '"""' -> popMode;
 
 MultiLineStringQuote: '"'+;
 
-MultiLineStrRef: FieldIdentifier;
+MultiLineStrRef: '$'+ Identifier { interpolates(MultiLineStrText); };
 
 MultiLineStrText: ~('\\' | '"' | '$')+ | '$';
 
 MultiLineStrEscapedChar: '\\' .;
 
-MultiLineStrExprStart: '${' -> pushMode(DEFAULT_MODE);
+MultiLineStrExprStart: '$'+ '{' { if (interpolates(MultiLineStrText)) { pushMode(DEFAULT_MODE); } };
 
 MultiLineNL: NL -> skip;
