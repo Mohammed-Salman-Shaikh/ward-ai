@@ -20,7 +20,11 @@ import java.util.regex.Pattern;
 /**
  * Reports a {@code suspend} function whose body has no suspension point: every call in it resolves
  * to a function without a {@code Continuation} parameter. A body with a call that is unresolved, or
- * that resolves to a suspend function, is never reported, because the call may suspend.
+ * that resolves to a suspend function, is never reported, because the call may suspend. Nor is a
+ * body that reads the {@code coroutineContext} property, which only a suspend function can read, or
+ * a member that another declaration may override: {@code override}, {@code open}, {@code abstract},
+ * {@code actual}, {@code expect}, and a non-private member of an interface, which is open without a
+ * keyword.
  */
 public final class KotlinRedundantSuspendCheck implements RuleCheck {
   private static final String FUNCTION = "functionDeclaration";
@@ -63,22 +67,23 @@ public final class KotlinRedundantSuspendCheck implements RuleCheck {
   ) {
     final Set<String> suspending = KotlinSuspendModifiers.suspendingNames(root);
     return SyntaxWalk.visits(root, Set.of(FUNCTION)).stream()
-        .map(SyntaxWalk.Visit::node)
-        .flatMap(function -> redundant(function, types, suspending).stream())
+        .flatMap(visit -> redundant(visit, types, suspending).stream())
         .map(modifier -> CheckSupport.at(modifier.span(), message))
         .toList();
   }
 
   /** Returns the {@code suspend} modifier of {@code function} when its body cannot suspend. */
   private static Optional<SyntaxNode> redundant(
-      final SyntaxNode function,
+      final SyntaxWalk.Visit visit,
       final UnitTypeFacts types,
       final Set<String> suspending
   ) {
+    final SyntaxNode function = visit.node();
     final Optional<SyntaxNode> body =
         function.children().stream().filter(child -> BODY.equals(child.kind())).findFirst();
     return KotlinSuspendModifiers.suspendModifier(function)
         .filter(modifier -> !KotlinSuspendModifiers.isOverridable(function))
+        .filter(modifier -> !KotlinSuspendModifiers.isInterfaceMember(function, visit.ancestors()))
         .filter(modifier -> body.isPresent() && !maySuspend(body.get(), types, suspending));
   }
 
@@ -87,10 +92,11 @@ public final class KotlinRedundantSuspendCheck implements RuleCheck {
       final UnitTypeFacts types,
       final Set<String> suspending
   ) {
-    return SyntaxWalk.visits(body, Set.of(POSTFIX)).stream()
-        .map(SyntaxWalk.Visit::node)
-        .filter(KotlinRedundantSuspendCheck::isCall)
-        .anyMatch(call -> callsSuspending(call, suspending) || mayBeSuspending(call, types));
+    return KotlinSuspendModifiers.readsCoroutineContext(body)
+        || SyntaxWalk.visits(body, Set.of(POSTFIX)).stream()
+            .map(SyntaxWalk.Visit::node)
+            .filter(KotlinRedundantSuspendCheck::isCall)
+            .anyMatch(call -> callsSuspending(call, suspending) || mayBeSuspending(call, types));
   }
 
   /** Returns whether the call names a {@code suspend} function declared in the same unit. */

@@ -175,9 +175,15 @@ class RuleCatalogFixturesTest {
     );
   }
 
-  /** The path the rule sees: the first line of {@code filename.txt} beside the fixture, if any. */
+  /**
+   * The path the rule sees: the first line of {@code filename-<fixture>.txt} (for example {@code
+   * filename-passing-source-set.txt}) or else of {@code filename.txt} beside the fixture, if any.
+   */
   private static String unitName(final Path file) throws IOException {
-    final Path named = file.resolveSibling("filename.txt");
+    final String fixture = file.getFileName().toString();
+    final Path own =
+        file.resolveSibling("filename-" + fixture.substring(0, fixture.lastIndexOf('.')) + ".txt");
+    final Path named = Files.isRegularFile(own) ? own : file.resolveSibling("filename.txt");
     return Files.isRegularFile(named)
         ? Files.readString(named).strip()
         : file.getFileName().toString();

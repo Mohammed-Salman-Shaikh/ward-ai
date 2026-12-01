@@ -32,3 +32,9 @@ open class Named {
 class Sub : Named() {
     override val name = System.getProperty("x")
 }
+
+fun counter() = object : Iterator<String> {
+    val inner = System.lineSeparator()
+    override fun hasNext() = false
+    override fun next(): String = inner
+}

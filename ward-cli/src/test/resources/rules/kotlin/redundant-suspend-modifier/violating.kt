@@ -12,3 +12,17 @@ fun plain() {}
 suspend fun viaPlain() {
     plain()
 }
+
+class Plain {
+    suspend fun load(): Int {
+        return 1
+    }
+}
+
+interface Mixed {
+    private suspend fun helper() {}
+}
+
+suspend fun scoped(scope: CoroutineScope): Boolean {
+    return scope.coroutineContext.isActive
+}
