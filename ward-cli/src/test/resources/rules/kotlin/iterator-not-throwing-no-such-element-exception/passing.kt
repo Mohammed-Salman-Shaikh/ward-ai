@@ -15,3 +15,15 @@ class Outer {
 
     fun other() = 0
 }
+
+class Wrapper(private val delegate: Iterator<Int>) : Iterator<Int> {
+    override fun hasNext(): Boolean = delegate.hasNext()
+    override fun next(): Int = delegate.next()
+}
+
+class Forwarding(private val delegate: Iterator<Int>) : Iterator<Int> {
+    override fun hasNext(): Boolean = delegate.hasNext()
+    override fun next(): Int {
+        return delegate.next()
+    }
+}
