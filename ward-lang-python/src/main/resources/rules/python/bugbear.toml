@@ -37,9 +37,7 @@ severity = "error"
 category = "correctness"
 presets = ["standard", "strict"]
 body = '''
-check = "forbidden-node"
-kinds = ["atom_expr"]
-text = "\\.(strip|lstrip|rstrip)\\(\\s*[\"'][^\"']*(.)[^\"']*\\2"
+check = "strip-characters"
 message = "strip takes a set of characters, not a prefix or suffix; use removeprefix or removesuffix"
 '''
 
