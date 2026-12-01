@@ -24,8 +24,12 @@ category = "concurrency"
 presets = ["standard", "strict"]
 body = '''
 check = "forbidden-node"
-kinds = ["functionDeclaration"]
-text = 'suspendfun[^{=]*:(?:[\w.]+\.)?Flow<'
+kinds = ["type"]
+parent = ["functionDeclaration"]
+text = '^(?:[\w.]+\.)?Flow<'
+parent-text = '^[^{=]*suspendfun'
+not-previous-text = '[^:]'
+previous-of = "type"
 message = "suspend function returns a Flow; a Flow is cold, so drop the suspend modifier"
 '''
 

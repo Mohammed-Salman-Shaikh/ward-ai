@@ -10,4 +10,9 @@ final class T {
   void inherited() {
     Object z = requireNonNull("text");
   }
+
+  void factories(Helper helper) {
+    Object w = Objects.requireNonNull(newThing());
+    Object v = Objects.requireNonNull(helper.newThing(1));
+  }
 }
