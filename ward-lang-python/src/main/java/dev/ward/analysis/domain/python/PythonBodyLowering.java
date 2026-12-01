@@ -46,7 +46,10 @@ final class PythonBodyLowering {
     final PythonValidatedSites validated =
         new PythonValidatedSites(facts.imports(), facts.module(), facts.functions());
     this.regions = new PythonGuardRegions(validated);
-    this.flow = new ControlFlowBuilder(accesses, new PythonFlowSites(facts.imports(), validated));
+    this.flow = new ControlFlowBuilder(
+        accesses,
+        new PythonFlowSites(facts.imports(), validated, facts.aliases())
+    );
     this.loops = new PythonLoopLowering(flow, accesses, this::statements);
     this.handlers = new PythonHandlerLowering(flow, this::statements);
   }

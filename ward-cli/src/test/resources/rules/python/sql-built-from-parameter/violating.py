@@ -58,3 +58,43 @@ def quote_of_another_object(cursor, column):
     sql = "SELECT %s FROM t" % helper.quote_name(column)
     cursor.execute(sql)
 
+
+sanitizing = connection.ops.quote_name
+
+
+def alias_of_another_object(cursor, column):
+    qn = helper.quote_name
+    sql = "SELECT %s FROM t" % qn(column)
+    cursor.execute(sql)
+
+
+def alias_of_an_unrelated_function(cursor, column):
+    qn = str.upper
+    sql = "SELECT %s FROM t" % qn(column)
+    cursor.execute(sql)
+
+
+def alias_of_the_module_is_a_parameter(cursor, sanitizing, column):
+    sql = "SELECT %s FROM t" % sanitizing(column)
+    cursor.execute(sql)
+
+
+def alias_that_is_rebound(cursor, column):
+    quote = connection.ops.quote_name
+    quote = helper.quote_name
+    sql = "SELECT %s FROM t" % quote(column)
+    cursor.execute(sql)
+
+
+from vendor.sql import quote_name as imported_quote
+
+
+def alias_of_an_imported_function(cursor, column):
+    sql = "SELECT %s FROM t" % imported_quote(column)
+    cursor.execute(sql)
+
+
+def quoted_alias_with_raw_value(cursor, column, value):
+    qn = connection.ops.quote_name
+    sql = "SELECT %s FROM t WHERE x = '%s'" % (qn(column), value)
+    cursor.execute(sql)

@@ -32,6 +32,7 @@ final class PythonFlowSites implements FlowSites {
 
   private final Map<String, String> imports;
   private final PythonValidatedSites validated;
+  private final Map<String, String> aliases;
   /** Names of this body assigned from a call to {@code cursor} or {@code connect}, so far. */
   private final Set<String> handles = new HashSet<>();
 
@@ -51,8 +52,26 @@ final class PythonFlowSites implements FlowSites {
    * @param validated the sites of the checked values of the body
    */
   PythonFlowSites(final Map<String, String> imports, final PythonValidatedSites validated) {
+    this(imports, validated, Map.of());
+  }
+
+  /**
+   * Creates the finder of one body of a module.
+   *
+   * @param imports what the names bound by the imports of the file stand for
+   * @param validated the sites of the checked values of the body
+   * @param aliases the names that the file binds once to a dotted name, which a call stands for
+   */
+  PythonFlowSites(
+      final Map<String,
+      String> imports,
+      final PythonValidatedSites validated,
+      final Map<String,
+      String> aliases
+  ) {
     this.imports = imports;
     this.validated = validated;
+    this.aliases = aliases;
   }
 
   @Override
@@ -207,7 +226,13 @@ final class PythonFlowSites implements FlowSites {
     if (chain.name().isEmpty()) {
       return List.of();
     }
-    final String qualifier = chain.qualifier();
+    final PythonCalleeAliases.Callee callee =
+        PythonCalleeAliases.resolve(
+            new PythonCalleeAliases.Callee(chain.name(), chain.qualifier()),
+            aliases,
+            imports
+        );
+    final String qualifier = callee.qualifier();
     final String imported = qualifier.isEmpty() ? imports.get(chain.name()) : null;
     if (imported != null) {
       final int dot = imported.lastIndexOf(DOT);
@@ -227,10 +252,10 @@ final class PythonFlowSites implements FlowSites {
     final Optional<String> receiver =
         validated.receiverOf(qualifier)
             .or(() -> Optional.of(HANDLE).filter(h -> handles.contains(qualifier)))
-            .or(() -> validated.own(qualifier, chain.name()));
+            .or(() -> validated.own(qualifier, callee.name()));
     return PythonCallSites.withVector(
         PythonCallSites.site(
-            chain.name(),
+            callee.name(),
             qualifier,
             receiver,
             chain.span(),

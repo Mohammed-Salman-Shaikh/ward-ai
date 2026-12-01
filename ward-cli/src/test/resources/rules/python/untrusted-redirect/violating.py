@@ -115,3 +115,32 @@ def go_after_the_checked_value_is_changed(request):
         return redirect(nxt)
     return redirect("/")
 
+
+def go_checked_by_keyword_for_another_value(request):
+    nxt = request.GET.get("next")
+    other = request.GET.get("other")
+    if not url_has_allowed_host_and_scheme(url=other, allowed_hosts=None):
+        return redirect("/")
+    return redirect(nxt)
+
+
+def go_checked_by_a_keyword_the_check_does_not_have(request):
+    nxt = request.GET.get("next")
+    if not url_has_allowed_host_and_scheme("/home", allowed_hosts=nxt):
+        return redirect("/")
+    return redirect(nxt)
+
+
+def go_checked_by_an_unknown_function_with_keyword(request):
+    nxt = request.GET.get("next")
+    if not unknown_check(url=nxt):
+        return redirect("/")
+    return redirect(nxt)
+
+
+def go_before_the_negated_check(request):
+    nxt = request.GET.get("next")
+    response = redirect(nxt)
+    if not url_has_allowed_host_and_scheme(nxt, allowed_hosts=None):
+        return redirect("/")
+    return response
