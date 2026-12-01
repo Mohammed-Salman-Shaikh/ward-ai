@@ -57,7 +57,7 @@ public class SarifReportRenderer {
       final SeverityThreshold threshold,
       final String prefix
   ) {
-    final GateFindings.Visible visible = result.findings().visible(threshold);
+    final GateFindings.Visible visible = result.visibleFindings(threshold);
     final List<Finding> findings = visible.items();
     final Map<String, RuleDto> rules =
         findings.stream()

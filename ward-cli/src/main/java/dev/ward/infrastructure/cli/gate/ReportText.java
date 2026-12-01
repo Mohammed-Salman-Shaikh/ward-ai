@@ -114,7 +114,7 @@ final class ReportText {
     if (result.prerequisite() != null) {
       output.append(result.prerequisite().remediation()).append(NL);
     }
-    final GateFindings.Visible visible = result.findings().visible(threshold);
+    final GateFindings.Visible visible = result.visibleFindings(threshold);
     final GateOutputVisibility visibility = GateOutputVisibility.of(result, threshold);
     if (visibility == GateOutputVisibility.FINDINGS || visibility == GateOutputVisibility.FULL) {
       for (final Finding finding : visible.items()) {
@@ -129,7 +129,13 @@ final class ReportText {
       }
     }
     if (visible.hidden() > 0) {
-      output.append("  (").append(visible.hidden()).append(" below --severity)").append(NL);
+      output
+          .append("  (")
+          .append(visible.hidden())
+          .append(" below --severity ")
+          .append(threshold.id())
+          .append("; --severity info shows them)")
+          .append(NL);
     }
     if (visibility == GateOutputVisibility.TAIL || visibility == GateOutputVisibility.FULL) {
       appendTail(output, "stdout", result.stdout());

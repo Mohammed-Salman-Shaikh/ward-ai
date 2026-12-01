@@ -22,7 +22,7 @@ public enum GateOutputVisibility {
     if (result.passed()) {
       return NONE;
     }
-    if (result.findings().visible(threshold).items().isEmpty()) {
+    if (result.visibleFindings(threshold).items().isEmpty()) {
       return TAIL;
     }
     return result.status() == GateStatus.EXECUTION_ERROR ? FULL : FINDINGS;

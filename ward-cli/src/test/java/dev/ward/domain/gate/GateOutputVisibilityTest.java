@@ -40,7 +40,7 @@ class GateOutputVisibilityTest {
     assertThat(GateOutputVisibility.of(visible, SeverityThreshold.WARNING))
         .isEqualTo(GateOutputVisibility.FINDINGS);
     assertThat(GateOutputVisibility.of(hidden, SeverityThreshold.ERROR))
-        .isEqualTo(GateOutputVisibility.TAIL);
+        .isEqualTo(GateOutputVisibility.FINDINGS);
     assertThat(GateOutputVisibility.of(empty, SeverityThreshold.WARNING))
         .isEqualTo(GateOutputVisibility.TAIL);
     assertThat(GateOutputVisibility.of(visible, SeverityThreshold.INFO))
