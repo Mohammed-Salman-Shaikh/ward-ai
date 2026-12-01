@@ -22,6 +22,7 @@ public final class PublicInNonPublicCheck implements UnitCheck {
   private static final String COMPACT = "compactConstructorDeclaration";
   private static final String RECORD = "recordDeclaration";
   private static final String OVERRIDE = "Override";
+  private static final String GENERIC_METHOD = "genericMethodDeclaration";
   private static final String MAIN = "main";
   private static final Set<String> TYPES =
       Set.of(
@@ -77,7 +78,9 @@ public final class PublicInNonPublicCheck implements UnitCheck {
   private static boolean exempt(final SyntaxNode member) {
     final boolean method =
         MemberDeclarations.declaration(member)
-            .filter(d -> MemberDeclarations.METHOD.equals(d.kind()))
+            .filter(
+                d -> MemberDeclarations.METHOD.equals(d.kind()) || GENERIC_METHOD.equals(d.kind())
+            )
             .isPresent();
     return method && (JUnitMembers.annotations(member).contains(OVERRIDE) || isMain(member));
   }

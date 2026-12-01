@@ -83,20 +83,20 @@ final class CalledMethods {
       LocalMethod> reachable,
       final UnaryOperator<ControlFlowGraph> dispatch
   ) {
-    final Map<String, List<LocalMethod>> byQualifiedName = new HashMap<>();
-    final List<LocalMethod> always = new ArrayList<>();
-    for (final LocalMethod method : reachable.values()) {
-      if (method.name().endsWith("*")) {
-        always.add(method);
-      }
-      for (final String qualifier : method.qualifiers()) {
-        byQualifiedName.computeIfAbsent(
-            qualified(method.name(), qualifier),
-            unused -> new ArrayList<>()
+    final Map<String, List<LocalMethod>> byQualifiedName = reachable.values().stream()
+        .flatMap(
+            method -> method.qualifiers().stream()
+                .map(qualifier -> Map.entry(qualified(method.name(), qualifier), method))
         )
-            .add(method);
-      }
-    }
+        .collect(
+            Collectors.groupingBy(
+                Map.Entry::getKey,
+                Collectors.mapping(Map.Entry::getValue, Collectors.toList())
+            )
+        );
+    final List<LocalMethod> always = reachable.values().stream()
+        .filter(method -> method.name().endsWith("*"))
+        .toList();
     final Map<String, LocalMethod> kept = new HashMap<>();
     final Deque<ControlFlowGraph> pending = new ArrayDeque<>(graphs);
     for (final LocalMethod method : always) {

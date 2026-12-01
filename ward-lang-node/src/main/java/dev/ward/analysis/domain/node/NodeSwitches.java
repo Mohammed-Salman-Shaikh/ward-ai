@@ -7,13 +7,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Lowers a TypeScript or JavaScript {@code switch}, whose clauses fall through unless they break.
+ * Lowers a TypeScript or JavaScript {@code switch}, whose clauses fall through unless they break,
+ * and a labelled statement, whose {@code break label} leaves it.
  */
 final class NodeSwitches {
   private static final String CASE_CLAUSE = "caseClause";
   private static final String DEFAULT_CLAUSE = "defaultClause";
   private static final String CASE_CLAUSES = "caseClauses";
   private static final int SELECTOR_INDEX = 2;
+  private static final String ITERATION = "iterationStatement";
+  private static final int LABELLED_INDEX = 2;
 
   private final ControlFlowBuilder flow;
   private final NodeStatements statements;
@@ -21,6 +24,23 @@ final class NodeSwitches {
   NodeSwitches(final ControlFlowBuilder flow, final NodeStatements statements) {
     this.flow = flow;
     this.statements = statements;
+  }
+
+  boolean labelled(final SyntaxNode part) {
+    final List<SyntaxNode> parts = NodeFlowSyntax.parts(part);
+    final String name = NodeFlowSyntax.text(parts.get(0));
+    final SyntaxNode inner = parts.get(LABELLED_INDEX);
+    if (ITERATION.equals(NodeFlowSyntax.parts(inner).get(0).kind())) {
+      statements.statement(inner, name);
+      return true;
+    }
+    final int after = flow.newBlock();
+    flow.jumps().pushLabel(name, after);
+    statements.statement(inner, null);
+    flow.jumps().popFrame();
+    flow.edge(flow.current(), after, FlowEdgeKind.NORMAL);
+    flow.moveTo(after);
+    return true;
   }
 
   boolean switchOn(final List<SyntaxNode> parts) {
