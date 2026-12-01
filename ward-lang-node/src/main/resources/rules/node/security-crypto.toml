@@ -150,8 +150,8 @@ presets = ["strict"]
 body = '''
 check = "forbidden-node"
 kinds = ["variableDeclaration", "propertyAssignment", "functionDeclaration", "methodDefinition", "fieldDefinition", "singleExpression"]
-text = '(?s)^(?:\w+\s+|\*\s*)*[\w$.]*(?:(?i:token|secret|passw(?:or)?d|salt|nonce|session|csrf|uuid)|[Kk]ey(?![a-z])|KEY|(?:\bid|[a-z0-9]Id|_id|[a-z]ID)(?![a-z]))[\w$]*\s*[=:(].*?Math\.random\(\)'
-message = "Math.random is predictable and this name holds a token, key, secret, salt, session or identifier; use crypto.randomBytes or crypto.randomUUID"
+text = '(?s)^(?:\w+\s+|\*\s*)*[\w$.]*(?:(?i:token|secret|passw(?:or)?d|salt|nonce|session|csrf|uuid)|[Kk]ey(?![a-z])|KEY)[\w$]*\s*[=:(].*?Math\.random\(\)'
+message = "Math.random is predictable and this name holds a token, key, secret, password, salt, nonce, session or csrf value; use crypto.randomBytes or crypto.randomUUID"
 '''
 
 [[rules]]
@@ -164,8 +164,8 @@ presets = ["strict"]
 body = '''
 check = "forbidden-node"
 kinds = ["variableDeclaration", "propertyAssignment", "functionDeclaration", "propertyMemberDeclaration", "singleExpression"]
-text = '(?s)^(?:\w+\s+|\*\s*)*[\w$.]*(?:(?i:token|secret|passw(?:or)?d|salt|nonce|session|csrf|uuid)|[Kk]ey(?![a-z])|KEY|(?:\bid|[a-z0-9]Id|_id|[a-z]ID)(?![a-z]))[\w$]*\s*[=:(].*?Math\.random\(\)'
-message = "Math.random is predictable and this name holds a token, key, secret, salt, session or identifier; use crypto.randomBytes or crypto.randomUUID"
+text = '(?s)^(?:\w+\s+|\*\s*)*[\w$.]*(?:(?i:token|secret|passw(?:or)?d|salt|nonce|session|csrf|uuid)|[Kk]ey(?![a-z])|KEY)[\w$]*\s*[=:(].*?Math\.random\(\)'
+message = "Math.random is predictable and this name holds a token, key, secret, password, salt, nonce, session or csrf value; use crypto.randomBytes or crypto.randomUUID"
 '''
 
 [[rules]]

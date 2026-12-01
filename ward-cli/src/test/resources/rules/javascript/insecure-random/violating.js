@@ -16,7 +16,15 @@ export const options = { apiSecret: Math.random().toString(16) };
 export class Issuer {
   nonce = Math.random();
 
-  newId() {
+  sessionCookie() {
     return Math.floor(Math.random() * 1e9);
   }
+}
+
+export function nearVariants(request) {
+  const csrfToken = Math.random().toString(36);
+  request.sessionId = Math.random().toString(36);
+  const passwordSalt = String(Math.random());
+  const uuidSeed = Math.random();
+  return [csrfToken, passwordSalt, uuidSeed];
 }

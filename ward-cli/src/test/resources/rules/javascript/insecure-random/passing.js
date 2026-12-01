@@ -25,3 +25,12 @@ export function identity() {
   const identity = Math.random() > 0.5;
   return identity;
 }
+
+// An identifier that only keys a list entry or a DOM element need not be unpredictable.
+export const genId = () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+
+export function entries(items) {
+  const itemId = Math.random().toString(36);
+  const nextId = Math.floor(Math.random() * 1e6);
+  return items.concat([{ itemId, nextId }]);
+}
