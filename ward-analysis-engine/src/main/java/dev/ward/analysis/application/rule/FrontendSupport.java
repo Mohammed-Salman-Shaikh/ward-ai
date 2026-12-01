@@ -79,7 +79,7 @@ public record FrontendSupport(
         language,
         frontend,
         capabilities,
-        lowering,
+        lowering.forProject(project),
         scopes.forProject(project),
         types,
         manifests,

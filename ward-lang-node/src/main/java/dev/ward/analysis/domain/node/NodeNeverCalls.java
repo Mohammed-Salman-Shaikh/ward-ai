@@ -9,10 +9,14 @@ import java.util.regex.Pattern;
 /**
  * Finds the calls that never return: a bare call statement of a function that the file declares
  * with the return type {@code never}, as a function declaration or as a constant holding an arrow
- * function. The call ends the path as a {@code throw} does. A function of another file is not seen
- * here, and a method is not looked up.
+ * function, or of one that another file of the project declares so and this file imports by name or
+ * as a module. The call ends the path as a {@code throw} does. A method is not looked up.
+ *
+ * @param local the names of the functions of the file that return {@code never}
+ * @param project the {@code module.name} of the functions of the project's files that return {@code
+ *     never}, with the module as {@link NodeModuleNames} names it
  */
-final class NodeNeverCalls {
+record NodeNeverCalls(Set<String> local, Set<String> project) {
   private static final String NEVER = ":never";
   private static final String CALL_ARGUMENTS = "arguments";
   private static final String FUNCTION = "functionDeclaration";
@@ -23,8 +27,18 @@ final class NodeNeverCalls {
   private static final Set<String> OPAQUE = Set.of("block", "classDeclaration");
   private static final Pattern NAME = Pattern.compile("[A-Za-z_$][\\w$]*");
   private static final int CALL_PARTS = 2;
+  private static final String DOT = ".";
 
-  private NodeNeverCalls() {}
+  /** Copies the sets. */
+  NodeNeverCalls {
+    local = Set.copyOf(local);
+    project = Set.copyOf(project);
+  }
+
+  /** The calls of a file whose never-returning functions are those of {@code tree} and the project. */
+  static NodeNeverCalls of(final SyntaxNode tree, final Set<String> project) {
+    return new NodeNeverCalls(declared(tree), project);
+  }
 
   /** The names of the functions declared in the file, outside any block, that return {@code never}. */
   static Set<String> declared(final SyntaxNode tree) {
@@ -33,9 +47,9 @@ final class NodeNeverCalls {
     return names;
   }
 
-  /** Tells whether an expression statement is a call of one of the {@code names}. */
-  static boolean isNeverCall(final SyntaxNode statement, final Set<String> names) {
-    if (names.isEmpty()) {
+  /** Tells whether an expression statement is a call of a function that never returns. */
+  boolean isNeverCall(final SyntaxNode statement, final NodeImports imports) {
+    if (local.isEmpty() && project.isEmpty()) {
       return false;
     }
     final List<SyntaxNode> expressions = NodeFlowSyntax.parts(statement);
@@ -45,8 +59,24 @@ final class NodeNeverCalls {
     final List<SyntaxNode> call = NodeFlowSyntax.parts(NodeFlowSyntax.unwrap(expressions.get(0)));
     return call.size() == CALL_PARTS
         && CALL_ARGUMENTS.equals(call.get(1).kind())
-        && names.contains(NodeFlowSyntax.text(call.get(0)))
-        && NAME.matcher(NodeFlowSyntax.text(call.get(0))).matches();
+        && callsNever(NodeFlowSyntax.text(call.get(0)), imports);
+  }
+
+  /** Whether {@code callee} is a function of the file, or an import, that never returns. */
+  private boolean callsNever(final String callee, final NodeImports imports) {
+    if (NAME.matcher(callee).matches()) {
+      final String imported = imports.typeOf(callee);
+      return local.contains(callee) || imported != null && project.contains(imported);
+    }
+    final int dot = callee.indexOf(DOT);
+    final String receiver = dot < 0 ? "" : callee.substring(0, dot);
+    final String member = dot < 0 ? "" : callee.substring(dot + 1);
+    return NAME.matcher(member).matches()
+        && imports.isProjectModule(receiver)
+        && imports
+            .moduleOf(receiver)
+            .map(module -> project.contains(module + DOT + member))
+            .orElse(false);
   }
 
   private static void collect(final SyntaxNode node, final Set<String> names) {

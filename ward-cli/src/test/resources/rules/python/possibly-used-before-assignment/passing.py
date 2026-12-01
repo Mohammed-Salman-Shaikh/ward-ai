@@ -140,3 +140,67 @@ def capture_branches(value):
             return item
         case other:
             return other
+
+
+import unittest
+import pytest
+from unittest import TestCase as Case
+from pytest import skip as pytest_skip
+
+
+class FailsInTestCase(unittest.TestCase):
+    def test_fail(self):
+        try:
+            value = int("1")
+        except ValueError:
+            self.fail("bad")
+        self.assertEqual(value, 1)
+
+    def test_skip(self, kind):
+        if kind == 1:
+            value = 1
+        else:
+            self.skipTest("bad kind")
+        return value
+
+
+class AliasedTestCase(Case):
+    def test_fail(self, kind):
+        if kind == 1:
+            value = 1
+        else:
+            self.fail("bad kind")
+        return value
+
+
+class DerivedTestCase(FailsInTestCase):
+    def test_again(self, kind):
+        if kind == 1:
+            value = 1
+        else:
+            self.fail("bad kind")
+        return value
+
+
+def fails_through_pytest(kind):
+    if kind == 1:
+        value = 1
+    else:
+        pytest.fail("bad kind")
+    return value
+
+
+def skips_through_pytest(kind):
+    if kind == 1:
+        value = 1
+    else:
+        pytest_skip("bad kind")
+    return value
+
+
+def exits_through_pytest(kind):
+    if kind == 1:
+        value = 1
+    else:
+        pytest.exit("bad kind")
+    return value

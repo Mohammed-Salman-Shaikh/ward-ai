@@ -50,9 +50,11 @@ final class ProjectScopes {
    */
   static String version(final String engineVersion, final List<FrontendSupport> frontends) {
     final String digest =
-        frontends.stream().map(frontend -> frontend.scopes().projectDigest()).collect(
-            Collectors.joining("|")
-        );
+        frontends.stream()
+            .map(
+                frontend -> frontend.scopes().projectDigest() + frontend.lowering().projectDigest()
+            )
+            .collect(Collectors.joining("|"));
     return digest.replace(
         "|",
         ""

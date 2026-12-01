@@ -14,7 +14,8 @@ import java.util.regex.Pattern;
  * never returns, or {@code assert False} and {@code assert 0}. The callee is resolved through the
  * imports of the file, so a local function named {@code abort} does not count. A function of the
  * file counts when its return annotation is {@code NoReturn} or {@code Never}, resolved the same
- * way; a function of another file is not seen here.
+ * way, and so does one that another file of the project declares so and this file imports, and
+ * {@code pytest.fail}, {@code pytest.skip}, {@code pytest.exit} and {@code pytest.xfail}.
  */
 final class PythonNoReturnCalls {
   private static final Set<String> NEVER_RETURN =
@@ -24,7 +25,15 @@ final class PythonNoReturnCalls {
           "werkzeug.exceptions.abort",
           "sys.exit",
           "os._exit",
-          "os.abort"
+          "os.abort",
+          "pytest.fail",
+          "pytest.skip",
+          "pytest.exit",
+          "pytest.xfail",
+          "_pytest.outcomes.fail",
+          "_pytest.outcomes.skip",
+          "_pytest.outcomes.exit",
+          "_pytest.outcomes.xfail"
       );
   private static final Set<String> NEVER_TYPES =
       Set.of(
@@ -88,10 +97,12 @@ final class PythonNoReturnCalls {
       return false;
     }
     final String callee = call.group(1);
-    if (facts.noReturn().contains(callee) && !facts.imports().containsKey(callee)) {
+    if (facts.never().local().contains(callee) && !facts.imports().containsKey(callee)) {
       return true;
     }
-    return resolve(callee, facts.imports()).filter(NEVER_RETURN::contains).isPresent();
+    return resolve(callee, facts.imports())
+        .filter(name -> NEVER_RETURN.contains(name) || facts.never().callables().contains(name))
+        .isPresent();
   }
 
   private static boolean returnsNever(
@@ -119,7 +130,7 @@ final class PythonNoReturnCalls {
   }
 
   /** The full dotted name {@code name} stands for through the imports, when its root is imported. */
-  private static Optional<String> resolve(final String name, final Map<String, String> imports) {
+  static Optional<String> resolve(final String name, final Map<String, String> imports) {
     final int dot = name.indexOf(DOT);
     final String module = imports.get(dot < 0 ? name : name.substring(0, dot));
     return module == null
