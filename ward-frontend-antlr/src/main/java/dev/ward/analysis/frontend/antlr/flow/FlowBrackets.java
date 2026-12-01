@@ -51,7 +51,7 @@ final class FlowBrackets {
     final FlowFrame frame =
         switch (type) {
           case JavaScriptLexer.OpenParen -> parenFrame(at);
-          case JavaScriptLexer.OpenBrace -> braceFrame();
+          case JavaScriptLexer.OpenBrace -> braceFrame(at);
           default -> FlowFrame.of(FlowFrame.Kind.OTHER);
         };
     final boolean pattern =
@@ -74,12 +74,23 @@ final class FlowBrackets {
     return frame.kind() == FlowFrame.Kind.PARAMS ? afterParameters(at, frame) : at + 1;
   }
 
-  private FlowFrame braceFrame() {
+  private FlowFrame braceFrame(final int at) {
+    if (opensSpecifiers(blanker.previous(at))) {
+      return FlowFrame.of(FlowFrame.Kind.SPECIFIERS);
+    }
     if (state.headers().atClassHeader()) {
       state.headers().classPending(false);
       return FlowFrame.of(FlowFrame.Kind.CLASS);
     }
     return FlowFrame.of(FlowFrame.Kind.BRACE);
+  }
+
+  /** The braces of {@code import {a as b}} and {@code export {a as b}}, where {@code as} renames. */
+  private boolean opensSpecifiers(final int previous) {
+    return tokens.is(previous, JavaScriptLexer.Import)
+        || tokens.is(previous, JavaScriptLexer.Export)
+        || tokens.is(previous, JavaScriptLexer.Comma)
+        && tokens.is(previous - 2, JavaScriptLexer.Import);
   }
 
   private FlowFrame parenFrame(final int at) {

@@ -7,6 +7,7 @@ final class FlowFrame {
     BRACE,
     CLASS,
     PARAMS,
+    SPECIFIERS,
     PAREN,
     CALL,
     OTHER

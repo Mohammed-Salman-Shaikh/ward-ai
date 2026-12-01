@@ -102,13 +102,32 @@ public final class AntlrLanguageFrontend implements LanguageFrontend {
     final JavaScriptParser parser = new JavaScriptParser(new CommonTokenStream(lexer));
     lexer.setJsx(true);
     final LanguageFrontend session = new GrammarSession<>(lexer, parser, JavaScriptParser::program);
-    return unit -> session.parse(flowFree(unit));
+    return unit -> parseJavaScript(session, unit);
   }
 
-  /** A file marked {@code @flow} is parsed without its type syntax, which keeps every position. */
-  private static SourceUnit flowFree(final SourceUnit unit) {
+  /**
+   * A file marked {@code @flow} is parsed without its type syntax, which keeps every position. A
+   * file without the pragma is parsed as written; only when that fails is it tried again without
+   * type syntax, and the second tree is kept only if it has no syntax error.
+   */
+  private static ParseResult parseJavaScript(
+      final LanguageFrontend session,
+      final SourceUnit unit
+  ) {
     final String stripped = FlowStripper.strip(unit.text());
-    return stripped == unit.text() ? unit : new SourceUnit(unit.path(), unit.language(), stripped);
+    if (stripped != unit.text()) {
+      return session.parse(withText(unit, stripped));
+    }
+    final ParseResult plain = session.parse(unit);
+    if (plain.diagnostics().isEmpty()) {
+      return plain;
+    }
+    final ParseResult flow = session.parse(withText(unit, FlowStripper.stripAlways(unit.text())));
+    return flow.diagnostics().isEmpty() ? flow : plain;
+  }
+
+  private static SourceUnit withText(final SourceUnit unit, final String text) {
+    return new SourceUnit(unit.path(), unit.language(), text);
   }
 
   private static LanguageFrontend pythonSession() {

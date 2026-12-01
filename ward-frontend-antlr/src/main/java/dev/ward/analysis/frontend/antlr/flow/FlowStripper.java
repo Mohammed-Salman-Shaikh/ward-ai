@@ -60,10 +60,18 @@ public final class FlowStripper {
    * @return text of the same length, with the same line breaks
    */
   public static String strip(final String text) {
-    if (!marked(text)) {
-      return text;
-    }
-    LOG.fine("stripping Flow type syntax from a file marked @flow");
+    return marked(text) ? stripAlways(text) : text;
+  }
+
+  /**
+   * Returns the text with its Flow type syntax blanked, marked {@code @flow} or not. The caller
+   * decides when a file without the pragma is read as Flow.
+   *
+   * @param text the source text
+   * @return text of the same length, with the same line breaks
+   */
+  public static String stripAlways(final String text) {
+    LOG.fine("stripping Flow type syntax");
     final FlowStripper stripper = new FlowStripper(text);
     stripper.run();
     return stripper.blanker.result();
@@ -101,7 +109,7 @@ public final class FlowStripper {
       case JavaScriptLexer.Colon -> marks.colon(at);
       case JavaScriptLexer.QuestionMark -> marks.question(at);
       case JavaScriptLexer.LessThan -> marks.lessThan(at);
-      case JavaScriptLexer.As -> marks.componentAlias(at);
+      case JavaScriptLexer.As -> marks.as(at);
       case JavaScriptLexer.Plus, JavaScriptLexer.Minus -> marks.variance(at);
       case JavaScriptLexer.Comma, JavaScriptLexer.SemiColon -> marks.separator(at);
       default -> words.word(at);
@@ -121,10 +129,18 @@ public final class FlowStripper {
       return true;
     }
     final int type = tokens.type(previous);
-    return type == JavaScriptLexer.SemiColon
+    return tokens.isText(at, COMPONENT) && afterExport(previous)
+        || type == JavaScriptLexer.SemiColon
         || type == JavaScriptLexer.OpenBrace
         || type == JavaScriptLexer.CloseBrace
         || tokens.at(at).line() > tokens.at(previous).line();
+  }
+
+  /** {@code export component} and {@code export default component}. */
+  private boolean afterExport(final int previous) {
+    return tokens.is(previous, JavaScriptLexer.Export)
+        || tokens.is(previous, JavaScriptLexer.Default)
+        && tokens.is(previous - 1, JavaScriptLexer.Export);
   }
 
   private int statementAt(final int at) {
