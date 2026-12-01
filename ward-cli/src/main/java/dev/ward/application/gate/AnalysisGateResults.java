@@ -1,5 +1,6 @@
 package dev.ward.application.gate;
 
+import dev.ward.analysis.domain.ir.AnalysisFinding;
 import dev.ward.analysis.domain.rule.RuleCapability;
 import dev.ward.analysis.domain.rule.RuleDefinition;
 import dev.ward.analysis.domain.rule.RuleExecutionError;
@@ -19,6 +20,9 @@ import java.util.stream.Stream;
 /** Turns a {@code ward} gate run into its gate result: status, summary, details and findings. */
 final class AnalysisGateResults {
   private static final String TOOL = "ward";
+
+  /** The rule id of a syntax error, which the frontends report for a file they cannot parse. */
+  private static final String SYNTAX_RULE_ID = "syntax";
 
   private AnalysisGateResults() {}
 
@@ -110,7 +114,17 @@ final class AnalysisGateResults {
     if (!run.notRun().isEmpty()) {
       return run.notRun().size() + " rule(s) not run";
     }
-    return rules.size() + " rule(s), " + findings.size() + " finding(s)";
+    final List<AnalysisFinding> syntax =
+        run.findings().stream().filter(AnalysisGateResults::isSyntax).toList();
+    final long unparsed = syntax.stream().map(AnalysisFinding::file).distinct().count();
+    final String counted =
+        rules.size() + " rule(s), " + (findings.size() - syntax.size()) + " finding(s)";
+    return unparsed == 0 ? counted : counted + ", " + unparsed + " file(s) without analysis";
+  }
+
+  /** A syntax error: the file could not be parsed, so no rule ran on it. */
+  private static boolean isSyntax(final AnalysisFinding finding) {
+    return SYNTAX_RULE_ID.equals(finding.ruleId());
   }
 
   /** One line per unit or rule that did not run, without source text. */
