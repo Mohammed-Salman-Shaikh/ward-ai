@@ -128,6 +128,7 @@ final class GradleLockSource {
     final PackageId id = new PackageId(Ecosystem.MAVEN, parts[0] + ":" + parts[1], parts[2]);
     final DependencyScope scope = GradleLockfiles.scope(configurations);
     builder.add(id, !id.version().endsWith("-SNAPSHOT")).scope(id, scope);
+    configurations.forEach(configuration -> builder.configuration(id, configuration));
     if (declared.contains(id.name()) && !script.isEmpty()) {
       builder.direct(id, scope, script);
     }

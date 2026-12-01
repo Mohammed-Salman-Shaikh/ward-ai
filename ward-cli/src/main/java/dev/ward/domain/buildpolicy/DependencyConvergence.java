@@ -4,6 +4,7 @@ import dev.ward.domain.dependency.Dependency;
 import dev.ward.domain.dependency.ModuleDependencies;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
@@ -14,7 +15,10 @@ import java.util.stream.Stream;
  * {@code ward:build/dependency-convergence}: one version of each package in a module. It counts the
  * versions the module resolves and, where the source reports them (Maven), every version that a
  * dependency requested before mediation, in every scope, which is what Maven Enforcer's {@code
- * dependencyConvergence} counts.
+ * dependencyConvergence} counts. Where the source reports the resolution contexts (Gradle, which
+ * picks the highest version inside each configuration), two versions diverge only when two runtime
+ * classpaths resolve different ones; a compile classpath or an annotation processor path that holds
+ * another version is not a classpath the application runs with.
  */
 final class DependencyConvergence implements BuildPolicyRule {
   /** The number of versions from which a package no longer converges. */
@@ -42,6 +46,30 @@ final class DependencyConvergence implements BuildPolicyRule {
   }
 
   private static Optional<BuildPolicyFinding> finding(final List<Dependency> entries) {
+    if (entries.stream().anyMatch(entry -> !entry.configurations().isEmpty())) {
+      return perConfiguration(entries);
+    }
+    return perRequest(entries);
+  }
+
+  private static Optional<BuildPolicyFinding> perConfiguration(final List<Dependency> entries) {
+    final Map<String, String> versions = new TreeMap<>();
+    for (final Dependency entry : entries) {
+      final List<String> runtime =
+          entry.configurations().stream().filter(DependencyConvergence::runtime).sorted().toList();
+      if (!runtime.isEmpty()) {
+        versions.put(entry.id().version(), String.join(", ", runtime));
+      }
+    }
+    return report(entries.getFirst(), versions);
+  }
+
+  /** A Gradle runtime classpath is the one a deployed application or its tests run with. */
+  private static boolean runtime(final String configuration) {
+    return configuration.toLowerCase(Locale.ROOT).endsWith("runtimeclasspath");
+  }
+
+  private static Optional<BuildPolicyFinding> perRequest(final List<Dependency> entries) {
     final Map<String, String> versions = new TreeMap<>();
     for (final Dependency entry : entries) {
       versions.merge(entry.id().version(), entry.source(), (first, second) -> first);
@@ -56,10 +84,17 @@ final class DependencyConvergence implements BuildPolicyRule {
                   )
           );
     }
+    return report(entries.getFirst(), versions);
+  }
+
+  private static Optional<BuildPolicyFinding> report(
+      final Dependency first,
+      final Map<String,
+      String> versions
+  ) {
     if (versions.size() < DIVERGENT) {
       return Optional.empty();
     }
-    final Dependency first = entries.getFirst();
     final String listed =
         versions.entrySet().stream()
             .map(version -> version.getKey() + " (" + version.getValue() + ")")

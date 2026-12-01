@@ -16,7 +16,7 @@ import java.util.Map;
  */
 final class InventoryJson {
   /** The version of the stored format; part of the cache key. */
-  static final int FORMAT = 2;
+  static final int FORMAT = 3;
 
   private static final String PATH = "path";
   private static final String DEPENDENCIES = "dependencies";
@@ -62,6 +62,7 @@ final class InventoryJson {
             .map(InventoryJson::request)
             .toList()
     );
+    map.put("configurations", entry.configurations().stream().sorted().toList());
     return map;
   }
 

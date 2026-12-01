@@ -72,6 +72,12 @@ public final class ModuleBuilder {
     return this;
   }
 
+  /** Records that the build tool resolves {@code id} in the context {@code configuration}. */
+  public ModuleBuilder configuration(final PackageId id, final String configuration) {
+    node(id).configurations.add(configuration);
+    return this;
+  }
+
   /**
    * Builds the module.
    *
@@ -96,7 +102,8 @@ public final class ModuleBuilder {
               source,
               node.direct ? node.declaredIn : "",
               node.requiredBy,
-              node.requested
+              node.requested,
+              node.configurations
           )
       );
     }
@@ -153,5 +160,6 @@ public final class ModuleBuilder {
     private DependencyScope scope;
     private final Set<PackageId> requiredBy = new TreeSet<>();
     private final Set<RequestedVersion> requested = new HashSet<>();
+    private final Set<String> configurations = new TreeSet<>();
   }
 }

@@ -24,6 +24,10 @@ import java.util.Set;
  *     fill it (Maven); it is empty otherwise, which means "not reported", never "nobody asked". It
  *     is what dependency convergence and upper-bound checks compare: a package is divergent when
  *     {@code requested} holds more than one distinct version
+ * @param configurations the build tool's resolution contexts that resolve this exact version, such
+ *     as the Gradle configurations {@code runtimeClasspath} and {@code testRuntimeClasspath}; empty
+ *     when the source does not report them. A build tool that mediates per context (Gradle) can
+ *     resolve different versions in two contexts without any one classpath holding two
  */
 public record Dependency(
     PackageId id,
@@ -33,7 +37,8 @@ public record Dependency(
     String source,
     String declaredIn,
     Set<PackageId> requiredBy,
-    Set<RequestedVersion> requested
+    Set<RequestedVersion> requested,
+    Set<String> configurations
 ) {
   /**
    * Copies the sets and checks that a source is named.
@@ -46,6 +51,21 @@ public record Dependency(
     }
     requiredBy = Set.copyOf(requiredBy);
     requested = Set.copyOf(requested);
+    configurations = Set.copyOf(configurations);
+  }
+
+  /** Creates an entry whose source reports no resolution contexts. */
+  public Dependency(
+      final PackageId id,
+      final DependencyRelation relation,
+      final DependencyScope scope,
+      final boolean released,
+      final String source,
+      final String declaredIn,
+      final Set<PackageId> requiredBy,
+      final Set<RequestedVersion> requested
+  ) {
+    this(id, relation, scope, released, source, declaredIn, requiredBy, requested, Set.of());
   }
 
   /** Returns whether the module's manifest declares this package. */
