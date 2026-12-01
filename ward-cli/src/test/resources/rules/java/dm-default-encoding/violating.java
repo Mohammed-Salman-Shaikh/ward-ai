@@ -1,3 +1,5 @@
+import java.io.FileReader;
+
 final class Check {
   byte[] bytes(String text) {
     return text.getBytes();
@@ -13,5 +15,9 @@ final class Check {
 
   String decodeValue(String value) {
     return new String(java.util.Base64.getDecoder().decode(value));
+  }
+
+  Object reader(String path) throws Exception {
+    return new FileReader(path);
   }
 }

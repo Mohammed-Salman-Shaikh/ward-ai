@@ -63,13 +63,13 @@ message = "inject the members before calling super; super may use the members th
 [[rules]]
 id = "ward:java/check-not-null-multiple-times"
 language = "java"
-capability = "SYNTAX"
+capability = "TYPES"
 severity = "error"
 category = "correctness"
 presets = ["standard", "strict"]
 body = '''
-check = "forbidden-node"
-kinds = ["constructorDeclaration", "methodDeclaration"]
-text = 'checkNotNull\((?<v>\w+)[,)].*checkNotNull\(\k<v>[,)]'
+check = "repeated-call-argument"
+declaring-types = ["java.util.Objects", "com.google.common.base.Preconditions"]
+names = ["checkNotNull", "requireNonNull"]
 message = "the same variable is checked for null more than once; check the other variable instead"
 '''

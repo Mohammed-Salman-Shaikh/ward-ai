@@ -7,4 +7,10 @@ class Cookies {
     cookie.setHttpOnly(true);
     response.addCookie(cookie);
   }
+
+  void assigned(HttpServletResponse response) {
+    Cookie other;
+    other = new Cookie("id", "1");
+    response.addCookie(other);
+  }
 }

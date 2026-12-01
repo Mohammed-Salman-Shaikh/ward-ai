@@ -15,3 +15,14 @@ final class U {
     }
   }
 }
+
+final class Endpoint {
+  @Produces("text/plain")
+  String text() {
+    return "";
+  }
+  @Provides
+  String named() {
+    return "";
+  }
+}

@@ -32,4 +32,23 @@ final class Check {
   String fromCodePoint(int point) {
     return new String(Character.toChars(point));
   }
+  // Part is a type of this project, not java.lang.String,
+  // and Ledger is no Reader.
+  //
+  byte[] part(Part part) {
+    return part.getBytes();
+  }
+  Object reader(String path) throws Exception {
+    return new Ledger(path);
+  }
+}
+
+final class Part {
+  byte[] getBytes() {
+    return new byte[0];
+  }
+}
+
+final class Ledger {
+  Ledger(String path) {}
 }

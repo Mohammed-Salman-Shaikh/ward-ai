@@ -1,0 +1,8 @@
+{
+  "2:3": {"annotations": ["dagger.Provides"]},
+  "6:3": {"annotations": ["dagger.producers.Produces"]},
+  "3:3": {"annotations": ["dagger.Provides"], "scopes": ["dagger.Module"]},
+  "12:5": {"annotations": ["dagger.Provides"], "scopes": ["dagger.Module"]},
+  "21:3": {"annotations": ["io.micronaut.http.annotation.Produces"]},
+  "26:3": {"annotations": ["com.example.Provides"]}
+}

@@ -4,18 +4,14 @@
 [[rules]]
 id = "ward:java/provides-method-outside-of-module"
 language = "java"
-capability = "SYNTAX"
+capability = "TYPES"
 severity = "error"
 category = "correctness"
 presets = ["standard", "strict"]
 body = '''
-check = "annotation-structure"
-members = '^@(?:[\w.]*\.)?(?:Provides|Binds|BindsOptionalOf|Produces)\b'
-member-kind = "method"
-least = 1
-class-lacks = '^@(?:[\w.]*\.)?(?:Module|ProducerModule)\b'
-enclosing = true
-report-members = true
+check = "method-outside-scope"
+annotations = ["dagger.Provides", "dagger.Binds", "dagger.BindsOptionalOf", "dagger.producers.Produces"]
+scopes = ["dagger.Module", "dagger.producers.ProducerModule"]
 message = "a binding method outside a class annotated @Module is never used by Dagger; move it into a module"
 '''
 

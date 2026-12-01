@@ -18,13 +18,13 @@ message = "explicit garbage collection call; the JVM manages memory itself"
 [[rules]]
 id = "ward:kotlin/implicit-default-locale"
 language = "kotlin"
-capability = "SYNTAX"
+capability = "TYPES"
 severity = "error"
 category = "correctness"
 presets = ["standard", "strict"]
 body = '''
-check = "forbidden-node"
-kinds = ["postfixUnaryExpression"]
+check = "call-match"
+declaring-types = ["java.lang.String"]
 text = '(\.\s*(toUpperCase|toLowerCase|capitalize|decapitalize)\s*\(\s*\)$)|(^String\s*\.\s*format\s*\(\s*")'
 message = "uses the default locale implicitly; pass a Locale explicitly"
 '''
