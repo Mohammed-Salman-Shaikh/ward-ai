@@ -14,7 +14,7 @@ spring-data-examples | files 6692 | not analysed 0
 ruoyi | files 283 | not analysed 0
 mall | files 526 | not analysed 0
 eladmin | files 277 | not analysed 0
-rules 1061 | not run (need type facts) 291 | findings 133522
+rules 1060 | not run (need type facts) 291 | findings 133515
 ward:java/aa-assertion-of-arguments | findings 9 | labelled 1 | tp 1 | fp 0 | un 0
 ward:java/abbreviation-as-word-in-name | findings 396 | labelled 3 | tp 3 | fp 0 | un 0
 ward:java/abstract-class-name | findings 97 | labelled 3 | tp 3 | fp 0 | un 0
@@ -957,7 +957,6 @@ ward:java/uc-useless-condition | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:java/uc-useless-condition-type | not run
 ward:java/uc-useless-object-stack | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:java/uc-useless-void-method | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
-ward:java/ucf-useless-control-flow-next-line | findings 7 | labelled 0 | tp 0 | fp 0 | un 0
 ward:java/ug-sync-set-unsync-get | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:java/ui-inheritance-unsafe-getresource | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:java/ul-unreleased-lock | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
