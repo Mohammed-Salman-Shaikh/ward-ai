@@ -24,4 +24,8 @@ final class Check {
   String copy(String other) {
     return new String(other);
   }
+
+  String fromText(String text) {
+    return new String(text.toCharArray());
+  }
 }
