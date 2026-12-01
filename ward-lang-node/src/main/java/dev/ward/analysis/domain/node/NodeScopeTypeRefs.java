@@ -22,6 +22,9 @@ final class NodeScopeTypeRefs {
   private static final Set<String> SIGNATURES =
       Set.of("callSignature", "functionType", "constructorType");
 
+  private static final Set<String> PARAMETER_KINDS =
+      Set.of("requiredParameter", "optionalParameter", "restParameter");
+
   private final NodeScopeExpressions walk;
 
   NodeScopeTypeRefs(final NodeScopeExpressions walk) {
@@ -122,12 +125,39 @@ final class NodeScopeTypeRefs {
     walk.builder.close();
   }
 
-  /** A signature inside a type declares its own type parameters, which its types may name. */
+  /**
+   * A signature inside a type declares its own type parameters, which its types may name, and its
+   * parameter names, which a type predicate such as {@code token is T} names as its subject.
+   */
   private void signature(final SyntaxNode node) {
     walk.builder.open(ScopeKind.FUNCTION, node.span());
-    typeParameters(NodeFlowSyntax.parts(node));
+    final List<SyntaxNode> parts = NodeFlowSyntax.parts(node);
+    typeParameters(parts);
+    NodeFlowSyntax.allOf(parts, "parameterList").forEach(this::declareParameterNames);
     node.children().forEach(this::types);
     walk.builder.close();
+  }
+
+  /** Declares the plain parameter names of a {@code parameterList}, as type-only names. */
+  private void declareParameterNames(final SyntaxNode list) {
+    for (final SyntaxNode parameter : list.children()) {
+      if (PARAMETER_KINDS.contains(parameter.kind())) {
+        NodeLeaves.of(parameter).stream()
+            .findFirst()
+            .filter(NodeScopeNames::isName)
+            .ifPresent(
+                name ->
+                    walk.builder.declare(
+                        NodeFlowSyntax.text(name),
+                        BindingKind.TYPE,
+                        name.span(),
+                        Set.of(BindingFlag.TYPE_ONLY)
+                    )
+            );
+      } else {
+        declareParameterNames(parameter);
+      }
+    }
   }
 
   /** Declares the type parameters among {@code parts} in the current scope. */
