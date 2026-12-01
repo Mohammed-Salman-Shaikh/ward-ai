@@ -34,9 +34,19 @@ final class DispatchedCalls {
       final List<ControlFlowGraph> graphs,
       final Set<String> known,
       final Implementors implementors,
-      final TaintSpec spec
+      final SpecLookup spec
   ) {
     return graphs.stream().map(graph -> apply(graph, known, implementors, spec)).toList();
+  }
+
+  /** Like {@link #apply(ControlFlowGraph, Set, Implementors, SpecLookup)} for one specification. */
+  static ControlFlowGraph apply(
+      final ControlFlowGraph graph,
+      final Set<String> known,
+      final Implementors implementors,
+      final TaintSpec spec
+  ) {
+    return apply(graph, known, implementors, SpecLookup.of(spec));
   }
 
   /**
@@ -47,7 +57,7 @@ final class DispatchedCalls {
       final ControlFlowGraph graph,
       final Set<String> known,
       final Implementors implementors,
-      final TaintSpec spec
+      final SpecLookup spec
   ) {
     final List<BasicBlock> blocks = new ArrayList<>(graph.blocks().size());
     boolean changed = false;
@@ -65,7 +75,7 @@ final class DispatchedCalls {
       final BasicBlock block,
       final Set<String> known,
       final Implementors implementors,
-      final TaintSpec spec
+      final SpecLookup spec
   ) {
     final List<FlowSite> sites = new ArrayList<>(block.sites().size());
     boolean changed = false;
@@ -83,11 +93,11 @@ final class DispatchedCalls {
       final FlowSite site,
       final Set<String> known,
       final Implementors implementors,
-      final TaintSpec spec
+      final SpecLookup spec
   ) {
     if (!(site.kind() == FlowSiteKind.CALL || site.kind() == FlowSiteKind.VALIDATED)
         || site.qualifier().isEmpty() && site.receiverType().isEmpty()
-        || TaintSpans.matched(site, spec)) {
+        || spec.matched(site)) {
       return site;
     }
     final Optional<String> owner =

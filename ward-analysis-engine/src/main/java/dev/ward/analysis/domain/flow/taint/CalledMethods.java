@@ -11,6 +11,9 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.Optional;
+import java.util.ArrayList;
+import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 
 /** Picks the methods that the calls of a file can reach, so the analysis reads only those. */
@@ -58,6 +61,110 @@ final class CalledMethods {
       }
     }
     return kept;
+  }
+
+  /**
+   * Keeps, of the methods that {@link #reachable} found, those that a call of the file or of a kept
+   * method can name, with their graphs dispatched. Every later step finds the method of a call by
+   * the call's name and one of the method's qualifiers, so a method whose name and qualifiers no
+   * call of the file or of a kept method has changes no step and costs none. The methods that share
+   * a name with a call but belong to other types, which a project with many files has by the
+   * thousand, are left out. The calls are those of the dispatched graphs, as the later steps read
+   * them.
+   *
+   * @param graphs the dispatched graphs of the file
+   * @param reachable the methods of other files that the calls of the file reach by name and arity
+   * @param dispatch gives a graph its calls' owners, as for the graphs of the file
+   * @return the kept methods by key, each with its dispatched graph
+   */
+  static Map<String, LocalMethod> named(
+      final List<ControlFlowGraph> graphs,
+      final Map<String,
+      LocalMethod> reachable,
+      final UnaryOperator<ControlFlowGraph> dispatch
+  ) {
+    final Map<String, List<LocalMethod>> byQualifiedName = new HashMap<>();
+    final List<LocalMethod> always = new ArrayList<>();
+    for (final LocalMethod method : reachable.values()) {
+      if (method.name().endsWith("*")) {
+        always.add(method);
+      }
+      for (final String qualifier : method.qualifiers()) {
+        byQualifiedName.computeIfAbsent(
+            qualified(method.name(), qualifier),
+            key -> new ArrayList<>()
+        )
+            .add(method);
+      }
+    }
+    final Map<String, LocalMethod> kept = new HashMap<>();
+    final Deque<ControlFlowGraph> pending = new ArrayDeque<>(graphs);
+    for (final LocalMethod method : always) {
+      keep(method, kept, pending, dispatch);
+    } while (!pending.isEmpty()) {
+      for (final BasicBlock block : pending.pop().blocks()) {
+        for (final FlowSite site : block.sites()) {
+          named(site, byQualifiedName, kept, pending, dispatch);
+        }
+      }
+    }
+    return kept;
+  }
+
+  private static void named(
+      final FlowSite site,
+      final Map<String,
+      List<LocalMethod>> byQualifiedName,
+      final Map<String,
+      LocalMethod> kept,
+      final Deque<ControlFlowGraph> pending,
+      final UnaryOperator<ControlFlowGraph> dispatch
+  ) {
+    final Optional<String> function = functionOf(site);
+    if (function.isEmpty()) {
+      return;
+    }
+    final List<String> qualifiers = new ArrayList<>(SpecIndex.chainOf(site));
+    qualifiers.add(site.qualifier());
+    for (final String qualifier : qualifiers) {
+      for (final LocalMethod method :
+          byQualifiedName.getOrDefault(qualified(function.get(), qualifier), List.of())) {
+        keep(method, kept, pending, dispatch);
+      }
+    }
+  }
+
+  private static void keep(
+      final LocalMethod method,
+      final Map<String,
+      LocalMethod> kept,
+      final Deque<ControlFlowGraph> pending,
+      final UnaryOperator<ControlFlowGraph> dispatch
+  ) {
+    if (!kept.containsKey(method.key())) {
+      final ControlFlowGraph dispatched = dispatch.apply(method.graph());
+      kept.put(method.key(), method.withGraph(dispatched));
+      pending.add(dispatched);
+    }
+  }
+
+  /** The name a derived entry gives the site: a call's own, a validated use's validator. */
+  private static Optional<String> functionOf(final FlowSite site) {
+    if (site.kind() == FlowSiteKind.CALL) {
+      return Optional.of(site.name());
+    }
+    return site.kind() == FlowSiteKind.VALIDATED && isValidatedUse(site.name())
+        ? Optional.of(ValidatedUses.function(site))
+        : Optional.empty();
+  }
+
+  /** A name of the form {@code <what>:<function>@<index>}; another validated site has no entry. */
+  private static boolean isValidatedUse(final String name) {
+    return name.indexOf(':') >= 0 && name.lastIndexOf('@') > name.indexOf(':');
+  }
+
+  private static String qualified(final String name, final String qualifier) {
+    return name + '\0' + qualifier;
   }
 
   static Set<String> callKeys(final List<ControlFlowGraph> graphs) {

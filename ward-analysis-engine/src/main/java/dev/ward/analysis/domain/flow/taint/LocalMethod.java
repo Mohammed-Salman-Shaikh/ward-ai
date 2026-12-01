@@ -86,20 +86,23 @@ record LocalMethod(
    */
   static Map<String, LocalMethod> indexExternal(final List<LocalMethod> methods) {
     final Map<String, Integer> simple = new HashMap<>();
-    for (final LocalMethod method : methods) {
-      simple.merge(method.simpleKey(), 1, Integer::sum);
-    }
     final Map<String, LocalMethod> first = new HashMap<>();
     final Map<String, Integer> counts = new HashMap<>();
+    final Map<String, String> simpleKeys = new HashMap<>();
     for (final LocalMethod method : methods) {
-      counts.merge(method.key(), 1, Integer::sum);
-      first.putIfAbsent(method.key(), method);
+      final String key = method.key();
+      final String simpleKey = method.simpleKey();
+      simple.merge(simpleKey, 1, Integer::sum);
+      counts.merge(key, 1, Integer::sum);
+      if (first.putIfAbsent(key, method) == null) {
+        simpleKeys.put(key, simpleKey);
+      }
     }
     final Map<String, LocalMethod> index = new HashMap<>();
     first.forEach(
         (key, method) -> {
           if (counts.get(key) == ONLY) {
-            index.put(key, method.withBare(simple.get(method.simpleKey()) == ONLY));
+            index.put(key, method.withBare(simple.get(simpleKeys.get(key)) == ONLY));
           }
         }
     );

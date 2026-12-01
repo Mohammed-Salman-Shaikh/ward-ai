@@ -106,10 +106,11 @@ public final class TaintFile {
       final boolean members
   ) {
     final TaintSpec spec = BoundGetters.extend(declared, context.bound());
+    final SpecLookup lookup = SpecLookup.of(spec);
     final List<ControlFlowGraph> dispatched =
-        DispatchedCalls.apply(graphs, context.known(), context.implementors(), spec);
-    final Map<String, LocalMethod> methods = methodsOf(dispatched, context, spec);
-    final UnfollowedCalls unfollowed = UnfollowedCalls.of(context, methods.values(), spec);
+        DispatchedCalls.apply(graphs, context.known(), context.implementors(), lookup);
+    final Map<String, LocalMethod> methods = methodsOf(dispatched, context, lookup);
+    final UnfollowedCalls unfollowed = UnfollowedCalls.of(context, methods.values(), lookup);
     if (methods.isEmpty()) {
       return new Prepared(dispatched.stream().map(unfollowed::apply).toList(), spec);
     }
@@ -136,24 +137,16 @@ public final class TaintFile {
   private static Map<String, LocalMethod> methodsOf(
       final List<ControlFlowGraph> own,
       final TaintContext context,
-      final TaintSpec spec
+      final SpecLookup spec
   ) {
     final Map<String, LocalMethod> methods = CalledMethods.local(own, LocalMethod.index(own));
-    CalledMethods.reachable(own, context.index(), context.memo())
-        .forEach(
-            (key, method) ->
-                methods.put(
-                    key,
-                    method.withGraph(
-                        DispatchedCalls.apply(
-                            method.graph(),
-                            context.known(),
-                            context.implementors(),
-                            spec
-                        )
-                    )
-                )
-        );
+    methods.putAll(
+        CalledMethods.named(
+            own,
+            CalledMethods.reachable(own, context.index(), context.memo()),
+            graph -> DispatchedCalls.apply(graph, context.known(), context.implementors(), spec)
+        )
+    );
     return methods;
   }
 

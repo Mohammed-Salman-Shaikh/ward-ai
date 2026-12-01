@@ -16,9 +16,9 @@ final class TaintRelevance {
 
   /** Reports whether one of the methods can return taint or pass a parameter to a sink. */
   static boolean anySite(final Collection<LocalMethod> methods, final TaintSpec spec) {
+    final SpecLookup lookup = SpecLookup.of(spec);
     for (final LocalMethod method : methods) {
-      if (TaintSpans.hasSource(method.graph(), spec)
-          || TaintSpans.mayReachSink(method.graph(), spec)) {
+      if (lookup.hasSource(method.graph()) || lookup.mayReachSink(method.graph())) {
         return true;
       }
     }

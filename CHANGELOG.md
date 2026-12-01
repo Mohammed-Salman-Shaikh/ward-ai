@@ -14,6 +14,7 @@ still change behavior. Breaking changes are called out under **Changed**.
 
 ### Fixed
 
+- The `ward` gate no longer grows with the square of the files that share dependencies (#976). The taint analysis followed a call into every method of the project that has the same name and argument count, so a project with many files of one name, such as `get` or `of`, analysed thousands of methods per file; it now reads only the methods that a call can name by their owner, and finds a specification entry by name instead of testing every entry on every call. The findings are the same. A synthetic project of 2,000 files that depend on each other went from 328 s to 77 s on a loaded machine.
 - The control-flow graph of a function now ends the path at a call that never returns (#963). In Python that is `assert False` and `assert 0`, `os._exit` and `os.abort` beside `sys.exit`, and a call of a function of the same file annotated `NoReturn` or `Never`; in TypeScript it is a call of a function of the same file declared with the return type `never`. Rules that read the graph, such as `possibly-used-before-assignment`, `ward:typescript/getter-return` and `no-unreachable`, no longer treat the code after such a call as reachable. A function declared in another file is not seen.
 
 ## [0.12.3] - 2026-11-29
