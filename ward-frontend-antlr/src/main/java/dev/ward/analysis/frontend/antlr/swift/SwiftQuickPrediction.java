@@ -33,6 +33,9 @@ import org.antlr.v4.runtime.atn.Transition;
  *       is the rule of the Swift compiler;
  *   <li>a {@code (} on the line of the postfix expression before it continues that expression
  *       with a call, as in {@code ViewModel()}, since no statement or member starts there.
+ *   <li>a {@code ->} where an optional function result may start is that result: nothing else can
+ *       follow a function signature with an arrow, but the adaptive prediction read the exit
+ *       alternative on to the end of the file once for every function (#934).
  * </ul>
  *
  * <p>Every other decision, and every other token, is left to the adaptive prediction.
@@ -59,6 +62,9 @@ final class SwiftQuickPrediction {
   /** The alternative that enters the generic argument clause, by decision. */
   private final Map<Integer, Integer> genericArguments;
 
+  /** The alternative that enters an optional function result, by decision. */
+  private final Map<Integer, Integer> results;
+
   /** The alternative that enters the loop of the postfix expression rules, by decision. */
   private final Map<Integer, Integer> postfixLoops;
 
@@ -74,11 +80,16 @@ final class SwiftQuickPrediction {
   SwiftQuickPrediction(final ATN atn) {
     final Map<Integer, Integer> generic = new HashMap<>();
     final Map<Integer, Integer> loops = new HashMap<>();
+    final Map<Integer, Integer> resultDecisions = new HashMap<>();
     final Map<Integer, StatementAlternatives> statementDecisions = new HashMap<>();
     for (final DecisionState state : atn.decisionToState) {
       final int alternative = genericAlternative(state);
       if (alternative != UNDECIDED) {
         generic.put(state.decision, alternative);
+      }
+      final int result = optionalAlternative(state, SwiftParser.RULE_function_result);
+      if (result != UNDECIDED) {
+        resultDecisions.put(state.decision, result);
       }
       final int enter = postfixLoopEntry(state);
       if (enter != UNDECIDED) {
@@ -88,6 +99,7 @@ final class SwiftQuickPrediction {
           .ifPresent(found -> statementDecisions.put(state.decision, found));
     }
     this.genericArguments = Map.copyOf(generic);
+    this.results = Map.copyOf(resultDecisions);
     this.postfixLoops = Map.copyOf(loops);
     this.statements = Map.copyOf(statementDecisions);
   }
@@ -95,6 +107,7 @@ final class SwiftQuickPrediction {
   /** Tells whether every kind of decision this class answers was found in the ATN. */
   boolean complete() {
     return !genericArguments.isEmpty()
+        && !results.isEmpty()
         && postfixLoops.size() == POSTFIX_RULES.size()
         && statements.size() == STATEMENT_RULES;
   }
@@ -111,6 +124,10 @@ final class SwiftQuickPrediction {
     if (enter != null) {
       return SwiftGenericArguments.opens(input) ? enter : UNDECIDED;
     }
+    final Integer result = results.get(decision);
+    if (result != null) {
+      return SwiftSupport.isOperator(input, "->") ? result : UNDECIDED;
+    }
     final Integer loop = postfixLoops.get(decision);
     if (loop != null) {
       return input.LA(1) == SwiftParser.LPAREN && SwiftLookahead.isOnSameLine(input)
@@ -123,12 +140,17 @@ final class SwiftQuickPrediction {
 
   /** The alternative of an optional block that starts with a generic argument clause. */
   private static int genericAlternative(final DecisionState state) {
+    return optionalAlternative(state, SwiftParser.RULE_generic_argument_clause);
+  }
+
+  /** The alternative of an optional block that starts by calling {@code rule}. */
+  private static int optionalAlternative(final DecisionState state, final int rule) {
     if (!(state instanceof BasicBlockStartState)
         || state.getNumberOfTransitions() != OPTIONAL_ALTERNATIVES) {
       return UNDECIDED;
     }
     for (int alt = 0; alt < state.getNumberOfTransitions(); alt++) {
-      if (firstCall(state.transition(alt).target) == SwiftParser.RULE_generic_argument_clause) {
+      if (firstCall(state.transition(alt).target) == rule) {
         return alt + 1;
       }
     }
