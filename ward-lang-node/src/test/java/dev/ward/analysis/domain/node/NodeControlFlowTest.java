@@ -110,4 +110,26 @@ class NodeControlFlowTest {
     assertThat(NodeFlowFixtures.dumps(NodeFlowFixtures.lower(source)))
         .isEqualTo(NodeFlowFixtures.dumps(NodeFlowFixtures.lower(source)));
   }
+
+  @Test
+  void usingDeclarationsAreLoweredAsSteps() {
+    final ControlFlowResult result =
+        NodeFlowFixtures.lower(
+            "async function f() {\n  using a = open();\n  await using b = openLater();\n  g(a, b);\n}\n"
+        );
+
+    assertThat(result.failures()).isEmpty();
+    assertThat(NodeFlowFixtures.names(result)).containsExactly("f");
+  }
+
+  @Test
+  void importEqualsIsLoweredAsAStep() {
+    final ControlFlowResult result =
+        NodeFlowFixtures.lower(
+            "import fs = require(\"fs\");\nfunction f() {\n  import os = require(\"os\");\n  fs.read(os);\n}\nf();\n"
+        );
+
+    assertThat(result.failures()).isEmpty();
+    assertThat(NodeFlowFixtures.names(result)).contains("f", "<module>");
+  }
 }

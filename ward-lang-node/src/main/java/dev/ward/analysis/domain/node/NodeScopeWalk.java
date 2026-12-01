@@ -83,6 +83,7 @@ final class NodeScopeWalk {
     handlers.put("caseBlock", node -> scoped(node, ScopeKind.BLOCK));
     handlers.put("iterationStatement", statements::loop);
     handlers.put("variableDeclarationList", statements::variableStatement);
+    handlers.put("usingDeclaration", statements::usingDeclaration);
     handlers.put("catchProduction", statements::catchClause);
     handlers.put("variableStatement", statements::variableStatement);
     handlers.put("singleVariableDeclaration", statements::loopDeclaration);

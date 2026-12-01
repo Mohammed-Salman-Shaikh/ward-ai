@@ -28,6 +28,7 @@ final class NodeAccesses implements VariableAccesses {
       );
 
   private static final String VARIABLE_STATEMENT = "variableStatement";
+  private static final String USING_DECLARATION = "usingDeclaration";
   private static final String VARIABLE_LIST = "variableDeclarationList";
   private static final String SINGLE_VARIABLE = "singleVariableDeclaration";
   private static final String FOR_VARIABLE_LIST = "forVariableDeclarationList";
@@ -127,6 +128,7 @@ final class NodeAccesses implements VariableAccesses {
   private void dispatch(final SyntaxNode node, final List<VariableAccess> found) {
     switch (node.kind()) {
       case VARIABLE_STATEMENT -> declarations.variableStatement(node, found);
+      case USING_DECLARATION -> declarations.usingDeclaration(node, found);
       case VARIABLE_LIST, SINGLE_VARIABLE, FOR_VARIABLE_LIST ->
           declarations.declarationList(node, NodeSyntax.modifies(node), found);
       case SINGLE -> references.singleExpression(node, found);

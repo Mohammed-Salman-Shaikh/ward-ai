@@ -118,6 +118,13 @@ final class NodeScopeStatements {
     }
   }
 
+  /** A {@code using} or {@code await using} declaration binds its names like a {@code const}. */
+  void usingDeclaration(final SyntaxNode node) {
+    for (final SyntaxNode declaration : declarations(node)) {
+      declareVariable(declaration, "const", false);
+    }
+  }
+
   void loopDeclaration(final SyntaxNode node) {
     final SyntaxNode modifier = modifierOf(node);
     final String keyword = modifier == null ? "let" : NodeFlowSyntax.text(modifier);

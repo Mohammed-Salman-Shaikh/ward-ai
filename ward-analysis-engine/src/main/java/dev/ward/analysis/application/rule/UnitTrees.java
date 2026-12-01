@@ -101,14 +101,9 @@ final class UnitTrees {
   ) {
     try {
       final ControlFlowResult result = support.get(unit.language()).lowering().lower(unit, root);
-      result
-          .failures()
-          .forEach(
-              failure ->
-                  collector.recordError(
-                      new RuleExecutionError(ruleId, unit.path(), failure.message())
-                  )
-          );
+      // A body the lowering does not know is skipped with a warning; the gate status comes from
+      // the findings, not from one construct.
+      result.failures().forEach(collector::finding);
       return new FlowView(result.graphs());
     } catch (final AnalysisFailedException exception) {
       collector.recordError(
