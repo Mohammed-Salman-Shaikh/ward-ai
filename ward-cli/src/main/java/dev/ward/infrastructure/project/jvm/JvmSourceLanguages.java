@@ -12,6 +12,8 @@ import java.nio.file.attribute.BasicFileAttributes;
 import java.util.EnumSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * Finds the JVM languages of a Maven or Gradle project from its {@code src/main/java} and {@code
@@ -20,6 +22,7 @@ import java.util.Set;
  */
 public final class JvmSourceLanguages {
   // Modules sit up to this many directories below the project, plus src/main/<language>.
+  private static final Logger LOGGER = Logger.getLogger(JvmSourceLanguages.class.getName());
   private static final int MAX_DEPTH = FileSystemProjectInspection.MAX_SEARCH_DEPTH + 3;
   private static final Map<String, Language> SOURCE_DIRECTORIES =
       Map.of("java", Language.JAVA, "kotlin", Language.KOTLIN);
@@ -55,6 +58,16 @@ public final class JvmSourceLanguages {
                     ? FileVisitResult.TERMINATE
                     : FileVisitResult.SKIP_SUBTREE;
               }
+              return FileVisitResult.CONTINUE;
+            }
+
+            @Override
+            public FileVisitResult visitFileFailed(final Path path, final IOException failure) {
+              LOGGER.log(
+                  Level.FINE,
+                  () -> "event=directory-skipped name=" + path.getFileName() + " error="
+                      + failure.getClass().getSimpleName()
+              );
               return FileVisitResult.CONTINUE;
             }
           }
