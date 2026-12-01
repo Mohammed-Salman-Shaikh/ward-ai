@@ -8,3 +8,7 @@ fun host() {
         val leaked = System.getProperty("z")
     }
 }
+
+interface Named {
+    fun title() = System.lineSeparator()
+}

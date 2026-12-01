@@ -21,7 +21,10 @@ import java.util.Set;
  * Reports a public or protected property or function without a written type whose value is the
  * result of a call to a {@code java.*} member that returns an unannotated reference type. Such a
  * result is a platform type, which the declaration then exposes. A Kotlin callee, a private or
- * internal declaration, a primitive result, or any unknown fact is no finding.
+ * internal declaration, an override, a local declaration, a member of an anonymous object, a
+ * primitive result, or any unknown fact is no finding. A file in a source set without Java (see
+ * {@link KotlinSourceSets}, for example {@code commonMain}) is never reported, since no platform
+ * type exists there.
  */
 public final class KotlinPlatformTypeCheck implements RuleCheck {
   private static final String PROPERTY = "propertyDeclaration";
@@ -37,6 +40,7 @@ public final class KotlinPlatformTypeCheck implements RuleCheck {
   private static final String STATEMENTS = "statements";
   private static final String CLASS_BODY = "classBody";
   private static final String ENUM_BODY = "enumClassBody";
+  private static final String OBJECT_LITERAL = "objectLiteral";
   private static final String OVERRIDE = "override";
   private static final String MEMBER_MODIFIER = "memberModifier";
   private static final String PRIVATE = "private";
@@ -74,8 +78,11 @@ public final class KotlinPlatformTypeCheck implements RuleCheck {
       final UnitTypeFacts types,
       final SourceUnit unit
   ) {
+    if (unit != null && !KotlinSourceSets.mayUseJava(unit.path())) {
+      return List.of();
+    }
     return SyntaxWalk.visits(root, Set.of(PROPERTY, FUNCTION)).stream()
-        .filter(visit -> !isLocal(visit.ancestors()))
+        .filter(visit -> !isOutsidePublicApi(visit.ancestors()))
         .map(SyntaxWalk.Visit::node)
         .filter(declaration -> isPlatform(declaration, types))
         .map(declaration -> CheckSupport.at(declaration.span(), message))
@@ -83,16 +90,19 @@ public final class KotlinPlatformTypeCheck implements RuleCheck {
   }
 
   /**
-   * Returns whether the nearest enclosing statement list or class body is a statement list: a
-   * local declaration is not part of any public API.
+   * Returns whether the declaration is local, or a member of an anonymous object: the nearest
+   * enclosing statement list, or class body of an object literal, is not part of any public API.
    */
-  private static boolean isLocal(final List<SyntaxNode> ancestors) {
+  private static boolean isOutsidePublicApi(final List<SyntaxNode> ancestors) {
     for (int index = ancestors.size() - 1; index >= 0; index--) {
       final String kind = ancestors.get(index).kind();
       if (STATEMENTS.equals(kind)) {
         return true;
       }
-      if (CLASS_BODY.equals(kind) || ENUM_BODY.equals(kind)) {
+      if (CLASS_BODY.equals(kind)) {
+        return index > 0 && OBJECT_LITERAL.equals(ancestors.get(index - 1).kind());
+      }
+      if (ENUM_BODY.equals(kind)) {
         return false;
       }
     }

@@ -50,5 +50,19 @@
       "params": [],
       "static": true
     }
+  },
+  "42:25": {
+    "call": {
+      "declaring": {
+        "name": "kotlinx.coroutines.CoroutineScopeKt"
+      },
+      "name": "currentCoroutineContext",
+      "params": [
+        {
+          "name": "kotlin.coroutines.Continuation"
+        }
+      ],
+      "static": true
+    }
   }
 }

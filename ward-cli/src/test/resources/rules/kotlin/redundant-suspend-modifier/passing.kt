@@ -22,3 +22,21 @@ suspend fun inner() {
 suspend fun outer() {
     inner()
 }
+
+interface Repo {
+    suspend fun load(): Int {
+        return 1
+    }
+
+    suspend fun clear() {}
+}
+
+suspend fun context() = coroutineContext
+
+suspend fun job() {
+    val current = coroutineContext[Job]
+}
+
+suspend fun alive() = coroutineContext.isActive
+
+suspend fun current() = currentCoroutineContext()
