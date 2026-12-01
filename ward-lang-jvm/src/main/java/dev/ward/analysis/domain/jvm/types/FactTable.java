@@ -3,6 +3,7 @@ package dev.ward.analysis.domain.jvm.types;
 import dev.ward.analysis.domain.ir.Span;
 import dev.ward.analysis.domain.types.CallTarget;
 import dev.ward.analysis.domain.types.FactKind;
+import dev.ward.analysis.domain.types.Nullness;
 import dev.ward.analysis.domain.types.SpanFacts;
 import dev.ward.analysis.domain.types.TypeRef;
 import dev.ward.analysis.domain.types.UnitTypeFacts;
@@ -48,7 +49,7 @@ final class FactTable {
         list(
             kinds,
             FactKind.ANNOTATIONS,
-            Optional.of(KotlinNullness.annotations(typed, declaration))
+            Optional.of(KotlinNullness.annotations(exactNullness(span, typed), declaration))
         ),
         list(
             kinds,
@@ -60,6 +61,17 @@ final class FactTable {
         ask(kinds, FactKind.CONSTANT, () -> FactValues.constant(typed)).orElse(null),
         ask(kinds, FactKind.MEMBERS, () -> typeMembers.of(typed, declaration)).orElse(null)
     );
+  }
+
+  /**
+   * A nullness marker belongs to one expression. A span that no expression was recorded for, such
+   * as a name inside a string template, would otherwise take the nullness of the enclosing
+   * expression, which says nothing about the name.
+   */
+  private Typed exactNullness(final Span span, final Typed found) {
+    return session.expressions.containsKey(Session.key(span))
+        ? found
+        : found.withNullness(Nullness.UNKNOWN);
   }
 
   private static <T> Optional<T> ask(
