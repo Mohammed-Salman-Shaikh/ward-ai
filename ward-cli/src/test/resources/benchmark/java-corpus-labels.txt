@@ -112,7 +112,6 @@ ward:java/cognitive-complexity | spring-petclinic/src/test/java/org/springframew
 ward:java/collapsible-if-statements | commons-lang/src/main/java/org/apache/commons/lang3/StringUtils.java:1294 | tp | an if without else whose whole body is another if without else
 ward:java/collapsible-if-statements | commons-lang/src/main/java/org/apache/commons/lang3/StringUtils.java:2875 | tp | an if without else whose whole body is another if without else
 ward:java/collapsible-if-statements | spring-petclinic/src/main/java/org/springframework/samples/petclinic/owner/Owner.java:150 | tp | an if without else whose whole body is another if without else
-ward:java/command-injection | commons-lang/src/test/java/org/apache/commons/lang3/builder/ToStringBuilderTraversalMemoryTest.java:159 | un | a system property reaches a ProcessBuilder in a test that starts a child JVM; not attacker input
 ward:java/consecutive-appends-should-reuse | commons-lang/src/main/java/org/apache/commons/lang3/builder/ToStringStyle.java:2053 | tp | the next statement appends to the same builder
 ward:java/consecutive-appends-should-reuse | commons-lang/src/main/java/org/apache/commons/lang3/text/StrSubstitutor.java:454 | tp | the next statement appends to the same builder
 ward:java/consecutive-appends-should-reuse | commons-lang/src/test/java/org/apache/commons/lang3/text/ExtendedMessageFormatTest.java:444 | tp | the next statement appends to the same builder
@@ -365,7 +364,6 @@ ward:java/parameter-count | commons-lang/src/main/java/org/apache/commons/lang3/
 ward:java/parameter-count | commons-lang/src/test/java/org/apache/commons/lang3/CharSequenceUtilsTest.java:83 | tp | more than five parameters
 ward:java/parameter-name | commons-lang/src/main/java/org/apache/commons/lang3/time/ImmutableTimeZone.java:143 | tp | a parameter name that starts with a capital letter
 ward:java/parameter-name | commons-lang/src/test/java/org/apache/commons/lang3/builder/ReflectionToStringBuilderIncludeTest.java:222 | tp | a parameter name that starts with a capital letter
-ward:java/path-injection | commons-lang/src/test/java/org/apache/commons/lang3/builder/ToStringBuilderTraversalMemoryTest.java:155 | un | a system property builds the path of the java executable in a test; not attacker input
 ward:java/premature-declaration | commons-lang/src/main/java/org/apache/commons/lang3/reflect/MemberUtils.java:203 | un | the statements between the declaration and its use were not traced
 ward:java/premature-declaration | commons-lang/src/main/java/org/apache/commons/lang3/text/StrSubstitutor.java:1181 | un | the statements between the declaration and its use were not traced
 ward:java/premature-declaration | commons-lang/src/test/java/org/apache/commons/lang3/time/FastDateParserTest.java:817 | un | the statements between the declaration and its use were not traced
