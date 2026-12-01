@@ -10,3 +10,6 @@ export class Plain {
 function twice(p: number) {
   var p: number;
 }
+const blockUnused = (flag: boolean) => {
+  return 1;
+};

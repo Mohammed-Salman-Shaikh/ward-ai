@@ -467,9 +467,11 @@ arrowFunctionParameters
     | '(' formalParameterList? ')'
     ;
 
+// `=> {` always opens a block (ECMAScript), so it is tried first: `{ if (x) {} }` also reads as an
+// object literal with a method named `if`
 arrowFunctionBody
-    : singleExpression
-    | functionBody
+    : functionBody
+    | singleExpression
     ;
 
 assignmentOperator
