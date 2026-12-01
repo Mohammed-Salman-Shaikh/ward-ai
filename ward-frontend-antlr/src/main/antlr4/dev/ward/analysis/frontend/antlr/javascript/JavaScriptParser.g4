@@ -319,7 +319,7 @@ privateIdentifier
     ;
 
 formalParameterList
-    : formalParameterArg (',' formalParameterArg)* (',' lastFormalParameterArg)?
+    : formalParameterArg (',' formalParameterArg)* (',' lastFormalParameterArg?)?
     | lastFormalParameterArg
     ;
 
