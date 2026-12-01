@@ -51,7 +51,8 @@ final class FileSystemTextFiles {
     final Set<String> ignored = GitIgnoredFiles.of(root, executor);
     final List<TextFile> files = new ArrayList<>();
     final List<RuleExecutionError> errors = new ArrayList<>();
-    final Reader reader = new Reader(root, ignored, excluded, files, errors);
+    final List<RuleExecutionError> tooLarge = new ArrayList<>();
+    final Reader reader = new Reader(root, ignored, excluded, files, errors, tooLarge);
     try {
       if (paths.isEmpty()) {
         Files.walkFileTree(root, reader);
@@ -72,9 +73,11 @@ final class FileSystemTextFiles {
               + reader.binary
               + " errors="
               + errors.size()
+              + " too-large="
+              + tooLarge.size()
       );
     }
-    return new TextRead(files, errors);
+    return new TextRead(files, errors, tooLarge);
   }
 
   /** Collects the text files of a walk, or of the edited paths. */
@@ -84,6 +87,7 @@ final class FileSystemTextFiles {
     private final Predicate<String> excluded;
     private final List<TextFile> files;
     private final List<RuleExecutionError> errors;
+    private final List<RuleExecutionError> tooLarge;
     private int skipped;
     private int binary;
 
@@ -92,7 +96,8 @@ final class FileSystemTextFiles {
         final Set<String> ignored,
         final Predicate<String> excluded,
         final List<TextFile> files,
-        final List<RuleExecutionError> errors
+        final List<RuleExecutionError> errors,
+        final List<RuleExecutionError> tooLarge
     ) {
       super();
       this.root = root;
@@ -100,6 +105,7 @@ final class FileSystemTextFiles {
       this.excluded = excluded;
       this.files = files;
       this.errors = errors;
+      this.tooLarge = tooLarge;
     }
 
     @Override
@@ -146,7 +152,13 @@ final class FileSystemTextFiles {
         return;
       }
       if (size > MAX_BYTES) {
-        errors.add(new RuleExecutionError(null, path, "the text file is larger than 8 MiB"));
+        tooLarge.add(
+            new RuleExecutionError(
+                null,
+                path,
+                "the file is larger than 8 MiB, so it was not scanned"
+            )
+        );
         return;
       }
       try {

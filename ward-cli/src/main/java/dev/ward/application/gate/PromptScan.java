@@ -64,6 +64,7 @@ public final class PromptScan {
       final TextRead read =
           ports.sources().readText(root, files, SecretHistoryScan.excluding(excluded));
       read.errors().forEach(error -> failures.add(describe(error.ruleId(), error.path())));
+      read.skipped().forEach(error -> failures.add(describe(error.ruleId(), error.path())));
       texts.addAll(read.files());
     }
     final TextRules text = new TextRules(ports.matcher(), PromptKeywords.relevant(rules, texts));

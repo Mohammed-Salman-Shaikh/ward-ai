@@ -50,17 +50,40 @@ final class AnalysisGateResults {
       final RuleRunResult run,
       final List<RuleDefinition> rules
   ) {
+    return result(name, tool, run, rules, List.of());
+  }
+
+  /**
+   * Like {@link #result(String, String, RuleRunResult, List)}, with the files and rules that were
+   * {@code notScanned}: each is a warning that does not change the status, and is named in the
+   * details.
+   */
+  static GateResult result(
+      final String name,
+      final String tool,
+      final RuleRunResult run,
+      final List<RuleDefinition> rules,
+      final List<RuleExecutionError> notScanned
+  ) {
     final List<Finding> findings =
         run.findings().stream()
             .map(finding -> AnalysisFindingMapper.toFinding(name, tool, finding))
             .toList();
     final int errors = countOf(findings, FindingSeverity.ERROR);
     final int warnings = countOf(findings, FindingSeverity.WARNING);
+    final String skipped =
+        notScanned.stream()
+            .map(error -> "warning: " + errorLine(error))
+            .collect(Collectors.joining("\n"));
+    final String notice = notScanned.isEmpty() ? "" : ", " + notScanned.size() + " not scanned";
+    final String details = details(run, rules);
     return GateResult.builder(name, status(run, errors))
-        .summary(summary(run, findings, rules))
-        .stderr(details(run, rules))
+        .summary(summary(run, findings, rules) + notice)
+        .stderr(
+            details.isEmpty() ? skipped : skipped.isEmpty() ? details : details + "\n" + skipped
+        )
         .errors(errors)
-        .warnings(warnings)
+        .warnings(warnings + notScanned.size())
         .build()
         .withFindings(GateFindings.of(findings));
   }
