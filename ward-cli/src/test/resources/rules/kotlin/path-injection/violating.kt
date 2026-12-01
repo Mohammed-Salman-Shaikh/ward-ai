@@ -42,3 +42,13 @@ class FileService {
 }
 
 fun String.openFile() = File(this)
+
+class Properties(private val key: String) {
+  // A key that is not constant, or a property the deployment defines, is not trusted.
+  fun byName() = File(System.getProperty(key))
+
+  fun custom() = File(System.getProperty("app.upload.dir") + "/tmp")
+
+  fun fromRequest(request: HttpServletRequest) =
+    File(System.getProperty("java.home"), request.getParameter("name"))
+}

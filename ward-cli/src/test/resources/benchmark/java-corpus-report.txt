@@ -14,7 +14,7 @@ spring-data-examples | files 6692 | not analysed 0
 ruoyi | files 283 | not analysed 0
 mall | files 526 | not analysed 0
 eladmin | files 277 | not analysed 0
-rules 1061 | not run (need type facts) 291 | findings 133524
+rules 1061 | not run (need type facts) 291 | findings 133522
 ward:java/aa-assertion-of-arguments | findings 9 | labelled 1 | tp 1 | fp 0 | un 0
 ward:java/abbreviation-as-word-in-name | findings 396 | labelled 3 | tp 3 | fp 0 | un 0
 ward:java/abstract-class-name | findings 97 | labelled 3 | tp 3 | fp 0 | un 0
@@ -164,7 +164,7 @@ ward:java/collapsible-if-statements | findings 20 | labelled 3 | tp 3 | fp 0 | u
 ward:java/collection-incompatible-type | not run
 ward:java/collection-to-array-safe-parameter | not run
 ward:java/collection-type-mismatch | not run
-ward:java/command-injection | findings 1 | labelled 1 | tp 0 | fp 0 | un 1
+ward:java/command-injection | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:java/comparable-type | not run
 ward:java/compare-objects-with-equals | not run
 ward:java/compare-to-zero | not run
@@ -726,7 +726,7 @@ ward:java/parameters-but-not-parameterized | findings 0 | labelled 0 | tp 0 | fp
 ward:java/parcelable-creator | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:java/pass-nullable | not run
 ward:java/pass-nullable-generic | not run
-ward:java/path-injection | findings 1 | labelled 1 | tp 0 | fp 0 | un 1
+ward:java/path-injection | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:java/pattern-variable-assignment | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:java/pattern-variable-name | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:java/period-from | not run

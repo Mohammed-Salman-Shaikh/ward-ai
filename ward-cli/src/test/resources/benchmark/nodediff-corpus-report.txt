@@ -4,7 +4,7 @@
 # The cost of the run is in nodediff-corpus-cost.txt.
 # Regenerate: ./mvnw -pl ward-cli -am -Dtest=NodeDiffCorpusSmokeTest -Dward.corpus.nodediff=<dir> -Djacoco.skip=true -Dward.benchmark.write=true -Dsurefire.failIfNoSpecifiedTests=false test
 nest | files 2366 | not analysed 0
-rules 671 | not run (need type facts) 19 | findings 23369
+rules 671 | not run (need type facts) 19 | findings 23353
 ward:javascript/array-callback-return | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:javascript/catch-parameter-name | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:javascript/cleartext-transport | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
@@ -342,7 +342,7 @@ ward:typescript/header-injection | findings 2 | labelled 2 | tp 0 | fp 0 | un 2
 ward:typescript/hidden-field | findings 264 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/illegal-token-text | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/insecure-cookie | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
-ward:typescript/insecure-random | findings 16 | labelled 16 | tp 0 | fp 0 | un 16
+ward:typescript/insecure-random | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/interface-type-parameter-name | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/invalid-javadoc-position | findings 91 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/javadoc-content-location | findings 0 | labelled 0 | tp 0 | fp 0 | un 0

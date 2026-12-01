@@ -31,6 +31,7 @@ final class JavaTrustedCalls {
       Set.of(
           "\"user.dir\"",
           "\"user.home\"",
+          "\"java.home\"",
           "\"java.io.tmpdir\"",
           "\"line.separator\"",
           "\"file.separator\"",

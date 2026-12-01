@@ -32,3 +32,17 @@ class SafeFileService {
 }
 
 fun String.openFile() = File(this)
+
+class Runtimes {
+  // The JVM sets these properties from the operating system, not from a request.
+  fun library() = File(System.getProperty("java.home"), "lib")
+
+  fun home() = File(System.getProperty("user.home") + "/.app/tmp")
+
+  fun local(): File {
+    val location = System.getProperty("java.io.tmpdir") + "/app"
+    return File(location)
+  }
+
+  fun withDefault() = File(System.getProperty("user.dir", "."), "data")
+}

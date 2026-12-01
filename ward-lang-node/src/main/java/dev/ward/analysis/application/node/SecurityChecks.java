@@ -6,6 +6,7 @@ import dev.ward.analysis.application.rule.CheckFactory;
 import dev.ward.analysis.application.rule.TomlValues;
 import dev.ward.analysis.domain.node.NodeSafeValues;
 import dev.ward.analysis.domain.rule.RuleConfigurationException;
+import dev.ward.analysis.domain.rule.check.NodeShellOptionCheck;
 import dev.ward.analysis.domain.rule.check.NodeUnsafeValueCheck;
 import dev.ward.analysis.domain.rule.check.RuleCheck;
 import java.util.Map;
@@ -18,7 +19,13 @@ final class SecurityChecks {
 
   /** The checks this family provides, by name. */
   static Map<String, CheckFactory> checks() {
-    return Map.ofEntries(entry("node-unsafe-value", SecurityChecks::unsafeValue));
+    return Map.ofEntries(
+        entry("node-unsafe-value", SecurityChecks::unsafeValue),
+        entry(
+            "node-shell-option",
+            toml -> new NodeShellOptionCheck(TomlValues.required(toml, "message"))
+        )
+    );
   }
 
   private static RuleCheck unsafeValue(final TomlParseResult toml) {

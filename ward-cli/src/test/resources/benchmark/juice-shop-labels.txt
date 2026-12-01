@@ -11,7 +11,6 @@ ward:typescript/cookie-missing-same-site | routes/updateUserProfile.ts:42 | tp |
 ward:typescript/cookie-missing-secure | lib/insecurity.ts:192 | tp | the session token cookie is set with no options
 ward:typescript/cookie-missing-secure | routes/updateUserProfile.ts:42 | tp | the session token cookie is set with no options
 ward:typescript/header-injection | routes/userProfile.ts:97 | tp | profile image URL of the user goes into the Content-Security-Policy header
-ward:typescript/insecure-random | frontend/src/app/Services/conversation-storage.service.ts:15 | tp | the identifier of a stored conversation is built from Math.random; predictable, though the id guards nothing
 ward:typescript/insecure-random | lib/insecurity.ts:53 | tp | Math.random builds the JWT secret of denyAll
 ward:typescript/log-forging | routes/repeatNotification.ts:12 | tp | the challenge name from the query reaches logger.warn in findChallengeByName, which writes it into the log when no challenge matches
 ward:typescript/nosql-injection | routes/likeProductReviews.ts:25 | tp | req.body.id is passed to findOne as the filter; an operator object such as {"$ne": -1} changes the query

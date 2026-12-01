@@ -324,9 +324,7 @@ severity = "WARNING"
 category = "security"
 presets = ["strict"]
 body = '''
-check = "forbidden-node"
-kinds = ["propertyAssignment"]
-text = '^shell:(?:true|[\"\x27`][^\"\x27`]+[\"\x27`])$'
+check = "node-shell-option"
 message = "the shell option runs the command through a shell, where metacharacters in any argument are interpreted; pass the arguments as an array without it"
 '''
 
@@ -338,9 +336,7 @@ severity = "WARNING"
 category = "security"
 presets = ["strict"]
 body = '''
-check = "forbidden-node"
-kinds = ["propertyAssignment"]
-text = '^shell:(?:true|[\"\x27`][^\"\x27`]+[\"\x27`])$'
+check = "node-shell-option"
 message = "the shell option runs the command through a shell, where metacharacters in any argument are interpreted; pass the arguments as an array without it"
 '''
 

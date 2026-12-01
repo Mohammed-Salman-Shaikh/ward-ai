@@ -1,4 +1,6 @@
+import java.net.URI;
 import java.net.URL;
+import java.net.http.HttpRequest;
 import javax.servlet.http.HttpServletRequest;
 import org.springframework.web.client.RestTemplate;
 import java.util.HashSet;
@@ -147,5 +149,15 @@ class Fetcher {
 
   Object calledWithoutCheck(HttpServletRequest request, RestTemplate rest) {
     return rest.getForObject(addressOf(request.getParameter("provider")), String.class);
+  }
+
+  // The request is made from the URI, so the URI is where the address matters.
+  Object clientInline(HttpServletRequest request) {
+    return HttpRequest.newBuilder(URI.create(request.getParameter("url"))).build();
+  }
+
+  Object clientThroughUri(HttpServletRequest request) throws Exception {
+    URI target = new URI(request.getParameter("url"));
+    return HttpRequest.newBuilder(target).GET().build();
   }
 }
