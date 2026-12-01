@@ -47,3 +47,65 @@ def capture_on_one_branch(value):
         case _:
             pass
     return first
+
+
+import unittest
+from helpers import maybe_fail
+
+
+class NotATestCase:
+    def check(self, kind):
+        if kind == 1:
+            value = 1
+        else:
+            self.fail("bad kind")
+        return value
+
+
+class UnknownBase(SomeUnknownBase):
+    def check(self, kind):
+        if kind == 1:
+            value = 1
+        else:
+            self.fail("bad kind")
+        return value
+
+
+class FailsOnAnotherReceiver(unittest.TestCase):
+    def check(self, kind, reporter):
+        if kind == 1:
+            value = 1
+        else:
+            reporter.fail("bad kind")
+        return value
+
+    def check_member(self, kind):
+        if kind == 1:
+            value = 1
+        else:
+            self.helper.fail("bad kind")
+        return value
+
+
+def fail_on_unknown_receiver(kind, tracker):
+    if kind == 1:
+        value = 1
+    else:
+        tracker.skip("bad kind")
+    return value
+
+
+def uses_imported_function_that_returns(kind):
+    if kind == 1:
+        value = 1
+    else:
+        maybe_fail("bad kind")
+    return value
+
+
+def not_the_pytest_module(kind, pytest):
+    if kind == 1:
+        value = 1
+    else:
+        pytest.fail("bad kind")
+    return value

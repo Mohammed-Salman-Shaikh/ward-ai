@@ -8,10 +8,12 @@ import dev.ward.analysis.domain.ir.Span;
 import dev.ward.analysis.domain.ir.SyntaxNode;
 import dev.ward.analysis.domain.port.ControlFlowLowering;
 import dev.ward.analysis.domain.port.ControlFlowResult;
+import dev.ward.analysis.domain.port.ProjectContext;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 
 /**
  * Lowers every function, arrow function and method of a TypeScript or JavaScript file into a
@@ -20,6 +22,27 @@ import java.util.Set;
  * still lowered.
  */
 public final class NodeControlFlow implements ControlFlowLowering {
+  private final Set<String> projectNever;
+
+  /** Creates the lowering that knows no function of another file. */
+  public NodeControlFlow() {
+    this(Set.of());
+  }
+
+  private NodeControlFlow(final Set<String> projectNever) {
+    this.projectNever = Set.copyOf(projectNever);
+  }
+
+  @Override
+  public ControlFlowLowering forProject(final ProjectContext project) {
+    return new NodeControlFlow(NodeProjectNever.of(project));
+  }
+
+  @Override
+  public String projectDigest() {
+    return String.join(",", new TreeSet<>(projectNever));
+  }
+
   private static final String RULE_ID = "control-flow";
   private static final String SEMICOLON = ";";
   private static final String MODULE = "<module>";
@@ -79,7 +102,7 @@ public final class NodeControlFlow implements ControlFlowLowering {
   @Override
   public ControlFlowResult lower(final SourceUnit unit, final SyntaxNode tree) {
     final Collector collector =
-        new Collector(unit, tree);
+        new Collector(unit, tree, projectNever);
     if (PROGRAM.equals(tree.kind()) && hasTopLevelCode(tree)) {
       collector.lowerModule(tree);
     }
@@ -134,17 +157,17 @@ public final class NodeControlFlow implements ControlFlowLowering {
     private final Set<String> tables;
     private final Set<String> collections;
     private final Map<String, List<Integer>> caches;
-    private final Set<String> never;
+    private final NodeNeverCalls never;
     private final List<ControlFlowGraph> graphs = new ArrayList<>();
     private final List<AnalysisFinding> failures = new ArrayList<>();
 
-    Collector(final SourceUnit unit, final SyntaxNode tree) {
+    Collector(final SourceUnit unit, final SyntaxNode tree, final Set<String> projectNever) {
       this.unit = unit;
       this.imports = NodeImports.of(tree, unit.path());
       this.tables = NodeFixedTables.of(tree);
       this.collections = NodeCollections.of(tree);
       this.caches = NodeObjectCaches.of(tree);
-      this.never = NodeNeverCalls.declared(tree);
+      this.never = NodeNeverCalls.of(tree, projectNever);
     }
 
     void visit(final SyntaxNode node, final String hint, final boolean exported) {

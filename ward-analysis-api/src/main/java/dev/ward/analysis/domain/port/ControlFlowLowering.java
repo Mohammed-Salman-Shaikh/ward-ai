@@ -15,4 +15,26 @@ public interface ControlFlowLowering {
    * @return the graphs and the failures
    */
   ControlFlowResult lower(SourceUnit unit, SyntaxNode tree);
+
+  /**
+   * Returns this lowering for one run, with the facts the other files of the project give to the
+   * bodies of a unit, such as the functions that never return. A lowering with no such source
+   * returns itself.
+   *
+   * @param project what the run knows about its project
+   * @return the lowering for that project, never null
+   */
+  default ControlFlowLowering forProject(final ProjectContext project) {
+    return this;
+  }
+
+  /**
+   * Returns a value that changes when the project facts this lowering added change, so a cached
+   * result computed from the graphs is not reused after such a change.
+   *
+   * @return the digest, empty when the lowering adds no project facts
+   */
+  default String projectDigest() {
+    return "";
+  }
 }
