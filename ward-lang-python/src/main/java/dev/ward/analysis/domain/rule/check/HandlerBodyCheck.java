@@ -4,6 +4,7 @@ import dev.ward.analysis.domain.ir.SyntaxNode;
 import dev.ward.analysis.domain.rule.RuleMatch;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Pattern;
@@ -59,34 +60,50 @@ public final class HandlerBodyCheck implements RuleCheck {
   @Override
   public List<RuleMatch> matches(final SyntaxNode root) {
     final List<RuleMatch> found = new ArrayList<>();
+    final Map<String, List<String>> local =
+        unlessLater ? PythonExceptionTypes.localClasses(root) : Map.of();
     for (final SyntaxWalk.Visit visit : SyntaxWalk.visits(root, KINDS)) {
       final SyntaxNode attempt = visit.node();
       if (!sole || single(attempt)) {
-        handlers(attempt, found);
+        handlers(attempt, local, found);
       }
     }
     return List.copyOf(found);
   }
 
-  private void handlers(final SyntaxNode attempt, final List<RuleMatch> found) {
+  private void handlers(
+      final SyntaxNode attempt,
+      final Map<String,
+      List<String>> local,
+      final List<RuleMatch> found
+  ) {
     final List<SyntaxNode> children = attempt.children();
     for (int index = 0; index + BODY_OFFSET < children.size(); index++) {
       final SyntaxNode clause = children.get(index);
       if (EXCEPT_CLAUSE.equals(clause.kind())
           && body.matcher(SyntaxWalk.text(children.get(index + BODY_OFFSET)).strip()).matches()
-          && !(unlessLater && caughtLater(children, index))) {
+          && !(unlessLater && caughtLater(children, index, local))) {
         found.add(new RuleMatch(clause.span(), message));
       }
     }
   }
 
-  private static boolean caughtLater(final List<SyntaxNode> children, final int index) {
+  private static boolean caughtLater(
+      final List<SyntaxNode> children,
+      final int index,
+      final Map<String,
+      List<String>> local
+  ) {
     final List<String> later =
         children.subList(index + 1, children.size()).stream()
             .filter(c -> EXCEPT_CLAUSE.equals(c.kind()))
             .map(SyntaxWalk::spacedText)
             .toList();
-    return PythonExceptionTypes.caughtByLater(SyntaxWalk.spacedText(children.get(index)), later);
+    return PythonExceptionTypes.caughtByLater(
+        SyntaxWalk.spacedText(children.get(index)),
+        later,
+        local
+    );
   }
 
   private static boolean single(final SyntaxNode attempt) {

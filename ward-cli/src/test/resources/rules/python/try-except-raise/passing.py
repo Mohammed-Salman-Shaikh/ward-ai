@@ -47,3 +47,72 @@ except CustomError:
     raise
 except:
     log()
+
+
+class AppError(Exception):
+    pass
+
+
+class NotFound(AppError):
+    pass
+
+
+class Gone(NotFound):
+    pass
+
+
+try:
+    run()
+except NotFound:
+    raise
+except AppError:
+    log()
+
+try:
+    run()
+except Gone:
+    raise
+except AppError:
+    log()
+
+try:
+    run()
+except decimal.FloatOperation:
+    raise
+except TypeError:
+    log()
+
+try:
+    run()
+except decimal.FloatOperation:
+    raise
+except ArithmeticError:
+    log()
+
+try:
+    run()
+except FloatOperation:
+    raise
+except decimal.DecimalException:
+    log()
+
+try:
+    run()
+except json.JSONDecodeError:
+    raise
+except ValueError:
+    log()
+
+try:
+    run()
+except subprocess.CalledProcessError:
+    raise
+except subprocess.SubprocessError:
+    log()
+
+try:
+    run()
+except socket.gaierror:
+    raise
+except OSError:
+    log()
