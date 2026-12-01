@@ -42,6 +42,8 @@ public final class CallMatchCheck implements RuleCheck {
    * @param receiverTypes qualified names of the receiver's type
    * @param receiverArray whether the receiver must be an array
    * @param text a pattern found in the compact text of the call, empty for any text
+   * @param spacedText a pattern found in the text of the call when its tokens are joined by one
+   *     space, so that it can tell {@code new Thing(} from a method named {@code newThing(}
    * @param ignored whether the call must be a statement, so that its result is dropped
    * @param argumentTypes qualified names of the type of the first argument
    * @param anyArgumentTypes qualified names of the type of at least one argument
@@ -53,6 +55,7 @@ public final class CallMatchCheck implements RuleCheck {
       Set<String> receiverTypes,
       boolean receiverArray,
       Pattern text,
+      Pattern spacedText,
       boolean ignored,
       Set<String> argumentTypes,
       Set<String> anyArgumentTypes,
@@ -66,6 +69,7 @@ public final class CallMatchCheck implements RuleCheck {
       argumentTypes = Set.copyOf(argumentTypes);
       anyArgumentTypes = Set.copyOf(anyArgumentTypes);
       Objects.requireNonNull(text, "text");
+      Objects.requireNonNull(spacedText, "spacedText");
     }
   }
 
@@ -137,6 +141,7 @@ public final class CallMatchCheck implements RuleCheck {
         && argumentMeets(call, types)
         && anyArgumentsMeet(call, types)
         && criteria.text().matcher(SyntaxWalk.text(call)).find()
+        && criteria.spacedText().matcher(SyntaxWalk.spacedText(call)).find()
         && (!criteria.ignored() || isStatement(call, visit));
   }
 
