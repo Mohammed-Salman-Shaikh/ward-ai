@@ -141,7 +141,7 @@ public final class CallFactsCheck implements RuleCheck {
         || criteria.declaringTypes().contains(target.declaringType().name()))
         && (criteria.names().isEmpty() || criteria.names().contains(target.name()))
         && (criteria.parameterLists().isEmpty()
-        || criteria.parameterLists().contains(parameterList(target)))
+            || criteria.parameterLists().contains(parameterList(target)))
         && shares(criteria.methodAnnotations(), target.annotations())
         && shares(criteria.declaringAnnotations(), target.declaringAnnotations());
   }
