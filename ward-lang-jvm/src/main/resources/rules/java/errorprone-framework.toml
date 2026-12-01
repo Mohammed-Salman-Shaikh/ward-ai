@@ -26,7 +26,7 @@ presets = ["standard", "strict"]
 body = '''
 check = "forbidden-node"
 kinds = ["localVariableDeclaration"]
-text = '^(?:final)?(?:int|long|short|byte|char|boolean|float|double)\w+=(?:\(\w+\))?\(*(?:[^?;()]|\([^()]*\))*\)*\?(?:null:[^;]+|[^:;]+:null\)*);?$'
+text = '^(?:final)?(?:int|long|short|byte|char|boolean|float|double)\w+=(?:\(\w+\))?\(*(?:[^?;()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*\)*\?(?:null:[^;]+|[^:;]+:null\)*);?$'
 message = "a conditional with a null branch and a primitive branch is unboxed to a primitive here and throws NullPointerException when it yields null"
 '''
 
