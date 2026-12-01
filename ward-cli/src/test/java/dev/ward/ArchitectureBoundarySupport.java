@@ -182,6 +182,8 @@ final class ArchitectureBoundarySupport {
                   "dev.ward.application.gate.AnalysisRuleSource",
                   "dev.ward.application.gate.RuleConfigFile",
                   "dev.ward.application.gate.RuleConfigFile$Select",
+                  "dev.ward.application.gate.buildpolicy.BuildPolicySelection",
+                  "dev.ward.application.gate.buildpolicy.BuildPolicySelection$Result",
                   "dev.ward.application.gate.RuleSelection",
                   "dev.ward.application.gate.RuleSelection$Result"
               )

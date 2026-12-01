@@ -35,6 +35,11 @@ Build rules accept no suppression: `exclude-paths`, an ignore list and an inline
 exist. A table for a rule that is not selected, an unknown rule or option, or a value of the wrong
 type is a configuration error that names the file, table and key; no build rule runs.
 
+`ward rules list --category build` lists these rules, and `ward rules show ward:build/<rule-name>`
+shows one ([`ward rules`](/commands/rules/)). When a `ward-rules.toml` selects no build rule (for
+example the default `standard` preset with no `include`), the check passes with a warning that it
+checked nothing; the warning names the `build.<rule-name>` ids to add to `include`.
+
 ## Which files are read
 
 In the project root and in each module that a build file lists (Maven `<modules>`, Gradle

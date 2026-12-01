@@ -5,6 +5,8 @@ import dev.ward.analysis.domain.rule.RulePreset;
 import dev.ward.application.gate.AnalysisRuleSource;
 import dev.ward.application.gate.RuleConfigFile;
 import dev.ward.application.gate.RuleSelection;
+import dev.ward.application.gate.buildpolicy.BuildPolicySelection;
+import dev.ward.domain.buildpolicy.BuildRule;
 import dev.ward.domain.config.WardException;
 import dev.ward.domain.rules.RuleSelectionEdit;
 import dev.ward.domain.rules.RuleSelectionFile;
@@ -15,6 +17,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.util.stream.Stream;
 import javax.inject.Inject;
 
 /**
@@ -50,13 +53,40 @@ public final class RulesService {
   public List<RuleView> list(final Path root, final RuleFilter filter) {
     final List<RuleDefinition> catalog = source.load().rules();
     final Set<String> selected = filter.selected() ? selectedIds(root, catalog) : null;
-    return catalog.stream()
-        .filter(rule -> matchesPreset(rule, filter.preset()))
-        .filter(rule -> filter.language() == null || rule.covers(filter.language()))
-        .filter(rule -> filter.category() == null || rule.category().equals(filter.category()))
-        .filter(rule -> selected == null || selected.contains(rule.id()))
-        .map(rule -> RuleViews.of(bodies, rule))
-        .toList();
+    final List<RuleView> views =
+        catalog.stream()
+            .filter(rule -> matchesPreset(rule, filter.preset()))
+            .filter(rule -> filter.language() == null || rule.covers(filter.language()))
+            .filter(rule -> filter.category() == null || rule.category().equals(filter.category()))
+            .filter(rule -> selected == null || selected.contains(rule.id()))
+            .map(rule -> RuleViews.of(bodies, rule))
+            .toList();
+    return Stream.concat(views.stream(), buildViews(root, filter, selected != null)).toList();
+  }
+
+  /** The build rules the filters keep; they cover no language, so {@code --language} drops them. */
+  private Stream<RuleView> buildViews(
+      final Path root,
+      final RuleFilter filter,
+      final boolean onlySelected
+  ) {
+    final Set<BuildRule> chosen =
+        onlySelected ? selectedBuildRules(root) : Set.of(BuildRule.values());
+    return Stream.of(BuildRule.values())
+        .filter(rule -> filter.language() == null)
+        .filter(rule -> filter.preset() == null || BuildRuleViews.matches(rule, filter.preset()))
+        .filter(rule -> filter.category() == null || "build".equals(filter.category()))
+        .filter(chosen::contains)
+        .map(BuildRuleViews::of);
+  }
+
+  private Set<BuildRule> selectedBuildRules(final Path root) {
+    final BuildPolicySelection.Result result =
+        BuildPolicySelection.selected(source.configuration(root, null));
+    if (!result.problems().isEmpty()) {
+      throw new WardException(String.join("\n", result.problems()));
+    }
+    return result.rules();
   }
 
   /**
@@ -65,6 +95,10 @@ public final class RulesService {
    * @throws WardException if no rule has the id; the message suggests the closest id
    */
   public RuleView show(final String id) {
+    final Optional<BuildRule> build = BuildRule.byId(id);
+    if (build.isPresent()) {
+      return BuildRuleViews.of(build.get());
+    }
     return RuleViews.of(bodies, rule(id, source.load().rules()));
   }
 
@@ -92,6 +126,7 @@ public final class RulesService {
     final List<RuleDefinition> catalog = source.load().rules();
     final List<String> unknown =
         ids.stream()
+            .filter(id -> BuildRule.byId(id).isEmpty())
             .filter(id -> catalog.stream().noneMatch(rule -> rule.id().equals(id)))
             .map(id -> RuleIdSuggestion.unknown(id, catalog))
             .toList();
