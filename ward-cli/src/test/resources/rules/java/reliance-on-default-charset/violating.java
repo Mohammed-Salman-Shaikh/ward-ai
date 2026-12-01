@@ -10,4 +10,12 @@ final class Encodings {
   Object reader(InputStream input) throws Exception {
     return new InputStreamReader(new GZIPInputStream(input));
   }
+
+  String decode(byte[] data) {
+    return new String(data);
+  }
+
+  String part(byte[] data) {
+    return new String(data, 1, 2);
+  }
 }

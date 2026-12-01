@@ -26,7 +26,8 @@ presets = ["standard", "strict"]
 body = '''
 check = "forbidden-node"
 kinds = ["expression"]
-text = '^(?:[\w.()\[\]]*\.getBytes\(\)|new(?:FileReader|FileWriter)\([^,]*\)|new(?:InputStreamReader|OutputStreamWriter)\((?:[^,()]|\([^()]*\))*\))$'
+text = '^(?:[\w.()\[\]]*\.getBytes\(\)|new(?:FileReader|FileWriter)\([^,]*\)|new(?:InputStreamReader|OutputStreamWriter)\((?:[^,()]|\([^()]*\))*\)|new(?:java\.lang\.)?String\((?:(?:\w+\.)*\w*[Bb]ytes?\w*|(?:\w+(?:\((?:[^()]|\([^()]*\))*\))?\.)*\w*(?:[Dd]ecode|[Bb]ytes?|[Dd]igest|doFinal|[Ee]ncrypt|[Dd]ecrypt|[Bb]ody)\w*\((?:[^()]|\([^()]*\))*\))(?:,[^,()]+,[^,()]+)?\))$'
+# shortcut: a syntax rule cannot see that new String(x) takes bytes, so it reads an argument named bytes or a call named like a byte producer; reliance-on-default-charset is the typed rule
 message = "uses the default platform encoding; pass a Charset"
 '''
 

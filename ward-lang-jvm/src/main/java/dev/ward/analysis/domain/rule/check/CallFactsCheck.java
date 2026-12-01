@@ -19,6 +19,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /**
  * Reports each call by what the resolved target and the receiver's type declare: the annotations of
@@ -47,6 +48,8 @@ public final class CallFactsCheck implements RuleCheck {
    *
    * @param declaringTypes qualified names of the type that declares the called method
    * @param names names of the called method
+   * @param parameterLists the declaring type and declared parameter types of the called method as
+   *     {@code type#int,byte[]} (comma-joined, with array brackets), one of which it has
    * @param methodAnnotations qualified names of annotations of the called method, one of which it
    *     has
    * @param declaringAnnotations qualified names of annotations of the declaring type, one of which
@@ -60,6 +63,7 @@ public final class CallFactsCheck implements RuleCheck {
   public record Criteria(
       Set<String> declaringTypes,
       Set<String> names,
+      Set<String> parameterLists,
       Set<String> methodAnnotations,
       Set<String> declaringAnnotations,
       Set<String> receiverAncestors,
@@ -71,6 +75,7 @@ public final class CallFactsCheck implements RuleCheck {
     public Criteria {
       declaringTypes = Set.copyOf(declaringTypes);
       names = Set.copyOf(names);
+      parameterLists = Set.copyOf(parameterLists);
       methodAnnotations = Set.copyOf(methodAnnotations);
       declaringAnnotations = Set.copyOf(declaringAnnotations);
       receiverAncestors = Set.copyOf(receiverAncestors);
@@ -135,8 +140,16 @@ public final class CallFactsCheck implements RuleCheck {
     return (criteria.declaringTypes().isEmpty()
         || criteria.declaringTypes().contains(target.declaringType().name()))
         && (criteria.names().isEmpty() || criteria.names().contains(target.name()))
+        && (criteria.parameterLists().isEmpty()
+        || criteria.parameterLists().contains(parameterList(target)))
         && shares(criteria.methodAnnotations(), target.annotations())
         && shares(criteria.declaringAnnotations(), target.declaringAnnotations());
+  }
+
+  private static String parameterList(final CallTarget target) {
+    return target.declaringType().name()
+        + "#"
+        + target.parameters().stream().map(TypeRef::display).collect(Collectors.joining(","));
   }
 
   private static boolean shares(final Set<String> wanted, final List<String> found) {
