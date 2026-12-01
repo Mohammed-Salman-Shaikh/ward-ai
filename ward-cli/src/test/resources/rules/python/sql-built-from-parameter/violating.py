@@ -38,3 +38,23 @@ def plus(cursor, id_):
 
 def percent_operator(cursor, id_):
     cursor.execute("SELECT * FROM t WHERE id = %s" % id_)
+
+
+connection = get_connection()
+helper = get_helper()
+
+
+def quoted_and_raw(cursor, column, value):
+    sql = "SELECT %s FROM t WHERE x = '%s'" % (connection.ops.quote_name(column), value)
+    cursor.execute(sql)
+
+
+def joined_values(cursor, names):
+    sql = "SELECT 1 FROM t WHERE name IN (%s)" % ", ".join(names)
+    cursor.execute(sql)
+
+
+def quote_of_another_object(cursor, column):
+    sql = "SELECT %s FROM t" % helper.quote_name(column)
+    cursor.execute(sql)
+

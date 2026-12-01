@@ -236,6 +236,29 @@ name = "float"
 kind = "call"
 name = "bool"
 
+# The length of a collection is a number, so it cannot add SQL text; with it a string of "%s"
+# repeated once per element is only placeholders.
+[[sanitizers]]
+kind = "call"
+name = "len"
+
+# Django quotes an identifier for the backend with quote_name, on the operations object of a
+# connection (connection.ops), on a schema editor, or on the backend class itself (self).
+[[sanitizers]]
+kind = "call"
+name = "quote_name"
+qualifier = "*.ops"
+
+[[sanitizers]]
+kind = "call"
+name = "quote_name"
+qualifier = "*schema_editor"
+
+[[sanitizers]]
+kind = "call"
+name = "quote_name"
+qualifier = "self"
+
 
 # An operand of a comparison is compared, not run: with a query builder it is bound as a parameter,
 # and with plain values the comparison gives a boolean. Neither makes it part of the SQL text.

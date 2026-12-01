@@ -33,3 +33,29 @@ def bound_text(conn, id_):
 
 def bound_statement_of_parameter(conn, table, name):
     conn.execute(table.insert().values(name=name))
+
+
+connection = get_connection()
+
+
+def quoted_identifier(cursor, column):
+    cursor.execute("SELECT %s FROM t" % connection.ops.quote_name(column))
+
+
+def quoted_identifier_assigned(cursor, column):
+    sql = "SELECT %s FROM t" % connection.ops.quote_name(column)
+    cursor.execute(sql)
+
+
+def quoted_identifiers(self, cursor, table, column):
+    sql = "ALTER TABLE %s DROP COLUMN %s" % (
+        self.quote_name(table),
+        self.quote_name(column),
+    )
+    cursor.execute(sql)
+
+
+def placeholders(cursor, ids):
+    sql = "SELECT 1 FROM t WHERE id IN (%s)" % ", ".join(["%s"] * len(ids))
+    cursor.execute(sql, ids)
+
