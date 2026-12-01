@@ -2,6 +2,7 @@ package dev.ward.analysis.domain.jvm.types;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.ward.analysis.domain.ir.Span;
 import dev.ward.analysis.domain.types.Nullness;
 import org.junit.jupiter.api.Test;
 
@@ -129,7 +130,7 @@ class KotlinNullnessTest {
     while (start > 0 && Character.isLetterOrDigit(source.charAt(start - 1))) {
       start--;
     }
-    final var span = Spans.at(source, start, end);
+    final Span span = Spans.at(source, start, end);
     return probe.at(span).nullness(span);
   }
 }

@@ -41,12 +41,13 @@ final class PythonProjectClassScan {
     final PythonProjectFiles files = new PythonProjectFiles(project);
     final Map<String, List<String>> classes = new HashMap<>();
     files.read(interesting(seed, classes));
-    int known;
-    do {
-      known = classes.size() + files.count();
+    boolean grew = true;
+    while (grew) {
+      final int known = classes.size() + files.count();
       files.files().forEach(file -> collect(file, classes));
       files.read(interesting(seed, classes));
-    } while (classes.size() + files.count() > known);
+      grew = classes.size() + files.count() > known;
+    }
     if (LOG.isLoggable(Level.FINE)) {
       LOG.fine(
           "event=python-project-classes files=" + files.count() + " classes=" + classes.size()

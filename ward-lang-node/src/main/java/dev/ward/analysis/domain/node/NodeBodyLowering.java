@@ -2,7 +2,6 @@ package dev.ward.analysis.domain.node;
 
 import dev.ward.analysis.domain.ir.ControlFlowBuilder;
 import dev.ward.analysis.domain.ir.ControlFlowGraph;
-import dev.ward.analysis.domain.ir.FlowEdgeKind;
 import dev.ward.analysis.domain.ir.Span;
 import dev.ward.analysis.domain.ir.SyntaxNode;
 import java.util.List;
@@ -23,10 +22,6 @@ final class NodeBodyLowering implements NodeStatements {
   private static final String VARIABLE = "variableStatement";
   private static final String USING = "usingDeclaration";
   private static final String EMPTY = "emptyStatement_";
-  private static final int CONDITION_INDEX = 2;
-  private static final int BODY_INDEX = 4;
-  private static final int ELSE_BODY_INDEX = 6;
-  private static final int PARTS_WITHOUT_ELSE = 5;
 
   /** Declarations whose bodies are lowered as graphs of their own; the node is one plain step. */
   private static final Set<String> DECLARATIONS =
@@ -54,6 +49,7 @@ final class NodeBodyLowering implements NodeStatements {
   private final NodeParameterSites parameterSites;
   private final ControlFlowBuilder flow;
   private final NodeBranches branches;
+  private final NodeIfs ifs;
   private final NodeLoops loops;
   private final NodeSwitches switches;
   private final NodeTries tries;
@@ -95,6 +91,7 @@ final class NodeBodyLowering implements NodeStatements {
     this.nullChecks = new NodeNullChecks(flow);
     this.marks = new NodeReturnMarks(flow, collections, caches);
     this.guards = new NodeGuards(flow, accesses, tables, nullChecks);
+    this.ifs = new NodeIfs(flow, branches, guards, marks, nullChecks, this);
   }
 
   /**
@@ -164,7 +161,7 @@ final class NodeBodyLowering implements NodeStatements {
         blockStatements(part);
         yield true;
       }
-      case IF_STATEMENT -> ifStatement(NodeFlowSyntax.parts(part));
+      case IF_STATEMENT -> ifs.ifStatement(NodeFlowSyntax.parts(part));
       case ITERATION -> {
         accesses.enterScope();
         final boolean lowered = loops.iteration(NodeFlowSyntax.parts(part), label);
@@ -211,31 +208,6 @@ final class NodeBodyLowering implements NodeStatements {
       return true;
     }
     return EMPTY.equals(part.kind());
-  }
-
-  private boolean ifStatement(final List<SyntaxNode> parts) {
-    final int thenBlock = flow.newBlock();
-    final int after = flow.newBlock();
-    final boolean hasElse = parts.size() > PARTS_WITHOUT_ELSE;
-    final int elseBlock = hasElse ? flow.newBlock() : after;
-    branches.condition(parts.get(CONDITION_INDEX), thenBlock, elseBlock);
-    flow.moveTo(thenBlock);
-    guards.inside(parts.get(CONDITION_INDEX));
-    marks.enter(parts.get(CONDITION_INDEX));
-    statement(parts.get(BODY_INDEX), null);
-    marks.leave();
-    flow.edge(flow.current(), after, FlowEdgeKind.NORMAL);
-    if (hasElse) {
-      flow.moveTo(elseBlock);
-      nullChecks.otherwise(parts.get(CONDITION_INDEX));
-      statement(parts.get(ELSE_BODY_INDEX), null);
-      flow.edge(flow.current(), after, FlowEdgeKind.NORMAL);
-    }
-    flow.moveTo(after);
-    if (!hasElse) {
-      guards.past(parts.get(CONDITION_INDEX), parts.get(BODY_INDEX));
-    }
-    return true;
   }
 
   private boolean expressionStatement(final SyntaxNode part) {

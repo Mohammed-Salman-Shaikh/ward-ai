@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 final class ExceptionScopeTest {
   private static final String APP_ERROR = "app.errors.AppError";
   private static final String NOT_FOUND = "app.errors.NotFound";
+  private static final String NOT_FOUND_CLAUSE = "except NotFound";
   private static final Map<String, List<String>> PROJECT =
       Map.of(
           APP_ERROR,
@@ -39,31 +40,31 @@ final class ExceptionScopeTest {
 
   @Test
   void anImportedProjectClassIsCaughtByItsImportedSupertype() {
-    assertThat(caught("except NotFound", "except AppError")).isTrue();
+    assertThat(caught(NOT_FOUND_CLAUSE, "except AppError")).isTrue();
     assertThat(caught("except errors.NotFound", "except errors.AppError")).isTrue();
-    assertThat(caught("except NotFound", "except errors.AppError")).isTrue();
+    assertThat(caught(NOT_FOUND_CLAUSE, "except errors.AppError")).isTrue();
   }
 
   @Test
   void aProjectClassIsCaughtByTheBuiltInTypesItDerivesFrom() {
-    assertThat(caught("except NotFound", "except Exception")).isTrue();
-    assertThat(caught("except NotFound", "except ValueError")).isFalse();
+    assertThat(caught(NOT_FOUND_CLAUSE, "except Exception")).isTrue();
+    assertThat(caught(NOT_FOUND_CLAUSE, "except ValueError")).isFalse();
   }
 
   @Test
   void anUnrelatedProjectClassIsNotCaughtBySiblingTypes() {
     assertThat(caught("except Unrelated", "except AppError")).isFalse();
-    assertThat(caught("except AppError", "except NotFound")).isFalse();
+    assertThat(caught("except AppError", NOT_FOUND_CLAUSE)).isFalse();
   }
 
   @Test
   void aReExportIsTheSameClassAsItsDeclaration() {
     final Map<String, String> imports = Map.of("NotFound", "app.NotFound", "AppError", APP_ERROR);
-    assertThat(caught(imports, "except NotFound", "except AppError")).isTrue();
+    assertThat(caught(imports, NOT_FOUND_CLAUSE, "except AppError")).isTrue();
     assertThat(
         caught(
             Map.of("NotFound", NOT_FOUND, "Other", "app.NotFound"),
-            "except NotFound",
+            NOT_FOUND_CLAUSE,
             "except Other"
         )
     )
@@ -78,14 +79,14 @@ final class ExceptionScopeTest {
         "AppError",
         APP_ERROR
     );
-    assertThat(caught(imports, "except NotFound", "except AppError")).isFalse();
+    assertThat(caught(imports, NOT_FOUND_CLAUSE, "except AppError")).isFalse();
   }
 
   @Test
   void aNameThatIsNotImportedIsReadByItsLastSegment() {
     assertThat(caught("except json.JSONDecodeError", "except ValueError")).isTrue();
-    assertThat(caught("except NotFound", "except Exception")).isTrue();
-    assertThat(caught(Map.of(), "except NotFound", "except AppError")).isFalse();
+    assertThat(caught(NOT_FOUND_CLAUSE, "except Exception")).isTrue();
+    assertThat(caught(Map.of(), NOT_FOUND_CLAUSE, "except AppError")).isFalse();
   }
 
   @Test

@@ -28,6 +28,11 @@ final class PythonProjectFiles {
   private static final String NOTHING = "(?!)";
   private static final String ALTERNATIVE = "|";
 
+  private final ProjectContext project;
+  private final Set<String> paths = new HashSet<>();
+  private final Map<String, Parsed> parsed = new HashMap<>();
+  private final Set<String> unreadable = new HashSet<>();
+
   /**
    * One parsed file.
    *
@@ -43,11 +48,6 @@ final class PythonProjectFiles {
     }
   }
 
-  private final ProjectContext project;
-  private final Set<String> paths = new HashSet<>();
-  private final Map<String, Parsed> parsed = new HashMap<>();
-  private final Set<String> unreadable = new HashSet<>();
-
   PythonProjectFiles(final ProjectContext project) {
     this.project = project;
     project.units().forEach(unit -> paths.add(unit.path()));
@@ -56,13 +56,16 @@ final class PythonProjectFiles {
   /** Parses the Python files that were not read yet and whose text matches {@code pattern}. */
   void read(final Pattern pattern) {
     for (final SourceUnit unit : project.units()) {
-      if (unit.language() == AnalysisLanguage.PYTHON
-          && !parsed.containsKey(unit.path())
-          && !unreadable.contains(unit.path())
-          && pattern.matcher(unit.text()).find()) {
+      if (isUnread(unit) && pattern.matcher(unit.text()).find()) {
         readOne(unit);
       }
     }
+  }
+
+  private boolean isUnread(final SourceUnit unit) {
+    return unit.language() == AnalysisLanguage.PYTHON
+        && !parsed.containsKey(unit.path())
+        && !unreadable.contains(unit.path());
   }
 
   /** The files read so far. */

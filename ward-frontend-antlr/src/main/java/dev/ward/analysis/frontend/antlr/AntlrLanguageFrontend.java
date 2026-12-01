@@ -6,9 +6,6 @@ import dev.ward.analysis.domain.port.LanguageFrontend;
 import dev.ward.analysis.domain.port.ParseResult;
 import dev.ward.analysis.frontend.antlr.java.JavaLexer;
 import dev.ward.analysis.frontend.antlr.java.JavaParser;
-import dev.ward.analysis.frontend.antlr.flow.FlowStripper;
-import dev.ward.analysis.frontend.antlr.javascript.JavaScriptLexer;
-import dev.ward.analysis.frontend.antlr.javascript.JavaScriptParser;
 import dev.ward.analysis.frontend.antlr.kotlin.KotlinLexer;
 import dev.ward.analysis.frontend.antlr.kotlin.KotlinParser;
 import dev.ward.analysis.frontend.antlr.python.Python3Lexer;
@@ -48,7 +45,7 @@ public final class AntlrLanguageFrontend implements LanguageFrontend {
       case JAVA -> javaSession();
       case KOTLIN -> kotlinSession();
       case TYPESCRIPT -> typeScriptSession();
-      case JAVASCRIPT -> javaScriptSession();
+      case JAVASCRIPT -> JavaScriptSessions.session();
       case PYTHON -> pythonSession();
       case SWIFT -> CompiledLanguageSessions.swift();
       case RUST -> CompiledLanguageSessions.rust();
@@ -94,40 +91,6 @@ public final class AntlrLanguageFrontend implements LanguageFrontend {
       lexer.setJsx(unit.path().endsWith(".tsx"));
       return session.parse(unit);
     };
-  }
-
-  /** JavaScript has no type assertion that JSX could clash with, so JSX is always recognized. */
-  private static LanguageFrontend javaScriptSession() {
-    final JavaScriptLexer lexer = new JavaScriptLexer(empty());
-    final JavaScriptParser parser = new JavaScriptParser(new CommonTokenStream(lexer));
-    lexer.setJsx(true);
-    final LanguageFrontend session = new GrammarSession<>(lexer, parser, JavaScriptParser::program);
-    return unit -> parseJavaScript(session, unit);
-  }
-
-  /**
-   * A file marked {@code @flow} is parsed without its type syntax, which keeps every position. A
-   * file without the pragma is parsed as written; only when that fails is it tried again without
-   * type syntax, and the second tree is kept only if it has no syntax error.
-   */
-  private static ParseResult parseJavaScript(
-      final LanguageFrontend session,
-      final SourceUnit unit
-  ) {
-    final String stripped = FlowStripper.strip(unit.text());
-    if (stripped != unit.text()) {
-      return session.parse(withText(unit, stripped));
-    }
-    final ParseResult plain = session.parse(unit);
-    if (plain.diagnostics().isEmpty()) {
-      return plain;
-    }
-    final ParseResult flow = session.parse(withText(unit, FlowStripper.stripAlways(unit.text())));
-    return flow.diagnostics().isEmpty() ? flow : plain;
-  }
-
-  private static SourceUnit withText(final SourceUnit unit, final String text) {
-    return new SourceUnit(unit.path(), unit.language(), text);
   }
 
   private static LanguageFrontend pythonSession() {

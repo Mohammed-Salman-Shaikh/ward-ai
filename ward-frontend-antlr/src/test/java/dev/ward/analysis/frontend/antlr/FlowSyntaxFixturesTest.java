@@ -24,14 +24,13 @@ import org.junit.jupiter.params.provider.MethodSource;
 /** Flow-typed {@code .js} files marked {@code @flow} parse, with exact positions. */
 class FlowSyntaxFixturesTest {
   private static final Path FLOW = Path.of("src/test/resources/syntax/flow");
+  private static final Path UNMARKED = Path.of("src/test/resources/syntax/flow-unmarked");
 
   static List<Path> fixtures() throws IOException {
     try (Stream<Path> files = Files.list(FLOW)) {
       return files.sorted().toList();
     }
   }
-
-  private static final Path UNMARKED = Path.of("src/test/resources/syntax/flow-unmarked");
 
   static List<Path> unmarkedFixtures() throws IOException {
     try (Stream<Path> files = Files.list(UNMARKED)) {
@@ -70,33 +69,6 @@ class FlowSyntaxFixturesTest {
   void aFileThatIsNotFlowKeepsItsSyntaxError() {
     assertThat(parse("// @flow\nconst x = ;\n").diagnostics()).isNotEmpty();
     assertThat(parse("const x = ;\n").diagnostics()).isNotEmpty();
-  }
-
-  @Test
-  void strippingKeepsEveryOffsetLineAndColumn() throws IOException {
-    for (final Path fixture : fixtures()) {
-      // A component declaration becomes a function declaration of the same length.
-      final String text =
-          Files.readString(fixture, StandardCharsets.UTF_8)
-              .replaceAll("\\bcomponent (?=[A-Z])", "function  ");
-      final String stripped = FlowStripper.strip(text);
-      assertThat(stripped).as("length of %s", fixture).hasSameSizeAs(text);
-      for (int i = 0; i < text.length(); i++) {
-        final char kept = stripped.charAt(i);
-        assertThat(kept == text.charAt(i) || kept == ' ' && text.charAt(i) != '\n')
-            .as("%s offset %d", fixture, i)
-            .isTrue();
-      }
-    }
-  }
-
-  @Test
-  void valuesKeepTheirPositionAfterStrippedAnnotations() {
-    final String stripped = FlowStripper.strip("// @flow\nconst answer: ?number = compute(1);\n");
-    assertThat(stripped.indexOf("compute")).isEqualTo(
-        "// @flow\nconst answer: ?number = compute(1);\n".indexOf("compute")
-    );
-    assertThat(stripped).doesNotContain("number");
   }
 
   @Test

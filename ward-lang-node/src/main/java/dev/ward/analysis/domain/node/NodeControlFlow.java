@@ -22,27 +22,6 @@ import java.util.TreeSet;
  * still lowered.
  */
 public final class NodeControlFlow implements ControlFlowLowering {
-  private final Set<String> projectNever;
-
-  /** Creates the lowering that knows no function of another file. */
-  public NodeControlFlow() {
-    this(Set.of());
-  }
-
-  private NodeControlFlow(final Set<String> projectNever) {
-    this.projectNever = Set.copyOf(projectNever);
-  }
-
-  @Override
-  public ControlFlowLowering forProject(final ProjectContext project) {
-    return new NodeControlFlow(NodeProjectNever.of(project));
-  }
-
-  @Override
-  public String projectDigest() {
-    return String.join(",", new TreeSet<>(projectNever));
-  }
-
   private static final String RULE_ID = "control-flow";
   private static final String SEMICOLON = ";";
   private static final String MODULE = "<module>";
@@ -91,6 +70,27 @@ public final class NodeControlFlow implements ControlFlowLowering {
           "importEqualsDeclaration",
           "emptyStatement_"
       );
+
+  private final Set<String> projectNever;
+
+  /** Creates the lowering that knows no function of another file. */
+  public NodeControlFlow() {
+    this(Set.of());
+  }
+
+  private NodeControlFlow(final Set<String> projectNever) {
+    this.projectNever = Set.copyOf(projectNever);
+  }
+
+  @Override
+  public ControlFlowLowering forProject(final ProjectContext project) {
+    return new NodeControlFlow(NodeProjectNever.of(project));
+  }
+
+  @Override
+  public String projectDigest() {
+    return String.join(",", new TreeSet<>(projectNever));
+  }
 
   /**
    * Lowers the bodies of the file.

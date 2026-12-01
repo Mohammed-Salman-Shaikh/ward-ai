@@ -64,13 +64,24 @@ record NodeNeverCalls(Set<String> local, Set<String> project) {
 
   /** Whether {@code callee} is a function of the file, or an import, that never returns. */
   private boolean callsNever(final String callee, final NodeImports imports) {
-    if (NAME.matcher(callee).matches()) {
-      final String imported = imports.typeOf(callee);
-      return local.contains(callee) || imported != null && project.contains(imported);
-    }
+    return NAME.matcher(callee).matches()
+        ? namedNever(callee, imports)
+        : memberNever(callee, imports);
+  }
+
+  private boolean namedNever(final String callee, final NodeImports imports) {
+    final String imported = imports.typeOf(callee);
+    return local.contains(callee) || imported != null && project.contains(imported);
+  }
+
+  /** Whether {@code receiver.member} calls a never-returning function of a module of the project. */
+  private boolean memberNever(final String callee, final NodeImports imports) {
     final int dot = callee.indexOf(DOT);
-    final String receiver = dot < 0 ? "" : callee.substring(0, dot);
-    final String member = dot < 0 ? "" : callee.substring(dot + 1);
+    if (dot < 0) {
+      return false;
+    }
+    final String receiver = callee.substring(0, dot);
+    final String member = callee.substring(dot + 1);
     return NAME.matcher(member).matches()
         && imports.isProjectModule(receiver)
         && imports

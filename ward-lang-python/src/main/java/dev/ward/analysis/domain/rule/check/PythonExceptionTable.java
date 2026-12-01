@@ -100,7 +100,16 @@ final class PythonExceptionTable {
       final String... children
   ) {
     for (final String child : children) {
-      parents.computeIfAbsent(child, key -> new ArrayList<>()).add(parent);
+      addParent(parents, child, parent);
     }
+  }
+
+  private static void addParent(
+      final Map<String,
+      List<String>> parents,
+      final String child,
+      final String parent
+  ) {
+    parents.computeIfAbsent(child, key -> new ArrayList<>()).add(parent);
   }
 }

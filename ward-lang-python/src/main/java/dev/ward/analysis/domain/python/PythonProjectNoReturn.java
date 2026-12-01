@@ -31,12 +31,13 @@ final class PythonProjectNoReturn {
     final PythonProjectFiles files = new PythonProjectFiles(project);
     files.read(MENTIONS);
     final Set<String> names = new HashSet<>();
-    int known;
-    do {
-      known = names.size() + files.count();
+    boolean grew = true;
+    while (grew) {
+      final int known = names.size() + files.count();
       files.files().forEach(file -> collect(file, names));
       files.read(Pattern.compile(PythonProjectFiles.importing(names)));
-    } while (names.size() + files.count() > known);
+      grew = names.size() + files.count() > known;
+    }
     if (LOG.isLoggable(Level.FINE)) {
       LOG.fine("event=python-project-no-return files=" + files.count() + " names=" + names.size());
     }
