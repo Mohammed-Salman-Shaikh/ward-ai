@@ -72,6 +72,13 @@ public final class ModuleBuilder {
     return this;
   }
 
+  /** Records the line of the source that names {@code id}; the lowest line wins. */
+  public ModuleBuilder line(final PackageId id, final int line) {
+    final PendingPackage node = node(id);
+    node.line = node.line == 0 ? line : Math.min(node.line, line);
+    return this;
+  }
+
   /** Records that the build tool resolves {@code id} in the context {@code configuration}. */
   public ModuleBuilder configuration(final PackageId id, final String configuration) {
     node(id).configurations.add(configuration);
@@ -103,7 +110,8 @@ public final class ModuleBuilder {
               node.direct ? node.declaredIn : "",
               node.requiredBy,
               node.requested,
-              node.configurations
+              node.configurations,
+              node.line
           )
       );
     }
@@ -156,6 +164,7 @@ public final class ModuleBuilder {
     private boolean seen;
     private boolean released = true;
     private boolean direct;
+    private int line;
     private String declaredIn = "";
     private DependencyScope scope;
     private final Set<PackageId> requiredBy = new TreeSet<>();

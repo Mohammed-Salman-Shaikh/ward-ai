@@ -61,7 +61,11 @@ final class DependencyConvergence implements BuildPolicyRule {
         versions.put(entry.id().version(), String.join(", ", runtime));
       }
     }
-    return report(entries.getFirst(), versions);
+    return report(entries.getFirst(), versions, line(entries));
+  }
+
+  private static int line(final List<Dependency> entries) {
+    return entries.stream().mapToInt(Dependency::line).filter(line -> line > 0).min().orElse(0);
   }
 
   /** A Gradle runtime classpath is the one a deployed application or its tests run with. */
@@ -84,13 +88,14 @@ final class DependencyConvergence implements BuildPolicyRule {
                   )
           );
     }
-    return report(entries.getFirst(), versions);
+    return report(entries.getFirst(), versions, 0);
   }
 
   private static Optional<BuildPolicyFinding> report(
       final Dependency first,
       final Map<String,
-      String> versions
+      String> versions,
+      final int line
   ) {
     if (versions.size() < DIVERGENT) {
       return Optional.empty();
@@ -104,7 +109,7 @@ final class DependencyConvergence implements BuildPolicyRule {
             BuildRule.DEPENDENCY_CONVERGENCE,
             first.id().name() + " comes in " + versions.size() + " versions: " + listed + ".",
             first.source(),
-            0
+            line
         )
     );
   }

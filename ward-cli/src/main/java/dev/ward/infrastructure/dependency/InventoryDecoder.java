@@ -75,7 +75,8 @@ final class InventoryDecoder {
         requested,
         list(map.get("configurations")).stream()
             .map(Object::toString)
-            .collect(Collectors.toSet())
+            .collect(Collectors.toSet()),
+        map.get("line") instanceof Number line ? line.intValue() : 0
     );
   }
 

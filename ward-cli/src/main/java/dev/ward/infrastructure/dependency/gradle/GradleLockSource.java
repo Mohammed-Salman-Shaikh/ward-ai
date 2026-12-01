@@ -112,7 +112,7 @@ final class GradleLockSource {
     GradleLockfiles.read(project.root().toString(), dir)
         .forEach(
             (coordinate, configurations) ->
-                add(builder, coordinate, configurations, declared, script)
+                add(builder, coordinate, configurations, declared, script, dir)
         );
     return builder.build(module);
   }
@@ -122,12 +122,14 @@ final class GradleLockSource {
       final String coordinate,
       final Set<String> configurations,
       final Set<String> declared,
-      final String script
+      final String script,
+      final Path dir
   ) {
     final String[] parts = coordinate.split(":", 3);
     final PackageId id = new PackageId(Ecosystem.MAVEN, parts[0] + ":" + parts[1], parts[2]);
     final DependencyScope scope = GradleLockfiles.scope(configurations);
     builder.add(id, !id.version().endsWith("-SNAPSHOT")).scope(id, scope);
+    builder.line(id, GradleLockfiles.line(dir, coordinate));
     configurations.forEach(configuration -> builder.configuration(id, configuration));
     if (declared.contains(id.name()) && !script.isEmpty()) {
       builder.direct(id, scope, script);

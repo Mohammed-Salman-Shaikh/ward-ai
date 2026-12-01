@@ -70,6 +70,30 @@ final class GradleLockfiles {
     return locked;
   }
 
+  /**
+   * Returns the 1-based line of {@code gradle.lockfile} in {@code dir} that holds {@code
+   * coordinate} (group:name:version), or 0 when there is none, as with legacy per-configuration
+   * lockfiles.
+   */
+  static int line(final Path dir, final String coordinate) {
+    final Path single = dir.resolve(LOCKFILE);
+    if (!Files.isRegularFile(single)) {
+      return 0;
+    }
+    try {
+      final List<String> lines = Files.readAllLines(single);
+      for (int index = 0; index < lines.size(); index++) {
+        final String text = lines.get(index).strip();
+        if (text.equals(coordinate) || text.startsWith(coordinate + "=")) {
+          return index + 1;
+        }
+      }
+      return 0;
+    } catch (IOException e) {
+      throw new UncheckedIOException(e);
+    }
+  }
+
   private static List<Path> legacy(final Path dir) {
     final Path directory = dir.resolve(LEGACY);
     if (!Files.isDirectory(directory)) {

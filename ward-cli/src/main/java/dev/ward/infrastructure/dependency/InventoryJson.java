@@ -62,6 +62,7 @@ final class InventoryJson {
             .map(InventoryJson::request)
             .toList()
     );
+    map.put("line", entry.line());
     map.put("configurations", entry.configurations().stream().sorted().toList());
     return map;
   }

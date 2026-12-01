@@ -28,6 +28,8 @@ import java.util.Set;
  *     as the Gradle configurations {@code runtimeClasspath} and {@code testRuntimeClasspath}; empty
  *     when the source does not report them. A build tool that mediates per context (Gradle) can
  *     resolve different versions in two contexts without any one classpath holding two
+ * @param line the 1-based line of {@code source} that first names the package, or 0 when the
+ *     source gives no line
  */
 public record Dependency(
     PackageId id,
@@ -38,7 +40,8 @@ public record Dependency(
     String declaredIn,
     Set<PackageId> requiredBy,
     Set<RequestedVersion> requested,
-    Set<String> configurations
+    Set<String> configurations,
+    int line
 ) {
   /**
    * Copies the sets and checks that a source is named.
@@ -65,7 +68,7 @@ public record Dependency(
       final Set<PackageId> requiredBy,
       final Set<RequestedVersion> requested
   ) {
-    this(id, relation, scope, released, source, declaredIn, requiredBy, requested, Set.of());
+    this(id, relation, scope, released, source, declaredIn, requiredBy, requested, Set.of(), 0);
   }
 
   /** Returns whether the module's manifest declares this package. */
