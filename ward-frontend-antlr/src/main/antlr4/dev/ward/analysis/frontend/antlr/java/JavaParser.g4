@@ -622,6 +622,7 @@ expression
         | THIS
         | NEW nonWildcardTypeArguments? innerCreator
         | SUPER superSuffix
+        | SUPER
         | explicitGenericInvocation
     )                                                               #MemberReferenceExpression
     // Method calls and method references are part of primary, and hence level 16 precedence
