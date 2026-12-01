@@ -7,3 +7,6 @@ new Promise((accept, reject) => {
 function twice(p) {
   var p;
 }
+const blockUnused = (flag) => {
+  return 1;
+};
