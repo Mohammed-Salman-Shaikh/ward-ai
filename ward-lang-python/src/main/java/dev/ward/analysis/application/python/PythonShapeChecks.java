@@ -4,6 +4,7 @@ import static java.util.Map.entry;
 
 import dev.ward.analysis.application.rule.CheckFactory;
 import dev.ward.analysis.application.rule.TomlValues;
+import dev.ward.analysis.domain.python.AliasedTextCheck;
 import dev.ward.analysis.domain.rule.check.CallSignatureCheck;
 import dev.ward.analysis.domain.rule.check.ClassHierarchyCheck;
 import dev.ward.analysis.domain.rule.check.ClassLimitCheck;
@@ -21,6 +22,7 @@ import dev.ward.analysis.domain.rule.check.UnpackingCountCheck;
 import dev.ward.analysis.domain.rule.check.UnusedNameCheck;
 import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Pattern;
 import org.tomlj.TomlParseResult;
 
 /**
@@ -37,6 +39,7 @@ final class PythonShapeChecks {
 
   static Map<String, CheckFactory> checks() {
     return Map.ofEntries(
+        entry("aliased-text", PythonShapeChecks::aliasedText),
         entry("call-signature", PythonShapeChecks::callSignature),
         entry("class-hierarchy", PythonShapeChecks::classHierarchy),
         entry("method-body", PythonShapeChecks::methodBody),
@@ -70,6 +73,14 @@ final class PythonShapeChecks {
     return Enum.valueOf(
         type,
         TomlValues.required(toml, PROBLEM).toUpperCase(Locale.ROOT).replace('-', '_')
+    );
+  }
+
+  private static RuleCheck aliasedText(final TomlParseResult toml) {
+    return new AliasedTextCheck(
+        TomlValues.strings(toml, "kinds"),
+        Pattern.compile(TomlValues.required(toml, "text")),
+        TomlValues.required(toml, MESSAGE)
     );
   }
 

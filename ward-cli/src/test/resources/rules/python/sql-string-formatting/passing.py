@@ -37,3 +37,27 @@ def quoted_concatenation(cursor, connection, column):
 def placeholders(cursor, ids):
     cursor.execute("SELECT 1 FROM t WHERE id IN (%s)" % ", ".join(["%s"] * len(ids)), ids)
 
+
+
+quote = connection.ops.quote_name
+editor_quote = schema_editor.quote_name
+
+
+def aliased_percent(cursor, column):
+    cursor.execute("SELECT %s FROM t" % quote(column))
+
+
+def aliased_tuple(cursor, table, column):
+    cursor.execute("ALTER TABLE %s DROP COLUMN %s" % (quote(table), quote(column)))
+
+
+def aliased_format(cursor, column):
+    cursor.execute("SELECT {} FROM t".format(editor_quote(column)))
+
+
+def aliased_fstring(cursor, column):
+    cursor.execute(f"SELECT {quote(column)} FROM t")
+
+
+def aliased_concatenation(cursor, column):
+    cursor.execute("SELECT " + quote(column) + " FROM t")
