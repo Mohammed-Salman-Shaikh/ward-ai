@@ -9,6 +9,9 @@ import dev.ward.domain.config.WardException;
  */
 public class DependencyInventoryException extends WardException {
   private static final long serialVersionUID = 1L;
+  private final String subject;
+  private final String reason;
+  private final String fix;
 
   /**
    * Creates the failure.
@@ -54,5 +57,23 @@ public class DependencyInventoryException extends WardException {
             + fix,
         cause
     );
+    this.subject = subject;
+    this.reason = reason;
+    this.fix = fix;
+  }
+
+  /** Returns the file or command that failed, as given. */
+  public String subject() {
+    return subject;
+  }
+
+  /** Returns why it failed, without the project root. */
+  public String reason() {
+    return reason;
+  }
+
+  /** Returns the command or step that fixes it. */
+  public String fix() {
+    return fix;
   }
 }
