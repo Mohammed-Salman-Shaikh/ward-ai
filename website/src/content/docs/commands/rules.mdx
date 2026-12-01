@@ -28,6 +28,8 @@ filters combine.
 
 **One place, one finding.** A preset never reports the same file, line and column twice for the same reason. Where two rules did (for example `missing-javadoc-method` and `missing-function-docstring` in Python, or `method-name` and `nm-method-naming-convention` in Java), one stays in `standard` and `strict` and the other belongs to no preset: it stays in the catalog, and `ward rules list --preset none` shows it, so `include` can still turn it on. A pair that reports the same place for different reasons stays in the preset on purpose. Both lists are checked by a test, so a new duplicate fails the build.
 
+**Build rules.** The list also holds the `ward:build/*` rules of the [`build-policy` gate](/reference/build-policy-rules/), with category `build`. They cover no language, so `--language` drops them. `--preset strict` and `--preset agent` keep the rules the `strict` preset selects, `--preset standard` keeps none, and `--preset none` keeps `dependency-convergence` and `require-upper-bound`. `--category build` lists only them, and `--selected` keeps those that `ward-rules.toml` selects (the `strict` rules when there is no file, as the gate runs). In the file they are written `build.<rule-name>`.
+
 A filter value that is not known is a usage error, and the command names the valid values.
 
 ## show
@@ -35,6 +37,8 @@ A filter value that is not known is a usage error, and the command names the val
 Shows one rule: its description, languages, category, presets, and each option with its type, its
 default and its bounds or allowed values. With `--format json`, stdout holds one object with the same
 fields and an `options` array. An option's default is text in JSON; a list is joined with commas.
+
+`ward rules show ward:build/<rule-name>` shows a build rule; `minimum-build-tool-version` lists the build tools it takes as options.
 
 An unknown id exits with code `2` and suggests the closest known id, for example
 `did you mean "ward:java/method-length"?`.
