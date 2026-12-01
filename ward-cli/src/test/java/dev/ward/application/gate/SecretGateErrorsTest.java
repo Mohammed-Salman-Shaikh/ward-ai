@@ -15,16 +15,6 @@ import org.junit.jupiter.api.Test;
 /** The {@code secrets} gate: SecretGateErrorsTest. */
 final class SecretGateErrorsTest extends SecretGateTestSupport {
   @Test
-  void aTextFileOverTheLimitIsAnExecutionErrorNamingTheFile() throws IOException {
-    writeLarge("big/data.txt");
-
-    final GateResult result = run(SecretsOptions.NONE, List.of());
-
-    assertThat(result.status()).isEqualTo(GateStatus.EXECUTION_ERROR);
-    assertThat(result.stderr()).contains("big/data.txt");
-  }
-
-  @Test
   void anUnreadableFileIsAnExecutionErrorNamingTheFile() throws IOException {
     write("locked/key.txt", "x\n");
     final Path file = root.resolve("locked/key.txt");

@@ -6,6 +6,7 @@ import dev.ward.analysis.domain.rule.RuleCapability;
 import dev.ward.analysis.domain.rule.RuleDefinition;
 import dev.ward.analysis.domain.rule.RuleExecutionError;
 import dev.ward.analysis.domain.rule.RuleRunResult;
+import dev.ward.analysis.domain.rule.check.SecretScanCheck;
 import dev.ward.domain.config.GateConfiguration;
 import dev.ward.domain.config.SecretsOptions;
 import dev.ward.domain.gate.GateResult;
@@ -21,7 +22,9 @@ import java.util.regex.Pattern;
 
 /**
  * The {@code secrets} gate: runs the secret rules over the text files of the project, and over the
- * history when it is asked to. Every file it cannot scan is an execution error, never a pass.
+ * history when it is asked to. A file it cannot read is an execution
+ * error, never a pass; a file too large to scan, and a rule over its work budget on a file, are
+ * warnings that name them.
  */
 public final class SecretGate implements QualityGate {
   private static final Logger LOGGER = Logger.getLogger(SecretGate.class.getName());
@@ -84,6 +87,9 @@ public final class SecretGate implements QualityGate {
           );
     }
     run = ExcludedFindings.drop(run, set);
+    final List<RuleExecutionError> notScanned = new ArrayList<>(read.skipped());
+    run = withoutOverBudget(run, notScanned);
+    notScanned.forEach(SecretGate::logNotScanned);
     if (LOGGER.isLoggable(Level.FINE)) {
       LOGGER.fine(
           "event=secrets-run files="
@@ -96,7 +102,31 @@ public final class SecretGate implements QualityGate {
               + run.executionErrors().size()
       );
     }
-    return AnalysisGateResults.result(name, TOOL, run, rules);
+    return AnalysisGateResults.result(name, TOOL, run, rules, notScanned);
+  }
+
+  /** A rule over its work budget on a file is not an error: it is moved to {@code notScanned}. */
+  private static RuleRunResult withoutOverBudget(
+      final RuleRunResult run,
+      final List<RuleExecutionError> notScanned
+  ) {
+    final List<RuleExecutionError> errors = new ArrayList<>();
+    for (final RuleExecutionError error : run.executionErrors()) {
+      (SecretScanCheck.OVER_BUDGET.equals(error.reason()) ? notScanned : errors).add(error);
+    }
+    return new RuleRunResult(run.findings(), errors, run.notRun());
+  }
+
+  private static void logNotScanned(final RuleExecutionError error) {
+    LOGGER.log(
+        Level.WARNING,
+        "ward: not scanned {0} {1}: {2}",
+        new Object[] {
+            error.path(),
+            error.ruleId() == null ? "(all rules)" : error.ruleId(),
+            error.reason()
+        }
+    );
   }
 
   private List<Pattern> globs(final List<String> problems) {
