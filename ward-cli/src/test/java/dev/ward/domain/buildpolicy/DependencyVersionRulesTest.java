@@ -81,7 +81,9 @@ class DependencyVersionRulesTest {
             "pom.xml",
             "",
             Set.of(text),
-            Set.of(new RequestedVersion(text.purl(), "3.0", "3.12.0"))
+            Set.of(new RequestedVersion(text.purl(), "3.0", "3.12.0")),
+            Set.of(),
+            0
         );
     final DependencyInventory inventory =
         new DependencyInventory(List.of(new ModuleDependencies("", List.of(managed))));
@@ -126,7 +128,9 @@ class DependencyVersionRulesTest {
             "pom.xml",
             "pom.xml",
             Set.of(),
-            Set.of(RequestedVersion.byModule(resolved), RequestedVersion.by(text, "3.12.0"))
+            Set.of(RequestedVersion.byModule(resolved), RequestedVersion.by(text, "3.12.0")),
+            Set.of(),
+            0
         );
     final Dependency textEntry =
         new Dependency(
@@ -137,7 +141,9 @@ class DependencyVersionRulesTest {
             "pom.xml",
             "pom.xml",
             Set.of(),
-            Set.of(RequestedVersion.byModule("1.10.0"))
+            Set.of(RequestedVersion.byModule("1.10.0")),
+            Set.of(),
+            0
         );
     final DependencyInventory inventory =
         new DependencyInventory(List.of(new ModuleDependencies("", List.of(libEntry, textEntry))));

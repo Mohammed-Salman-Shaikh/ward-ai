@@ -49,10 +49,7 @@ final class FileSystemTextFiles {
       final CommandExecutor executor
   ) {
     final Set<String> ignored = GitIgnoredFiles.of(root, executor);
-    final List<TextFile> files = new ArrayList<>();
-    final List<RuleExecutionError> errors = new ArrayList<>();
-    final List<RuleExecutionError> tooLarge = new ArrayList<>();
-    final Reader reader = new Reader(root, ignored, excluded, files, errors, tooLarge);
+    final Reader reader = new Reader(root, ignored, excluded);
     try {
       if (paths.isEmpty()) {
         Files.walkFileTree(root, reader);
@@ -62,22 +59,22 @@ final class FileSystemTextFiles {
     } catch (final IOException exception) {
       throw new WardException("Could not list the text files under " + root + ".", exception);
     }
-    files.sort(Comparator.comparing(TextFile::path));
+    reader.files.sort(Comparator.comparing(TextFile::path));
     if (LOGGER.isLoggable(Level.FINE)) {
       LOGGER.fine(
           "event=secrets-read files="
-              + files.size()
+              + reader.files.size()
               + " skipped="
               + reader.skipped
               + " binary="
               + reader.binary
               + " errors="
-              + errors.size()
+              + reader.errors.size()
               + " too-large="
-              + tooLarge.size()
+              + reader.tooLarge.size()
       );
     }
-    return new TextRead(files, errors, tooLarge);
+    return new TextRead(reader.files, reader.errors, reader.tooLarge);
   }
 
   /** Collects the text files of a walk, or of the edited paths. */
@@ -85,27 +82,17 @@ final class FileSystemTextFiles {
     private final Path root;
     private final Set<String> ignored;
     private final Predicate<String> excluded;
-    private final List<TextFile> files;
-    private final List<RuleExecutionError> errors;
-    private final List<RuleExecutionError> tooLarge;
+    private final List<TextFile> files = new ArrayList<>();
+    private final List<RuleExecutionError> errors = new ArrayList<>();
+    private final List<RuleExecutionError> tooLarge = new ArrayList<>();
     private int skipped;
     private int binary;
 
-    Reader(
-        final Path root,
-        final Set<String> ignored,
-        final Predicate<String> excluded,
-        final List<TextFile> files,
-        final List<RuleExecutionError> errors,
-        final List<RuleExecutionError> tooLarge
-    ) {
+    Reader(final Path root, final Set<String> ignored, final Predicate<String> excluded) {
       super();
       this.root = root;
       this.ignored = ignored;
       this.excluded = excluded;
-      this.files = files;
-      this.errors = errors;
-      this.tooLarge = tooLarge;
     }
 
     @Override

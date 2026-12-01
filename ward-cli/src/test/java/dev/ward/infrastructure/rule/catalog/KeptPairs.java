@@ -48,10 +48,6 @@ final class KeptPairs {
               "a public value can lack both const and KDoc; adding const and documenting it are different fixes"
           ),
           Map.entry(
-              "ward:java/control-statement-braces + ward:java/ucf-useless-control-flow-next-line",
-              "braces and useless control flow are different fixes"
-          ),
-          Map.entry(
               "ward:java/declaration-order + ward:java/public-member-in-non-public-type",
               OTHER
           ),
@@ -118,6 +114,7 @@ final class KeptPairs {
           Map.entry("ward:kotlin/filename + ward:kotlin/invalid-package-declaration", OTHER),
           Map.entry("ward:kotlin/invalid-javadoc-position + ward:kotlin/kdoc", OTHER),
           Map.entry("ward:python/bad-builtin + ward:python/unnecessary-map", OTHER),
+          Map.entry("ward:python/illegal-catch + ward:python/try-except-raise", OTHER),
           Map.entry("ward:python/consider-using-with + ward:python/unspecified-encoding", OTHER),
           Map.entry(
               "ward:python/global-statement + ward:python/global-variable-not-assigned",

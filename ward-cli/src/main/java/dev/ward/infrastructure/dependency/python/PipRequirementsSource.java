@@ -18,6 +18,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Stream;
 
 /**
@@ -96,7 +97,9 @@ final class PipRequirementsSource {
                         sources.get(entry.id()),
                         entry.declaredIn(),
                         entry.requiredBy(),
-                        entry.requested()
+                        entry.requested(),
+                        Set.of(),
+                        0
                     )
             )
             .toList()

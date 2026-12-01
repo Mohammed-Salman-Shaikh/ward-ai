@@ -47,7 +47,9 @@ final class RuleModels {
         "package-lock.json",
         "package.json",
         Set.of(),
-        Set.of()
+        Set.of(),
+        Set.of(),
+        0
     );
   }
 }

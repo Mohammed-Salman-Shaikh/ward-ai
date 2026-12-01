@@ -13,6 +13,8 @@ import dev.ward.domain.project.Framework;
 import dev.ward.domain.project.Language;
 import dev.ward.domain.project.Project;
 import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -22,10 +24,9 @@ class SourcesOnlyGatesTest {
   private static final Path ROOT = Path.of("/repo");
 
   private static List<GateResult> run(final BuildTool tool, final String... names) {
-    final Map<String, GateConfiguration> checks = new java.util.LinkedHashMap<>();
-    for (final String name : names) {
-      checks.put(name, new GateConfiguration(name, true, List.of("true")));
-    }
+    final Map<String, GateConfiguration> checks = new LinkedHashMap<>();
+    Arrays.stream(names)
+        .forEach(name -> checks.put(name, new GateConfiguration(name, true, List.of("true"))));
     final Project project = new Project(ROOT, Language.JAVA, tool, Framework.NONE);
     final List<QualityGate> gates =
         new QualityGateFactory(new FakeCommandExecutor(0, "", ""))

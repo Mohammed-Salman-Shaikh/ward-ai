@@ -1,21 +1,16 @@
 package dev.ward.application.gate;
 
 import dev.ward.analysis.domain.ir.AnalysisFinding;
-import dev.ward.analysis.domain.rule.RuleCapability;
 import dev.ward.analysis.domain.rule.RuleDefinition;
 import dev.ward.analysis.domain.rule.RuleExecutionError;
-import dev.ward.analysis.domain.rule.RuleNotRun;
 import dev.ward.analysis.domain.rule.RuleRunResult;
 import dev.ward.domain.gate.Finding;
 import dev.ward.domain.gate.FindingSeverity;
 import dev.ward.domain.gate.GateFindings;
 import dev.ward.domain.gate.GateResult;
 import dev.ward.domain.gate.GateStatus;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 /** Turns a {@code ward} gate run into its gate result: status, summary, details and findings. */
 final class AnalysisGateResults {
@@ -77,10 +72,10 @@ final class AnalysisGateResults {
     final int warnings = countOf(findings, FindingSeverity.WARNING);
     final String skipped =
         notScanned.stream()
-            .map(error -> "warning: " + errorLine(error))
+            .map(error -> "warning: " + AnalysisGateDetails.errorLine(error))
             .collect(Collectors.joining("\n"));
     final String notice = notScanned.isEmpty() ? "" : ", " + notScanned.size() + " not scanned";
-    final String details = details(run, rules);
+    final String details = AnalysisGateDetails.of(run, rules);
     return GateResult.builder(name, status(run, errors))
         .summary(summary(run, findings, rules) + notice)
         .stderr(
@@ -125,46 +120,6 @@ final class AnalysisGateResults {
   /** A syntax error: the file could not be parsed, so no rule ran on it. */
   private static boolean isSyntax(final AnalysisFinding finding) {
     return SYNTAX_RULE_ID.equals(finding.ruleId());
-  }
-
-  /** One line per unit or rule that did not run, without source text. */
-  private static String details(final RuleRunResult run, final List<RuleDefinition> rules) {
-    final List<String> lines = new ArrayList<>();
-    for (final RuleExecutionError error : run.executionErrors()) {
-      lines.add(errorLine(error));
-    }
-    run.notRun()
-        .forEach(skipped -> lines.add(skipped.ruleId() + " not run: " + reason(skipped, rules)));
-    return String.join("\n", lines);
-  }
-
-  private static String reason(final RuleNotRun skipped, final List<RuleDefinition> rules) {
-    return skipped.missing() == RuleCapability.TYPES
-        ? noTypeResolver(skipped.ruleId(), rules)
-        : "its frontend lacks " + skipped.missing();
-  }
-
-  /** Names the languages of the rule that have no native type resolver registered yet. */
-  private static String noTypeResolver(final String ruleId, final List<RuleDefinition> rules) {
-    final String languages =
-        rules.stream()
-            .filter(rule -> rule.id().equals(ruleId))
-            .flatMap(rule -> rule.languages().stream())
-            .map(Enum::name)
-            .sorted()
-            .collect(Collectors.joining(", "));
-    return languages.contains("JAVA") || languages.contains("KOTLIN")
-        ? "no JDK was found (looked at JAVA_HOME, java on PATH and java_home on macOS), so JDK"
-            + " types are unknown; set JAVA_HOME"
-        : "no native type resolver is registered for " + languages + " yet";
-  }
-
-  private static String errorLine(final RuleExecutionError error) {
-    final String subject =
-        Stream.of(error.path(), error.ruleId())
-            .filter(Objects::nonNull)
-            .collect(Collectors.joining(" "));
-    return subject + ": " + error.reason();
   }
 
   private static int countOf(final List<Finding> findings, final FindingSeverity severity) {

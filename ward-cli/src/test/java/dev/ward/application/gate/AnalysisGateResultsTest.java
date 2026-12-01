@@ -10,6 +10,8 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class AnalysisGateResultsTest {
+  private static final int THIRD_LINE = 3;
+
   private static AnalysisFinding finding(final String ruleId, final String file, final int line) {
     return new AnalysisFinding(
         ruleId,
@@ -40,14 +42,14 @@ class AnalysisGateResultsTest {
             finding("syntax", "a.js", 1),
             finding("syntax", "a.js", 2),
             finding("syntax", "b.py", 1),
-            finding("ward:java/rule", "C.java", 3)
+            finding("ward:java/rule", "C.java", THIRD_LINE)
         );
     assertThat(result.summary()).isEqualTo("0 rule(s), 1 finding(s), 2 file(s) without analysis");
   }
 
   @Test
   void leavesTheSummaryAloneWhenEveryFileWasParsed() {
-    assertThat(resultOf(finding("ward:java/rule", "C.java", 3)).summary())
+    assertThat(resultOf(finding("ward:java/rule", "C.java", THIRD_LINE)).summary())
         .isEqualTo("0 rule(s), 1 finding(s)");
   }
 }

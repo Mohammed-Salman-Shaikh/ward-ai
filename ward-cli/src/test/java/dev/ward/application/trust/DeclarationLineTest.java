@@ -7,10 +7,12 @@ import org.junit.jupiter.api.Test;
 
 /** Where a manifest of each ecosystem names a package. */
 class DeclarationLineTest {
+  private static final int POM_LINE = 3;
+
   @Test
   void aMavenCoordinateIsFoundByItsArtifactId() {
     final String pom = "<dependencies>\n<dependency>\n<artifactId>guava</artifactId>\n";
-    assertThat(DeclarationLine.of(Optional.of(pom), "com.google.guava:guava")).contains(3);
+    assertThat(DeclarationLine.of(Optional.of(pom), "com.google.guava:guava")).contains(POM_LINE);
   }
 
   @Test

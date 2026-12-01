@@ -21,9 +21,9 @@ class DependencyTrustGateScopeTest {
   void aNameListedAsInternalIsNotReportedAndNeverAsked() {
     final GateResult result =
         gate.run(
-            gate.options(TWO_DAYS, TYPO, "@company/*"),
-            gate.direct(TYPO, FIRST_VERSION),
-            gate.direct("@company/ui", "3.0.0")
+            TrustPackages.options(TWO_DAYS, TYPO, "@company/*"),
+            TrustPackages.direct(TYPO, FIRST_VERSION),
+            TrustPackages.direct("@company/ui", "3.0.0")
         );
     assertThat(result.status()).isEqualTo(GateStatus.PASSED);
     assertThat(gate.npm().asked()).isEmpty();
@@ -33,8 +33,8 @@ class DependencyTrustGateScopeTest {
   void aGitOrPathDependencyIsNotAskedAboutTheRegistryAndIsReportedAsNotChecked() {
     final GateResult result =
         gate.run(
-            gate.options(TWO_DAYS),
-            gate.dependency(
+            TrustPackages.options(TWO_DAYS),
+            TrustPackages.dependency(
                 Ecosystem.NPM,
                 "from-git",
                 FIRST_VERSION,
@@ -51,7 +51,10 @@ class DependencyTrustGateScopeTest {
   @Test
   void withoutNetworkTheGateSaysItCouldNotVerifyAndNamesNoPackage() {
     gate.mode().useOffline(true);
-    final GateResult result = gate.run(gate.options(TWO_DAYS), gate.direct(TYPO, FIRST_VERSION));
+    final GateResult result = gate.run(
+        TrustPackages.options(TWO_DAYS),
+        TrustPackages.direct(TYPO, FIRST_VERSION)
+    );
     assertThat(result.status()).isEqualTo(GateStatus.SKIPPED);
     assertThat(result.summary()).contains(NOT_VERIFIED).doesNotContain(TYPO);
     assertThat(result.findings().items()).isEmpty();
@@ -61,7 +64,10 @@ class DependencyTrustGateScopeTest {
   @Test
   void anUnreachableRegistryIsReportedAsNotVerifiedNotAsAFinding() {
     gate.npm().goDown();
-    final GateResult result = gate.run(gate.options(TWO_DAYS), gate.direct(TYPO, FIRST_VERSION));
+    final GateResult result = gate.run(
+        TrustPackages.options(TWO_DAYS),
+        TrustPackages.direct(TYPO, FIRST_VERSION)
+    );
     assertThat(result.status()).isEqualTo(GateStatus.SKIPPED);
     assertThat(result.summary()).contains(NOT_VERIFIED).doesNotContain(TYPO);
     assertThat(result.findings().items()).isEmpty();
@@ -72,8 +78,14 @@ class DependencyTrustGateScopeTest {
     gate.registry(Ecosystem.MAVEN).publishWithoutDate("org.acme:lib", "1.0");
     final GateResult result =
         gate.run(
-            gate.options(TWO_DAYS),
-            gate.dependency(Ecosystem.MAVEN, "org.acme:lib", "1.0", DependencyRelation.DIRECT, true)
+            TrustPackages.options(TWO_DAYS),
+            TrustPackages.dependency(
+                Ecosystem.MAVEN,
+                "org.acme:lib",
+                "1.0",
+                DependencyRelation.DIRECT,
+                true
+            )
         );
     assertThat(result.status()).isEqualTo(GateStatus.PASSED);
     assertThat(result.summary())
@@ -86,8 +98,8 @@ class DependencyTrustGateScopeTest {
     gate.registry(Ecosystem.SWIFT_URL).refuse("gitlab.com/acme/lib", "only github.com is read");
     final GateResult result =
         gate.run(
-            gate.options(TWO_DAYS),
-            gate.dependency(
+            TrustPackages.options(TWO_DAYS),
+            TrustPackages.dependency(
                 Ecosystem.SWIFT_URL,
                 "gitlab.com/acme/lib",
                 "1.0.0",
@@ -103,7 +115,7 @@ class DependencyTrustGateScopeTest {
   @Test
   void aTransitiveNameTheRegistryDoesNotKnowIsSaidToBeNotChecked() {
     final GateResult result =
-        gate.run(gate.options(TWO_DAYS), gate.transitive("ghost", FIRST_VERSION));
+        gate.run(TrustPackages.options(TWO_DAYS), TrustPackages.transitive("ghost", FIRST_VERSION));
     assertThat(result.status()).isEqualTo(GateStatus.PASSED);
     assertThat(result.summary()).contains("not checked", "ghost", "not known");
   }
@@ -113,8 +125,8 @@ class DependencyTrustGateScopeTest {
     gate.npm().publish("website-dep", "1.0.0", "2026-11-29T00:00:00Z");
     final GateResult result =
         gate.runWithNested(
-            gate.options(TWO_DAYS),
-            java.util.List.of(gate.direct("website-dep", "1.0.0"))
+            TrustPackages.options(TWO_DAYS),
+            java.util.List.of(TrustPackages.direct("website-dep", "1.0.0"))
         );
     assertThat(result.status()).isEqualTo(GateStatus.FAILED);
     assertThat(result.findings().items().get(0).message()).contains("website-dep");
@@ -123,7 +135,10 @@ class DependencyTrustGateScopeTest {
   @Test
   void aNestedProjectThatCannotBeResolvedIsSaidToBeNotChecked() {
     final GateResult result =
-        gate.runWithUnresolvableNested(gate.options(TWO_DAYS), gate.direct(TYPO, FIRST_VERSION));
+        gate.runWithUnresolvableNested(
+            TrustPackages.options(TWO_DAYS),
+            TrustPackages.direct(TYPO, FIRST_VERSION)
+        );
     assertThat(result.summary()).contains("not checked", "website", "lockfile is stale");
   }
 }

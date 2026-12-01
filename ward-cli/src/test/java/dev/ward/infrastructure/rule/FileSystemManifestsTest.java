@@ -7,6 +7,7 @@ import dev.ward.analysis.domain.rule.ProjectFiles;
 import dev.ward.domain.FakeCommandExecutor;
 import dev.ward.domain.process.CommandResult;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -63,7 +64,7 @@ class FileSystemManifestsTest {
   @Test
   void keepsEveryManifestWhenGitFails() throws IOException {
     write(MANIFEST);
-    final FakeCommandExecutor git = new FakeCommandExecutor(128, "", "not a git repository");
+    final FakeCommandExecutor git = NonTextFixtures.notARepository();
 
     assertThat(FileSystemManifests.read(root, NAMES, git).paths()).containsExactly(MANIFEST);
   }
@@ -90,7 +91,7 @@ class FileSystemManifestsTest {
     write(MANIFEST);
     final Path binary = root.resolve("tests/file_png.txt");
     Files.createDirectories(binary.getParent());
-    Files.write(binary, new byte[] {(byte)0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A, (byte)0xFF});
+    Files.write(binary, NonTextFixtures.pngSignature());
     final List<String> warnings = new ArrayList<>();
     final Logger logger = Logger.getLogger(FileSystemManifests.class.getName());
     final Handler handler = new Capture(warnings);
@@ -100,7 +101,7 @@ class FileSystemManifestsTest {
           FileSystemManifests.read(
               root,
               Set.of(MANIFEST, "*.txt"),
-              new FakeCommandExecutor(128, "", "not a git repository")
+              NonTextFixtures.notARepository()
           );
 
       assertThat(files.paths()).containsExactly(MANIFEST);
@@ -113,19 +114,15 @@ class FileSystemManifestsTest {
 
   @Test
   void namesAnExactManifestThatIsNotValidText() throws IOException {
-    Files.write(root.resolve(MANIFEST), new byte[] {'{', (byte)0xFF, (byte)0xFE, '}'});
+    Files.write(root.resolve(MANIFEST), NonTextFixtures.brokenJson());
 
     assertThatThrownBy(
         () ->
-            FileSystemManifests.read(
-                root,
-                NAMES,
-                new FakeCommandExecutor(128, "", "not a git repository")
-            )
+            FileSystemManifests.read(root, NAMES, NonTextFixtures.notARepository())
     )
         .isInstanceOf(WardException.class)
         .hasMessageContaining(MANIFEST)
-        .hasMessageContaining("UTF-8");
+        .hasMessageContaining(StandardCharsets.UTF_8.name());
   }
 
   private void write(final String path) throws IOException {
