@@ -24,12 +24,18 @@ public final class NodeShellOptionCheck implements RuleCheck {
   private static final Pattern PROCESS_CALL =
       Pattern.compile(
           "^(?:[\\w$]+\\.)*(?:spawn|spawnSync|exec|execSync|execFile|execFileSync|fork|execa|"
-              + "execaSync|execaNode|execaCommand|execaCommandSync)\\(");
+              + "execaSync|execaNode|execaCommand|execaCommandSync)\\("
+      );
   private static final Pattern NAME = Pattern.compile("^[\\w$]+");
   private static final String PROPERTY = "propertyAssignment";
   private static final String ARGUMENTS = "arguments";
   private static final String DECLARATION = "variableDeclaration";
-  private static final Set<String> WRAPPERS = Set.of("objectLiteral", "singleExpression", "argument", "argumentList");
+  private static final Set<String> WRAPPERS = Set.of(
+      "objectLiteral",
+      "singleExpression",
+      "argument",
+      "argumentList"
+  );
 
   private final String message;
 
@@ -94,7 +100,9 @@ public final class NodeShellOptionCheck implements RuleCheck {
         .filter(child -> ARGUMENTS.equals(child.kind()))
         .flatMap(arguments -> arguments.children().stream())
         .flatMap(
-            child -> "argumentList".equals(child.kind()) ? child.children().stream() : Stream.of(child)
+            child -> "argumentList".equals(child.kind()) ? child.children().stream() : Stream.of(
+                child
+            )
         )
         .anyMatch(argument -> name.equals(SyntaxWalk.text(argument)));
   }
