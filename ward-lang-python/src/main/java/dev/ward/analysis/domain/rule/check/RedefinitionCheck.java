@@ -79,12 +79,36 @@ public final class RedefinitionCheck implements RuleCheck {
         final Optional<Binding> previous = previousDefinition(bindings.subList(0, index), current);
         if (previous.isPresent()
             && !submodule(previous.get(), current)
+            && !overloadStub(previous.get(), root)
             && !ExclusiveBranches.of(root, previous.get().declaration(), current.declaration())
             && unusedBetween(previous.get(), current, scopes)) {
           found.add(new RuleMatch(current.declaration(), message.replace(NAME, current.name())));
         }
       }
     }
+  }
+
+  /** A {@code typing.overload} stub is completed by the next definition of its name. */
+  private static boolean overloadStub(final Binding previous, final SyntaxNode root) {
+    if (previous.kind() != BindingKind.FUNCTION) {
+      return false;
+    }
+    return SyntaxWalk.visits(root, Set.of("decorated")).stream()
+        .filter(visit -> startsAt(visit.node(), previous))
+        .anyMatch(
+            visit ->
+                FunctionDecorators.decoratorNames(visit.node()).stream()
+                    .anyMatch(name -> "overload".equals(name.replaceAll("^.*\\.", "")))
+        );
+  }
+
+  /** True when the function a decorated node wraps has the binding's name token as its name. */
+  private static boolean startsAt(final SyntaxNode decorated, final Binding binding) {
+    final int start = binding.declaration().startOffset();
+    return decorated.children().stream()
+        .filter(child -> "funcdef".equals(child.kind()))
+        .map(SyntaxWalk::leaves)
+        .anyMatch(leaves -> leaves.size() > 1 && leaves.get(1).span().startOffset() == start);
   }
 
   /** {@code import a.b} after {@code import a} binds the same package name and adds a module. */

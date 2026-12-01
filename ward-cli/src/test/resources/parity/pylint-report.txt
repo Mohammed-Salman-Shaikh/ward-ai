@@ -62,6 +62,7 @@ too-few-public-methods	too-few-public-methods	tool-extra
 too-many-nested-blocks	too-many-nested-blocks	tool-silent
 typevar-double-variance	typevar-double-variance	tool-silent
 typevar-name-mismatch	typevar-name-mismatch	tool-silent
+undefined-export	undefined-all-variable	tool-extra
 undocumented-param	missing-any-param-doc	tool-silent
 undocumented-param	missing-param-doc	anchor-differs
 unnecessary-collection-call	use-dict-literal	count-differs
