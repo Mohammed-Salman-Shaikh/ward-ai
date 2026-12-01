@@ -1,0 +1,6 @@
+{
+  "3:5": {"call": {"declaring": {"name": "com.google.common.base.Preconditions"}, "name": "checkNotNull", "params": [{"name": "java.lang.Object"}], "returns": {"name": "java.lang.Object"}, "static": true}},
+  "4:5": {"call": {"declaring": {"name": "com.google.common.base.Preconditions"}, "name": "checkNotNull", "params": [{"name": "java.lang.Object"}], "returns": {"name": "java.lang.Object"}, "static": true}},
+  "10:5": {"call": {"declaring": {"name": "com.example.Checks"}, "name": "checkNotNull", "params": [{"name": "java.lang.Object"}], "returns": {"name": "java.lang.Object"}, "static": true}},
+  "11:5": {"call": {"declaring": {"name": "com.example.Checks"}, "name": "checkNotNull", "params": [{"name": "java.lang.Object"}], "returns": {"name": "java.lang.Object"}, "static": true}}
+}

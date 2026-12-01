@@ -201,14 +201,15 @@ message = "a format placeholder in a thread name is not filled in; pass a counte
 [[rules]]
 id = "ward:java/unnecessary-check-not-null"
 language = "java"
-capability = "SYNTAX"
+capability = "TYPES"
 severity = "error"
 category = "correctness"
 presets = ["standard"]
 body = '''
-check = "forbidden-node"
-kinds = ["expression"]
-text = '^(?:(?:Preconditions|Objects)\.)?(?:checkNotNull|requireNonNull)\((?:"[^"\\]*+(?:\\.[^"\\]*+)*+"|new\w+(?:<[^()]*>)?\([^()]*+(?:\([^()]*\)[^()]*+)*+\))(?:,.*)?\)$'
+check = "call-match"
+declaring-types = ["java.util.Objects", "com.google.common.base.Preconditions"]
+names = ["checkNotNull", "requireNonNull"]
+text = '^(?:[\w.]+\.)?(?:checkNotNull|requireNonNull)\((?:"[^"\\]*+(?:\\.[^"\\]*+)*+"|new\w+(?:<[^()]*>)?\([^()]*+(?:\([^()]*\)[^()]*+)*+\))(?:,.*)?\)$'
 message = "a string literal or a new object is never null; remove the null check"
 '''
 

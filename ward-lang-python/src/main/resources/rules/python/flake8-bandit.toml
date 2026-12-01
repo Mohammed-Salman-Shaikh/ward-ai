@@ -39,7 +39,7 @@ presets = ["strict"]
 body = '''
 check = "forbidden-node"
 kinds = ["expr_stmt"]
-text = "^\\w*(password|passwd|pwd|secret|token)\\w*=(?!=)[\"'][^\"']+[\"']$"
+text = "^\\w*(password|passwd|pwd|secret|token)\\w*=(?!=)(?![\"'][^\"']*(?i:\\1)[^\"']*[\"'])[\"'][^\"']+[\"']$"
 message = "hardcoded password or secret in an assignment; read it from the environment"
 '''
 
@@ -69,7 +69,7 @@ body = '''
 check = "forbidden-node"
 kinds = ["parameters"]
 sources = "main"
-text = "(password|passwd|pwd|secret|token)\\w*=[\"'][^\"']+[\"']"
+text = "(password|passwd|pwd|secret|token)\\w*=(?![\"'][^\"']*(?i:\\1)[^\"']*[\"'])[\"'][^\"']+[\"']"
 message = "hardcoded password or secret as a default value; read it from the environment"
 '''
 

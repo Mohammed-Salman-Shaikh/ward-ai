@@ -1,0 +1,6 @@
+{
+  "3:16": {"call": {"declaring": {"name": "java.util.Objects"}, "name": "requireNonNull", "params": [{"name": "java.lang.Object"}], "returns": {"name": "java.lang.Object"}, "static": true}},
+  "4:16": {"call": {"declaring": {"name": "com.google.common.base.Preconditions"}, "name": "checkNotNull", "params": [{"name": "java.lang.Object"}], "returns": {"name": "java.lang.Object"}, "static": true}},
+  "7:16": {"call": {"declaring": {"name": "com.example.Checks"}, "name": "requireNonNull", "params": [{"name": "java.lang.Object"}], "returns": {"name": "java.lang.Object"}, "static": true}},
+  "11:16": {"call": {"declaring": {"name": "com.example.Base"}, "name": "requireNonNull", "params": [{"name": "java.lang.Object"}], "returns": {"name": "java.lang.Object"}}}
+}

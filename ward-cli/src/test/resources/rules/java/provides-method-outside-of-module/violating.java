@@ -3,4 +3,8 @@ final class T {
   String name() {
     return "";
   }
+  @Produces
+  String other() {
+    return "";
+  }
 }

@@ -141,9 +141,6 @@ ward:java/deduplicate-constants | commons-lang/src/test/java/org/apache/commons/
 ward:java/dm-convert-case | commons-lang/src/main/java/org/apache/commons/lang3/StringUtils.java:9263 | tp | toLowerCase or toUpperCase without a Locale
 ward:java/dm-convert-case | commons-lang/src/test/java/org/apache/commons/lang3/text/ExtendedMessageFormatTest.java:473 | tp | toLowerCase or toUpperCase without a Locale
 ward:java/dm-convert-case | spring-petclinic/src/main/java/org/springframework/samples/petclinic/owner/PetController.java:204 | tp | toLowerCase or toUpperCase without a Locale
-ward:java/dm-default-encoding | commons-lang/src/test/java/org/apache/commons/lang3/StringUtilsTest.java:3095 | tp | getBytes without a charset
-ward:java/dm-default-encoding | commons-lang/src/test/java/org/apache/commons/lang3/StringUtilsTest.java:3158 | tp | getBytes without a charset
-ward:java/dm-default-encoding | commons-lang/src/test/java/org/apache/commons/lang3/StringUtilsTest.java:703 | tp | getBytes without a charset
 ward:java/dm-useless-thread | commons-lang/src/test/java/org/apache/commons/lang3/ThreadUtilsTest.java:190 | tp | a Thread is created with no Runnable; the tests need only a thread object
 ward:java/dm-useless-thread | commons-lang/src/test/java/org/apache/commons/lang3/concurrent/BasicThreadFactoryTest.java:202 | tp | a Thread is created with no Runnable; the tests need only a thread object
 ward:java/dm-useless-thread | commons-lang/src/test/java/org/apache/commons/lang3/concurrent/BasicThreadFactoryTest.java:244 | tp | a Thread is created with no Runnable; the tests need only a thread object
@@ -757,8 +754,6 @@ ward:java/unused-assignment | spring-data-examples/rest/starbucks/src/main/java/
 ward:java/unused-local-variable | commons-lang/src/test/java/org/apache/commons/lang3/SerializationUtilsTest.java:201 | tp | the local is assigned and never read
 ward:java/unused-local-variable | commons-lang/src/test/java/org/apache/commons/lang3/StringUtilsAbbreviateTest.java:278 | tp | the only other mention of the local is in a comment
 # Security findings of the layered web applications of #760 (RuoYi, mall, eladmin), read at the line.
-ward:java/cookie-missing-secure | ruoyi/ruoyi-common/src/main/java/com/ruoyi/common/utils/CookieUtils.java:75 | tp | the cookie of a helper that sets only the path and the age is added to the response without Secure
-ward:java/cookie-missing-secure | ruoyi/ruoyi-common/src/main/java/com/ruoyi/common/utils/CookieUtils.java:131 | tp | the same helper re-adds a cookie it read with its old attributes and no Secure
 ward:java/csrf-protection-disabled | mall/mall-demo/src/main/java/com/macro/mall/demo/config/SecurityConfig.java:33 | tp | the chain uses form login and http basic with sessions
 ward:java/insecure-random | eladmin/eladmin-tools/src/main/java/me/zhengjie/utils/AlipayUtils.java:42 | un | four digits of an order code that is also built from the time; unique, not secret
 ward:java/insecure-random | mall/mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberCouponServiceImpl.java:91 | un | four digits of an order number that also holds the time; unique, not secret

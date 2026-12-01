@@ -4,3 +4,10 @@ final class T {
     checkNotNull(b);
   }
 }
+
+final class U {
+  U(Object a) {
+    Checks.checkNotNull(a);
+    Checks.checkNotNull(a);
+  }
+}

@@ -19,9 +19,12 @@ import dev.ward.analysis.domain.rule.check.GuardLogStatementCheck;
 import dev.ward.analysis.domain.rule.check.IgnoredPureCallCheck;
 import dev.ward.analysis.domain.rule.check.IncompatibleArgumentCheck;
 import dev.ward.analysis.domain.rule.check.LoopAllocationCheck;
+import dev.ward.analysis.domain.rule.check.MethodOutsideScopeCheck;
 import dev.ward.analysis.domain.rule.check.NonExhaustiveSwitchCheck;
 import dev.ward.analysis.domain.rule.check.ReferenceEqualityCheck;
+import dev.ward.analysis.domain.rule.check.RepeatedCallArgumentCheck;
 import dev.ward.analysis.domain.rule.check.SynchronizedOnTypeCheck;
+import dev.ward.analysis.domain.rule.check.UnsecuredCookieCheck;
 import dev.ward.analysis.domain.rule.check.UseEnumCollectionsCheck;
 import java.util.ArrayList;
 import java.util.List;
@@ -109,6 +112,32 @@ final class TypeAwareChecks {
         entry(
             "non-exhaustive-switch",
             toml -> new NonExhaustiveSwitchCheck(TomlValues.required(toml, MESSAGE))
+        ),
+        entry(
+            "repeated-call-argument",
+            toml ->
+                new RepeatedCallArgumentCheck(
+                    TomlValues.strings(toml, "declaring-types"),
+                    TomlValues.strings(toml, "names"),
+                    TomlValues.required(toml, MESSAGE)
+                )
+        ),
+        entry(
+            "unsecured-cookie",
+            toml ->
+                new UnsecuredCookieCheck(
+                    TomlValues.strings(toml, "declaring-types"),
+                    TomlValues.required(toml, MESSAGE)
+                )
+        ),
+        entry(
+            "method-outside-scope",
+            toml ->
+                new MethodOutsideScopeCheck(
+                    TomlValues.strings(toml, "annotations"),
+                    TomlValues.strings(toml, "scopes"),
+                    TomlValues.required(toml, MESSAGE)
+                )
         )
     );
   }

@@ -1,0 +1,8 @@
+{
+  "8:5": {"call": {"declaring": {"name": "javax.servlet.http.HttpServletResponse"}, "name": "addCookie", "params": [{"name": "javax.servlet.http.Cookie"}], "returns": {"name": "void"}}},
+  "14:5": {"call": {"declaring": {"name": "javax.servlet.http.HttpServletResponse"}, "name": "addCookie", "params": [{"name": "javax.servlet.http.Cookie"}], "returns": {"name": "void"}}},
+  "13:5": {"call": {"declaring": {"name": "javax.servlet.http.HttpServletResponse"}, "name": "addCookie", "params": [{"name": "javax.servlet.http.Cookie"}], "returns": {"name": "void"}}},
+  "19:5": {"call": {"declaring": {"name": "javax.servlet.http.HttpServletResponse"}, "name": "addCookie", "params": [{"name": "javax.servlet.http.Cookie"}], "returns": {"name": "void"}}},
+  "23:5": {"call": {"declaring": {"name": "javax.servlet.http.HttpServletResponse"}, "name": "addCookie", "params": [{"name": "javax.servlet.http.Cookie"}], "returns": {"name": "void"}}},
+  "28:5": {"call": {"declaring": {"name": "com.example.Wrapper"}, "name": "addCookie", "params": [{"name": "javax.servlet.http.Cookie"}], "returns": {"name": "void"}}}
+}

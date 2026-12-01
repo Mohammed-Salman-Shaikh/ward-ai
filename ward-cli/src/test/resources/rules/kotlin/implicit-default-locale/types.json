@@ -1,0 +1,5 @@
+{
+  "3:35": {"call": {"declaring": {"name": "java.lang.String"}, "name": "toUpperCase", "params": [], "returns": {"name": "java.lang.String"}}},
+  "4:36": {"call": {"declaring": {"name": "java.lang.String"}, "name": "format", "params": [{"name": "java.lang.String"}, {"name": "java.lang.Object", "array": 1}], "returns": {"name": "java.lang.String"}, "static": true}},
+  "7:26": {"call": {"declaring": {"name": "fixture.FixtureKt"}, "name": "toLowerCase", "params": [{"name": "int", "primitive": true}], "returns": {"name": "int", "primitive": true}, "static": true}}
+}
