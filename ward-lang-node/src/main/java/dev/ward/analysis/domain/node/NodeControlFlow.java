@@ -65,6 +65,7 @@ public final class NodeControlFlow implements ControlFlowLowering {
           "abstractDeclaration",
           "namespaceDeclaration",
           "importStatement",
+          "importEqualsDeclaration",
           "emptyStatement_"
       );
 

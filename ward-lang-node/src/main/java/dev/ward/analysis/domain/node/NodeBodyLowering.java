@@ -21,6 +21,7 @@ final class NodeBodyLowering implements NodeStatements {
   private static final String IF_STATEMENT = "ifStatement";
   private static final String LABELLED = "labelledStatement";
   private static final String VARIABLE = "variableStatement";
+  private static final String USING = "usingDeclaration";
   private static final String EMPTY = "emptyStatement_";
   private static final int CONDITION_INDEX = 2;
   private static final int BODY_INDEX = 4;
@@ -40,6 +41,7 @@ final class NodeBodyLowering implements NodeStatements {
           "abstractDeclaration",
           "namespaceDeclaration",
           "importStatement",
+          "importEqualsDeclaration",
           "exportStatement"
       );
 
@@ -168,6 +170,7 @@ final class NodeBodyLowering implements NodeStatements {
       case LABELLED -> labelled(part);
       case EXPRESSION_STATEMENT -> expressionStatement(part);
       case VARIABLE -> branches.variableStatement(part) && guards.declared(part);
+      case USING -> branches.variableStatement(part);
       default -> false;
     };
   }

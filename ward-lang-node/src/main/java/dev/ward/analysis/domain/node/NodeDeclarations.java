@@ -43,6 +43,14 @@ final class NodeDeclarations {
     declarationList(list, NodeSyntax.modifies(node) || NodeSyntax.modifies(list), found);
   }
 
+  /** A {@code using} declaration binds its names like a {@code const}. */
+  void usingDeclaration(final SyntaxNode node, final List<VariableAccess> found) {
+    final SyntaxNode list = NodeFlowSyntax.firstOf(NodeFlowSyntax.parts(node), VARIABLE_LIST);
+    if (list != null) {
+      declarationList(list, true, found);
+    }
+  }
+
   /**
    * The grammar reads {@code [a] = value} at the start of a statement as a variable statement with
    * a binding pattern and no keyword. It assigns: the value is read, then the pattern's names
