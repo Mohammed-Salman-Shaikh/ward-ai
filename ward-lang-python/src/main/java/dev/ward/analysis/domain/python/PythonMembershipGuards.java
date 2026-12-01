@@ -2,7 +2,6 @@ package dev.ward.analysis.domain.python;
 
 import dev.ward.analysis.domain.ir.SyntaxNode;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -38,11 +37,10 @@ final class PythonMembershipGuards {
   static Optional<String> past(
       final SyntaxNode condition,
       final SyntaxNode branch,
-      final Map<String,
-      String> imports,
+      final PythonFileFacts facts,
       final Set<String> fixed
   ) {
-    return exits(branch, imports)
+    return exits(branch, facts)
         ? test(PythonLiteralCollections.words(condition), true, fixed)
         : Optional.empty();
   }
@@ -68,12 +66,12 @@ final class PythonMembershipGuards {
         : Optional.empty();
   }
 
-  static boolean exits(final SyntaxNode branch, final Map<String, String> imports) {
+  static boolean exits(final SyntaxNode branch, final PythonFileFacts facts) {
     final List<SyntaxNode> leaves = PythonStatementLeaves.leaves(branch);
     if (leaves.isEmpty()) {
       return false;
     }
     final SyntaxNode last = leaves.get(leaves.size() - 1);
-    return EXITS.contains(last.kind()) || PythonNoReturnCalls.isNoReturn(last, imports);
+    return EXITS.contains(last.kind()) || PythonNoReturnCalls.isNoReturn(last, facts);
   }
 }

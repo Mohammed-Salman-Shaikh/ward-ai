@@ -117,11 +117,9 @@ ward:python/parameter-name | hc/accounts/tests/test_add_totp.py:50 | tp | the pa
 ward:python/parameter-name | hc/accounts/tests/test_add_totp.py:76 | tp | the parameter name is not snake_case
 ward:python/parameter-name | hc/accounts/tests/test_login_totp.py:59 | tp | the parameter name is not snake_case
 ward:python/parameter-name | hc/accounts/tests/test_login_totp.py:68 | tp | the parameter name is not snake_case
-ward:python/possibly-used-before-assignment | hc/accounts/models.py:261 | un | every branch assigns the name except an else that asserts false
-ward:python/possibly-used-before-assignment | hc/accounts/models.py:272 | un | every branch assigns the name except an else that asserts false
-ward:python/possibly-used-before-assignment | hc/accounts/models.py:274 | un | every branch assigns the name except an else that asserts false
 ward:python/possibly-used-before-assignment | hc/front/views.py:1180 | tp | the if and elif chain has no else, so the name can be unbound
 ward:python/possibly-used-before-assignment | hc/front/views.py:1182 | tp | the if and elif chain has no else, so the name can be unbound
+ward:python/possibly-used-before-assignment | hc/integrations/shell/transport.py:44 | tp | the if and elif chain has no else, so the name can be unbound
 ward:python/private-member-access | hc/api/management/commands/submitchallenge.py:32 | tp | a command calls an underscore method of another class
 ward:python/private-member-access | hc/api/views.py:400 | un | the underscore attribute is the way Django documents to ask whether a model instance is new
 ward:python/private-member-access | hc/integrations/email/views.py:19 | un | the underscore attribute is the way Django documents to ask whether a model instance is new

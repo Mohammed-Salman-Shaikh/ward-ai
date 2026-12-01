@@ -16,3 +16,17 @@ class C {
     return 2;
   }
 }
+function noteOnly(value: string): void {
+  console.log(value);
+}
+function logOnly(value: string) {
+  console.log(value);
+}
+class Quiet {
+  get size(): number {
+    noteOnly("size");
+  }
+  get weight(): number {
+    logOnly("weight");
+  }
+}

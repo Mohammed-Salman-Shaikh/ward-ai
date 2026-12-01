@@ -31,3 +31,68 @@ def stop(a):
     else:
         sys.exit(1)
     return y
+
+
+import os
+import typing as t
+from typing import Never, NoReturn
+
+
+def bail(msg) -> NoReturn:
+    raise RuntimeError(msg)
+
+
+def bail_never(msg) -> Never:
+    raise RuntimeError(msg)
+
+
+def bail_qualified(msg) -> t.NoReturn:
+    raise RuntimeError(msg)
+
+
+def uses_local_no_return(kind):
+    if kind == 1:
+        value = 1
+    else:
+        bail("bad kind")
+    return value
+
+
+def uses_never(kind):
+    if kind == 1:
+        value = 1
+    else:
+        bail_never("bad kind")
+    return value
+
+
+def uses_qualified(kind):
+    if kind == 1:
+        value = 1
+    else:
+        bail_qualified("bad kind")
+    return value
+
+
+def uses_os_exit(kind):
+    if kind == 1:
+        value = 1
+    else:
+        os._exit(2)
+    return value
+
+
+def uses_assert_false(kind):
+    if kind == 1:
+        value = 1
+    else:
+        assert False, "bad kind"
+    return value
+
+
+def uses_assert_zero(kind):
+    if kind == 1:
+        value = 1
+    else:
+        assert 0
+    return value

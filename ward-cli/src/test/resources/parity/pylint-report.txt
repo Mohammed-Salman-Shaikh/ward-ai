@@ -46,7 +46,7 @@ no-else-continue	no-else-continue	anchor-differs
 no-else-raise	no-else-raise	anchor-differs
 no-else-return	no-else-return	anchor-differs
 percent-format-positional-count-mismatch	too-many-format-args	tool-silent
-possibly-used-before-assignment	possibly-used-before-assignment	tool-extra
+possibly-used-before-assignment	possibly-used-before-assignment	count-differs,tool-extra
 private-member-access	protected-access	tool-extra
 property-with-parameters	property-with-parameters	anchor-differs
 redefined-slots-in-subclass	redefined-slots-in-subclass	anchor-differs

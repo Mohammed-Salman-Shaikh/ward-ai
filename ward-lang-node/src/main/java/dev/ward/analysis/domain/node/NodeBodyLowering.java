@@ -61,6 +61,7 @@ final class NodeBodyLowering implements NodeStatements {
   private final NodeGuards guards;
   private final NodeReturnMarks marks;
   private final NodeNullChecks nullChecks;
+  private final Set<String> never;
 
   /**
    * Starts the lowering of one body.
@@ -69,14 +70,17 @@ final class NodeBodyLowering implements NodeStatements {
    * @param tables the names of the constant tables of the file
    * @param collections the names of the collections that only the file writes to
    * @param caches the objects that start empty, with the places that mention them
+   * @param never the names of the functions of the file that return {@code never}
    */
   NodeBodyLowering(
       final NodeImports imports,
       final Set<String> tables,
       final Set<String> collections,
       final Map<String,
-      List<Integer>> caches
+      List<Integer>> caches,
+      final Set<String> never
   ) {
+    this.never = never;
     final NodeTypes types = new NodeTypes(imports);
     this.sites = new NodeFlowSites(types, accesses::isSkipped);
     this.parameterSites = new NodeParameterSites(types);
@@ -245,6 +249,11 @@ final class NodeBodyLowering implements NodeStatements {
   }
 
   private boolean expressionStatement(final SyntaxNode part) {
+    if (NodeNeverCalls.isNeverCall(part, never)) {
+      NodeSteps.add(flow, part, true);
+      flow.tries().throwOut();
+      return true;
+    }
     nullChecks.assigned(NodeFlowSyntax.text(part));
     branches.valueStatement(part, NodeFlowSyntax.parts(part).get(0), false);
     return true;
