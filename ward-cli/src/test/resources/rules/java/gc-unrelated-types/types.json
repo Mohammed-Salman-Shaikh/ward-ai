@@ -62,5 +62,63 @@
         }
       ]
     }
+  },
+  "10:5-10:7": {
+    "type": {
+      "name": "java.util.List",
+      "args": [
+        {
+          "name": "java.lang.Long"
+        }
+      ]
+    },
+    "members": {
+      "ancestors": [
+        {
+          "name": "java.util.Collection"
+        },
+        {
+          "name": "java.lang.Iterable"
+        },
+        {
+          "name": "java.lang.Object"
+        }
+      ]
+    }
+  },
+  "10:16-10:16": {
+    "type": {
+      "name": "int",
+      "primitive": true
+    }
+  },
+  "5:5-5:8": {
+    "type": {
+      "name": "java.util.Set",
+      "args": [
+        {
+          "name": "java.lang.Long"
+        }
+      ]
+    },
+    "members": {
+      "ancestors": [
+        {
+          "name": "java.util.Collection"
+        },
+        {
+          "name": "java.lang.Iterable"
+        },
+        {
+          "name": "java.lang.Object"
+        }
+      ]
+    }
+  },
+  "5:17-5:17": {
+    "type": {
+      "name": "int",
+      "primitive": true
+    }
   }
 }

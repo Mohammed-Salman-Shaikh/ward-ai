@@ -8,3 +8,14 @@ final class Sample {
 
   void work() {}
 }
+
+final class Guard {
+  private final String[] lock = new String[0];
+  void run() {
+    synchronized (lock) {
+      work();
+    }
+  }
+
+  void work() {}
+}

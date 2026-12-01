@@ -72,7 +72,9 @@ public final class SynchronizedOnTypeCheck implements RuleCheck {
     return statement.children().stream()
         .filter(child -> EXPRESSION.equals(child.kind()))
         .anyMatch(
-            lock -> facts.typeOf(lock.span()).filter(t -> types.contains(t.name())).isPresent()
+            lock -> facts.typeOf(lock.span())
+                .filter(t -> t.arrayDepth() == 0 && types.contains(t.name()))
+                .isPresent()
         );
   }
 }

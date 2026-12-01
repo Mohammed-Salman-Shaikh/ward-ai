@@ -13,9 +13,9 @@
 # errorprone approximation: 9
 # errorprone not-comparable: 121
 # errorprone tool-silent: 13
-# nullaway agree-lines: 5
+# nullaway agree-lines: 4
 # nullaway anchor-differs: 1
-# nullaway approximation: 2
+# nullaway approximation: 3
 # nullaway not-comparable: 18
 # nullaway tool-silent: 3
 # pmd agree: 105
@@ -236,7 +236,7 @@ declaration-order	checkstyle	DeclarationOrder	agree
 deduplicate-constants	errorprone	DeduplicateConstants	tool-silent	the tool reports nothing on the fixture, which may need its configuration, resolved types or a bytecode shape
 default-label-not-last-in-switch	pmd	DefaultLabelNotLastInSwitch	agree	
 dep-ann	errorprone	DepAnn	agree-lines	
-dereference-nullable	nullaway	DEREFERENCE_NULLABLE	agree-lines	
+dereference-nullable	nullaway	DEREFERENCE_NULLABLE	approximation	NullAway also reports the dereference after a guard by an emptiness helper such as StringUtils.hasText (passing line 45), whose null contract it does not read; Ward knows a short list of those helpers
 dereference-with-null-branch	errorprone	DereferenceWithNullBranch	agree-lines	
 design-for-extension	checkstyle	DesignForExtension	agree-lines	
 detached-test-case	pmd	DetachedTestCase	agree-lines	
