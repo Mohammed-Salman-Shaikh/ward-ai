@@ -125,6 +125,7 @@ final class ArchitectureBoundarySupport {
                   "dev.ward.application.vulnerability.ScanResult",
                   "dev.ward.application.vulnerability.ScanResult$Located",
                   "dev.ward.application.vulnerability.ScanResult$Unmatchable",
+                  "dev.ward.application.vulnerability.ScanResult$NotScanned",
                   "dev.ward.application.vulnerability.VulnerabilityRunMode",
                   "dev.ward.application.vulnerability.VulnerabilityScan",
                   "dev.ward.application.trust.DependencyTrustScan",

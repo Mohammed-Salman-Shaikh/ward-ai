@@ -22,9 +22,15 @@ the network.
 ## What it scans
 
 The check reads the [dependency inventory](/getting-started/how-it-works/): every direct and
-transitive package, in every ecosystem the project has. It never reads a lockfile itself. When the
-inventory cannot be resolved, the check ends with an execution error and never passes. A project with
-no dependencies passes, and the report says that zero packages were scanned.
+transitive package, in every ecosystem the project has, of the project and of the projects nested
+under it. It never reads a lockfile itself. A manifest that cannot be resolved (no lockfile, a version
+that cannot be resolved) does not stop the check: the others are still scanned, and the summary says
+`N not scanned` and the details name each such manifest by its path relative to the project, with
+the reason and the command that fixes it (for a Rust library without `Cargo.lock`:
+`cargo generate-lockfile`; Ward does not run it). Each one is a warning, so the status follows the
+advisories found, as for any other run. A dependency whose version cannot be ordered is listed
+as not scanned and the rest is scanned. A project with no dependencies passes, and the report says
+that zero packages were scanned.
 
 ## Advisory data
 
