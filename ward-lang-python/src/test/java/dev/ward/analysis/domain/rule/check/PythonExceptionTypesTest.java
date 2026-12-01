@@ -3,6 +3,7 @@ package dev.ward.analysis.domain.rule.check;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 /** Tests the by-name exception hierarchy behind the handler body check. */
@@ -49,11 +50,40 @@ final class PythonExceptionTypesTest {
   }
 
   @Test
+  void standardLibraryTypesFollowTheirDocumentedBases() {
+    assertThat(caught("except decimal.FloatOperation", "except TypeError")).isTrue();
+    assertThat(caught("except decimal.FloatOperation", "except ArithmeticError")).isTrue();
+    assertThat(caught("except decimal.FloatOperation", "except decimal.DecimalException"))
+        .isTrue();
+    assertThat(caught("except decimal.DivisionByZero", "except ZeroDivisionError")).isTrue();
+    assertThat(caught("except decimal.Underflow", "except decimal.Inexact")).isTrue();
+    assertThat(caught("except json.JSONDecodeError", "except ValueError")).isTrue();
+    assertThat(caught("except json.JSONDecodeError", "except KeyError")).isFalse();
+    assertThat(caught("except urllib.error.HTTPError", "except OSError")).isTrue();
+    assertThat(caught("except asyncio.CancelledError", EXCEPTION)).isFalse();
+    assertThat(caught("except asyncio.CancelledError", "except BaseException")).isTrue();
+  }
+
+  @Test
+  void aProjectClassUsesItsDeclaredBasesBeforeAnyTable() {
+    final Map<String, List<String>> local =
+        Map.of("AppError", List.of("ValueError"), "NotFound", List.of("AppError"));
+    assertThat(
+        PythonExceptionTypes.caughtByLater("except NotFound", List.of("except AppError"), local)
+    )
+        .isTrue();
+    assertThat(PythonExceptionTypes.caughtByLater("except NotFound", List.of(VALUE_ERROR), local))
+        .isTrue();
+    assertThat(PythonExceptionTypes.caughtByLater("except NotFound", List.of(KEY_ERROR), local))
+        .isFalse();
+  }
+
+  @Test
   void aBareClauseIsNeverReportedAsCaught() {
     assertThat(caught("except", EXCEPTION)).isFalse();
   }
 
   private static boolean caught(final String clause, final String... later) {
-    return PythonExceptionTypes.caughtByLater(clause, List.of(later));
+    return PythonExceptionTypes.caughtByLater(clause, List.of(later), Map.of());
   }
 }

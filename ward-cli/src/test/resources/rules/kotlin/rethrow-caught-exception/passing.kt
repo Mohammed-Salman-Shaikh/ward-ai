@@ -59,3 +59,39 @@ fun letThroughCustom(path: String) {
         log(e)
     }
 }
+
+open class AppException(message: String) : RuntimeException(message)
+
+open class NotFoundException : AppException("missing")
+
+class GoneException : NotFoundException()
+
+fun projectParent(path: String) {
+    try {
+        read(path)
+    } catch (e: NotFoundException) {
+        throw e
+    } catch (e: AppException) {
+        log(e)
+    }
+}
+
+fun projectGrandParent(path: String) {
+    try {
+        read(path)
+    } catch (e: GoneException) {
+        throw e
+    } catch (e: AppException) {
+        log(e)
+    }
+}
+
+fun projectRuntime(path: String) {
+    try {
+        read(path)
+    } catch (e: GoneException) {
+        throw e
+    } catch (e: RuntimeException) {
+        log(e)
+    }
+}

@@ -5,6 +5,7 @@ import static java.util.Map.entry;
 import dev.ward.analysis.domain.ir.SyntaxNode;
 import dev.ward.analysis.domain.rule.RuleMatch;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -17,7 +18,8 @@ import java.util.regex.Pattern;
  * RethrowCaughtException}, unless a later clause of the same {@code try} catches its type: the
  * rethrow then lets the exception escape the broader clause. Types are compared by name, with the
  * common JVM and coroutine hierarchy; a type that is not in it is taken to derive from {@code
- * Exception}.
+ * Exception}. A class declared in the same file uses its declared superclass (the first supertype
+ * of its header) before that hierarchy.
  */
 public final class KotlinRethrowCatchCheck implements RuleCheck {
   private static final Set<String> KINDS = Set.of("tryExpression");
@@ -26,6 +28,11 @@ public final class KotlinRethrowCatchCheck implements RuleCheck {
   private static final Pattern RETHROW =
       Pattern.compile(HEADER + "\\s*\\{\\s*throw\\s*\\1\\s*\\}$");
   private static final Pattern CAUGHT = Pattern.compile(HEADER);
+  private static final Pattern CLASS =
+      Pattern.compile(
+          "\\bclass\\s+(\\w+)(?:\\s*<[^>]*>)?(?:\\s*\\((?:[^()]|\\([^()]*\\))*\\))?\\s*:\\s*([\\w.]+)"
+      );
+  private static final Set<String> CLASS_KINDS = Set.of("classDeclaration");
   private static final String THROWABLE = "Throwable";
   private static final String EXCEPTION = "Exception";
   private static final String RUNTIME = "RuntimeException";
@@ -76,12 +83,13 @@ public final class KotlinRethrowCatchCheck implements RuleCheck {
   @Override
   public List<RuleMatch> matches(final SyntaxNode root) {
     final List<RuleMatch> found = new ArrayList<>();
+    final Map<String, String> local = localClasses(root);
     for (final SyntaxWalk.Visit visit : SyntaxWalk.visits(root, KINDS)) {
       final List<SyntaxNode> clauses =
           visit.node().children().stream().filter(c -> CATCH.equals(c.kind())).toList();
       for (int index = 0; index < clauses.size(); index++) {
         final String type = rethrownType(clauses.get(index));
-        if (type != null && !caughtLater(type, clauses.subList(index + 1, clauses.size()))) {
+        if (type != null && !caughtLater(type, clauses.subList(index + 1, clauses.size()), local)) {
           found.add(new RuleMatch(clauses.get(index).span(), message));
         }
       }
@@ -94,8 +102,24 @@ public final class KotlinRethrowCatchCheck implements RuleCheck {
     return matcher.matches() ? simpleName(matcher.group(2)) : null;
   }
 
-  private static boolean caughtLater(final String type, final List<SyntaxNode> later) {
-    final List<String> ancestors = ancestors(type);
+  private static Map<String, String> localClasses(final SyntaxNode root) {
+    final Map<String, String> classes = new HashMap<>();
+    for (final SyntaxWalk.Visit visit : SyntaxWalk.visits(root, CLASS_KINDS)) {
+      final Matcher header = CLASS.matcher(SyntaxWalk.spacedText(visit.node()));
+      if (header.find()) {
+        classes.put(header.group(1), simpleName(header.group(2)));
+      }
+    }
+    return Map.copyOf(classes);
+  }
+
+  private static boolean caughtLater(
+      final String type,
+      final List<SyntaxNode> later,
+      final Map<String,
+      String> local
+  ) {
+    final List<String> ancestors = ancestors(type, local);
     for (final SyntaxNode clause : later) {
       final Matcher matcher = CAUGHT.matcher(SyntaxWalk.text(clause));
       if (matcher.find() && ancestors.contains(simpleName(matcher.group(2)))) {
@@ -105,12 +129,15 @@ public final class KotlinRethrowCatchCheck implements RuleCheck {
     return false;
   }
 
-  private static List<String> ancestors(final String type) {
+  private static List<String> ancestors(final String type, final Map<String, String> local) {
     final List<String> chain = new ArrayList<>();
     String current = type;
     chain.add(current);
     while (!THROWABLE.equals(current)) {
-      current = PARENTS.getOrDefault(current, EXCEPTION);
+      current = local.getOrDefault(current, PARENTS.getOrDefault(current, EXCEPTION));
+      if (chain.contains(current)) {
+        break;
+      }
       chain.add(current);
     }
     return chain;

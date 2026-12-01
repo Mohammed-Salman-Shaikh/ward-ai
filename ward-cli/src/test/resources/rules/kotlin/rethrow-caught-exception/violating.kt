@@ -37,3 +37,19 @@ fun unrelated(path: String) {
         log(e)
     }
 }
+
+open class MissingException(message: String) : RuntimeException(message)
+
+class SiblingException : MissingException("sibling")
+
+class OtherException : IllegalStateException()
+
+fun otherProject(path: String) {
+    try {
+        read(path)
+    } catch (e: SiblingException) {
+        throw e
+    } catch (e: OtherException) {
+        log(e)
+    }
+}

@@ -37,6 +37,16 @@ final class KotlinRethrowCatchCheckTest {
   }
 
   @Test
+  void readsTheSuperclassOfAClassDeclaredInTheSameFile() {
+    final String classes =
+        "open class AppEx(m: String) : RuntimeException(m)\nclass Gone : AppEx(\"g\")\n";
+    assertThat(runWith(classes, rethrow("Gone") + " catch (x: AppEx" + LOG)).isEmpty();
+    assertThat(runWith(classes, rethrow("Gone") + " catch (x: RuntimeException" + LOG)).isEmpty();
+    assertThat(runWith(classes, rethrow("Gone") + " catch (x: IllegalStateException" + LOG))
+        .hasSize(1);
+  }
+
+  @Test
   void ignoresACatchThatDoesMoreThanRethrowTheCaughtVariable() {
     assertThat(run("try { f() } catch (e: Exception) { throw IllegalStateException(e) }"))
         .isEmpty();
@@ -47,7 +57,11 @@ final class KotlinRethrowCatchCheckTest {
   }
 
   private static List<RuleMatch> run(final String statement) {
-    final String source = "fun g() {\n" + statement + "\n}\n";
+    return runWith("", statement);
+  }
+
+  private static List<RuleMatch> runWith(final String declarations, final String statement) {
+    final String source = declarations + "fun g() {\n" + statement + "\n}\n";
     return new KotlinRethrowCatchCheck(MESSAGE).matches(KotlinTypedCheckFixtures.parse(source));
   }
 }
