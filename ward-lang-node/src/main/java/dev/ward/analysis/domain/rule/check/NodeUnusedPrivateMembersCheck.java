@@ -13,7 +13,8 @@ import java.util.Set;
 /**
  * Reports a private class member that is declared but never read, like ESLint {@code
  * no-unused-private-class-members}. A write alone does not count: a plain assignment or an
- * increment of {@code this.#x} leaves the member unused. Each class body is its own scope.
+ * increment of {@code this.#x} that stands as a statement leaves the member unused; an increment
+ * whose value is used reads it. Each class body is its own scope.
  */
 public final class NodeUnusedPrivateMembersCheck implements RuleCheck {
   private static final String CLASS_DECLARATION = "classDeclaration";
@@ -26,6 +27,9 @@ public final class NodeUnusedPrivateMembersCheck implements RuleCheck {
   private static final String HASH = "#";
   private static final int ASSIGN_PARTS = 3;
   private static final int UPDATE_PARTS = 2;
+  private static final int STATEMENT_DEPTH = 2;
+  private static final String SEQUENCE = "expressionSequence";
+  private static final String STATEMENT = "expressionStatement";
   private static final String MESSAGE = "'%s' is defined but never used";
 
   @Override
@@ -147,9 +151,18 @@ public final class NodeUnusedPrivateMembersCheck implements RuleCheck {
       return access.equals(parts.get(0)) && ASSIGN.equals(LeafText.of(parts.get(1)));
     }
     if (parts.size() == UPDATE_PARTS) {
-      return access.equals(parts.get(0)) && UPDATES.contains(LeafText.of(parts.get(1)))
-          || access.equals(parts.get(1)) && UPDATES.contains(LeafText.of(parts.get(0)));
+      return isStatement(ancestors, index - 1)
+          && (access.equals(parts.get(0)) && UPDATES.contains(LeafText.of(parts.get(1)))
+              || access.equals(parts.get(1)) && UPDATES.contains(LeafText.of(parts.get(0))));
     }
     return false;
+  }
+
+  /** Whether the expression at {@code index} is a whole expression statement, so no one reads it. */
+  private static boolean isStatement(final List<SyntaxNode> ancestors, final int index) {
+    return index >= STATEMENT_DEPTH
+        && SEQUENCE.equals(ancestors.get(index - 1).kind())
+        && ancestors.get(index - 1).children().size() == 1
+        && STATEMENT.equals(ancestors.get(index - STATEMENT_DEPTH).kind());
   }
 }

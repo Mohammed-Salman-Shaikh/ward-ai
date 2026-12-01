@@ -605,28 +605,24 @@ message = "use a cookie library or the Cookie Store API instead of document.cook
 [[rules]]
 id = "ward:typescript/no-global-dirname-filename"
 language = "TYPESCRIPT"
-capability = "SYNTAX"
+capability = "SCOPES"
 severity = "ERROR"
 category = "correctness"
 presets = ["strict"]
 body = '''
-check = "forbidden-node"
-kinds = ["singleExpression"]
-text = '^(__dirname|__filename)$'
+check = "node-no-global-dirname-filename"
 message = "use import.meta.dirname or import.meta.filename instead of __dirname or __filename"
 '''
 
 [[rules]]
 id = "ward:javascript/no-global-dirname-filename"
 language = "JAVASCRIPT"
-capability = "SYNTAX"
+capability = "SCOPES"
 severity = "ERROR"
 category = "correctness"
 presets = ["strict"]
 body = '''
-check = "forbidden-node"
-kinds = ["singleExpression"]
-text = '^(__dirname|__filename)$'
+check = "node-no-global-dirname-filename"
 message = "use import.meta.dirname or import.meta.filename instead of __dirname or __filename"
 '''
 

@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 class ClasspathRuleSourceTest {
   private static final List<String> SCOPE_CHECKS =
       List.of(
+          "node-no-global-dirname-filename",
           "node-no-label-var",
           "node-no-redeclare",
           "node-no-use-before-define",

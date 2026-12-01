@@ -8,6 +8,7 @@ import dev.ward.analysis.domain.rule.check.NodeConstructorReturnCheck;
 import dev.ward.analysis.domain.rule.check.NodeConstructorSuperCheck;
 import dev.ward.analysis.domain.rule.check.NodeDupeClassMembersCheck;
 import dev.ward.analysis.domain.rule.check.NodeDupeElseIfCheck;
+import dev.ward.analysis.domain.rule.check.NodeGlobalDirnameFilenameCheck;
 import dev.ward.analysis.domain.rule.check.NodeLossOfPrecisionCheck;
 import dev.ward.analysis.domain.rule.check.NodeUnexpectedMultilineCheck;
 import dev.ward.analysis.domain.rule.check.NodeUnusedPrivateMembersCheck;
@@ -64,6 +65,11 @@ final class EslintChecks {
         Map.entry(
             "node-no-unused-private-class-members",
             (CheckFactory)toml -> new NodeUnusedPrivateMembersCheck()
+        ),
+        Map.entry(
+            "node-no-global-dirname-filename",
+            (CheckFactory)
+                toml -> new NodeGlobalDirnameFilenameCheck(TomlValues.required(toml, MESSAGE))
         ),
         Map.entry(
             "node-no-unexpected-multiline",
