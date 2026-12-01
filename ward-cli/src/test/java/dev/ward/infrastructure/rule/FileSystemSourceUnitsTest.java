@@ -11,8 +11,14 @@ import dev.ward.infrastructure.process.ProcessCommandExecutor;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.logging.Handler;
+import java.util.logging.Level;
+import java.util.logging.LogRecord;
+import java.util.logging.Logger;
+import java.util.logging.SimpleFormatter;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -31,6 +37,26 @@ class FileSystemSourceUnitsTest {
 
     assertThat(paths(Set.of(AnalysisLanguage.JAVA, AnalysisLanguage.KOTLIN)))
         .containsExactly("module/src/test/java/B.java", "src/main/java/A.java");
+  }
+
+  @Test
+  void skipsASourceThatIsNotValidTextAndWarnsWithItsPath() throws IOException {
+    write(APP_JS);
+    Files.write(
+        root.resolve("src/Broken.js"),
+        new byte[] {(byte)0x89, 'P', 'N', 'G', (byte)0xFF, (byte)0xFE}
+    );
+    final List<String> warnings = new ArrayList<>();
+    final Logger logger = Logger.getLogger(FileSystemSourceUnits.class.getName());
+    final Handler handler = new Capture(warnings);
+    logger.addHandler(handler);
+    try {
+      assertThat(paths(Set.of(AnalysisLanguage.JAVASCRIPT))).containsExactly(APP_JS);
+    } finally {
+      logger.removeHandler(handler);
+    }
+    assertThat(warnings).hasSize(1);
+    assertThat(warnings.get(0)).contains("src/Broken.js").doesNotContain(root.toString());
   }
 
   @Test
@@ -107,5 +133,32 @@ class FileSystemSourceUnitsTest {
   ) {
     return new FileSystemSourceUnits(executor)
         .read(root, languages).stream().map(SourceUnit::path).toList();
+  }
+
+  /** Collects the messages of the warnings it receives. */
+  private static final class Capture extends Handler {
+    private final List<String> messages;
+
+    Capture(final List<String> messages) {
+      super();
+      this.messages = messages;
+    }
+
+    @Override
+    public void publish(final LogRecord record) {
+      if (record.getLevel().intValue() >= Level.WARNING.intValue()) {
+        messages.add(new SimpleFormatter().formatMessage(record));
+      }
+    }
+
+    @Override
+    public void flush() {
+      // nothing is buffered
+    }
+
+    @Override
+    public void close() {
+      // nothing is held
+    }
   }
 }
