@@ -21,6 +21,8 @@ import java.util.stream.Collectors;
 public final class UndefinedExportCheck implements RuleCheck {
   private static final String ASSIGNMENT = "__all__=";
   private static final String NAME = "{value}";
+  /** PEP 562: a module {@code __getattr__} can supply any name. */
+  private static final String MODULE_GETATTR = "__getattr__";
 
   private final String message;
 
@@ -46,10 +48,10 @@ public final class UndefinedExportCheck implements RuleCheck {
       final SourceUnit unit
   ) {
     final UnitScopes scopes = view.scopes(Set.of());
-    if (scopes.module().open()) {
+    final Set<String> bound = names(scopes.module().bindings());
+    if (scopes.module().open() || bound.contains(MODULE_GETATTR)) {
       return List.of();
     }
-    final Set<String> bound = names(scopes.module().bindings());
     final List<RuleMatch> found = new ArrayList<>();
     for (final SyntaxNode export : exports(root)) {
       final String name = SyntaxWalk.text(export).replaceAll("^[\"']|[\"']$", "");

@@ -16,6 +16,7 @@ import dev.ward.analysis.domain.rule.check.NamedExprWithoutContextCheck;
 import dev.ward.analysis.domain.rule.check.NonlocalCheck;
 import dev.ward.analysis.domain.rule.check.OverlappingExceptCheck;
 import dev.ward.analysis.domain.rule.check.SameModuleCallCheck;
+import dev.ward.analysis.domain.rule.check.SelfAssigningVariableCheck;
 import dev.ward.analysis.domain.rule.check.SelfClsAssignmentCheck;
 import dev.ward.analysis.domain.rule.check.SpecialMethodSignatureCheck;
 import dev.ward.analysis.domain.rule.check.StripCharactersCheck;
@@ -52,6 +53,10 @@ final class PylintClassCallFactories {
         entry(
             "self-cls-assignment",
             toml -> new SelfClsAssignmentCheck(TomlValues.required(toml, MESSAGE))
+        ),
+        entry(
+            "self-assigning-variable",
+            toml -> new SelfAssigningVariableCheck(TomlValues.required(toml, MESSAGE))
         ),
         entry("format-index", toml -> new FormatIndexCheck(TomlValues.required(toml, MESSAGE))),
         entry(

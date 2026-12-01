@@ -19,3 +19,29 @@ try:
     import tomllib as toml
 except ImportError:
     import tomli as toml
+
+from typing import overload
+import typing
+
+
+@overload
+def scale(x: int) -> int: ...
+
+
+@overload
+def scale(x: str) -> str: ...
+
+
+def scale(x):
+    return x
+
+
+class Reader:
+    @typing.overload
+    def read(self, n: int) -> bytes: ...
+
+    @typing.overload
+    def read(self, n: str) -> str: ...
+
+    def read(self, n):
+        return n

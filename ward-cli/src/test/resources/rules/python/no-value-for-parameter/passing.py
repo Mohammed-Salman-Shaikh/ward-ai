@@ -12,3 +12,13 @@ def make_thing(db, kind):
 
 def test_it(make_thing):
     make_thing()
+
+
+def receiver(first, second):
+    return first
+
+
+def dispatch(factory):
+    receiver = factory()
+    receiver = receiver()
+    return receiver

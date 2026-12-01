@@ -205,9 +205,7 @@ severity = "error"
 category = "correctness"
 presets = ["standard", "strict"]
 body = '''
-check = "forbidden-node"
-kinds = ["expr_stmt"]
-text = "^([A-Za-z_][\\w.]*)\\s*=\\s*\\1$"
+check = "self-assigning-variable"
 message = "variable is assigned to itself"
 '''
 

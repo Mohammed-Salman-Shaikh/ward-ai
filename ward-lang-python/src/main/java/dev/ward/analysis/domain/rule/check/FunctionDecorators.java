@@ -32,6 +32,15 @@ final class FunctionDecorators {
         .anyMatch(decorator -> decorator.replaceAll("^.*\\.", "").equals(name));
   }
 
+  /** True for {@code @property} and for {@code @name.setter}, {@code .getter} or {@code .deleter}. */
+  static boolean propertyAccessor(final List<SyntaxNode> ancestors) {
+    final int from = Math.max(0, ancestors.size() - 2);
+    return ancestors.subList(from, ancestors.size()).stream()
+        .filter(node -> SyntaxKinds.DECORATED.equals(node.kind()))
+        .flatMap(node -> decoratorNames(node).stream())
+        .anyMatch(name -> "property".equals(name) || name.matches(".+\\.(setter|getter|deleter)"));
+  }
+
   /**
    * The names of the decorators of a {@code decorated} node, without arguments. They are read from
    * the tree, so a decorator that follows one with arguments is seen too.
