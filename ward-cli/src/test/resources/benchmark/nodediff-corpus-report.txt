@@ -4,7 +4,7 @@
 # The cost of the run is in nodediff-corpus-cost.txt.
 # Regenerate: ./mvnw -pl ward-cli -am -Dtest=NodeDiffCorpusSmokeTest -Dward.corpus.nodediff=<dir> -Djacoco.skip=true -Dward.benchmark.write=true -Dsurefire.failIfNoSpecifiedTests=false test
 nest | files 2366 | not analysed 0
-rules 671 | not run (need type facts) 19 | findings 23752
+rules 671 | not run (need type facts) 19 | findings 23402
 ward:javascript/array-callback-return | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:javascript/catch-parameter-name | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:javascript/cleartext-transport | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
@@ -417,7 +417,7 @@ ward:typescript/no-distracting-elements | findings 0 | labelled 0 | tp 0 | fp 0 
 ward:typescript/no-div-regex | findings 2 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/no-document-cookie | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/no-dupe-args | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
-ward:typescript/no-dupe-class-members | findings 151 | labelled 0 | tp 0 | fp 0 | un 0
+ward:typescript/no-dupe-class-members | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/no-dupe-else-if | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/no-dupe-keys | findings 1 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/no-duplicate-case | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
@@ -448,7 +448,7 @@ ward:typescript/no-for-in | findings 14 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/no-for-in-array | not run
 ward:typescript/no-func-assign | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/no-global-assign | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
-ward:typescript/no-global-dirname-filename | findings 29 | labelled 0 | tp 0 | fp 0 | un 0
+ward:typescript/no-global-dirname-filename | findings 3 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/no-global-is-finite | findings 1 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/no-global-is-nan | findings 22 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/no-header-scope | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
@@ -550,7 +550,7 @@ ward:typescript/no-unused-instantiation | findings 21 | labelled 0 | tp 0 | fp 0
 ward:typescript/no-unused-labels | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/no-unused-private-class-members | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/no-unused-template-literal | findings 478 | labelled 0 | tp 0 | fp 0 | un 0
-ward:typescript/no-use-before-define | findings 201 | labelled 0 | tp 0 | fp 0 | un 0
+ward:typescript/no-use-before-define | findings 28 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/no-useless-backreference | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/no-useless-call | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/no-useless-catch | findings 0 | labelled 0 | tp 0 | fp 0 | un 0

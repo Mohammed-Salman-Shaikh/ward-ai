@@ -360,7 +360,7 @@ options.typedefs = { type = "boolean" }
 options.ignore-type-references = { type = "boolean" }
 body = '''
 check = "node-no-use-before-define"
-functions = true
+functions = false
 classes = true
 variables = true
 allow-named-exports = false
@@ -386,7 +386,7 @@ options.typedefs = { type = "boolean" }
 options.ignore-type-references = { type = "boolean" }
 body = '''
 check = "node-no-use-before-define"
-functions = true
+functions = false
 classes = true
 variables = true
 allow-named-exports = false
