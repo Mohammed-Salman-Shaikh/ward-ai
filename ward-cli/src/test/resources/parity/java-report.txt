@@ -508,7 +508,7 @@ iju-suite-not-static	spotbugs	IJU_SUITE_NOT_STATIC	not-comparable	the fixture do
 iju-teardown-no-super	spotbugs	IJU_TEARDOWN_NO_SUPER	not-comparable	the fixture does not compile
 il-container-added-to-itself	spotbugs	IL_CONTAINER_ADDED_TO_ITSELF	tool-silent	the tool reports nothing on the fixture, which may need its configuration, resolved types or a bytecode shape
 il-infinite-loop	spotbugs	IL_INFINITE_LOOP	tool-silent	the tool reports nothing on the fixture, which may need its configuration, resolved types or a bytecode shape
-il-infinite-recursive-loop	spotbugs	IL_INFINITE_RECURSIVE_LOOP	anchor-differs	tool lines [3, 7], on passing [], fixture [2, 6]
+il-infinite-recursive-loop	spotbugs	IL_INFINITE_RECURSIVE_LOOP	anchor-differs	tool lines [15, 3, 7], on passing [], fixture [14, 2, 6]
 illegal-catch	checkstyle	IllegalCatch	agree	
 illegal-catch	pmd	AvoidCatchingGenericException	agree-lines	
 illegal-identifier-name	checkstyle	IllegalIdentifierName	agree	
@@ -537,7 +537,7 @@ index-of-char	errorprone	IndexOfChar	agree-lines
 inefficient-empty-string-check	pmd	InefficientEmptyStringCheck	agree	
 inefficient-string-buffering	pmd	InefficientStringBuffering	agree-lines	
 inexact-varargs-conditional	errorprone	InexactVarargsConditional	agree-lines	
-infinite-recursion	errorprone	InfiniteRecursion	anchor-differs	tool lines [10, 3, 6], on passing [], fixture [2, 5, 9]
+infinite-recursion	errorprone	InfiniteRecursion	anchor-differs	tool lines [10, 18, 3, 6], on passing [], fixture [17, 2, 5, 9]
 inherit-doc	errorprone	InheritDoc	agree	
 inject-more-than-one-scope-annotation-on-class	errorprone	InjectMoreThanOneScopeAnnotationOnClass	not-comparable	the fixture does not compile
 inject-on-member-and-constructor	errorprone	InjectOnMemberAndConstructor	not-comparable	the fixture does not compile
