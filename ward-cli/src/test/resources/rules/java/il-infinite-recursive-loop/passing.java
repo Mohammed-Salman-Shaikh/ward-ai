@@ -32,4 +32,20 @@ final class Check {
   int size(char[] text) {
     return text.length;
   }
+
+  String merge(int first, int second) {
+    return merge(String.valueOf(first), String.valueOf(second));
+  }
+
+  String merge(String... parts) {
+    return String.join(",", parts);
+  }
+
+  String join(String first, String second, String third) {
+    return join(first, second);
+  }
+
+  String join(String first, String... rest) {
+    return first + rest.length;
+  }
 }

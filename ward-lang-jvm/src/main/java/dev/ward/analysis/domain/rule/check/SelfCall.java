@@ -9,7 +9,7 @@ import java.util.Set;
  * Tells a call of a method to itself from a call to an overload of the same name, without types. A
  * call with another number of arguments reaches an overload. When the type declares an overload
  * with the same number of parameters, only a call that passes the method's own parameters in order
- * is taken for a call to itself.
+ * is taken for a call to itself; a varargs overload counts for every argument count it accepts.
  */
 final class SelfCall {
   private static final String METHOD = "methodDeclaration";
@@ -20,6 +20,7 @@ final class SelfCall {
       Set.of("classBody", "interfaceBody", "enumBodyDeclarations", "recordBody");
   private static final Set<String> OPENERS = Set.of("(", "[", "{");
   private static final Set<String> CLOSERS = Set.of(")", "]", "}");
+  private static final String ELLIPSIS = "...";
   private static final String COMMA = ",";
   private static final String SPACE = " ";
 
@@ -98,7 +99,20 @@ final class SelfCall {
         .map(SyntaxWalk.Visit::node)
         .filter(other -> other != method.node())
         .filter(other -> name.equals(nameOf(other)))
-        .anyMatch(other -> parameters(other).size() == parameterCount);
+        .anyMatch(other -> accepts(other, parameterCount));
+  }
+
+  /** Whether a call with {@code count} arguments can select {@code other}, varargs included. */
+  private static boolean accepts(final SyntaxNode other, final int count) {
+    final int declared = parameters(other).size();
+    return declared == count || isVarargs(other) && count >= declared - 1;
+  }
+
+  private static boolean isVarargs(final SyntaxNode method) {
+    return method.children().stream()
+        .filter(child -> PARAMETERS.equals(child.kind()))
+        .flatMap(list -> SyntaxWalk.leaves(list).stream())
+        .anyMatch(leaf -> ELLIPSIS.equals(SyntaxWalk.text(leaf)));
   }
 
   private static String nameOf(final SyntaxNode method) {
