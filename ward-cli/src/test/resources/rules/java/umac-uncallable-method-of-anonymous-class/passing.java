@@ -17,4 +17,16 @@ final class Check {
       private void hidden() {}
     };
   }
+  Handler handler() {
+    return new Handler() {
+      @Override
+      public void handle() {}
+      @Override
+      public void close() {}
+    };
+  }
+}
+
+interface Handler extends AutoCloseable {
+  void handle();
 }

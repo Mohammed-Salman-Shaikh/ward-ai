@@ -14,13 +14,16 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 /**
  * Reports {@code a == b} and {@code a != b} when both operands have a type from the given set, so
  * the comparison tests identity where the values should be compared with {@code equals}. The set
  * {@code *} stands for any reference type except {@code java.lang.Class} and enums, whose identity
- * is their equality; an enum is known from the operand's ancestors. It reports nothing when a type
- * is unknown, or inside a method named {@code equals}.
+ * is their equality; an enum is known from the operand's ancestors. Identity is also the intent for
+ * a {@code java.lang.Thread}, and for {@code System.in}, {@code System.out} and {@code System.err},
+ * which are never compared by value, so a comparison with one of them is not reported. It reports
+ * nothing when a type is unknown, or inside a method named {@code equals}.
  */
 public final class ReferenceEqualityCheck implements RuleCheck {
   private static final String EXPRESSION = "expression";
@@ -33,6 +36,9 @@ public final class ReferenceEqualityCheck implements RuleCheck {
   private static final String ANY = "*";
   private static final String CLASS = "java.lang.Class";
   private static final String ENUM = "java.lang.Enum";
+  private static final String THREAD = "java.lang.Thread";
+  private static final Pattern STANDARD_STREAM =
+      Pattern.compile("^(?:java\\.lang\\.)?System\\.(?:in|out|err)$");
   private static final FactNeed NEED =
       new FactNeed(Set.of(EXPRESSION), Set.of(FactKind.TYPE, FactKind.MEMBERS));
 
@@ -113,9 +119,15 @@ public final class ReferenceEqualityCheck implements RuleCheck {
       final UnitTypeFacts facts
   ) {
     return !CLASS.equals(type.name())
+        && !THREAD.equals(type.name())
+        && !STANDARD_STREAM.matcher(SyntaxWalk.text(operand)).matches()
         && facts
             .membersOf(operand.span())
-            .map(members -> members.ancestors().stream().noneMatch(a -> ENUM.equals(a.name())))
+            .map(
+                members ->
+                    members.ancestors().stream()
+                        .noneMatch(a -> ENUM.equals(a.name()) || THREAD.equals(a.name()))
+            )
             .orElse(false);
   }
 }

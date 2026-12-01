@@ -7,3 +7,22 @@ class Singleton {
     return instance;
   }
 }
+
+class Registry {
+  private static Registry shared;
+  private Object local;
+
+  static Registry shared() {
+    if (shared == null) {
+      shared = new Registry();
+    }
+    return shared;
+  }
+
+  Object local() {
+    if (local == null) {
+      local = new Object();
+    }
+    return local;
+  }
+}

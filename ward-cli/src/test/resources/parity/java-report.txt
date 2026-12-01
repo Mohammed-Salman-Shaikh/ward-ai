@@ -18,10 +18,10 @@
 # nullaway approximation: 2
 # nullaway not-comparable: 18
 # nullaway tool-silent: 3
-# pmd agree: 106
+# pmd agree: 105
 # pmd agree-lines: 105
 # pmd anchor-differs: 19
-# pmd approximation: 25
+# pmd approximation: 26
 # pmd tool-silent: 34
 # spotbugs agree-lines: 167
 # spotbugs anchor-differs: 39
@@ -184,7 +184,7 @@ collection-to-array-safe-parameter	errorprone	CollectionToArraySafeParameter	not
 collection-type-mismatch	pmd	CollectionTypeMismatch	agree	
 command-injection	-	-	no-counterpart	
 comparable-type	errorprone	ComparableType	not-comparable	the fixture does not compile
-compare-objects-with-equals	pmd	CompareObjectsWithEquals	agree	
+compare-objects-with-equals	pmd	CompareObjectsWithEquals	approximation	PMD also reports == on a Thread and on System.in, System.out and System.err (passing lines 16, 20, 24); Ward does not, because identity is the intent for them (#970)
 compare-to-zero	errorprone	CompareToZero	agree-lines	
 comparing-this-with-null	errorprone	ComparingThisWithNull	agree-lines	
 comparison-contract-violated	errorprone	ComparisonContractViolated	not-comparable	the fixture does not compile

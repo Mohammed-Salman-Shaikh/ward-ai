@@ -88,5 +88,101 @@
         }
       ]
     }
+  },
+  "16:12-16:13": {
+    "type": {
+      "name": "java.io.InputStream"
+    },
+    "members": {
+      "methods": [],
+      "fields": [],
+      "ancestors": [
+        {
+          "name": "java.lang.Object"
+        }
+      ]
+    }
+  },
+  "16:18-16:26": {
+    "type": {
+      "name": "java.io.InputStream"
+    },
+    "members": {
+      "methods": [],
+      "fields": [],
+      "ancestors": [
+        {
+          "name": "java.lang.Object"
+        }
+      ]
+    }
+  },
+  "20:12-20:33": {
+    "type": {
+      "name": "java.lang.Thread"
+    },
+    "members": {
+      "methods": [],
+      "fields": [],
+      "ancestors": [
+        {
+          "name": "java.lang.Object"
+        },
+        {
+          "name": "java.lang.Runnable"
+        }
+      ]
+    }
+  },
+  "20:38-20:42": {
+    "type": {
+      "name": "java.lang.Thread"
+    },
+    "members": {
+      "methods": [],
+      "fields": [],
+      "ancestors": [
+        {
+          "name": "java.lang.Object"
+        },
+        {
+          "name": "java.lang.Runnable"
+        }
+      ]
+    }
+  },
+  "24:12-24:16": {
+    "type": {
+      "name": "java.lang.Thread"
+    },
+    "members": {
+      "methods": [],
+      "fields": [],
+      "ancestors": [
+        {
+          "name": "java.lang.Object"
+        },
+        {
+          "name": "java.lang.Runnable"
+        }
+      ]
+    }
+  },
+  "24:21-24:26": {
+    "type": {
+      "name": "java.lang.Thread"
+    },
+    "members": {
+      "methods": [],
+      "fields": [],
+      "ancestors": [
+        {
+          "name": "java.lang.Object"
+        },
+        {
+          "name": "java.lang.Runnable"
+        }
+      ]
+    }
   }
 }

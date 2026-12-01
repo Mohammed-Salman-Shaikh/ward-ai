@@ -21,3 +21,27 @@ class Plain {
     return done;
   }
 }
+
+class Latch implements Runnable {
+  private final java.util.concurrent.locks.ReentrantLock guard =
+      new java.util.concurrent.locks.ReentrantLock();
+  private boolean done;
+
+  public void run() {
+    guard.lock();
+    try {
+      done = true;
+    } finally {
+      guard.unlock();
+    }
+  }
+
+  public boolean isDone() {
+    guard.lock();
+    try {
+      return done;
+    } finally {
+      guard.unlock();
+    }
+  }
+}
