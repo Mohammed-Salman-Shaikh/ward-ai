@@ -1,9 +1,11 @@
 package dev.ward.analysis.application.rule;
 
+import dev.ward.analysis.domain.ir.AnalysisFinding;
 import dev.ward.analysis.domain.ir.AnalysisLanguage;
 import dev.ward.analysis.domain.ir.SourceUnit;
 import dev.ward.analysis.domain.ir.SyntaxNode;
 import dev.ward.analysis.domain.rule.CompiledRule;
+import dev.ward.analysis.domain.rule.ProjectFiles;
 import dev.ward.analysis.domain.rule.RuleDefinition;
 import java.util.EnumSet;
 import java.util.List;
@@ -102,5 +104,17 @@ final class ProjectCheckScope {
       }
     }
     return parsed;
+  }
+
+  /** The findings of a project check over the parsed trees of the files it reads. */
+  static List<AnalysisFinding> findings(
+      final CompiledRule rule,
+      final SortedMap<String,
+      SyntaxNode> parsed,
+      final ProjectFiles files
+  ) {
+    return rule.project(parsed, files).stream()
+        .map(match -> RuleFindings.at(rule.definition(), match.path(), match.match()))
+        .toList();
   }
 }

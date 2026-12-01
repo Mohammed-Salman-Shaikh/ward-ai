@@ -8,6 +8,7 @@ import dev.ward.analysis.domain.ir.SourceUnit;
 import dev.ward.analysis.domain.port.AnalysisFailedException;
 import dev.ward.analysis.domain.port.DependencyResolver;
 import dev.ward.analysis.domain.port.DependencySupport;
+import dev.ward.analysis.domain.port.FileWork;
 import dev.ward.analysis.domain.port.ParseResult;
 import dev.ward.analysis.domain.port.WorkLimit;
 import java.util.ArrayList;
@@ -32,6 +33,7 @@ public final class DependencyAnalysis {
   private final Map<AnalysisLanguage, FrontendSupport> frontends;
   private final List<DependencySupport> dependencies;
   private final WorkLimit limit;
+  private final FileWork fileWork;
 
   /**
    * Creates the analysis that parses units with {@code frontends} and resolves with {@code
@@ -53,6 +55,17 @@ public final class DependencyAnalysis {
       final List<DependencySupport> dependencies,
       final WorkLimit limit
   ) {
+    this(frontends, dependencies, limit, FileWork.none());
+  }
+
+  /** Like the constructor without {@code fileWork}, and tells it the parse of each fresh unit. */
+  public DependencyAnalysis(
+      final List<FrontendSupport> frontends,
+      final List<DependencySupport> dependencies,
+      final WorkLimit limit,
+      final FileWork fileWork
+  ) {
+    this.fileWork = fileWork;
     this.frontends =
         frontends.stream()
             .collect(Collectors.toMap(FrontendSupport::language, frontend -> frontend));
@@ -91,7 +104,7 @@ public final class DependencyAnalysis {
             .ifPresentOrElse(summary -> summaries.put(unit.path(), summary), () -> fresh.add(unit));
       }
     }
-    final List<Optional<FileSummary>> computed = limit.map(fresh, this::summarizeFresh);
+    final List<Optional<FileSummary>> computed = limit.map(fresh, this::timedSummary);
     for (int i = 0; i < fresh.size(); i++) {
       final SourceUnit unit = fresh.get(i);
       computed
@@ -143,6 +156,10 @@ public final class DependencyAnalysis {
   /** Whether the language of {@code unit} has a summarizer and a frontend. */
   private boolean summarized(final SourceUnit unit) {
     return supportOf(unit.language()).isPresent() && frontends.containsKey(unit.language());
+  }
+
+  private Optional<FileSummary> timedSummary(final SourceUnit unit) {
+    return fileWork.time(unit.path(), FileWork.Phase.PARSE, "summary", () -> summarizeFresh(unit));
   }
 
   private Optional<FileSummary> summarizeFresh(final SourceUnit unit) {
