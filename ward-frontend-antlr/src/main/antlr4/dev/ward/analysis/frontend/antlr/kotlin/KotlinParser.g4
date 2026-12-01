@@ -195,7 +195,7 @@ companionObject
     ;
 
 propertyDeclaration
-    : contextModifier? modifierList? (VAL | VAR) (NL* typeParameters)? (NL* type NL* DOT)? (
+    : (contextModifier? modifierList? | modifierList contextModifier modifierList?) (VAL | VAR) (NL* typeParameters)? (NL* type NL* DOT)? (
         NL* (multiVariableDeclaration | variableDeclaration)
     ) (NL* typeConstraints)? (NL* (BY | ASSIGNMENT) NL* expression)? (
         (NL* getter (semi setter)?
@@ -536,7 +536,7 @@ whenExpression
 
 whenEntry
     : whenCondition (NL* COMMA NL* whenCondition)* (NL* COMMA)? (NL* whenGuard)? NL* ARROW NL* controlStructureBody semi?
-    | ELSE NL* ARROW NL* controlStructureBody
+    | ELSE NL* (whenGuard NL*)? ARROW NL* controlStructureBody
     ;
 
 whenCondition
