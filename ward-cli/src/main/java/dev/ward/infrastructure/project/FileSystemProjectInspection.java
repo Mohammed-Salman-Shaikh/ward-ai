@@ -74,10 +74,19 @@ public final class FileSystemProjectInspection implements ProjectInspection {
 
   @Override
   public Optional<Project> detect(final Path start) {
-    for (Path dir = start.toAbsolutePath().normalize(); dir != null; dir = dir.getParent()) {
+    final Path from = start.toAbsolutePath().normalize();
+    final Optional<Path> limit = ProjectRoots.searchLimit(from);
+    for (Path dir = from; dir != null; dir = ProjectRoots.parentWithin(dir, limit)) {
       final Optional<Project> project = projectAt(dir);
       if (project.isPresent()) {
-        return Optional.of(ProjectRoots.inRepository(ProjectRoots.aggregatorOf(project.get())));
+        final Project root =
+            ProjectRoots.inRepository(ProjectRoots.aggregatorOf(project.get(), limit));
+        LOGGER.log(
+            Level.INFO,
+            () -> "event=project-root start=" + from + " root=" + root.root() + " reason="
+                + ProjectRoots.reason(from, root.root(), limit)
+        );
+        return Optional.of(root);
       }
     }
     return Optional.empty();

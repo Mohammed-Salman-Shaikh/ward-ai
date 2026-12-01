@@ -162,6 +162,19 @@ Swift:        6.1
 Project root: /path/to/package
 ```
 
+## Where the search stops
+
+`ward detect`, `ward check` and every other command that finds the project look for a build file
+in the selected directory, then in its parents. The search never goes above a limit:
+
+- A directory with a `ward.toml` is the limit, so no build file in a parent folder decides what
+  Ward checks.
+- Otherwise the limit is the Git top-level of the directory (its nearest `.git`).
+- Without either, the search ends at the file system root.
+
+The aggregator search of the next section stops at the same limit. With `--verbose`, Ward logs the
+directory it chose as the project root and whether it is the selected directory.
+
 ## Modules and aggregators
 
 Build modules belong to their aggregator, up to the Git top-level:
