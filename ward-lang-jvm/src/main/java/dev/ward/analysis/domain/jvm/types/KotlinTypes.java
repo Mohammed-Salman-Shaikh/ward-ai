@@ -53,6 +53,8 @@ final class KotlinTypes {
           Map.entry("RuntimeException", "java.lang.RuntimeException")
       );
 
+  private static final String FUNCTION_TYPE = "functionType";
+  private static final String USER_TYPE = "userType";
   private static final int ONE = 1;
 
   private KotlinTypes() {}
@@ -117,10 +119,10 @@ final class KotlinTypes {
 
   /** Returns the user type a written type names; a function type names none, only its parts do. */
   private static Optional<SyntaxNode> userType(final SyntaxNode node) {
-    if ("functionType".equals(node.kind())) {
+    if (FUNCTION_TYPE.equals(node.kind())) {
       return Optional.empty();
     }
-    if ("userType".equals(node.kind())) {
+    if (USER_TYPE.equals(node.kind())) {
       return Optional.of(node);
     }
     for (final SyntaxNode child : node.children()) {

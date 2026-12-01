@@ -30,8 +30,6 @@ public final class ModifiedIterationCheck implements RuleCheck {
   }
 
   private static final Set<String> NESTED = Set.of("funcdef", "classdef", "lambdef");
-  private static final Map<String, Kind> CONSTRUCTORS =
-      Map.of("dict", Kind.DICT, "list", Kind.LIST, "set", Kind.SET);
   private static final Map<Kind, Set<String>> METHODS =
       Map.of(
           Kind.DICT,
@@ -42,10 +40,12 @@ public final class ModifiedIterationCheck implements RuleCheck {
           Set.of("add", "discard", "remove", "pop", "clear", "update")
       );
   private static final String TRAILER = "trailer";
-  private static final String ATOM_EXPR = "atom_expr";
-  private static final String OPEN_CALL = "(";
-  private static final String OPEN_INDEX = "[";
+  static final String ATOM_EXPR = "atom_expr";
+  static final String OPEN_CALL = "(";
+  static final String OPEN_INDEX = "[";
   private static final String DOT = ".";
+  private static final int CALL_PARTS = 3;
+
   private final Kind kind;
   private final String message;
 
@@ -108,38 +108,13 @@ public final class ModifiedIterationCheck implements RuleCheck {
           return false;
         }
         if (!values.isEmpty()) {
-          return values.stream().anyMatch(value -> kindOf(value).filter(kind::equals).isPresent());
+          return values.stream().anyMatch(
+              value -> ContainerLiterals.kindOf(value).filter(kind::equals).isPresent()
+          );
         }
       }
     }
     return false;
-  }
-
-  private static Optional<Kind> kindOf(final SyntaxNode value) {
-    final SyntaxNode node = UnassignedCallExpressionCheck.unwrap(value);
-    if ("atom".equals(node.kind())) {
-      return literalKind(node);
-    }
-    final List<SyntaxNode> parts = node.children();
-    if (ATOM_EXPR.equals(node.kind()) && parts.size() == 2 && startsWith(parts.get(1), OPEN_CALL)) {
-      return Optional.ofNullable(CONSTRUCTORS.get(SyntaxWalk.text(parts.get(0))));
-    }
-    return Optional.empty();
-  }
-
-  private static Optional<Kind> literalKind(final SyntaxNode atom) {
-    final List<SyntaxNode> parts = atom.children();
-    if (NameBindings.token(parts.get(0), OPEN_INDEX)) {
-      return Optional.of(Kind.LIST);
-    }
-    if (!NameBindings.token(parts.get(0), "{")) {
-      return Optional.empty();
-    }
-    final boolean pairs =
-        parts.size() == 2
-            || parts.get(1).children().stream()
-                .anyMatch(part -> NameBindings.token(part, ":") || NameBindings.token(part, "**"));
-    return Optional.of(pairs ? Kind.DICT : Kind.SET);
   }
 
   /** True when a change of the name sits in {@code node} and does not end the loop. */
@@ -176,7 +151,7 @@ public final class ModifiedIterationCheck implements RuleCheck {
   /** True for {@code name.method(...)} with a method that changes this kind of container. */
   private boolean calls(final SyntaxNode atomExpr, final String name) {
     final List<SyntaxNode> parts = atomExpr.children();
-    if (parts.size() < 3 || !SyntaxWalk.text(parts.get(0)).equals(name)) {
+    if (parts.size() < CALL_PARTS || !SyntaxWalk.text(parts.get(0)).equals(name)) {
       return false;
     }
     final List<SyntaxNode> access = SyntaxWalk.leaves(parts.get(1));
@@ -196,7 +171,7 @@ public final class ModifiedIterationCheck implements RuleCheck {
         && startsWith(parts.get(1), OPEN_INDEX);
   }
 
-  private static boolean startsWith(final SyntaxNode trailer, final String token) {
+  static boolean startsWith(final SyntaxNode trailer, final String token) {
     return TRAILER.equals(trailer.kind())
         && SyntaxWalk.firstLeaf(trailer).map(SyntaxWalk::text).filter(token::equals).isPresent();
   }

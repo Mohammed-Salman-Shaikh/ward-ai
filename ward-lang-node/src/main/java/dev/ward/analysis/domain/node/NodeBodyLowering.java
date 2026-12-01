@@ -173,10 +173,15 @@ final class NodeBodyLowering implements NodeStatements {
       case "switchStatement" -> switches.switchOn(NodeFlowSyntax.parts(part));
       case LABELLED -> labelled(part);
       case EXPRESSION_STATEMENT -> expressionStatement(part);
-      case VARIABLE -> branches.variableStatement(part) && guards.declared(part);
-      case USING -> branches.variableStatement(part);
+      case VARIABLE, USING -> declaration(part);
       default -> false;
     };
+  }
+
+  private boolean declaration(final SyntaxNode part) {
+    return branches.variableStatement(part) && (!VARIABLE.equals(part.kind()) || guards.declared(
+        part
+    ));
   }
 
   /** Lowers the statements that leave a block. */

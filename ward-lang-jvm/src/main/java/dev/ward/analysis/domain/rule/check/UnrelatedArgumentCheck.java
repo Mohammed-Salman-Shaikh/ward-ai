@@ -108,12 +108,17 @@ public final class UnrelatedArgumentCheck implements RuleCheck {
     if (argument.isEmpty() || receiver.isEmpty() || !receiver.get().name().startsWith(JAVA_UTIL)) {
       return false;
     }
-    final boolean map = receiver.get().arguments().size() == 2;
-    final boolean collection = receiver.get().arguments().size() == 1;
-    final boolean asked = map ? BY_KEY.contains(method) : collection && BY_ELEMENT.contains(method);
-    return asked
+    return asked(method, receiver.get())
         && !removesByIndex(method, parts.get(0), receiver.get(), argument.get(), types)
         && excludes(receiver.get().arguments().get(0), argument.get(), types);
+  }
+
+  /** Returns whether the method looks an element up by key (a map) or by value (a collection). */
+  private static boolean asked(final String method, final TypeRef receiver) {
+    final int arguments = receiver.arguments().size();
+    return arguments == 2
+        ? BY_KEY.contains(method)
+        : arguments == 1 && BY_ELEMENT.contains(method);
   }
 
   /**

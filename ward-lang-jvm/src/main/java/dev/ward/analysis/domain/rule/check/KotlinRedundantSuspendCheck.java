@@ -26,14 +26,6 @@ import java.util.regex.Pattern;
 public final class KotlinRedundantSuspendCheck implements RuleCheck {
   private static final String FUNCTION = "functionDeclaration";
   private static final String BODY = "functionBody";
-  private static final String MODIFIER = "functionModifier";
-  private static final String IDENTIFIER = "identifier";
-  private static final String SUSPEND = "suspend";
-  private static final String MODIFIER_LIST = "functionModifierList";
-  private static final Set<String> OVERRIDABLE =
-      Set.of("override", "open", "abstract", "actual", "expect");
-  private static final Set<String> OVERRIDABLE_KINDS =
-      Set.of("memberModifier", "inheritanceModifier", "platformModifier");
   private static final Pattern CALLEE = Pattern.compile("(\\w+)$");
   private static final String POSTFIX = "postfixUnaryExpression";
   private static final String OPERATION = "postfixUnaryOperation";
@@ -70,7 +62,7 @@ public final class KotlinRedundantSuspendCheck implements RuleCheck {
       final UnitTypeFacts types,
       final SourceUnit unit
   ) {
-    final Set<String> suspending = suspendingNames(root);
+    final Set<String> suspending = KotlinSuspendModifiers.suspendingNames(root);
     return SyntaxWalk.visits(root, Set.of(FUNCTION)).stream()
         .map(SyntaxWalk.Visit::node)
         .flatMap(function -> redundant(function, types, suspending).stream())
@@ -86,50 +78,9 @@ public final class KotlinRedundantSuspendCheck implements RuleCheck {
   ) {
     final Optional<SyntaxNode> body =
         function.children().stream().filter(child -> BODY.equals(child.kind())).findFirst();
-    return suspendModifier(function)
-        .filter(modifier -> !isOverridable(function))
+    return KotlinSuspendModifiers.suspendModifier(function)
+        .filter(modifier -> !KotlinSuspendModifiers.isOverridable(function))
         .filter(modifier -> body.isPresent() && !maySuspend(body.get(), types, suspending));
-  }
-
-  /** The {@code suspend} modifier written on the function itself, not on one nested in it. */
-  private static Optional<SyntaxNode> suspendModifier(final SyntaxNode function) {
-    return modifierList(function).stream()
-        .flatMap(list -> SyntaxWalk.visits(list, Set.of(MODIFIER)).stream())
-        .map(SyntaxWalk.Visit::node)
-        .filter(modifier -> SUSPEND.equals(SyntaxWalk.text(modifier)))
-        .findFirst();
-  }
-
-  private static Optional<SyntaxNode> modifierList(final SyntaxNode function) {
-    return function.children().stream()
-        .filter(child -> MODIFIER_LIST.equals(child.kind()))
-        .findFirst();
-  }
-
-  /**
-   * Returns whether another declaration may override, implement or supply the function: its
-   * {@code suspend} is then part of a contract that the body does not decide.
-   */
-  private static boolean isOverridable(final SyntaxNode function) {
-    return modifierList(function).stream()
-        .flatMap(list -> SyntaxWalk.visits(list, OVERRIDABLE_KINDS).stream())
-        .anyMatch(visit -> OVERRIDABLE.contains(SyntaxWalk.text(visit.node())));
-  }
-
-  /** Returns the names of the functions of the unit that are declared {@code suspend}. */
-  private static Set<String> suspendingNames(final SyntaxNode root) {
-    return SyntaxWalk.visits(root, Set.of(FUNCTION)).stream()
-        .map(SyntaxWalk.Visit::node)
-        .filter(function -> suspendModifier(function).isPresent())
-        .flatMap(function -> declaredName(function).stream())
-        .collect(Collectors.toSet());
-  }
-
-  private static Optional<String> declaredName(final SyntaxNode function) {
-    return function.children().stream()
-        .filter(child -> IDENTIFIER.equals(child.kind()))
-        .map(SyntaxWalk::text)
-        .findFirst();
   }
 
   private static boolean maySuspend(

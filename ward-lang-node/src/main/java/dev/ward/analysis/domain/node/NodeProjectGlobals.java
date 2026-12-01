@@ -1,10 +1,8 @@
 package dev.ward.analysis.domain.node;
 
 import dev.ward.analysis.domain.ir.SourceUnit;
-import dev.ward.analysis.domain.ir.SyntaxNode;
 import dev.ward.analysis.domain.port.ProjectContext;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
@@ -42,7 +40,6 @@ final class NodeProjectGlobals {
           "(^|/)(jest\\.config\\.[^/]+|vitest\\.(config|workspace)\\.[^/]+|\\.mocharc[^/]*)$"
       );
   private static final Set<String> OFF = Set.of("off", "false");
-  private static final String VARIABLE = "variableStatement";
 
   private NodeProjectGlobals() {}
 
@@ -51,7 +48,7 @@ final class NodeProjectGlobals {
     final Set<String> names = new TreeSet<>();
     for (final SourceUnit unit : project.units()) {
       if (DECLARATION_FILE.matcher(unit.path()).find()) {
-        names.addAll(ambient(project, unit));
+        names.addAll(NodeAmbientGlobals.ambient(project, unit));
       }
     }
     boolean testFramework = false;
@@ -75,85 +72,6 @@ final class NodeProjectGlobals {
   private static boolean tsconfigTypes(final String text) {
     final Matcher types = TSCONFIG_TYPES.matcher(text);
     return types.find() && TEST_TYPE.matcher(types.group(1)).find();
-  }
-
-  private static Set<String> ambient(final ProjectContext project, final SourceUnit unit) {
-    final var parsed = project.frontend().parse(unit);
-    return parsed.diagnostics().isEmpty() ? ambient(parsed.tree()) : Set.of();
-  }
-
-  /**
-   * The names a declaration file puts in the global scope: all its top-level declarations when it
-   * has no import or export, and those inside its {@code declare global} blocks.
-   */
-  static Set<String> ambient(final SyntaxNode program) {
-    final List<SyntaxNode> statements = NodeFlowSyntax.statements(program);
-    final boolean module =
-        statements.stream()
-            .map(NodeProjectGlobals::first)
-            .anyMatch(
-                node ->
-                    node != null
-                        && ("importStatement".equals(node.kind())
-                            || "exportStatement".equals(node.kind()))
-            );
-    final Set<String> names = new HashSet<>();
-    for (final SyntaxNode statement : statements) {
-      final SyntaxNode node = first(statement);
-      if (node != null && "namespaceDeclaration".equals(node.kind()) && isGlobalBlock(node)) {
-        NodeFlowSyntax.statements(node).forEach(inner -> declared(inner, names));
-      } else if (!module) {
-        declared(statement, names);
-      }
-    }
-    return names;
-  }
-
-  private static SyntaxNode first(final SyntaxNode statement) {
-    final List<SyntaxNode> parts = NodeFlowSyntax.parts(statement);
-    return parts.isEmpty() ? null : parts.get(0);
-  }
-
-  private static boolean isGlobalBlock(final SyntaxNode namespace) {
-    return NodeFlowSyntax.parts(namespace).stream()
-        .anyMatch(part -> "global".equals(NodeFlowSyntax.text(part)));
-  }
-
-  /** The name a top-level statement declares: a variable, function, class, type or namespace. */
-  private static void declared(final SyntaxNode statement, final Set<String> names) {
-    final SyntaxNode node = first(statement);
-    if (node == null) {
-      return;
-    }
-    final List<SyntaxNode> parts = NodeFlowSyntax.parts(node);
-    if (VARIABLE.equals(node.kind())) {
-      variables(node, names);
-    } else if (node.kind().endsWith("Declaration") && !"namespaceDeclaration".equals(node.kind())) {
-      addIdentifier(NodeFlowSyntax.firstOf(parts, "identifier"), names);
-    } else if ("namespaceDeclaration".equals(node.kind())) {
-      // `declare module 'x'` has no namespace name: its members are not global.
-      final SyntaxNode name = NodeFlowSyntax.firstOf(parts, "namespaceName");
-      addIdentifier(name == null ? null : NodeFlowSyntax.firstIdentifier(name), names);
-    }
-  }
-
-  private static void variables(final SyntaxNode statement, final Set<String> names) {
-    for (final SyntaxNode part : statement.children()) {
-      if ("variableDeclaration".equals(part.kind())) {
-        addIdentifier(NodeFlowSyntax.firstIdentifier(part), names);
-      } else {
-        variables(part, names);
-      }
-    }
-  }
-
-  private static void addIdentifier(final SyntaxNode identifier, final Set<String> names) {
-    if (identifier != null) {
-      final String text = NodeFlowSyntax.text(identifier);
-      if (!text.isEmpty()) {
-        names.add(text);
-      }
-    }
   }
 
   /**
@@ -188,8 +106,11 @@ final class NodeProjectGlobals {
       final char current = text.charAt(index);
       if (current == open) {
         depth++;
-      } else if (current == close && --depth == 0) {
-        return text.substring(start + 1, index);
+      } else if (current == close) {
+        depth--;
+        if (depth == 0) {
+          return text.substring(start + 1, index);
+        }
       }
     }
     return text.substring(start + 1);

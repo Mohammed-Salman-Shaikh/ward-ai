@@ -4,7 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.ward.analysis.domain.ir.AnalysisLanguage;
 import dev.ward.analysis.domain.ir.SourceUnit;
+import dev.ward.analysis.domain.port.ProjectContext;
 import dev.ward.analysis.frontend.antlr.AntlrLanguageFrontend;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
@@ -61,10 +64,10 @@ final class NodeProjectGlobalsTest {
 
   @Test
   void aTestConfigNamesTheFrameworkGlobals() {
-    final var project =
-        new dev.ward.analysis.domain.port.ProjectContext(
-            java.util.List.of(),
-            java.util.Map.of("packages/a/jest.config.js", "module.exports = {};"),
+    final ProjectContext project =
+        new ProjectContext(
+            List.of(),
+            Map.of("packages/a/jest.config.js", "module.exports = {};"),
             new AntlrLanguageFrontend()
         );
 
@@ -73,6 +76,6 @@ final class NodeProjectGlobalsTest {
 
   private static Set<String> ambient(final String text) {
     final SourceUnit unit = new SourceUnit("types.d.ts", AnalysisLanguage.TYPESCRIPT, text);
-    return NodeProjectGlobals.ambient(new AntlrLanguageFrontend().parse(unit).tree());
+    return NodeAmbientGlobals.ambient(new AntlrLanguageFrontend().parse(unit).tree());
   }
 }
