@@ -504,6 +504,7 @@ exportStatement
     : Export Default interfaceDeclaration                # ExportDefaultInterface
     | Export typeOnlyModifier? Default? (exportFromBlock | declaration) eos # ExportDeclaration
     | Export Default singleExpression eos                 # ExportDefaultDeclaration
+    | Export '=' singleExpression eos                      # ExportAssignment
     ;
 
 exportFromBlock

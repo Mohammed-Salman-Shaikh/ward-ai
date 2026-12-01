@@ -122,6 +122,7 @@ class EcmaSyntaxFixturesTest {
           Map.entry("using.ts", List.of("usingDeclaration")),
           Map.entry("using-scopes.ts", List.of("usingDeclaration")),
           Map.entry("import-equals-forms.ts", List.of("importEqualsDeclaration")),
+          Map.entry("export-assignment.ts", List.of("exportStatement")),
           Map.entry("variance.ts", List.of("varianceModifier")),
           Map.entry("type-parameters-trailing-comma.ts", List.of("typeParameterList")),
           Map.entry("type-predicates.ts", List.of("primaryType", "callSignature")),

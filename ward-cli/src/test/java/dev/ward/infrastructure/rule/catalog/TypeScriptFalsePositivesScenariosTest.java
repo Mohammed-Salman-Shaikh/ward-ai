@@ -126,4 +126,20 @@ class TypeScriptFalsePositivesScenariosTest {
             + "export function h(this: Token, a: Token): a is Token { return true; }\n";
     assertThat(run("ward:typescript/no-undef", source)).isEmpty();
   }
+
+  @Test
+  @DisplayName("an export assignment reads its value and defines nothing else")
+  void exportAssignment() {
+    final String declared = "declare const libValue: { run(): void };\nexport = libValue;\n";
+    assertThat(run("ward:typescript/no-undef", declared)).isEmpty();
+    assertThat(run("ward:typescript/no-undef", "export = lib;\n")).hasSize(1);
+    assertThat(run("ward:typescript/no-undef", "export = { a: 1 };\n")).isEmpty();
+  }
+
+  @Test
+  @DisplayName("an import equals defines its name")
+  void importEquals() {
+    final String source = "import x = require('m');\nexport = x;\n";
+    assertThat(run("ward:typescript/no-undef", source)).isEmpty();
+  }
 }
