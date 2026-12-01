@@ -39,14 +39,15 @@ message = "the applet stub is not set during construction; move this call to ini
 [[rules]]
 id = "ward:java/dmi-arguments-wrong-order"
 language = "java"
-capability = "SYNTAX"
+capability = "TYPES"
 severity = "error"
 category = "correctness"
 presets = ["standard", "strict"]
 body = '''
-check = "forbidden-node"
-kinds = ["methodCall"]
-text = '^(?:checkNotNull|requireNonNull)\("[^"\\]*+(?:\\.[^"\\]*+)*+",[^"]'
+check = "call-match"
+declaring-types = ["java.util.Objects", "com.google.common.base.Preconditions"]
+names = ["checkNotNull", "requireNonNull"]
+text = '^(?:[\w.]+\.)?(?:checkNotNull|requireNonNull)\("[^"\\]*+(?:\\.[^"\\]*+)*+",[^"]'
 message = "the message and the reference are swapped: the reference to check comes first"
 '''
 
