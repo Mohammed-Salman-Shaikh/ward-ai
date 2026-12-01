@@ -4,7 +4,7 @@
 # The cost of the run is in nodediff-corpus-cost.txt.
 # Regenerate: ./mvnw -pl ward-cli -am -Dtest=NodeDiffCorpusSmokeTest -Dward.corpus.nodediff=<dir> -Djacoco.skip=true -Dward.benchmark.write=true -Dsurefire.failIfNoSpecifiedTests=false test
 nest | files 2366 | not analysed 0
-rules 671 | not run (need type facts) 19 | findings 23752
+rules 671 | not run (need type facts) 19 | findings 23719
 ward:javascript/array-callback-return | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:javascript/catch-parameter-name | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:javascript/cleartext-transport | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
@@ -523,7 +523,7 @@ ward:typescript/no-this-before-super | findings 0 | labelled 0 | tp 0 | fp 0 | u
 ward:typescript/no-this-in-static | findings 20 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/no-throw-literal | findings 3 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/no-unassigned-vars | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
-ward:typescript/no-undef | findings 440 | labelled 0 | tp 0 | fp 0 | un 0
+ward:typescript/no-undef | findings 407 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/no-undef-init | findings 15 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/no-unexpected-multiline | findings 3 | labelled 0 | tp 0 | fp 0 | un 0
 ward:typescript/no-unnecessary-type-assertion | not run

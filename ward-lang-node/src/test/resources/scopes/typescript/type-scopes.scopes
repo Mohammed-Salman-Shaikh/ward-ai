@@ -9,6 +9,7 @@ module
   block @1:1
     function @1:19
       type A @1:20 [type_only]
+      type a @1:38 [type_only]
   block @2:1
     type T @2:12 [type_only]
     function @2:17

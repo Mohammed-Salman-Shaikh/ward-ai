@@ -8,6 +8,7 @@ import dev.ward.analysis.domain.ir.AnalysisLanguage;
 import dev.ward.analysis.domain.ir.SourceUnit;
 import dev.ward.analysis.domain.port.AnalysisCache;
 import dev.ward.analysis.domain.port.WorkLimit;
+import dev.ward.analysis.domain.rule.ProjectFiles;
 import dev.ward.analysis.domain.rule.RuleCapability;
 import dev.ward.analysis.domain.rule.RuleDefinition;
 import dev.ward.analysis.domain.rule.RuleRunResult;
@@ -149,29 +150,24 @@ public final class AnalysisGate implements QualityGate {
                     Optional.ofNullable(javaClasspath).map(project.root()::resolve)
                 )
         );
+    final List<FrontendSupport> typed = types.withTypes(ports.frontends());
+    final Set<String> manifests =
+        typed.stream()
+            .flatMap(frontend -> frontend.manifests().stream())
+            .collect(Collectors.toUnmodifiableSet());
+    final ProjectFiles files = ports.sources().manifests(project.root(), manifests);
+    final List<FrontendSupport> frontends = ProjectScopes.of(typed, units, files);
     final UnitResultCache results =
         new UnitResultCache(
             new RuleEngine(ports.matcher(), limit, log.fileWork()),
             ports.codec(),
-            ports.engineVersion(),
+            ProjectScopes.version(ports.engineVersion(), frontends),
             ports
                 .dependencies()
                 .forProject(project.root(), units, Optional.ofNullable(javaClasspath)),
             progress
         ).logging(log);
-    final List<FrontendSupport> frontends = types.withTypes(ports.frontends());
-    final Set<String> manifests =
-        frontends.stream()
-            .flatMap(frontend -> frontend.manifests().stream())
-            .collect(Collectors.toUnmodifiableSet());
-    final UnitResultCache.CachedRun run =
-        results.analyze(
-            cache,
-            units,
-            frontends,
-            rules,
-            ports.sources().manifests(project.root(), manifests)
-        );
+    final UnitResultCache.CachedRun run = results.analyze(cache, units, frontends, rules, files);
     return AnalysisGateResults.result(name, focused(ExcludedFindings.drop(run, set), rules), rules);
   }
 

@@ -2,6 +2,7 @@ package dev.ward.analysis.domain.scope;
 
 import dev.ward.analysis.domain.ir.SourceUnit;
 import dev.ward.analysis.domain.ir.SyntaxNode;
+import dev.ward.analysis.domain.port.ProjectContext;
 import dev.ward.analysis.domain.port.ScopeAnalysis;
 import dev.ward.analysis.domain.types.CachedTypeFacts;
 import java.util.Map;
@@ -44,5 +45,15 @@ public final class CachedScopes implements ScopeAnalysis {
   @Override
   public Set<String> builtins(final Set<String> environments) {
     return delegate.builtins(environments);
+  }
+
+  @Override
+  public ScopeAnalysis forProject(final ProjectContext project) {
+    return new CachedScopes(delegate.forProject(project));
+  }
+
+  @Override
+  public String projectDigest() {
+    return delegate.projectDigest();
   }
 }

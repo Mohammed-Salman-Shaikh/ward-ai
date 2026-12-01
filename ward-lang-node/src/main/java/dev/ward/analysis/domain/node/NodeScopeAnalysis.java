@@ -3,6 +3,7 @@ package dev.ward.analysis.domain.node;
 import dev.ward.analysis.domain.ir.SourceUnit;
 import dev.ward.analysis.domain.ir.SyntaxNode;
 import dev.ward.analysis.domain.port.BuiltinNames;
+import dev.ward.analysis.domain.port.ProjectContext;
 import dev.ward.analysis.domain.port.ScopeAnalysis;
 import dev.ward.analysis.domain.scope.BindingFlag;
 import dev.ward.analysis.domain.scope.BindingKind;
@@ -13,6 +14,7 @@ import dev.ward.analysis.domain.scope.UnitScopes;
 import java.util.EnumSet;
 import java.util.LinkedHashSet;
 import java.util.Set;
+import java.util.TreeSet;
 
 /**
  * The lexical scopes of a TypeScript or JavaScript file. Imports are read from the tokens, so
@@ -21,10 +23,28 @@ import java.util.Set;
  */
 public final class NodeScopeAnalysis implements ScopeAnalysis {
   private final BuiltinNames builtins;
+  private final Set<String> projectGlobals;
 
   /** Creates the analysis over the global names of the JavaScript environments. */
   public NodeScopeAnalysis(final BuiltinNames builtins) {
+    this(builtins, Set.of());
+  }
+
+  private NodeScopeAnalysis(final BuiltinNames builtins, final Set<String> projectGlobals) {
     this.builtins = builtins;
+    this.projectGlobals = Set.copyOf(projectGlobals);
+  }
+
+  @Override
+  public ScopeAnalysis forProject(final ProjectContext project) {
+    final Set<String> declared = new LinkedHashSet<>(projectGlobals);
+    declared.addAll(NodeProjectGlobals.of(project));
+    return new NodeScopeAnalysis(builtins, declared);
+  }
+
+  @Override
+  public String projectDigest() {
+    return String.join(",", new TreeSet<>(projectGlobals));
   }
 
   @Override
@@ -66,6 +86,8 @@ public final class NodeScopeAnalysis implements ScopeAnalysis {
 
   @Override
   public Set<String> builtins(final Set<String> environments) {
-    return builtins.of(environments);
+    final Set<String> names = new LinkedHashSet<>(builtins.of(environments));
+    names.addAll(projectGlobals);
+    return Set.copyOf(names);
   }
 }
