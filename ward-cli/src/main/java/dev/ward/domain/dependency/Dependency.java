@@ -57,20 +57,6 @@ public record Dependency(
     configurations = Set.copyOf(configurations);
   }
 
-  /** Creates an entry whose source reports no resolution contexts. */
-  public Dependency(
-      final PackageId id,
-      final DependencyRelation relation,
-      final DependencyScope scope,
-      final boolean released,
-      final String source,
-      final String declaredIn,
-      final Set<PackageId> requiredBy,
-      final Set<RequestedVersion> requested
-  ) {
-    this(id, relation, scope, released, source, declaredIn, requiredBy, requested, Set.of(), 0);
-  }
-
   /** Returns whether the module's manifest declares this package. */
   public boolean direct() {
     return relation == DependencyRelation.DIRECT;

@@ -9,12 +9,9 @@ import dev.ward.domain.config.WardException;
 import dev.ward.domain.gate.MutationReport;
 import dev.ward.domain.gate.QualityGate;
 import dev.ward.domain.gate.ReportDirectories;
-import dev.ward.domain.gate.SkippedQualityGate;
 import dev.ward.domain.gate.SupportedQualityGates;
 import dev.ward.domain.process.CommandExecutor;
-import dev.ward.domain.project.BuildTool;
 import dev.ward.domain.project.Project;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -53,19 +50,6 @@ public class QualityGateFactory {
           SupportedQualityGates.SWIFT_COVERAGE,
           SupportedQualityGates.ANDROID_COVERAGE,
           SupportedQualityGates.API_COMPAT
-      );
-  // These run or read the build of the project: a sources-only project has none to run.
-  private static final Set<String> BUILD_TOOL_GATES =
-      Set.of(
-          "tests",
-          "compile",
-          SupportedQualityGates.COVERAGE,
-          SupportedQualityGates.CRAP,
-          SupportedQualityGates.MUTATION,
-          SupportedQualityGates.STRYKER,
-          SupportedQualityGates.MUTMUT,
-          SupportedQualityGates.CARGO_MUTANTS,
-          SupportedQualityGates.STRYKER_NET
       );
   private static final String STRYKER_REPORT_HINT =
       "Enable Stryker's json reporter in the command, for example with"
@@ -172,30 +156,14 @@ public class QualityGateFactory {
     return configuration.checks().values().stream()
         .<QualityGate> map(
             check ->
-                check.enabled() && !needsMissingBuild(check, project)
+                check.enabled() && !BuildGateSupport.needsMissingBuild(check, project)
                     ? TypedQualityGate.of(
                         check,
                         createGate(check, project, focus.getOrDefault(check.name(), List.of()))
                     )
-                    : new TypedQualityGate(check.type(), skipped(check, project))
+                    : new TypedQualityGate(check.type(), BuildGateSupport.skipped(check, project))
         )
         .toList();
-  }
-
-  private static boolean needsMissingBuild(final GateConfiguration check, final Project project) {
-    return project != null
-        && project.buildTool() == BuildTool.NONE
-        && BUILD_TOOL_GATES.contains(check.type());
-  }
-
-  private static SkippedQualityGate skipped(final GateConfiguration check, final Project project) {
-    return needsMissingBuild(check, project) && check.enabled()
-        ? new SkippedQualityGate(
-            check.name(),
-            "Needs a build tool; no root build found. Run it from a nested build or add a root"
-                + " manifest."
-        )
-        : new SkippedQualityGate(check.name());
   }
 
   private static void requireSupportedType(final GateConfiguration check) {
@@ -223,7 +191,7 @@ public class QualityGateFactory {
       return inProcessGate(check, focus);
     }
     if (MavenTestGate.NAME.equals(type)) {
-      return new MavenTestGate(executor, testsCommand(check.command(), project));
+      return new MavenTestGate(executor, BuildGateSupport.testsCommand(check.command(), project));
     }
     if (SupportedQualityGates.openApiIds().contains(type)) {
       return openApiGate(name, check, project);
@@ -326,20 +294,5 @@ public class QualityGateFactory {
       throw new WardException("OpenAPI gate dependencies are unavailable.");
     }
     return extensions.openApi().create(name, check, project);
-  }
-
-  private static List<String> testsCommand(final List<String> configured, final Project project) {
-    if (project != null
-        && !project.wrapperAvailable()
-        && !configured.isEmpty()
-        && ("./mvnw".equals(configured.getFirst())
-            || "mvnw".equals(configured.getFirst())
-            || "./gradlew".equals(configured.getFirst())
-            || "gradlew".equals(configured.getFirst()))) {
-      final List<String> fallback = new ArrayList<>(configured);
-      fallback.set(0, project.buildTool() == BuildTool.GRADLE ? "gradle" : "mvn");
-      return fallback;
-    }
-    return configured;
   }
 }

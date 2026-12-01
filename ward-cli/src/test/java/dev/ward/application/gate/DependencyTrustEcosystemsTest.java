@@ -25,8 +25,8 @@ class DependencyTrustEcosystemsTest {
     gate.registry(ecosystem).publish(NAME, VERSION, YESTERDAY);
     final GateResult result =
         gate.run(
-            gate.options(TWO_DAYS),
-            gate.dependency(ecosystem, NAME, VERSION, DependencyRelation.DIRECT, true)
+            TrustPackages.options(TWO_DAYS),
+            TrustPackages.dependency(ecosystem, NAME, VERSION, DependencyRelation.DIRECT, true)
         );
     assertThat(result.status()).isEqualTo(GateStatus.FAILED);
     final Finding finding = result.findings().items().get(0);
@@ -39,8 +39,8 @@ class DependencyTrustEcosystemsTest {
   void aDeclaredNameTheRegistryDoesNotKnowFailsAndNamesIt(final Ecosystem ecosystem) {
     final GateResult result =
         gate.run(
-            gate.options(TWO_DAYS),
-            gate.dependency(ecosystem, NAME, VERSION, DependencyRelation.DIRECT, true)
+            TrustPackages.options(TWO_DAYS),
+            TrustPackages.dependency(ecosystem, NAME, VERSION, DependencyRelation.DIRECT, true)
         );
     assertThat(result.status()).isEqualTo(GateStatus.FAILED);
     final Finding finding = result.findings().items().get(0);

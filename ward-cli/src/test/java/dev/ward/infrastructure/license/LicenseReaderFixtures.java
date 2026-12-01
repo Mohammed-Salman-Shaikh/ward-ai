@@ -32,7 +32,9 @@ public final class LicenseReaderFixtures {
         "lock",
         "manifest",
         Set.of(),
-        Set.of()
+        Set.of(),
+        Set.of(),
+        0
     );
   }
 

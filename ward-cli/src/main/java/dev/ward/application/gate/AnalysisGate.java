@@ -2,7 +2,6 @@ package dev.ward.application.gate;
 
 import dev.ward.analysis.application.rule.FrontendSupport;
 import dev.ward.analysis.application.rule.RuleEngine;
-import dev.ward.analysis.application.rule.TypeFactsRun;
 import dev.ward.analysis.domain.ir.AnalysisFinding;
 import dev.ward.analysis.domain.ir.AnalysisLanguage;
 import dev.ward.analysis.domain.ir.SourceUnit;
@@ -141,16 +140,7 @@ public final class AnalysisGate implements QualityGate {
     final List<SourceUnit> units = ports.sources().read(project.root(), languages);
     log.stage("reading sources", sourcesStarted);
     final AnalysisCache cache = ports.caches().open(project.root());
-    final TypeFactsRun types =
-        new TypeFactsRun(
-            ports
-                .nativeTypeFacts()
-                .apply(
-                    project.root(),
-                    Optional.ofNullable(javaClasspath).map(project.root()::resolve)
-                )
-        );
-    final List<FrontendSupport> typed = types.withTypes(ports.frontends());
+    final List<FrontendSupport> typed = ports.typedFrontends(project.root(), javaClasspath);
     final Set<String> manifests =
         typed.stream()
             .flatMap(frontend -> frontend.manifests().stream())

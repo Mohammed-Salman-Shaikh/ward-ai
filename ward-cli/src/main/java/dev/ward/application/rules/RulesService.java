@@ -1,7 +1,6 @@
 package dev.ward.application.rules;
 
 import dev.ward.analysis.domain.rule.RuleDefinition;
-import dev.ward.analysis.domain.rule.RulePreset;
 import dev.ward.application.gate.AnalysisRuleSource;
 import dev.ward.application.gate.RuleConfigFile;
 import dev.ward.application.gate.RuleSelection;
@@ -55,7 +54,7 @@ public final class RulesService {
     final Set<String> selected = filter.selected() ? selectedIds(root, catalog) : null;
     final List<RuleView> views =
         catalog.stream()
-            .filter(rule -> matchesPreset(rule, filter.preset()))
+            .filter(rule -> RuleCatalogQueries.matchesPreset(rule, filter.preset()))
             .filter(rule -> filter.language() == null || rule.covers(filter.language()))
             .filter(rule -> filter.category() == null || rule.category().equals(filter.category()))
             .filter(rule -> selected == null || selected.contains(rule.id()))
@@ -99,7 +98,7 @@ public final class RulesService {
     if (build.isPresent()) {
       return BuildRuleViews.of(build.get());
     }
-    return RuleViews.of(bodies, rule(id, source.load().rules()));
+    return RuleViews.of(bodies, RuleCatalogQueries.rule(id, source.load().rules()));
   }
 
   /**
@@ -160,19 +159,5 @@ public final class RulesService {
       throw new WardException(String.join("\n", problems));
     }
     return result.ids();
-  }
-
-  private static boolean matchesPreset(final RuleDefinition rule, final RulePreset preset) {
-    if (preset == null) {
-      return true;
-    }
-    return preset == RulePreset.NONE ? rule.presets().isEmpty() : preset.selects(rule);
-  }
-
-  private static RuleDefinition rule(final String id, final List<RuleDefinition> catalog) {
-    return catalog.stream()
-        .filter(rule -> rule.id().equals(id))
-        .findFirst()
-        .orElseThrow(() -> new WardException(RuleIdSuggestion.unknown(id, catalog)));
   }
 }

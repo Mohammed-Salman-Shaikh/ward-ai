@@ -70,7 +70,15 @@ class XcodebuildSchemesTest {
 
     assertThat(schemes).containsExactly(SHOP);
     assertThat(executor.commands.getFirst())
-        .containsExactly("xcodebuild", "-list", "-json", "-workspace", "Shop.xcworkspace");
+        .containsExactly(
+            "xcodebuild",
+            "-list",
+            "-json",
+            "-skipPackageUpdates",
+            "-disableAutomaticPackageResolution",
+            "-workspace",
+            "Shop.xcworkspace"
+        );
   }
 
   @Test
@@ -81,7 +89,15 @@ class XcodebuildSchemesTest {
     new XcodebuildSchemes(executor, new ForyJsonCodec()).schemes(root);
 
     assertThat(executor.commands.getFirst())
-        .containsExactly("xcodebuild", "-list", "-json", "-project", SHOP_PROJECT);
+        .containsExactly(
+            "xcodebuild",
+            "-list",
+            "-json",
+            "-skipPackageUpdates",
+            "-disableAutomaticPackageResolution",
+            "-project",
+            SHOP_PROJECT
+        );
   }
 
   @Test

@@ -1,14 +1,9 @@
 package dev.ward.domain.dependency;
 
-import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Deque;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
-import java.util.TreeSet;
 
 /**
  * Turns the nodes, edges and declarations a source read into the entries of one module: direct
@@ -92,7 +87,7 @@ public final class ModuleBuilder {
    */
   public ModuleDependencies build(final String modulePath) {
     if (propagateScope) {
-      propagate();
+      ScopePropagation.propagate(nodes);
     }
     final List<Dependency> entries = new ArrayList<>();
     for (final Map.Entry<PackageId, PendingPackage> entry : nodes.entrySet()) {
@@ -118,57 +113,11 @@ public final class ModuleBuilder {
     return new ModuleDependencies(modulePath, entries);
   }
 
-  /** Pushes each scope down the edges until no package gets a wider one; cycles end there. */
-  private void propagate() {
-    final Map<PackageId, Set<PackageId>> children = new HashMap<>();
-    nodes.forEach(
-        (id, node) ->
-            node.requiredBy.forEach(
-                parent -> children.computeIfAbsent(parent, key -> new TreeSet<>()).add(id)
-            )
-    );
-    final Deque<PackageId> work = new ArrayDeque<>();
-    nodes.forEach(
-        (id, node) -> {
-          if (node.scope != null) {
-            work.add(id);
-          }
-        }
-    );
-    while (!work.isEmpty()) {
-      final PackageId parent = work.poll();
-      for (final PackageId child : children.getOrDefault(parent, Set.of())) {
-        final PendingPackage node = nodes.get(child);
-        final DependencyScope wider =
-            node.scope == null
-                ? nodes.get(parent).scope
-                : DependencyScope.widest(node.scope, nodes.get(parent).scope);
-        if (wider != node.scope) {
-          node.scope = wider;
-          work.add(child);
-        }
-      }
-    }
-  }
-
   private PendingPackage node(final PackageId id) {
     return nodes.computeIfAbsent(id, key -> new PendingPackage());
   }
 
   private static String min(final String first, final String second) {
     return first.compareTo(second) <= 0 ? first : second;
-  }
-
-  /** The mutable state of one package while a source is read. */
-  private static final class PendingPackage {
-    private boolean seen;
-    private boolean released = true;
-    private boolean direct;
-    private int line;
-    private String declaredIn = "";
-    private DependencyScope scope;
-    private final Set<PackageId> requiredBy = new TreeSet<>();
-    private final Set<RequestedVersion> requested = new HashSet<>();
-    private final Set<String> configurations = new TreeSet<>();
   }
 }

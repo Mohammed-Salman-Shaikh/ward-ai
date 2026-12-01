@@ -37,14 +37,18 @@ public final class CratesRegistry extends HttpPackageRegistry {
     final Map<String, Instant> times = new HashMap<>();
     if (document.get("versions") instanceof Iterable<?> versions) {
       for (final Object version : versions) {
-        if (version instanceof Map<?, ?> entry && entry.get("num") instanceof String number) {
-          final Instant created = instant(entry.get("created_at"));
-          if (created != null) {
-            times.put(number, created);
-          }
-        }
+        addPublished(version, times);
       }
     }
     return times;
+  }
+
+  private void addPublished(final Object version, final Map<String, Instant> times) {
+    if (version instanceof Map<?, ?> entry && entry.get("num") instanceof String number) {
+      final Instant created = instant(entry.get("created_at"));
+      if (created != null) {
+        times.put(number, created);
+      }
+    }
   }
 }

@@ -1,6 +1,7 @@
 package dev.ward.application.gate;
 
 import dev.ward.analysis.application.rule.FrontendSupport;
+import dev.ward.analysis.application.rule.TypeFactsRun;
 import dev.ward.analysis.domain.ir.AnalysisLanguage;
 import dev.ward.analysis.domain.port.TypeFacts;
 import dev.ward.analysis.domain.rule.RuleMatcher;
@@ -42,5 +43,13 @@ public record AnalysisPorts(
   /** Copies the frontends. */
   public AnalysisPorts {
     frontends = List.copyOf(frontends);
+  }
+
+  /** The frontends with the native type facts of the project at {@code root}. */
+  List<FrontendSupport> typedFrontends(final Path root, final String javaClasspath) {
+    return new TypeFactsRun(
+        nativeTypeFacts.apply(root, Optional.ofNullable(javaClasspath).map(root::resolve))
+    )
+        .withTypes(frontends);
   }
 }

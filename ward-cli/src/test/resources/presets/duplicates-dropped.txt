@@ -76,6 +76,7 @@ ward:java/type-name-mismatch | ward:java/class-name
 ward:java/type-parameter-naming-conventions | ward:java/class-type-parameter-name
 ward:java/uc-useless-object | ward:java/unused-collection-modified-in-place
 ward:java/ucf-useless-control-flow | ward:java/empty-if
+ward:java/ucf-useless-control-flow-next-line | ward:java/empty-if
 ward:java/unnecessary-fully-qualified-type | ward:java/unnecessary-fully-qualified-name
 ward:java/unused-private-field | ward:java/uuf-unused-field
 ward:java/upm-uncalled-private-method | ward:java/unused-private-method

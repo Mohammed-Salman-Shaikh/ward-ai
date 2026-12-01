@@ -32,9 +32,9 @@ class DependencyTrustGateTest {
     gate.npm().publish(LEFT_PAD, LEFT_PAD_VERSION, OLD);
     final GateResult result =
         gate.run(
-            gate.options(TWO_DAYS),
-            gate.direct(LEFT_PAD, LEFT_PAD_VERSION),
-            gate.direct(TYPO, FIRST_VERSION)
+            TrustPackages.options(TWO_DAYS),
+            TrustPackages.direct(LEFT_PAD, LEFT_PAD_VERSION),
+            TrustPackages.direct(TYPO, FIRST_VERSION)
         );
     assertThat(result.status()).isEqualTo(GateStatus.FAILED);
     final Finding finding = result.findings().items().get(0);
@@ -50,8 +50,8 @@ class DependencyTrustGateTest {
   void aVersionPublishedYesterdayFailsTheMinimumAgeAndStatesTheDate() {
     gate.npm().publish(LEFT_PAD, LEFT_PAD_VERSION, YESTERDAY);
     final GateResult result = gate.run(
-        gate.options(TWO_DAYS),
-        gate.direct(LEFT_PAD, LEFT_PAD_VERSION)
+        TrustPackages.options(TWO_DAYS),
+        TrustPackages.direct(LEFT_PAD, LEFT_PAD_VERSION)
     );
     assertThat(result.status()).isEqualTo(GateStatus.FAILED);
     final Finding finding = result.findings().items().get(0);
@@ -64,7 +64,10 @@ class DependencyTrustGateTest {
   @Test
   void aMinimumAgeOfZeroTurnsTheAgeRuleOff() {
     gate.npm().publish(LEFT_PAD, LEFT_PAD_VERSION, YESTERDAY);
-    final GateResult result = gate.run(gate.options(0), gate.direct(LEFT_PAD, LEFT_PAD_VERSION));
+    final GateResult result = gate.run(
+        TrustPackages.options(0),
+        TrustPackages.direct(LEFT_PAD, LEFT_PAD_VERSION)
+    );
     assertThat(result.status()).isEqualTo(GateStatus.PASSED);
     assertThat(result.findings().items()).isEmpty();
   }
@@ -72,7 +75,10 @@ class DependencyTrustGateTest {
   @Test
   void aVersionTheLockfileAlreadyHeldIsCheckedLikeANewOne() {
     gate.npm().publish("deep", "2.0.0", YESTERDAY);
-    final GateResult result = gate.run(gate.options(TWO_DAYS), gate.transitive("deep", "2.0.0"));
+    final GateResult result = gate.run(
+        TrustPackages.options(TWO_DAYS),
+        TrustPackages.transitive("deep", "2.0.0")
+    );
     assertThat(result.status()).isEqualTo(GateStatus.FAILED);
     assertThat(result.findings().items().get(0).file()).isEqualTo("package-lock.json");
   }
@@ -80,8 +86,8 @@ class DependencyTrustGateTest {
   @Test
   void aTransitiveNameTheRegistryDoesNotKnowIsNotReported() {
     final GateResult result = gate.run(
-        gate.options(TWO_DAYS),
-        gate.transitive("ghost", FIRST_VERSION)
+        TrustPackages.options(TWO_DAYS),
+        TrustPackages.transitive("ghost", FIRST_VERSION)
     );
     assertThat(result.status()).isEqualTo(GateStatus.PASSED);
   }
@@ -90,8 +96,8 @@ class DependencyTrustGateTest {
   void pypiNamesAreCheckedAndLocatedInTheirManifest() {
     final GateResult result =
         gate.run(
-            gate.options(TWO_DAYS),
-            gate.dependency(
+            TrustPackages.options(TWO_DAYS),
+            TrustPackages.dependency(
                 Ecosystem.PYPI,
                 "django-invented-pkg",
                 "1.0",
@@ -110,8 +116,8 @@ class DependencyTrustGateTest {
   void aTrustedProjectPassesAndNamesTheRegistriesAsked() {
     gate.npm().publish(LEFT_PAD, LEFT_PAD_VERSION, OLD);
     final GateResult result = gate.run(
-        gate.options(TWO_DAYS),
-        gate.direct(LEFT_PAD, LEFT_PAD_VERSION)
+        TrustPackages.options(TWO_DAYS),
+        TrustPackages.direct(LEFT_PAD, LEFT_PAD_VERSION)
     );
     assertThat(result.status()).isEqualTo(GateStatus.PASSED);
     assertThat(result.summary()).contains("1 packages checked", "npm 1", "all trusted");
