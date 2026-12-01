@@ -11,8 +11,8 @@
 # errorprone agree-lines: 66
 # errorprone anchor-differs: 1
 # errorprone approximation: 9
-# errorprone not-comparable: 120
-# errorprone tool-silent: 14
+# errorprone not-comparable: 121
+# errorprone tool-silent: 13
 # nullaway agree-lines: 5
 # nullaway anchor-differs: 1
 # nullaway approximation: 2
@@ -1041,7 +1041,7 @@ star-import	pmd	OnDemandImport	agree
 static-ejb-field-should-be-final	pmd	StaticEJBFieldShouldBeFinal	tool-silent	the tool reports nothing on the fixture, which may need its configuration, resolved types or a bytecode shape
 static-import	checkstyle	AvoidStaticImport	agree-lines	
 static-iv	-	-	no-counterpart	
-static-or-default-interface-method	errorprone	StaticOrDefaultInterfaceMethod	tool-silent	the tool reports nothing on the fixture, which may need its configuration, resolved types or a bytecode shape
+static-or-default-interface-method	errorprone	StaticOrDefaultInterfaceMethod	not-comparable	the fixture does not compile
 static-qualified-using-expression	errorprone	StaticQualifiedUsingExpression	agree-lines	
 static-variable-name	checkstyle	StaticVariableName	agree	
 stcal-invoke-on-static-calendar-instance	spotbugs	STCAL_INVOKE_ON_STATIC_CALENDAR_INSTANCE	tool-silent	the tool reports nothing on the fixture, which may need its configuration, resolved types or a bytecode shape

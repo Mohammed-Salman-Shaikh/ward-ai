@@ -5,3 +5,9 @@ interface Passing {
 
   interface Inner {}
 }
+
+interface NoAndroidInSight {
+  default void first() {}
+
+  static void second() {}
+}
