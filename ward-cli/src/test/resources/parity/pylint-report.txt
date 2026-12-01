@@ -37,8 +37,8 @@ kwarg-superseded-by-positional-arg	kwarg-superseded-by-positional-arg	tool-silen
 magic-number	magic-value-comparison	tool-extra
 method-hidden	method-hidden	tool-silent
 modified-iterating-dict	modified-iterating-dict	tool-silent
-modified-iterating-list	modified-iterating-list	anchor-differs
-modified-iterating-set	modified-iterating-set	anchor-differs
+modified-iterating-list	modified-iterating-list	count-differs,tool-extra
+modified-iterating-set	modified-iterating-set	count-differs,tool-extra
 nan-comparison	nan-comparison	tool-silent
 no-else-break	no-else-break	anchor-differs
 no-else-continue	no-else-continue	anchor-differs

@@ -23,6 +23,15 @@ final class FunctionDecorators {
     return false;
   }
 
+  /** True when the function whose ancestors are given has a decorator named {@code name}. */
+  static boolean decoratedWith(final List<SyntaxNode> ancestors, final String name) {
+    final int from = Math.max(0, ancestors.size() - 2);
+    return ancestors.subList(from, ancestors.size()).stream()
+        .filter(node -> SyntaxKinds.DECORATED.equals(node.kind()))
+        .flatMap(node -> decoratorNames(node).stream())
+        .anyMatch(decorator -> decorator.replaceAll("^.*\\.", "").equals(name));
+  }
+
   /**
    * The names of the decorators of a {@code decorated} node, without arguments. They are read from
    * the tree, so a decorator that follows one with arguments is seen too.

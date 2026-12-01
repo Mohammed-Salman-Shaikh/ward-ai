@@ -133,7 +133,6 @@ ward:python/raise-without-from-inside-except | hc/api/transports.py:164 | tp | a
 ward:python/raise-without-from-inside-except | hc/api/views.py:123 | tp | a new exception is raised in a handler without from
 ward:python/raise-without-from-inside-except | hc/api/views.py:130 | tp | a new exception is raised in a handler without from
 ward:python/self-cls-assignment | hc/api/models.py:511 | tp | the method assigns to its first parameter
-ward:python/self-cls-assignment | hc/api/models.py:1147 | tp | the method assigns to its first parameter
 ward:python/too-few-public-methods | hc/accounts/backends.py:11 | un | a framework class with a fixed small interface; the count is right
 ward:python/too-few-public-methods | hc/accounts/middleware.py:15 | un | a framework class with a fixed small interface; the count is right
 ward:python/too-few-public-methods | hc/accounts/middleware.py:28 | un | a framework class with a fixed small interface; the count is right
