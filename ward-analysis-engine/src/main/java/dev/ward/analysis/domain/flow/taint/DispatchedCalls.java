@@ -132,7 +132,7 @@ final class DispatchedCalls {
     if (known.contains(full + suffix)) {
       return Optional.of(full);
     }
-    final String simple = simpleName(full);
+    final String simple = full.substring(full.lastIndexOf('.') + 1);
     return known.contains(simple + suffix) ? Optional.of(simple) : Optional.empty();
   }
 
@@ -143,10 +143,6 @@ final class DispatchedCalls {
       }
     }
     return Optional.empty();
-  }
-
-  private static String simpleName(final String type) {
-    return type.substring(type.lastIndexOf('.') + 1);
   }
 
   private static String callKey(final FlowSite site) {

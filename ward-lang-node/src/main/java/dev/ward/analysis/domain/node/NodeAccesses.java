@@ -44,6 +44,7 @@ final class NodeAccesses implements VariableAccesses {
 
   /** The block scopes of the body, which a guard reads to find a declaration. */
   final NodeScopes scopes = new NodeScopes();
+  private final NodeBindingAccesses bindings = new NodeBindingAccesses(scopes);
   private final NodeDeclarations declarations = new NodeDeclarations(scopes, this::walk);
   private final NodeReferences references = new NodeReferences(scopes, this::walk, declarations);
   private final Set<SyntaxNode> skipped = Collections.newSetFromMap(new IdentityHashMap<>());
@@ -85,7 +86,7 @@ final class NodeAccesses implements VariableAccesses {
    * @return one parameter access per parameter, in source order
    */
   List<VariableAccess> parameters(final SyntaxNode function) {
-    return declarations.parameters(function);
+    return bindings.parameters(function);
   }
 
   /**
@@ -95,7 +96,7 @@ final class NodeAccesses implements VariableAccesses {
    * @return one write per bound name
    */
   List<VariableAccess> loopBinding(final SyntaxNode binding) {
-    return declarations.loopBinding(binding);
+    return bindings.loopBinding(binding);
   }
 
   /**
@@ -105,7 +106,7 @@ final class NodeAccesses implements VariableAccesses {
    * @return the declarations and the writes
    */
   List<VariableAccess> catchParameter(final SyntaxNode parameter) {
-    return declarations.catchParameter(parameter);
+    return bindings.catchParameter(parameter);
   }
 
   @Override

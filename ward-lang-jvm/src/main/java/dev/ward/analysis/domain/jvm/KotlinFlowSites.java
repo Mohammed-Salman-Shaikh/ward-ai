@@ -269,7 +269,15 @@ final class KotlinFlowSites implements FlowSites {
    */
   private List<FlowSite> reads(final String name, final String qualifier, final Span span) {
     return List.of(
-        read(name, qualifier, span),
+        new FlowSite(
+            FlowSiteKind.MEMBER_READ,
+            name,
+            qualifier,
+            receiverType(qualifier),
+            List.of(),
+            List.of(),
+            span
+        ),
         new FlowSite(
             FlowSiteKind.CALL,
             KotlinCalls.javaGetter(name),
@@ -279,18 +287,6 @@ final class KotlinFlowSites implements FlowSites {
             List.of(),
             span
         )
-    );
-  }
-
-  private FlowSite read(final String name, final String qualifier, final Span span) {
-    return new FlowSite(
-        FlowSiteKind.MEMBER_READ,
-        name,
-        qualifier,
-        receiverType(qualifier),
-        List.of(),
-        List.of(),
-        span
     );
   }
 

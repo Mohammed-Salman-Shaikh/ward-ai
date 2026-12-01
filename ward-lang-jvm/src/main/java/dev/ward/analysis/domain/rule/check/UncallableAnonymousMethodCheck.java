@@ -146,19 +146,21 @@ public final class UncallableAnonymousMethodCheck implements RuleCheck {
     final String name = nameOf(member.method());
     final int arity = arity(member.method());
     final String modifiers = member.modifiers();
-    final boolean special =
-        name.length() < SHORTEST
-            || name.indexOf('$') >= 0
-            || SPECIAL.contains(name) && arity == 0
-            || modifiers.contains("inject")
-            || modifiers.contains(OVERRIDE)
-            || HIDING.stream().anyMatch(modifiers::contains);
     final String key = name + "/" + arity;
     final boolean isStatic = modifiers.contains("static");
-    return !special
+    return !special(name, arity, modifiers)
         && !called.contains(key)
         && !called.contains(name + "/*")
         && (isStatic || !defined.contains(key));
+  }
+
+  private static boolean special(final String name, final int arity, final String modifiers) {
+    return name.length() < SHORTEST
+        || name.indexOf('$') >= 0
+        || SPECIAL.contains(name) && arity == 0
+        || modifiers.contains("inject")
+        || modifiers.contains(OVERRIDE)
+        || HIDING.stream().anyMatch(modifiers::contains);
   }
 
   private static String nameOf(final SyntaxNode method) {

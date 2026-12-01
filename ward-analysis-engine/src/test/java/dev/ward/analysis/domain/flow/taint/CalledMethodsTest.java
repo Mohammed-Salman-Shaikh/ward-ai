@@ -13,6 +13,9 @@ import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 class CalledMethodsTest {
+  private static final int FEW = 10;
+  private static final int SOME = 100;
+  private static final int MANY = 200;
   private static final Span SPAN = new Span(1, 1, 1, 10, 0, 9);
 
   private static LocalMethod method(final String name, final String... calls) {
@@ -134,13 +137,13 @@ class CalledMethodsTest {
   @Test
   void aCallOnAReceiverThatNamesNoOwnerKeepsNoMethod() {
     assertThat(
-        CalledMethods.named(List.of(callerOf("service", "run")), sameNameIn(10), graph -> graph)
+        CalledMethods.named(List.of(callerOf("service", "run")), sameNameIn(FEW), graph -> graph)
     ).isEmpty();
   }
 
   @Test
   void theWorkOfKeepingDoesNotGrowWithTheMethodsThatShareTheName() {
-    assertThat(dispatchedFor(100)).isEqualTo(1);
-    assertThat(dispatchedFor(200)).isEqualTo(dispatchedFor(100));
+    assertThat(dispatchedFor(SOME)).isEqualTo(1);
+    assertThat(dispatchedFor(MANY)).isEqualTo(dispatchedFor(SOME));
   }
 }

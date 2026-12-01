@@ -77,11 +77,15 @@ final class SpecLookup {
     Entries(final List<TaintEntry> entries) {
       for (final TaintEntry entry : entries) {
         if (isNamed(entry)) {
-          byName.computeIfAbsent(entry.name(), key -> new ArrayList<>()).add(entry);
+          byName.computeIfAbsent(entry.name(), Entries::emptyList).add(entry);
         } else {
-          byKind.computeIfAbsent(entry.kind(), key -> new ArrayList<>()).add(entry);
+          byKind.computeIfAbsent(entry.kind(), Entries::emptyList).add(entry);
         }
       }
+    }
+
+    private static <K> List<TaintEntry> emptyList(final K key) {
+      return new ArrayList<>();
     }
 
     /** An entry that a site matches only by an equal name: not a pattern, a parameter or a prefix. */

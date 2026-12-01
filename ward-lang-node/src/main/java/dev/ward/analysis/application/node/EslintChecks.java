@@ -1,6 +1,7 @@
 package dev.ward.analysis.application.node;
 
 import dev.ward.analysis.application.rule.CheckFactory;
+import dev.ward.analysis.application.rule.CheckRegistry;
 import dev.ward.analysis.application.rule.TomlValues;
 import dev.ward.analysis.domain.rule.check.GetterReturnCheck;
 import dev.ward.analysis.domain.rule.check.NodeCatchParameterAssignCheck;
@@ -18,6 +19,7 @@ import dev.ward.analysis.domain.rule.check.PreferRestParamsCheck;
 import dev.ward.analysis.domain.rule.check.SetterReturnCheck;
 import dev.ward.analysis.domain.rule.check.StringEscapeCheck;
 import dev.ward.analysis.domain.rule.check.UnsafeNegationCheck;
+import java.util.List;
 import java.util.Map;
 import org.tomlj.TomlParseResult;
 
@@ -30,6 +32,10 @@ final class EslintChecks {
 
   /** The checks this family provides, by name. */
   static Map<String, CheckFactory> checks() {
+    return CheckRegistry.union(List.of(declarations(), options()));
+  }
+
+  private static Map<String, CheckFactory> declarations() {
     return Map.ofEntries(
         Map.entry("node-getter-return", EslintChecks::getterReturn),
         Map.entry("node-unsafe-negation", EslintChecks::unsafeNegation),
@@ -47,7 +53,12 @@ final class EslintChecks {
         Map.entry(
             "node-no-dupe-else-if",
             (CheckFactory)toml -> new NodeDupeElseIfCheck(TomlValues.required(toml, MESSAGE))
-        ),
+        )
+    );
+  }
+
+  private static Map<String, CheckFactory> options() {
+    return Map.ofEntries(
         Map.entry("node-no-irregular-whitespace", EslintOptionChecks::irregularWhitespace),
         Map.entry("node-no-inner-declarations", EslintOptionChecks::innerDeclarations),
         Map.entry("node-no-unsafe-optional-chaining", EslintOptionChecks::unsafeOptionalChaining),

@@ -17,6 +17,12 @@ import java.util.Set;
  * name.
  */
 public final class SpecialMethodSignatureCheck implements RuleCheck {
+  /** The arguments of a method that sets a value: self, the key and the value. */
+  private static final int WITH_VALUE = 3;
+
+  /** The arguments of an exit method: self and the three parts of the exception. */
+  private static final int WITH_EXCEPTION = 4;
+
   private static final Map<String, Integer> ARGUMENTS = arguments();
   private static final Set<String> SCOPES = Set.of("funcdef", "classdef", "lambdef");
   private final String message;
@@ -72,8 +78,8 @@ public final class SpecialMethodSignatureCheck implements RuleCheck {
     put(counts, 2, "getitem", "delitem", "contains", "eq", "ne", "lt", "le", "gt", "ge", "getattr");
     put(counts, 2, "getattribute", "delattr", "format", "delete", "instancecheck");
     put(counts, 2, "subclasscheck", "class_getitem");
-    put(counts, 3, "setitem", "setattr", "set", "get", "set_name");
-    put(counts, 4, "exit", "aexit");
+    put(counts, WITH_VALUE, "setitem", "setattr", "set", "get", "set_name");
+    put(counts, WITH_EXCEPTION, "exit", "aexit");
     return Map.copyOf(counts);
   }
 

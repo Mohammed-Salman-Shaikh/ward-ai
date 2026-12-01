@@ -79,14 +79,7 @@ public final class NodeControlFlow implements ControlFlowLowering {
   @Override
   public ControlFlowResult lower(final SourceUnit unit, final SyntaxNode tree) {
     final Collector collector =
-        new Collector(
-            unit,
-            NodeImports.of(tree, unit.path()),
-            NodeFixedTables.of(tree),
-            NodeCollections.of(tree),
-            NodeObjectCaches.of(tree),
-            NodeNeverCalls.declared(tree)
-        );
+        new Collector(unit, tree);
     if (PROGRAM.equals(tree.kind()) && hasTopLevelCode(tree)) {
       collector.lowerModule(tree);
     }
@@ -145,21 +138,13 @@ public final class NodeControlFlow implements ControlFlowLowering {
     private final List<ControlFlowGraph> graphs = new ArrayList<>();
     private final List<AnalysisFinding> failures = new ArrayList<>();
 
-    Collector(
-        final SourceUnit unit,
-        final NodeImports imports,
-        final Set<String> tables,
-        final Set<String> collections,
-        final Map<String,
-        List<Integer>> caches,
-        final Set<String> never
-    ) {
-      this.never = never;
+    Collector(final SourceUnit unit, final SyntaxNode tree) {
       this.unit = unit;
-      this.imports = imports;
-      this.tables = tables;
-      this.collections = collections;
-      this.caches = caches;
+      this.imports = NodeImports.of(tree, unit.path());
+      this.tables = NodeFixedTables.of(tree);
+      this.collections = NodeCollections.of(tree);
+      this.caches = NodeObjectCaches.of(tree);
+      this.never = NodeNeverCalls.declared(tree);
     }
 
     void visit(final SyntaxNode node, final String hint, final boolean exported) {
