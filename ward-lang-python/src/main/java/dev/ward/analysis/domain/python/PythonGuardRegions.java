@@ -2,7 +2,6 @@ package dev.ward.analysis.domain.python;
 
 import dev.ward.analysis.domain.ir.SyntaxNode;
 import dev.ward.analysis.domain.python.PythonTokens.Call;
-import dev.ward.analysis.domain.python.PythonTokens.Range;
 import dev.ward.analysis.domain.python.PythonValidatedSites.Use;
 import java.util.ArrayList;
 import java.util.List;
@@ -99,11 +98,16 @@ final class PythonGuardRegions {
   private List<Use> usesOf(final Call call, final List<String> tokens) {
     final List<Use> uses = new ArrayList<>();
     final int positional = PythonValidatedGuards.positional(tokens, call);
-    for (int index = 0; index < positional; index++) {
-      final Range argument = call.arguments().get(index);
-      final List<String> expression = tokens.subList(argument.from(), argument.to());
-      sites
-          .use(call.callee(), index, call.arguments().size(), expression)
+    for (int position = 0; position < call.arguments().size(); position++) {
+      PythonValidatedGuards.argument(tokens, call, position, positional)
+          .flatMap(
+              argument -> sites.use(
+                  call.callee(),
+                  argument.index(),
+                  call.arguments().size(),
+                  tokens.subList(argument.value().from(), argument.value().to())
+              )
+          )
           .filter(use -> use.tokens().stream().anyMatch(token -> token.matches(IDENTIFIER)))
           .ifPresent(uses::add);
     }

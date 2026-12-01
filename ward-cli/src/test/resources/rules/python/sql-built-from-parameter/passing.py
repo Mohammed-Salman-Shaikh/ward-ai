@@ -59,3 +59,22 @@ def placeholders(cursor, ids):
     sql = "SELECT 1 FROM t WHERE id IN (%s)" % ", ".join(["%s"] * len(ids))
     cursor.execute(sql, ids)
 
+
+quote_of_the_module = connection.ops.quote_name
+
+
+def quoted_through_a_local_alias(cursor, column):
+    qn = connection.ops.quote_name
+    sql = "SELECT %s FROM t" % qn(column)
+    cursor.execute(sql)
+
+
+def quoted_through_a_bound_method_of_self(self, cursor, table, column):
+    quote = self.quote_name
+    sql = "ALTER TABLE %s DROP COLUMN %s" % (quote(table), quote(column))
+    cursor.execute(sql)
+
+
+def quoted_through_an_alias_of_the_module(cursor, column):
+    sql = "SELECT %s FROM t" % quote_of_the_module(column)
+    cursor.execute(sql)

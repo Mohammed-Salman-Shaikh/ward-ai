@@ -42,6 +42,25 @@ final class PythonLiteralCollections {
     final Set<String> definitions = new HashSet<>();
     definitions(tree, definitions);
     walk(tree, bound, fixed, definitions);
+    countRebinds(tree, bound);
+    fixed.removeIf(name -> bound.getOrDefault(name, 0) != 1);
+    return fixed;
+  }
+
+  /**
+   * How many times {@code tree} binds each name, counted as {@link #of} counts them: a name bound
+   * once by a plain assignment has the count 1.
+   */
+  static Map<String, Integer> bindings(final SyntaxNode tree) {
+    final Map<String, Integer> bound = new HashMap<>();
+    final Set<String> definitions = new HashSet<>();
+    definitions(tree, definitions);
+    walk(tree, bound, new HashSet<>(), definitions);
+    countRebinds(tree, bound);
+    return bound;
+  }
+
+  private static void countRebinds(final SyntaxNode tree, final Map<String, Integer> bound) {
     final List<String> tokens = words(tree);
     for (int index = 0; index < tokens.size(); index++) {
       final String token = tokens.get(index);
@@ -49,8 +68,6 @@ final class PythonLiteralCollections {
         bound.merge(token, 2, Integer::sum);
       }
     }
-    fixed.removeIf(name -> bound.getOrDefault(name, 0) != 1);
-    return fixed;
   }
 
   /** Tells whether {@code tokens} are a collection that the program fixes. */

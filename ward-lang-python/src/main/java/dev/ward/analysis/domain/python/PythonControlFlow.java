@@ -8,6 +8,7 @@ import dev.ward.analysis.domain.port.ControlFlowLowering;
 import dev.ward.analysis.domain.port.ControlFlowResult;
 import dev.ward.analysis.domain.port.ProjectContext;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -74,7 +75,8 @@ public final class PythonControlFlow implements ControlFlowLowering {
                 PythonNoReturnCalls.declared(tree, imports),
                 projectNever,
                 PythonTestCases.of(tree, imports)
-            )
+            ),
+            PythonCalleeAliases.of(tree)
         );
     graphs.add(body(MODULE, tree, PythonParameters.NONE, tree.span(), facts));
     collectDefinitions(tree, graphs, facts, List.of(), false);
@@ -122,7 +124,9 @@ public final class PythonControlFlow implements ControlFlowLowering {
     final SyntaxNode block = PythonSyntax.children(definition, BLOCK).get(0);
     final PythonParameters parameters = PythonParameters.of(definition, decorators);
     final Set<String> usable = new HashSet<>(facts.collections());
+    final Map<String, String> aliases = new HashMap<>(facts.aliases());
     parameters.accesses().forEach(access -> usable.remove(access.name()));
+    parameters.accesses().forEach(access -> aliases.remove(access.name()));
     final String name =
         PythonSyntax.firstOfKind(definition, NAME).map(PythonControlFlow::text).orElse(MODULE);
     return body(
@@ -130,7 +134,7 @@ public final class PythonControlFlow implements ControlFlowLowering {
         block,
         parameters,
         definition.span(),
-        facts.with(usable)
+        facts.with(usable, aliases)
     );
   }
 
