@@ -38,3 +38,12 @@ def uses_unknown_callee(kind):
     else:
         unknown_fail("bad kind")
     return value
+
+
+def capture_on_one_branch(value):
+    match value:
+        case [first]:
+            pass
+        case _:
+            pass
+    return first

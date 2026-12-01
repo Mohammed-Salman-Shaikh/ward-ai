@@ -96,3 +96,47 @@ def uses_assert_zero(kind):
     else:
         assert 0
     return value
+
+
+import ast
+import enum
+
+
+class Shade(enum.Enum):
+    RED = 1
+
+
+def dotted_class_pattern(nodes):
+    for node in nodes:
+        match node:
+            case ast.Expr(value=ast.Constant()):
+                pass
+            case _:
+                break
+    if isinstance(nodes, ast.Module):
+        pass
+
+
+def dotted_value_pattern(shade):
+    match shade:
+        case Shade.RED:
+            pass
+        case _:
+            return
+    return Shade.RED
+
+
+class Point:
+    pass
+
+
+def capture_branches(value):
+    match value:
+        case Point(x=px) as whole:
+            return px, whole
+        case [first, *rest]:
+            return first, rest
+        case {"key": item}:
+            return item
+        case other:
+            return other
