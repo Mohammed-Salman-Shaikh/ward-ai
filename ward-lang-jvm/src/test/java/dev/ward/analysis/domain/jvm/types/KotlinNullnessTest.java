@@ -90,4 +90,46 @@ class KotlinNullnessTest {
     final Probe nullable = kt("  fun f(s: String?) = s?.length\n");
     assertThat(nullable.nullness("s")).isEqualTo(Nullness.NULLABLE);
   }
+
+  @Test
+  void nameInsideAStringTemplateDoesNotTakeTheNullnessOfTheTemplate() {
+    final String members =
+        "  fun f(a: String?, b: Throwable, c: Call, v: String) {\n"
+            + "    val t = \"${a?.length} ${b.cause?.message} ${c.principal<String>()?.length}\"\n"
+            + "    val u = \"${v?.length}\"\n"
+            + "  }\n";
+    final String source = "class App {\n" + members + "}\nclass Call {\n"
+        + "  fun <T : Any> principal(): T? = null\n}\n";
+    final Probe probe = Probe.kotlin(source);
+
+    assertThat(receiverNullness(probe, source, "a?.length")).isEqualTo(Nullness.UNKNOWN);
+    assertThat(receiverNullness(probe, source, "cause?.message")).isEqualTo(Nullness.UNKNOWN);
+    assertThat(receiverNullness(probe, source, "v?.length")).isEqualTo(Nullness.UNKNOWN);
+  }
+
+  @Test
+  void nonNullNamesOutsideATemplateStayNonNull() {
+    final String source =
+        "class App {\n  fun f(p: String) {\n    val a = p?.length\n"
+            + "    val x = \"a\"\n    val b = x?.length\n  }\n}\n";
+    final Probe probe = Probe.kotlin(source);
+
+    assertThat(receiverNullness(probe, source, "p?.length")).isEqualTo(Nullness.NON_NULL);
+    assertThat(receiverNullness(probe, source, "x?.length")).isEqualTo(Nullness.NON_NULL);
+  }
+
+  /** The nullness of the name directly before the safe call that starts {@code marker}. */
+  private static Nullness receiverNullness(
+      final Probe probe,
+      final String source,
+      final String marker
+  ) {
+    final int end = source.indexOf("?.", source.indexOf(marker));
+    int start = end;
+    while (start > 0 && Character.isLetterOrDigit(source.charAt(start - 1))) {
+      start--;
+    }
+    final var span = Spans.at(source, start, end);
+    return probe.at(span).nullness(span);
+  }
 }
