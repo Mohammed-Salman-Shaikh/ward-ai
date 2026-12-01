@@ -46,7 +46,7 @@ final class RuleRunCollector {
 
   RuleRunResult result() {
     return new RuleRunResult(
-        findings.stream().sorted(AnalysisFindingOrder.ORDER).toList(),
+        AnalysisFindingOrder.sortedDistinct(findings),
         errors.stream().sorted(ERROR_ORDER).toList(),
         notRun.stream().sorted(Comparator.comparing(RuleNotRun::ruleId)).toList()
     );

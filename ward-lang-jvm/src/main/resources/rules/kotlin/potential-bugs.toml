@@ -26,6 +26,9 @@ body = '''
 check = "forbidden-node"
 kinds = ["postfixUnaryExpression"]
 text = '(\.\s*(toUpperCase|toLowerCase|capitalize|decapitalize)\s*\(\s*\)$)|(^String\s*\.\s*format\s*\(\s*")'
+# A call chain nests the tail of the chain in the chain; only the whole chain is reported.
+ancestor-kinds = ["postfixUnaryExpression"]
+not-ancestor-text = '(\.\s*(toUpperCase|toLowerCase|capitalize|decapitalize)\s*\(\s*\)$)|(^String\s*\.\s*format\s*\(\s*")'
 message = "uses the default locale implicitly; pass a Locale explicitly"
 '''
 
@@ -67,7 +70,8 @@ presets = ["standard", "strict"]
 body = '''
 check = "forbidden-node"
 kinds = ["functionDeclaration"]
-text = 'overridefunnext\s*\(\s*\)(?![\s\S]*NoSuchElementException)'
+# The header stops at the first { or =, so a function that holds an iterator object is not reported.
+text = '^[^{=]*?overridefunnext\s*\(\s*\)(?![\s\S]*NoSuchElementException)'
 message = "next does not throw NoSuchElementException when the iterator is exhausted"
 '''
 

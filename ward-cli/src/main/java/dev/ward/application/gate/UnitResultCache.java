@@ -266,9 +266,8 @@ final class UnitResultCache {
     final List<AnalysisFinding> all = new ArrayList<>(reused);
     all.addAll(analyzed.findings());
     all.addAll(graphFindings);
-    all.sort(AnalysisFindingOrder.ORDER);
     return new RuleRunResult(
-        RuleEngine.withoutDeclared(all, units, frontends),
+        RuleEngine.withoutDeclared(AnalysisFindingOrder.sortedDistinct(all), units, frontends),
         analyzed.executionErrors(),
         analyzed.notRun()
     );
