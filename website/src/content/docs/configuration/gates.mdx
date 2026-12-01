@@ -60,6 +60,31 @@ The `ward` gate reports a file with a syntax error as one `syntax` finding that 
 the position of the first error, and fails. Ward does not check that file, and it still analyses
 every other file and reports their findings.
 
+### Flow-typed JavaScript
+
+A JavaScript file (`.js`, `.jsx`, `.mjs`, `.cjs`) whose header comments hold `@flow` (as in
+`// @flow`, `/* @flow strict */` or `@flow strict-local` in a block comment before the first code) is
+analysed with its Flow type syntax removed. Ward blanks the types and keeps every line and column,
+so a finding points at the same place in the original file. It reads:
+
+- parameter, return, variable, class property and destructuring annotations, optional parameters
+  (`x?: T`) and `%checks` predicates;
+- `type`, `opaque type`, `interface`, `export type`, `export opaque type` and `export interface`
+  declarations;
+- `import type`, `import typeof`, `import {type A, typeof B}` and `export type {A}`;
+- type parameters of functions, arrows, methods and classes (`<T: Bound = Default>`, variance
+  `+T`, `-T`), type arguments of calls and `new`, `implements` clauses and class property variance;
+- `declare` variables, functions, classes, interfaces, types, modules and exports;
+- maybe types (`?T`), exact and spread object types, function types, tuples, unions, intersections,
+  `typeof`, indexed access and array shorthand (`T[]`);
+- casts `(x: T)` and `((x: any): T)`;
+- `component` declarations with their `renders` clause, as a function.
+
+Flow syntax Ward does not read yet stays in the file and is reported as a `syntax` finding like any
+other syntax error. That includes `hook` declarations, Flow `enum`s, conditional and mapped types,
+a `this` parameter, and a file that uses Flow syntax without the `@flow` pragma. `ward format` does
+not read Flow either: it refuses such a file (`input has a syntax error`) and leaves it unchanged.
+
 ## Choosing gates
 
 `ward init` offers every gate but selects none unless you choose a preset.

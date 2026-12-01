@@ -6,6 +6,7 @@ import dev.ward.analysis.domain.port.LanguageFrontend;
 import dev.ward.analysis.domain.port.ParseResult;
 import dev.ward.analysis.frontend.antlr.java.JavaLexer;
 import dev.ward.analysis.frontend.antlr.java.JavaParser;
+import dev.ward.analysis.frontend.antlr.flow.FlowStripper;
 import dev.ward.analysis.frontend.antlr.javascript.JavaScriptLexer;
 import dev.ward.analysis.frontend.antlr.javascript.JavaScriptParser;
 import dev.ward.analysis.frontend.antlr.kotlin.KotlinLexer;
@@ -100,7 +101,14 @@ public final class AntlrLanguageFrontend implements LanguageFrontend {
     final JavaScriptLexer lexer = new JavaScriptLexer(empty());
     final JavaScriptParser parser = new JavaScriptParser(new CommonTokenStream(lexer));
     lexer.setJsx(true);
-    return new GrammarSession<>(lexer, parser, JavaScriptParser::program);
+    final LanguageFrontend session = new GrammarSession<>(lexer, parser, JavaScriptParser::program);
+    return unit -> session.parse(flowFree(unit));
+  }
+
+  /** A file marked {@code @flow} is parsed without its type syntax, which keeps every position. */
+  private static SourceUnit flowFree(final SourceUnit unit) {
+    final String stripped = FlowStripper.strip(unit.text());
+    return stripped == unit.text() ? unit : new SourceUnit(unit.path(), unit.language(), stripped);
   }
 
   private static LanguageFrontend pythonSession() {

@@ -27,6 +27,32 @@ public final class JsxLookahead {
     return next == GREATER_THAN || isNameStart(next) && !isTypeParameterList(input);
   }
 
+  /**
+   * Tells whether the input after a {@code <} is a Flow type parameter list: a name followed by a
+   * bound, a default, a comma or {@code extends}, or a name and {@code >} directly before a
+   * parenthesis, as in {@code <T>(x) => x}.
+   *
+   * @param input the characters, with the {@code <} already consumed
+   * @return {@code true} if Flow type parameters start at that {@code <}
+   */
+  public static boolean startsFlowTypeParameters(final IntStream input) {
+    int offset = FIRST;
+    while (isNamePart(input.LA(offset))) {
+      offset++;
+    } while (isSpace(input.LA(offset))) {
+      offset++;
+    }
+    final int next = input.LA(offset);
+    if (next == '>') {
+      offset++;
+      while (isSpace(input.LA(offset))) {
+        offset++;
+      }
+      return input.LA(offset) == '(';
+    }
+    return next == ':' || next == '=' || next == COMMA || startsWordAt(input, offset, EXTENDS);
+  }
+
   private static boolean isTypeParameterList(final IntStream input) {
     int offset = FIRST;
     while (isNamePart(input.LA(offset))) {
