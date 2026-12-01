@@ -23,9 +23,9 @@
 # pmd anchor-differs: 19
 # pmd approximation: 25
 # pmd tool-silent: 34
-# spotbugs agree-lines: 168
+# spotbugs agree-lines: 167
 # spotbugs anchor-differs: 39
-# spotbugs approximation: 17
+# spotbugs approximation: 18
 # spotbugs not-comparable: 125
 # spotbugs tool-silent: 122
 aa-assertion-of-arguments	spotbugs	AA_ASSERTION_OF_ARGUMENTS	tool-silent	the tool reports nothing on the fixture, which may need its configuration, resolved types or a bytecode shape
@@ -203,6 +203,7 @@ constant-name	checkstyle	ConstantName	agree
 constant-overflow	errorprone	ConstantOverflow	approximation	Error Prone reports the multiplication of literals (line 3) but not Integer.MAX_VALUE + 1 (line 4), which Ward reports
 constants-in-interface	pmd	ConstantsInInterface	agree-lines	
 constructor-calls-overridable-method	pmd	ConstructorCallsOverridableMethod	agree	
+constructor-calls-overridable-method	spotbugs	MC_OVERRIDABLE_METHOD_CALL_IN_CONSTRUCTOR	approximation	SpotBugs reads class files: it reports the unqualified call but not this.start() (line 4 of the violating fixture), and it reports a call in a lambda body in the constructor (line 13 of the passing fixture), which runs later and not in the constructor; Ward follows PMD, which reports both calls and skips the lambda
 constructors-declaration-grouping	checkstyle	ConstructorsDeclarationGrouping	agree	
 control-flow-in-test	pmd	ControlFlowInTest	approximation	PMD 7.30 allows loops by default (property allowLoops) and reports only the if and switch inside them (lines 8 and 19); Ward reports every loop as well (lines 7 and 16)
 control-statement-braces	pmd	ControlStatementBraces	anchor-differs	tool lines [3, 4, 5, 8], on passing [], fixture [3, 4, 5, 6]
@@ -651,7 +652,6 @@ lossy-primitive-compare	errorprone	LossyPrimitiveCompare	agree-lines
 magic-number	checkstyle	MagicNumber	agree	
 math-round-int-long	errorprone	MathRoundIntLong	agree-lines	
 mc-overridable-method-call-in-clone	spotbugs	MC_OVERRIDABLE_METHOD_CALL_IN_CLONE	tool-silent	the tool reports nothing on the fixture, which may need its configuration, resolved types or a bytecode shape
-mc-overridable-method-call-in-constructor	spotbugs	MC_OVERRIDABLE_METHOD_CALL_IN_CONSTRUCTOR	agree-lines	
 mc-overridable-method-call-in-read-object	spotbugs	MC_OVERRIDABLE_METHOD_CALL_IN_READ_OBJECT	agree-lines	
 mdb-and-session-bean-naming-convention	pmd	MDBAndSessionBeanNamingConvention	tool-silent	the tool reports nothing on the fixture, which may need its configuration, resolved types or a bytecode shape
 me-enum-field-setter	spotbugs	ME_ENUM_FIELD_SETTER	tool-silent	the tool reports nothing on the fixture, which may need its configuration, resolved types or a bytecode shape

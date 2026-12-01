@@ -7,3 +7,6 @@ new Promise((accept, reject) => {
 export class Plain {
   constructor(app: object) {}
 }
+function twice(p: number) {
+  var p: number;
+}

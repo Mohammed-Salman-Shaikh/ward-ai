@@ -45,6 +45,54 @@ class AnalysisFindingOrderTest {
     assertThat(findings).containsExactly(unlocated, located);
   }
 
+  @Test
+  void oneFindingRemainsForARuleFileLineColumnAndMessage() {
+    final AnalysisFinding first = finding("ward:java/a", "a.java", 2, 5, "m");
+    final AnalysisFinding sameSpotOtherMessage = finding("ward:java/a", "a.java", 2, 5, "n");
+    final AnalysisFinding otherRule = finding("ward:java/b", "a.java", 2, 5, "m");
+    final AnalysisFinding otherColumn = finding("ward:java/a", "a.java", 2, 6, "m");
+    final AnalysisFinding otherFile = finding("ward:java/a", "b.java", 2, 5, "m");
+
+    final List<AnalysisFinding> distinct =
+        AnalysisFindingOrder.sortedDistinct(
+            List.of(sameSpotOtherMessage, otherFile, first, otherColumn, otherRule, first)
+        );
+
+    assertThat(distinct)
+        .containsExactly(first, sameSpotOtherMessage, otherRule, otherColumn, otherFile);
+  }
+
+  @Test
+  void findingsWithoutAPositionAreAllKept() {
+    final AnalysisFinding one = new AnalysisFinding(
+        "ward:java/a",
+        AnalysisSeverity.ERROR,
+        "m",
+        "a.java",
+        null,
+        null,
+        null,
+        List.of(),
+        null,
+        List.of()
+    );
+    final AnalysisFinding other = new AnalysisFinding(
+        "ward:java/a",
+        AnalysisSeverity.ERROR,
+        "n",
+        "a.java",
+        null,
+        null,
+        null,
+        List.of(),
+        null,
+        List.of()
+    );
+
+    assertThat(AnalysisFindingOrder.sortedDistinct(List.of(one, other)))
+        .containsExactly(one, other);
+  }
+
   private static AnalysisFinding finding(
       final String ruleId,
       final String file,

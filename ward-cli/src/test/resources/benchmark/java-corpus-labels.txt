@@ -286,9 +286,6 @@ ward:java/loose-coupling | commons-lang/src/main/java/org/apache/commons/lang3/A
 ward:java/loose-coupling | commons-lang/src/main/java/org/apache/commons/lang3/reflect/TypeUtils.java:796 | tp | a local is declared as HashMap or ArrayList
 ward:java/loose-coupling | commons-lang/src/test/java/org/apache/commons/lang3/builder/JsonToStringStyleTest.java:397 | tp | a local is declared as HashMap or ArrayList
 ward:java/mc-overridable-method-call-in-clone | commons-lang/src/main/java/org/apache/commons/lang3/text/StrTokenizer.java:459 | tp | clone calls a method that a subclass can override
-ward:java/mc-overridable-method-call-in-constructor | commons-lang/src/main/java/org/apache/commons/lang3/text/StrSubstitutor.java:387 | tp | the constructor calls a public setter of its non-final class
-ward:java/mc-overridable-method-call-in-constructor | commons-lang/src/main/java/org/apache/commons/lang3/text/StrSubstitutor.java:406 | tp | the constructor calls a public setter of its non-final class
-ward:java/mc-overridable-method-call-in-constructor | commons-lang/src/main/java/org/apache/commons/lang3/text/StrSubstitutor.java:440 | tp | the constructor calls a public setter of its non-final class
 ward:java/method-length | commons-lang/src/main/java/org/apache/commons/lang3/StringUtils.java:7795 | tp | the method is longer than the limit
 ward:java/method-length | commons-lang/src/test/java/org/apache/commons/lang3/StringUtilsTest.java:2756 | tp | the method is longer than the limit
 ward:java/method-length | spring-petclinic/src/test/java/org/springframework/samples/petclinic/PetClinicConcurrencyTests.java:41 | tp | the method is longer than the limit

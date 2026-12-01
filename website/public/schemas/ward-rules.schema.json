@@ -12665,25 +12665,6 @@
         }
       }
     },
-    "ward:java/mc-overridable-method-call-in-constructor": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "severity": {
-          "type": "string",
-          "enum": [
-            "error",
-            "warning"
-          ]
-        },
-        "exclude-paths": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        }
-      }
-    },
     "ward:java/mc-overridable-method-call-in-read-object": {
       "type": "object",
       "additionalProperties": false,
@@ -63679,7 +63660,6 @@
               "java.magic-number",
               "java.math-round-int-long",
               "java.mc-overridable-method-call-in-clone",
-              "java.mc-overridable-method-call-in-constructor",
               "java.mc-overridable-method-call-in-read-object",
               "java.mdb-and-session-bean-naming-convention",
               "java.me-enum-field-setter",
@@ -66833,7 +66813,6 @@
               "java.magic-number",
               "java.math-round-int-long",
               "java.mc-overridable-method-call-in-clone",
-              "java.mc-overridable-method-call-in-constructor",
               "java.mc-overridable-method-call-in-read-object",
               "java.mdb-and-session-bean-naming-convention",
               "java.me-enum-field-setter",
@@ -71261,9 +71240,6 @@
             },
             "mc-overridable-method-call-in-clone": {
               "$ref": "#/$defs/ward:java~1mc-overridable-method-call-in-clone"
-            },
-            "mc-overridable-method-call-in-constructor": {
-              "$ref": "#/$defs/ward:java~1mc-overridable-method-call-in-constructor"
             },
             "mc-overridable-method-call-in-read-object": {
               "$ref": "#/$defs/ward:java~1mc-overridable-method-call-in-read-object"
