@@ -84,7 +84,8 @@ public final class NodeControlFlow implements ControlFlowLowering {
             NodeImports.of(tree, unit.path()),
             NodeFixedTables.of(tree),
             NodeCollections.of(tree),
-            NodeObjectCaches.of(tree)
+            NodeObjectCaches.of(tree),
+            NodeNeverCalls.declared(tree)
         );
     if (PROGRAM.equals(tree.kind()) && hasTopLevelCode(tree)) {
       collector.lowerModule(tree);
@@ -140,6 +141,7 @@ public final class NodeControlFlow implements ControlFlowLowering {
     private final Set<String> tables;
     private final Set<String> collections;
     private final Map<String, List<Integer>> caches;
+    private final Set<String> never;
     private final List<ControlFlowGraph> graphs = new ArrayList<>();
     private final List<AnalysisFinding> failures = new ArrayList<>();
 
@@ -149,8 +151,10 @@ public final class NodeControlFlow implements ControlFlowLowering {
         final Set<String> tables,
         final Set<String> collections,
         final Map<String,
-        List<Integer>> caches
+        List<Integer>> caches,
+        final Set<String> never
     ) {
+      this.never = never;
       this.unit = unit;
       this.imports = imports;
       this.tables = tables;
@@ -181,7 +185,7 @@ public final class NodeControlFlow implements ControlFlowLowering {
           MODULE,
           program.span(),
           () ->
-              new NodeBodyLowering(imports, tables, collections, caches)
+              new NodeBodyLowering(imports, tables, collections, caches, never)
                   .lowerStatements(MODULE, null, NodeFlowSyntax.statements(program), program.span())
       );
     }
@@ -211,7 +215,7 @@ public final class NodeControlFlow implements ControlFlowLowering {
         final SyntaxNode expression =
             NodeFlowSyntax.firstOf(NodeFlowSyntax.parts(body), SINGLE_EXPRESSION);
         if (expression != null) {
-          return new NodeBodyLowering(imports, tables, collections, caches)
+          return new NodeBodyLowering(imports, tables, collections, caches, never)
               .lowerExpression(name, function, expression, function.span());
         }
         return lowerStatements(
@@ -228,7 +232,7 @@ public final class NodeControlFlow implements ControlFlowLowering {
         final SyntaxNode function,
         final SyntaxNode body
     ) {
-      return new NodeBodyLowering(imports, tables, collections, caches)
+      return new NodeBodyLowering(imports, tables, collections, caches, never)
           .lowerStatements(name, function, NodeFlowSyntax.statements(body), function.span());
     }
 

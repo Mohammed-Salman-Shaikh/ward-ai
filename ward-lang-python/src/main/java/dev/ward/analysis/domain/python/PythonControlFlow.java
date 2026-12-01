@@ -41,7 +41,13 @@ public final class PythonControlFlow implements ControlFlowLowering {
     final String owner =
         ROOT.moduleOf(unit.path()).map(module -> module.name() + "#").orElse("");
     final PythonFileFacts facts =
-        new PythonFileFacts(imports, collections, owner, topLevelFunctions(tree));
+        new PythonFileFacts(
+            imports,
+            collections,
+            owner,
+            topLevelFunctions(tree),
+            PythonNoReturnCalls.declared(tree, imports)
+        );
     graphs.add(body(MODULE, tree, PythonParameters.NONE, tree.span(), facts));
     collectDefinitions(tree, graphs, facts, List.of());
     return new ControlFlowResult(graphs, List.of());
