@@ -14,7 +14,7 @@ spring-data-examples | files 6692 | not analysed 0
 ruoyi | files 283 | not analysed 0
 mall | files 526 | not analysed 0
 eladmin | files 277 | not analysed 0
-rules 1062 | not run (need type facts) 283 | findings 133578
+rules 1062 | not run (need type facts) 283 | findings 133582
 ward:java/aa-assertion-of-arguments | findings 9 | labelled 1 | tp 1 | fp 0 | un 0
 ward:java/abbreviation-as-word-in-name | findings 396 | labelled 3 | tp 3 | fp 0 | un 0
 ward:java/abstract-class-name | findings 97 | labelled 3 | tp 3 | fp 0 | un 0
@@ -227,7 +227,7 @@ ward:java/dls-dead-store-of-class-literal | findings 0 | labelled 0 | tp 0 | fp 
 ward:java/dm-boolean-ctor | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:java/dm-boxed-primitive-for-compare | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:java/dm-convert-case | findings 24 | labelled 3 | tp 3 | fp 0 | un 0
-ward:java/dm-default-encoding | findings 17 | labelled 3 | tp 3 | fp 0 | un 0
+ward:java/dm-default-encoding | findings 21 | labelled 3 | tp 3 | fp 0 | un 0
 ward:java/dm-fp-number-ctor | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:java/dm-invalid-min-max | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:java/dm-monitor-wait-on-condition | not run
