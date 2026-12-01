@@ -29,6 +29,9 @@ public final class ModifiedIterationCheck implements RuleCheck {
     SET
   }
 
+  static final String ATOM_EXPR = "atom_expr";
+  static final String OPEN_CALL = "(";
+  static final String OPEN_INDEX = "[";
   private static final Set<String> NESTED = Set.of("funcdef", "classdef", "lambdef");
   private static final Map<Kind, Set<String>> METHODS =
       Map.of(
@@ -40,9 +43,6 @@ public final class ModifiedIterationCheck implements RuleCheck {
           Set.of("add", "discard", "remove", "pop", "clear", "update")
       );
   private static final String TRAILER = "trailer";
-  static final String ATOM_EXPR = "atom_expr";
-  static final String OPEN_CALL = "(";
-  static final String OPEN_INDEX = "[";
   private static final String DOT = ".";
   private static final int CALL_PARTS = 3;
 

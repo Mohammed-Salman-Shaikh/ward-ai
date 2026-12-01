@@ -56,27 +56,27 @@ final class FlowBrackets {
         };
     final boolean pattern =
         type == JavaScriptLexer.OpenBrace || type == JavaScriptLexer.OpenBracket;
-    if (pattern && state.atBinding()) {
-      state.bindingRead(tokens.partner(at) + 1);
+    if (pattern && state.declarations().atBinding()) {
+      state.declarations().bindingRead(tokens.partner(at) + 1);
     }
-    state.push(frame);
+    state.frames().push(frame);
     return at + 1;
   }
 
   int close(final int at) {
-    if (state.depth() <= ROOT_DEPTH) {
+    if (state.frames().depth() <= ROOT_DEPTH) {
       return at + 1;
     }
-    final FlowFrame frame = state.pop();
-    if (state.declaring() && state.depth() < state.declDepth()) {
-      state.declaring(false);
+    final FlowFrame frame = state.frames().pop();
+    if (state.declarations().declaring() && state.frames().depth() < state.declarations().declDepth()) {
+      state.declarations().declaring(false);
     }
     return frame.kind() == FlowFrame.Kind.PARAMS ? afterParameters(at, frame) : at + 1;
   }
 
   private FlowFrame braceFrame() {
-    if (state.atClassHeader()) {
-      state.classPending(false);
+    if (state.headers().atClassHeader()) {
+      state.headers().classPending(false);
       return FlowFrame.of(FlowFrame.Kind.CLASS);
     }
     return FlowFrame.of(FlowFrame.Kind.BRACE);
@@ -84,10 +84,10 @@ final class FlowBrackets {
 
   private FlowFrame parenFrame(final int at) {
     final int previous = blanker.previous(at);
-    if (state.headerPending()) {
-      final boolean component = state.componentPending();
-      state.headerPending(false);
-      state.componentPending(false);
+    if (state.headers().headerPending()) {
+      final boolean component = state.headers().componentPending();
+      state.headers().headerPending(false);
+      state.headers().componentPending(false);
       return new FlowFrame(FlowFrame.Kind.PARAMS, false, component);
     }
     if (isMethod(at, previous)) {
@@ -107,7 +107,7 @@ final class FlowBrackets {
 
   /** A method head in a class or object: {@code name(...) {} } or {@code name(...): T {}}. */
   private boolean isMethod(final int at, final int previous) {
-    final FlowFrame.Kind kind = state.top().kind();
+    final FlowFrame.Kind kind = state.frames().top().kind();
     if (previous < 0
         || tokens.type(previous) != JavaScriptLexer.Identifier
         || kind != FlowFrame.Kind.CLASS && kind != FlowFrame.Kind.BRACE) {

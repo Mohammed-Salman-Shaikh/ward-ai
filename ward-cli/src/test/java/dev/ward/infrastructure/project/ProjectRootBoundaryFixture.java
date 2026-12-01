@@ -7,7 +7,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.io.TempDir;
 
 /** The repository, its unrelated parent build and the file helpers of the root-boundary tests. */
-abstract class ProjectRootBoundaryFixture {
+class ProjectRootBoundaryFixture {
   static final String WARD_TOML = "ward.toml";
   static final String POM = "pom.xml";
   static final String LEAF = "<project><artifactId>leaf</artifactId></project>";

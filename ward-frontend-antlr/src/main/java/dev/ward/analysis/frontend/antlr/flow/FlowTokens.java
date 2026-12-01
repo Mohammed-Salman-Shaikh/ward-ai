@@ -14,9 +14,6 @@ import org.antlr.v4.runtime.Token;
  * {@code >} characters is split so that {@code Array<Array<T>>} closes two lists.
  */
 final class FlowTokens {
-  /** Returned for an index outside the text, so a scan never needs a bounds check. */
-  private static final Tok END = new Tok(Token.EOF, "", Integer.MAX_VALUE, Integer.MAX_VALUE, 0);
-
   static final Set<Integer> OPENERS =
       Set.of(
           JavaScriptLexer.OpenParen,
@@ -32,6 +29,9 @@ final class FlowTokens {
           JavaScriptLexer.CloseBrace,
           JavaScriptLexer.TemplateCloseBrace
       );
+
+  /** Returned for an index outside the text, so a scan never needs a bounds check. */
+  private static final Tok END = new Tok(Token.EOF, "", Integer.MAX_VALUE, Integer.MAX_VALUE, 0);
 
   private final List<Tok> tokens;
   private final int[] pairs;
