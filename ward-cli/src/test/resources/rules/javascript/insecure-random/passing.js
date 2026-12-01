@@ -34,3 +34,11 @@ export function entries(items) {
   const nextId = Math.floor(Math.random() * 1e6);
   return items.concat([{ itemId, nextId }]);
 }
+
+export function plainIds() {
+  const elementId = Math.random().toString(36);
+  const requestId = Math.random().toString(36);
+  const rowId = Math.floor(Math.random() * 1e6);
+  const authorId = Math.random();
+  return [elementId, requestId, rowId, authorId];
+}

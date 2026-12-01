@@ -28,3 +28,11 @@ export function nearVariants(request: any) {
   const uuidSeed = Math.random();
   return [csrfToken, passwordSalt, uuidSeed];
 }
+
+export function qualifiedIds(request: any) {
+  const csrfTokenId = Math.random().toString(36);
+  request.authId = Math.random().toString(36);
+  const resetId = String(Math.random());
+  const otp_id = Math.random();
+  return [csrfTokenId, resetId, otp_id];
+}
