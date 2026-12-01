@@ -32,15 +32,15 @@ final class UnfollowedCalls {
 
   private final Set<String> declared;
   private final Set<String> owners;
-  private final Map<String, List<LocalMethod>> followed;
-  private final TaintSpec spec;
+  private final Map<String, Set<String>> followed;
+  private final SpecLookup spec;
 
   private UnfollowedCalls(
       final Set<String> declared,
       final Set<String> owners,
       final Map<String,
-      List<LocalMethod>> followed,
-      final TaintSpec spec
+      Set<String>> followed,
+      final SpecLookup spec
   ) {
     this.declared = declared;
     this.owners = owners;
@@ -53,12 +53,12 @@ final class UnfollowedCalls {
    *
    * @param context the project around the file
    * @param methods the methods the analysis reads
-   * @param spec the taint specification
+   * @param spec the taint specification, as a lookup
    */
   static UnfollowedCalls of(
       final TaintContext context,
       final Collection<LocalMethod> methods,
-      final TaintSpec spec
+      final SpecLookup spec
   ) {
     return new UnfollowedCalls(
         context.declared(),
@@ -68,7 +68,13 @@ final class UnfollowedCalls {
             .collect(Collectors.toSet()),
         methods.stream()
             .collect(
-                Collectors.groupingBy(method -> LocalMethod.key(method.name(), method.arity()))
+                Collectors.groupingBy(
+                    method -> LocalMethod.key(method.name(), method.arity()),
+                    Collectors.flatMapping(
+                        method -> method.qualifiers().stream(),
+                        Collectors.toSet()
+                    )
+                )
             ),
         spec
     );
@@ -102,15 +108,15 @@ final class UnfollowedCalls {
   }
 
   private boolean isUnfollowed(final FlowSite site) {
+    if (site.kind() != FlowSiteKind.CALL || site.annotations().contains(MARK)) {
+      return false;
+    }
     final String key = LocalMethod.key(site.name(), site.arguments().size());
-    return site.kind() == FlowSiteKind.CALL
-        && !site.annotations().contains(MARK)
-        && declared.contains(key)
+    return declared.contains(key)
         && site.receiverType().map(this::isProjectType).orElse(true)
-        && !TaintSpans.matched(site, spec)
-        && spec.propagators().stream().noneMatch(entry -> entry.matches(site))
-        && followed.getOrDefault(key, List.of()).stream()
-            .noneMatch(method -> method.qualifiers().contains(site.qualifier()));
+        && !spec.matched(site)
+        && !spec.propagated(site)
+        && !followed.getOrDefault(key, Set.of()).contains(site.qualifier());
   }
 
   private boolean isProjectType(final String type) {
