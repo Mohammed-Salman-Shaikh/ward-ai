@@ -56,6 +56,7 @@ final class NodeBodyLowering implements NodeStatements {
   private final NodeBranches branches;
   private final NodeLoops loops;
   private final NodeSwitches switches;
+  private final NodeLabels labels;
   private final NodeTries tries;
   private final NodeJumps jumps;
   private final NodeGuards guards;
@@ -88,6 +89,7 @@ final class NodeBodyLowering implements NodeStatements {
     this.branches = new NodeBranches(flow, accesses);
     this.loops = new NodeLoops(flow, branches, this, accesses);
     this.switches = new NodeSwitches(flow, this);
+    this.labels = new NodeLabels(flow, this);
     this.tries = new NodeTries(flow, this, accesses);
     this.jumps = new NodeJumps(flow, branches);
     this.nullChecks = new NodeNullChecks(flow);
@@ -171,7 +173,7 @@ final class NodeBodyLowering implements NodeStatements {
       }
       case "tryStatement" -> tries.tryStatement(NodeFlowSyntax.parts(part));
       case "switchStatement" -> switches.switchOn(NodeFlowSyntax.parts(part));
-      case LABELLED -> labelled(part);
+      case LABELLED -> labels.labelled(part);
       case EXPRESSION_STATEMENT -> expressionStatement(part);
       case VARIABLE, USING -> declaration(part);
       default -> false;
@@ -233,23 +235,6 @@ final class NodeBodyLowering implements NodeStatements {
     if (!hasElse) {
       guards.past(parts.get(CONDITION_INDEX), parts.get(BODY_INDEX));
     }
-    return true;
-  }
-
-  private boolean labelled(final SyntaxNode part) {
-    final List<SyntaxNode> parts = NodeFlowSyntax.parts(part);
-    final String name = NodeFlowSyntax.text(parts.get(0));
-    final SyntaxNode inner = parts.get(CONDITION_INDEX);
-    if (ITERATION.equals(NodeFlowSyntax.parts(inner).get(0).kind())) {
-      statement(inner, name);
-      return true;
-    }
-    final int after = flow.newBlock();
-    flow.jumps().pushLabel(name, after);
-    statement(inner, null);
-    flow.jumps().popFrame();
-    flow.edge(flow.current(), after, FlowEdgeKind.NORMAL);
-    flow.moveTo(after);
     return true;
   }
 

@@ -25,9 +25,10 @@ final class NodeScopeTypeRefs {
   private static final Set<String> PARAMETER_KINDS =
       Set.of("requiredParameter", "optionalParameter", "restParameter");
 
-  private final NodeScopeExpressions walk;
   /** Reads the type names, which the walk also dispatches to. */
   final NodeScopeTypeReads reads;
+
+  private final NodeScopeExpressions walk;
 
   NodeScopeTypeRefs(final NodeScopeExpressions walk) {
     this.walk = walk;

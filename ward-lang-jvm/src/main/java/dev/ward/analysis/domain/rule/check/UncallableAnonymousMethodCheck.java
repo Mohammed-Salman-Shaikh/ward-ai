@@ -21,8 +21,8 @@ import java.util.Set;
 /**
  * Reports a method of an anonymous class that nothing can call: it is not private, abstract or a
  * special method, it is not marked {@code @Override} (the compiler guarantees that such a method
- * overrides one, which a caller can reach through the supertype), it overrides no method of the supertype, and no call or method reference in the
- * file names it with that many arguments. The type of the class cannot be named, so a method that
+ * overrides one, which a caller can reach through the supertype), it overrides no method of the
+ * supertype, and no call or method reference in the file names it with that many arguments. The type of the class cannot be named, so a method that
  * the supertype does not declare is dead unless the same expression calls it. It reports nothing
  * when the members of the supertype are unknown.
  */
@@ -30,7 +30,6 @@ public final class UncallableAnonymousMethodCheck implements RuleCheck {
   private static final String CREATOR = "creator";
   private static final String CLASS_BODY = "classBody";
   private static final String METHOD = "methodDeclaration";
-  private static final String IDENTIFIER = "identifier";
   private static final String OBJECT = "java.lang.Object";
   private static final String OVERRIDE = "@override";
   private static final int SHORTEST = 2;
@@ -143,8 +142,8 @@ public final class UncallableAnonymousMethodCheck implements RuleCheck {
       final Set<String> defined,
       final Set<String> called
   ) {
-    final String name = nameOf(member.method());
-    final int arity = arity(member.method());
+    final String name = MethodShape.nameOf(member.method());
+    final int arity = MethodShape.arity(member.method());
     final String modifiers = member.modifiers();
     final String key = name + "/" + arity;
     final boolean isStatic = modifiers.contains("static");
@@ -161,22 +160,5 @@ public final class UncallableAnonymousMethodCheck implements RuleCheck {
         || modifiers.contains("inject")
         || modifiers.contains(OVERRIDE)
         || HIDING.stream().anyMatch(modifiers::contains);
-  }
-
-  private static String nameOf(final SyntaxNode method) {
-    return method.children().stream()
-        .filter(part -> IDENTIFIER.equals(part.kind()))
-        .findFirst()
-        .map(SyntaxWalk::text)
-        .orElse("");
-  }
-
-  private static int arity(final SyntaxNode method) {
-    return (int)
-        method.children().stream()
-            .filter(part -> "formalParameters".equals(part.kind()))
-            .flatMap(parts -> SyntaxWalk.descendants(parts).stream())
-            .filter(node -> "formalParameter".equals(node.kind()))
-            .count();
   }
 }

@@ -27,11 +27,11 @@ final class FlowWords {
     }
     final int type = tokens.type(at);
     if (type == JavaScriptLexer.Function_) {
-      state.headerPending(true);
+      state.headers().headerPending(true);
     } else if (type == JavaScriptLexer.Class) {
       startClass(at);
     } else if (isDeclaration(type) && startsBinding(at + 1)) {
-      state.startDeclaration();
+      state.declarations().startDeclaration();
     } else {
       return other(at);
     }
@@ -39,11 +39,11 @@ final class FlowWords {
   }
 
   private int other(final int at) {
-    if (state.atClassHeader() && tokens.isText(at, "implements")) {
+    if (state.headers().atClassHeader() && tokens.isText(at, "implements")) {
       return implementsClause(at);
     }
-    if (state.atBinding() && tokens.word(at)) {
-      state.bindingRead(at + 1);
+    if (state.declarations().atBinding() && tokens.word(at)) {
+      state.declarations().bindingRead(at + 1);
     }
     return at + 1;
   }
@@ -63,7 +63,7 @@ final class FlowWords {
 
   private void startClass(final int at) {
     if (tokens.word(at + 1) || tokens.is(at + 1, JavaScriptLexer.OpenBrace)) {
-      state.startClass();
+      state.headers().startClass();
     }
   }
 

@@ -1,6 +1,5 @@
 package dev.ward.infrastructure.trust;
 
-import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -9,7 +8,6 @@ import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
-import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.zip.GZIPOutputStream;
 
 /**
@@ -18,15 +16,8 @@ import java.util.zip.GZIPOutputStream;
  * of each request.
  */
 final class StubServer {
-  private static final int OK = 200;
-  private static final int NOT_FOUND = 404;
-
   private final HttpServer server;
-  private final List<Route> routes = new CopyOnWriteArrayList<>();
-  private final List<String> requests = new CopyOnWriteArrayList<>();
-  private final List<String> authorizations = new CopyOnWriteArrayList<>();
-
-  private record Route(String path, String fragment, byte[] body, String lastModified) {}
+  private final StubRoutes routes = new StubRoutes();
 
   private StubServer(final HttpServer server) {
     this.server = server;
@@ -38,7 +29,7 @@ final class StubServer {
         new StubServer(
             HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0)
         );
-    stub.server.createContext("/", stub::answer);
+    stub.server.createContext("/", stub.routes::answer);
     stub.server.start();
     return stub;
   }
@@ -53,7 +44,7 @@ final class StubServer {
 
   /** Answers {@code body} for {@code path} whose query contains {@code fragment}. */
   StubServer on(final String path, final String fragment, final String body) {
-    routes.add(new Route(path, fragment, body.getBytes(StandardCharsets.UTF_8), ""));
+    routes.add(path, fragment, body.getBytes(StandardCharsets.UTF_8), "");
     return this;
   }
 
@@ -64,7 +55,7 @@ final class StubServer {
 
   /** Answers a {@code Last-Modified} header, in HTTP date form, for {@code path}. */
   StubServer onModified(final String path, final String lastModified) {
-    routes.add(new Route(path, "", new byte[0], lastModified));
+    routes.add(path, "", new byte[0], lastModified);
     return this;
   }
 
@@ -76,49 +67,17 @@ final class StubServer {
     } catch (IOException e) {
       throw new UncheckedIOException(e);
     }
-    routes.add(new Route(path, "", bytes.toByteArray(), ""));
+    routes.add(path, "", bytes.toByteArray(), "");
     return this;
   }
 
   /** The request targets (path and query) in the order they arrived. */
   List<String> requests() {
-    return List.copyOf(requests);
+    return routes.requests();
   }
 
   /** The {@code Authorization} header of each request, empty text when absent. */
   List<String> authorizations() {
-    return List.copyOf(authorizations);
-  }
-
-  private void answer(final HttpExchange exchange) throws IOException {
-    final String path = exchange.getRequestURI().getRawPath();
-    final String rawQuery = exchange.getRequestURI().getRawQuery();
-    final String query = String.valueOf(rawQuery);
-    requests.add(path + (rawQuery == null ? "" : "?" + query));
-    final String authorization = exchange.getRequestHeaders().getFirst("Authorization");
-    authorizations.add(authorization == null ? "" : authorization);
-    respond(exchange, route(path, query));
-  }
-
-  private Route route(final String path, final String query) {
-    return routes.stream()
-        .filter(candidate -> candidate.path().equals(path) && query.contains(candidate.fragment()))
-        .findFirst()
-        .orElse(null);
-  }
-
-  private static void respond(final HttpExchange exchange, final Route route) throws IOException {
-    final byte[] body = route == null ? new byte[0] : route.body();
-    if (route != null && !route.lastModified().isEmpty()) {
-      exchange.getResponseHeaders().add("Last-Modified", route.lastModified());
-    }
-    exchange.sendResponseHeaders(
-        route == null ? NOT_FOUND : OK,
-        body.length == 0 ? -1 : body.length
-    );
-    if (body.length > 0) {
-      exchange.getResponseBody().write(body);
-    }
-    exchange.close();
+    return routes.authorizations();
   }
 }

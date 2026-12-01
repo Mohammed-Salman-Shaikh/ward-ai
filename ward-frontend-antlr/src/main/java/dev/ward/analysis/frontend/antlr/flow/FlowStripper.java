@@ -83,8 +83,8 @@ public final class FlowStripper {
         return next;
       }
     }
-    if (state.headerPending() && !continuesHeader(at)) {
-      state.headerPending(false);
+    if (state.headers().headerPending() && !continuesHeader(at)) {
+      state.headers().headerPending(false);
     }
     final int type = tokens.type(at);
     if (FlowTokens.OPENERS.contains(type)) {
@@ -130,8 +130,8 @@ public final class FlowStripper {
   private int statementAt(final int at) {
     if (statements.isComponent(at)) {
       blanker.overwrite(tokens.at(at).start(), COMPONENT_AS_FUNCTION);
-      state.headerPending(true);
-      state.componentPending(true);
+      state.headers().headerPending(true);
+      state.headers().componentPending(true);
       return at + 1;
     }
     final int end = statements.statement(at);

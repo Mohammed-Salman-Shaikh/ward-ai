@@ -92,7 +92,7 @@ final class CalledMethods {
       for (final String qualifier : method.qualifiers()) {
         byQualifiedName.computeIfAbsent(
             qualified(method.name(), qualifier),
-            CalledMethods::emptyList
+            unused -> new ArrayList<>()
         )
             .add(method);
       }
@@ -109,10 +109,6 @@ final class CalledMethods {
       }
     }
     return kept;
-  }
-
-  private static List<LocalMethod> emptyList(final String key) {
-    return new ArrayList<>();
   }
 
   private static void named(
