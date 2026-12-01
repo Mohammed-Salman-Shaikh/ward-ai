@@ -38,30 +38,38 @@ public final class PythonControlFlow implements ControlFlowLowering {
   private static final Set<String> SELF_NEVER = Set.of("self.fail", "self.skipTest");
 
   private final Set<String> projectNever;
+  private final Set<String> projectCases;
 
-  /** Creates the lowering that knows no function of another file. */
+  /** Creates the lowering that knows no function or class of another file. */
   public PythonControlFlow() {
-    this(Set.of());
+    this(Set.of(), Set.of());
   }
 
-  private PythonControlFlow(final Set<String> projectNever) {
+  private PythonControlFlow(final Set<String> projectNever, final Set<String> projectCases) {
     this.projectNever = Set.copyOf(projectNever);
+    this.projectCases = Set.copyOf(projectCases);
   }
 
   @Override
   public ControlFlowLowering forProject(final ProjectContext project) {
-    return new PythonControlFlow(PythonProjectNoReturn.of(project));
+    return new PythonControlFlow(
+        PythonProjectNoReturn.of(project),
+        PythonProjectClassScan.testCases(project)
+    );
   }
 
   @Override
   public String projectDigest() {
-    return String.join(",", new TreeSet<>(projectNever));
+    return String.join(",", new TreeSet<>(projectNever))
+        + "|"
+        + String.join(",", new TreeSet<>(projectCases));
   }
 
   @Override
   public ControlFlowResult lower(final SourceUnit unit, final SyntaxNode tree) {
     final List<ControlFlowGraph> graphs = new ArrayList<>();
     final Map<String, String> imports = PythonImportAliases.of(tree);
+    final Map<String, String> projectImports = PythonImportAliases.of(tree, unit.path());
     final Set<String> collections = PythonLiteralCollections.of(tree);
     final String owner =
         ROOT.moduleOf(unit.path()).map(module -> module.name() + "#").orElse("");
@@ -72,9 +80,10 @@ public final class PythonControlFlow implements ControlFlowLowering {
             owner,
             topLevelFunctions(tree),
             new PythonNeverFacts(
-                PythonNoReturnCalls.declared(tree, imports),
+                PythonNoReturnCalls.declared(tree, projectImports),
                 projectNever,
-                PythonTestCases.of(tree, imports)
+                PythonTestCases.of(tree, projectImports, projectCases),
+                projectImports
             ),
             PythonCalleeAliases.of(tree)
         );

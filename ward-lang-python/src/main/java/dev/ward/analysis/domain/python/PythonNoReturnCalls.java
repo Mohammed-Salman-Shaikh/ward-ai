@@ -14,7 +14,8 @@ import java.util.regex.Pattern;
  * never returns, or {@code assert False} and {@code assert 0}. The callee is resolved through the
  * imports of the file, so a local function named {@code abort} does not count. A function of the
  * file counts when its return annotation is {@code NoReturn} or {@code Never}, resolved the same
- * way, and so does one that another file of the project declares so and this file imports, and
+ * way, and so does one that another file of the project declares so and this file imports, by an
+ * absolute or a relative import, and
  * {@code pytest.fail}, {@code pytest.skip}, {@code pytest.exit} and {@code pytest.xfail}.
  */
 final class PythonNoReturnCalls {
@@ -97,10 +98,10 @@ final class PythonNoReturnCalls {
       return false;
     }
     final String callee = call.group(1);
-    if (facts.never().local().contains(callee) && !facts.imports().containsKey(callee)) {
+    if (facts.never().local().contains(callee) && !facts.never().imports().containsKey(callee)) {
       return true;
     }
-    return resolve(callee, facts.imports())
+    return resolve(callee, facts.never().imports())
         .filter(name -> NEVER_RETURN.contains(name) || facts.never().callables().contains(name))
         .isPresent();
   }
