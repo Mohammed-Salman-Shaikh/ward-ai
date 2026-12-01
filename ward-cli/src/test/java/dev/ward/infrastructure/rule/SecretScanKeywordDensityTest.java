@@ -3,9 +3,7 @@ package dev.ward.infrastructure.rule;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.ward.analysis.domain.rule.RuleMatch;
-import java.time.Duration;
 import java.util.List;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -34,10 +32,8 @@ final class SecretScanKeywordDensityTest extends SecretScanSupport {
     final String oneLine = keyword.repeat(ONE_LINE) + "\n";
 
     for (final String text : List.of(dotted.repeat(LINES), oneLine)) {
-      final List<RuleMatch> matches =
-          Assertions.assertTimeout(Duration.ofSeconds(5), () -> run(bundled(rule), CONFIG, text));
-
-      assertThat(matches).isEmpty();
+      // An overrun of the work budget throws, so this does not depend on wall time.
+      assertThat(run(bundled(rule), CONFIG, text)).isEmpty();
     }
   }
 

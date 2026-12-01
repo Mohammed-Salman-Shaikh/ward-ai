@@ -2,17 +2,12 @@ package dev.ward.application.gate;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.ward.analysis.domain.port.AnalysisFailedException;
 import dev.ward.analysis.domain.rule.RuleMatcher;
-import dev.ward.analysis.domain.rule.TextCompiledRule;
-import dev.ward.analysis.domain.rule.check.SecretScanCheck;
 import dev.ward.domain.config.SecretsOptions;
 import dev.ward.domain.gate.GateResult;
 import dev.ward.domain.gate.GateStatus;
 import dev.ward.infrastructure.rule.DeclarativeRuleMatcher;
 import java.io.IOException;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Proxy;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -107,7 +102,11 @@ final class SecretGateSkipsTest extends SecretGateTestSupport {
   @Override
   protected AnalysisPorts ports() {
     final AnalysisPorts base = super.ports();
-    final RuleMatcher slow = new SlowOnOneFile(new DeclarativeRuleMatcher())::compile;
+    final RuleMatcher slow = new OverBudgetOnFile(
+        new DeclarativeRuleMatcher(),
+        "ward:secrets/github-pat",
+        SLOW
+    );
     return new AnalysisPorts(
         base.rules(),
         slow,
@@ -119,34 +118,5 @@ final class SecretGateSkipsTest extends SecretGateTestSupport {
         base.dependencies(),
         base.nativeTypeFacts()
     );
-  }
-
-  /** Makes the GitHub token rule go over its budget on {@link #SLOW}, as a test double. */
-  private record SlowOnOneFile(RuleMatcher delegate) {
-    dev.ward.analysis.domain.rule.CompiledRule compile(
-        final dev.ward.analysis.domain.rule.RuleDefinition definition
-    ) {
-      final dev.ward.analysis.domain.rule.CompiledRule real = delegate.compile(definition);
-      if (!"ward:secrets/github-pat".equals(definition.id())
-          || !(real instanceof TextCompiledRule)) {
-        return real;
-      }
-      return (dev.ward.analysis.domain.rule.CompiledRule)
-          Proxy.newProxyInstance(
-              getClass().getClassLoader(),
-              new Class<?> [] {TextCompiledRule.class},
-              (proxy, method, args) -> {
-                if ("textMatches".equals(method.getName())
-                    && SLOW.equals(((dev.ward.analysis.domain.ir.TextFile)args[0]).path())) {
-                  throw new AnalysisFailedException(SecretScanCheck.OVER_BUDGET);
-                }
-                try {
-                  return method.invoke(real, args);
-                } catch (final InvocationTargetException exception) {
-                  throw exception.getCause();
-                }
-              }
-          );
-    }
   }
 }
