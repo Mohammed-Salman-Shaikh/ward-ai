@@ -92,6 +92,7 @@ final class FactCallChecks {
         new CallFactsCheck.Criteria(
             TomlValues.optionalStrings(toml, "declaring-types"),
             TomlValues.optionalStrings(toml, "names"),
+            TomlValues.optionalStrings(toml, "parameter-lists"),
             TomlValues.optionalStrings(toml, "method-annotations"),
             TomlValues.optionalStrings(toml, "declaring-annotations"),
             TomlValues.optionalStrings(toml, "receiver-ancestors"),

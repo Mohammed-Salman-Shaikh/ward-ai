@@ -19,14 +19,16 @@ message = "locale-dependent case conversion; pass a Locale, such as Locale.ROOT"
 [[rules]]
 id = "ward:java/dm-default-encoding"
 language = "java"
-capability = "SYNTAX"
+capability = "TYPES"
 severity = "error"
 category = "correctness"
 presets = ["standard", "strict"]
 body = '''
-check = "forbidden-node"
-kinds = ["expression"]
-text = '^(?:[\w.()\[\]]*\.getBytes\(\)|new(?:FileReader|FileWriter)\([^,]*\)|new(?:InputStreamReader|OutputStreamWriter)\((?:[^,()]|\([^()]*\))*\))$'
+check = "call-facts"
+declaring-types = ["java.lang.String", "java.io.InputStreamReader", "java.io.OutputStreamWriter", "java.io.FileReader", "java.io.FileWriter"]
+names = ["getBytes", "<init>"]
+parameter-lists = ["java.lang.String#", "java.lang.String#byte[]", "java.lang.String#byte[],int,int", "java.io.InputStreamReader#java.io.InputStream", "java.io.OutputStreamWriter#java.io.OutputStream", "java.io.FileReader#java.io.File", "java.io.FileReader#java.lang.String", "java.io.FileReader#java.io.FileDescriptor", "java.io.FileWriter#java.io.File", "java.io.FileWriter#java.lang.String", "java.io.FileWriter#java.io.FileDescriptor", "java.io.FileWriter#java.io.File,boolean", "java.io.FileWriter#java.lang.String,boolean"]
+text = '^new(java\.io\.)?(InputStreamReader|OutputStreamWriter|FileReader|FileWriter)\((?:[^(),]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*\)$|(^|\.)getBytes\(\)$|^new(java\.lang\.)?String\((?:[^(),]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*(,(?:[^(),]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*,(?:[^(),]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*)?\)$'
 message = "uses the default platform encoding; pass a Charset"
 '''
 
