@@ -3,7 +3,7 @@ package dev.ward.analysis.application.rule;
 import dev.ward.analysis.domain.ir.AnalysisFinding;
 import dev.ward.analysis.domain.ir.AnalysisLanguage;
 import dev.ward.analysis.domain.ir.SourceUnit;
-import dev.ward.analysis.domain.ir.SyntaxNode;
+import dev.ward.analysis.domain.port.FileWork;
 import dev.ward.analysis.domain.port.WorkLimit;
 import dev.ward.analysis.domain.rule.CompiledRule;
 import dev.ward.analysis.domain.rule.ProjectFiles;
@@ -13,7 +13,6 @@ import dev.ward.analysis.domain.rule.RuleRunResult;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.SortedMap;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
@@ -29,6 +28,7 @@ public final class RuleEngine {
 
   private final RuleMatcher matcher;
   private final WorkLimit limit;
+  private final FileWork fileWork;
 
   /** Creates an engine that builds its rules with {@code matcher} and analyzes a unit at a time. */
   public RuleEngine(final RuleMatcher matcher) {
@@ -40,8 +40,16 @@ public final class RuleEngine {
    * as {@code limit} allows.
    */
   public RuleEngine(final RuleMatcher matcher, final WorkLimit limit) {
+    this(matcher, limit, FileWork.none());
+  }
+
+  /**
+   * Like the constructor without {@code fileWork}, and tells it the time of each rule on each unit.
+   */
+  public RuleEngine(final RuleMatcher matcher, final WorkLimit limit, final FileWork fileWork) {
     this.matcher = matcher;
     this.limit = limit;
+    this.fileWork = fileWork;
   }
 
   /**
@@ -69,7 +77,7 @@ public final class RuleEngine {
     final Map<AnalysisLanguage, FrontendSupport> support = supportByLanguage(frontends);
     final RuleRunCollector collector = new RuleRunCollector();
     final List<PreparedRule> prepared = PreparedRule.all(rules, support, matcher, collector);
-    final UnitRuns runs = new UnitRuns(support, prepared, snapshot);
+    final UnitRuns runs = new UnitRuns(support, prepared, snapshot, fileWork);
     analyzed(units, runs).forEach(collector::addAll);
     final RuleRunResult result = collector.result();
     return new RuleRunResult(
@@ -183,7 +191,7 @@ public final class RuleEngine {
           .ifPresent(
               compiled ->
                   findings.addAll(
-                      projectFindings(
+                      ProjectCheckScope.findings(
                           compiled,
                           ProjectCheckScope.parsedTrees(
                               ProjectCheckScope.reads(rule, compiled.definition(), support),
@@ -197,17 +205,6 @@ public final class RuleEngine {
           );
     }
     return List.copyOf(findings);
-  }
-
-  private static List<AnalysisFinding> projectFindings(
-      final CompiledRule rule,
-      final SortedMap<String,
-      SyntaxNode> parsed,
-      final ProjectFiles files
-  ) {
-    return rule.project(parsed, files).stream()
-        .map(match -> RuleFindings.at(rule.definition(), match.path(), match.match()))
-        .toList();
   }
 
   private static Map<AnalysisLanguage, FrontendSupport> supportByLanguage(

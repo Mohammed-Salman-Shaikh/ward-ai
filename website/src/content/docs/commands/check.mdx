@@ -130,7 +130,12 @@ Each check with a [`paths` table](/configuration/ward-toml/#partial-checks) is h
 | Include one of the check's `full` files | Runs in full |
 
 The `ward` check always analyzes the whole project through its incremental cache, so an unchanged
-file is not re-analyzed. A narrowed `ward` check reports the structural findings of the edited files,
+file is not re-analyzed. With a cold cache, `--path` does not make it faster: these stages still run
+over every file of the project, and only the final report is narrowed: reading the sources, the
+parse and dependency summaries of all files, the taint summaries, the cache keys of all units, the
+rules over every file the cache does not hold, and the project-wide rules. Run the check once
+without `--path` to warm the cache, and use [`--verbose`](#verbose-diagnostics) to see where the
+time goes. A narrowed `ward` check reports the structural findings of the edited files,
 and the dependency findings of the edited files and of the files that depend on them. Each of its
 findings is one a full run reports too, and an analysis error anywhere in the project still fails it.
 
@@ -254,6 +259,16 @@ Use `--verbose` before or after `check` to send compact execution diagnostics to
 ward --verbose check
 ward check --format json --verbose > report.json 2> diagnostics.log
 ```
+
+With the `ward` gate, `--verbose` also prints one line per stage with its duration in
+milliseconds (`stage reading sources took 120 ms`; the stages are loading rules, reading sources,
+taint summaries, unit keys, cache read, analysis, cache write and project-wide rules). A file whose
+work runs longer than 30 seconds is named while the run is still going
+(`slow file still running file=<path> work=<rule id or summary> seconds=<n>`). At the end the 10
+slowest files are listed with their parse and analysis times (`file=<path> parse=<n> ms
+analysis=<n> ms`): parse is the parse and dependency summary of the file, analysis the time of the
+rules on it, with the tree building they need. Paths are relative to the project; no source text is
+logged.
 
 Diagnostics describe discovery, profile selection, the gate lifecycle, fail-fast skips, and safe
 process status metadata. They never contain gate stdout or stderr, command arguments, configuration

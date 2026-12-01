@@ -4,6 +4,7 @@ import dev.ward.analysis.domain.ir.AnalysisLanguage;
 import dev.ward.analysis.domain.ir.SourceUnit;
 import dev.ward.analysis.domain.ir.SyntaxNode;
 import dev.ward.analysis.domain.port.AnalysisFailedException;
+import dev.ward.analysis.domain.port.FileWork;
 import dev.ward.analysis.domain.port.FindingSuppression;
 import dev.ward.analysis.domain.rule.CompiledRule;
 import dev.ward.analysis.domain.rule.DependencyView;
@@ -30,13 +31,16 @@ final class UnitRuns {
   private final Set<String> nodeKinds;
   private final DependencySnapshot snapshot;
   private final RelatedFlows related;
+  private final FileWork fileWork;
 
   UnitRuns(
       final Map<AnalysisLanguage,
       FrontendSupport> support,
       final List<PreparedRule> prepared,
-      final DependencySnapshot snapshot
+      final DependencySnapshot snapshot,
+      final FileWork fileWork
   ) {
+    this.fileWork = fileWork;
     this.support = LockedTypeSources.of(support);
     this.prepared = List.copyOf(prepared);
     this.needs = Map.copyOf(PreparedRule.needs(prepared));
@@ -54,7 +58,7 @@ final class UnitRuns {
     for (final PreparedRule rule : prepared) {
       units.stream()
           .filter(unit -> rule.runnable().contains(unit.language()))
-          .forEach(unit -> rule.rule().ifPresent(compiled -> run(compiled, unit, work)));
+          .forEach(unit -> rule.rule().ifPresent(compiled -> timed(compiled, unit, work)));
     }
     return work.collector();
   }
@@ -68,7 +72,7 @@ final class UnitRuns {
     prepared.stream()
         .filter(rule -> rule.runnable().contains(unit.language()))
         .flatMap(rule -> rule.rule().stream())
-        .forEach(compiled -> run(compiled, unit, work));
+        .forEach(compiled -> timed(compiled, unit, work));
     return work.collector();
   }
 
@@ -77,6 +81,15 @@ final class UnitRuns {
         new UnitTrees(support, needs),
         new SharedNodes(nodeKinds),
         new RuleRunCollector()
+    );
+  }
+
+  private void timed(final CompiledRule rule, final SourceUnit unit, final Work work) {
+    fileWork.time(
+        unit.path(),
+        FileWork.Phase.ANALYSIS,
+        rule.definition().id(),
+        () -> run(rule, unit, work)
     );
   }
 
