@@ -1,5 +1,7 @@
 final class Check {
-  Object test() {
-    return Pattern.compile("(");
+  Object test(String value) {
+    Pattern.compile("(");
+    value.split("\\");
+    return value.split("[");
   }
 }

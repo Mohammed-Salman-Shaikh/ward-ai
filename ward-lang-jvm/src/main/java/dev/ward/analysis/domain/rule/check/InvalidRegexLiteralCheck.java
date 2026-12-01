@@ -12,7 +12,9 @@ import java.util.regex.PatternSyntaxException;
 
 /**
  * Reports a call of {@code compile}, {@code matches}, {@code split}, {@code replaceAll} or {@code
- * replaceFirst} whose first argument is a string literal that is not a valid regular expression.
+ * replaceFirst} whose first argument is a single string literal that is not a valid regular
+ * expression. An argument that continues after the literal, such as a concatenation with a
+ * constant, is a different pattern at run time and is not judged.
  */
 public final class InvalidRegexLiteralCheck implements UnitCheck {
   private static final String METHOD_CALL = "methodCall";
@@ -20,7 +22,7 @@ public final class InvalidRegexLiteralCheck implements UnitCheck {
   private static final Pattern ESCAPE = Pattern.compile("\\\\(.)");
   private static final Pattern CALL =
       Pattern.compile(
-          "^(compile|matches|split|replaceAll|replaceFirst)\\((\"(?:[^\"\\\\]|\\\\.)*+\")"
+          "^(compile|matches|split|replaceAll|replaceFirst)\\((\"(?:[^\"\\\\]|\\\\.)*+\")\\s*+[,)]"
       );
 
   private final String message;
