@@ -3,6 +3,7 @@ package dev.ward.analysis.domain.node.lint;
 import dev.ward.analysis.domain.ir.SyntaxNode;
 import dev.ward.analysis.domain.rule.RuleMatch;
 import dev.ward.analysis.domain.types.FactKind;
+import dev.ward.analysis.domain.types.TypeRef;
 import dev.ward.analysis.domain.types.UnitTypeFacts;
 import java.util.ArrayList;
 import java.util.List;
@@ -16,6 +17,7 @@ public final class MisusedPromiseCheck extends TypedCheck {
   private static final String IF = "ifStatement";
   private static final String PROPERTY = "propertyAssignment";
   private static final String SPREAD = "...";
+  private static final String NAME = "Promise";
 
   private final boolean checksConditionals;
   private final boolean checksSpreads;
@@ -86,6 +88,41 @@ public final class MisusedPromiseCheck extends TypedCheck {
   }
 
   private static boolean isPromise(final UnitTypeFacts types, final SyntaxNode node) {
-    return typeOf(types, node).filter(TypedCheck::isPromise).isPresent();
+    return typeOf(types, node).filter(MisusedPromiseCheck::isAlwaysPromise).isPresent();
+  }
+
+  /** A union is a promise only when every part is one; {@code Promise<T> | null} is a presence check. */
+  private static boolean isAlwaysPromise(final TypeRef type) {
+    if (type.arrayDepth() > 0) {
+      return false;
+    }
+    for (final String part : unionParts(type.name())) {
+      if (!(NAME.equals(part) || part.startsWith(NAME + "<"))) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  /** Splits a printed type at the {@code |} outside brackets, braces and parentheses. */
+  private static List<String> unionParts(final String name) {
+    final List<String> parts = new ArrayList<>();
+    int depth = 0;
+    int start = 0;
+    for (int i = 0; i < name.length(); i++) {
+      switch (name.charAt(i)) {
+        case '<', '(', '{', '[' -> depth++;
+        case '>', ')', '}', ']' -> depth--;
+        case '|' -> {
+          if (depth == 0) {
+            parts.add(name.substring(start, i).trim());
+            start = i + 1;
+          }
+        }
+        default -> {}
+      }
+    }
+    parts.add(name.substring(start).trim());
+    return parts;
   }
 }
