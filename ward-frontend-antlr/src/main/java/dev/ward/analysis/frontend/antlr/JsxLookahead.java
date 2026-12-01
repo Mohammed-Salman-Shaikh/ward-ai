@@ -43,7 +43,7 @@ public final class JsxLookahead {
       offset++;
     }
     final int next = input.LA(offset);
-    if (next == '>') {
+    if (next == GREATER_THAN) {
       offset++;
       while (isSpace(input.LA(offset))) {
         offset++;
