@@ -21,6 +21,7 @@ import dev.ward.analysis.domain.rule.check.IncompatibleArgumentCheck;
 import dev.ward.analysis.domain.rule.check.LoopAllocationCheck;
 import dev.ward.analysis.domain.rule.check.MethodOutsideScopeCheck;
 import dev.ward.analysis.domain.rule.check.NonExhaustiveSwitchCheck;
+import dev.ward.analysis.domain.rule.check.NonNegativeSizeCheck;
 import dev.ward.analysis.domain.rule.check.ReferenceEqualityCheck;
 import dev.ward.analysis.domain.rule.check.RepeatedCallArgumentCheck;
 import dev.ward.analysis.domain.rule.check.SynchronizedOnTypeCheck;
@@ -88,6 +89,16 @@ final class TypeAwareChecks {
         entry(
             "check-result-set",
             toml -> new CheckResultSetCheck(TomlValues.required(toml, MESSAGE))
+        ),
+        entry(
+            "nonnegative-size-comparison",
+            toml ->
+                new NonNegativeSizeCheck(
+                    TomlValues.strings(toml, TYPES),
+                    TomlValues.strings(toml, "comparisons"),
+                    toml.getBoolean("array-length", () -> false),
+                    TomlValues.required(toml, MESSAGE)
+                )
         ),
         entry(
             "loop-allocation",

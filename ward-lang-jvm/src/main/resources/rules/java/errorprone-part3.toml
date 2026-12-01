@@ -116,14 +116,15 @@ message = "nextInt() % n can be negative; use nextInt(n)"
 [[rules]]
 id = "ward:java/size-greater-than-or-equals-zero"
 language = "java"
-capability = "SYNTAX"
+capability = "TYPES"
 severity = "error"
 category = "correctness"
 presets = ["standard"]
 body = '''
-check = "forbidden-node"
-kinds = ["expression"]
-text = '^[\w.]*\.(?:size\(\)|length\(\)|length)>=0$'
+check = "nonnegative-size-comparison"
+types = ["java.util.Collection", "java.util.Map", "java.lang.CharSequence"]
+comparisons = ["size>=0"]
+array-length = true
 message = "a size or length is never negative; this comparison is always true"
 '''
 

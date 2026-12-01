@@ -1,0 +1,122 @@
+{
+  "3:17-3:17": {
+    "type": {
+      "name": "java.util.List"
+    },
+    "members": {
+      "ancestors": [
+        {
+          "name": "java.util.Collection"
+        },
+        {
+          "name": "java.lang.Iterable"
+        },
+        {
+          "name": "java.lang.Object"
+        }
+      ]
+    }
+  },
+  "4:17-4:18": {
+    "type": {
+      "name": "java.lang.StringBuilder"
+    },
+    "members": {
+      "ancestors": [
+        {
+          "name": "java.lang.CharSequence"
+        },
+        {
+          "name": "java.lang.Object"
+        }
+      ]
+    }
+  },
+  "5:17-5:19": {
+    "type": {
+      "name": "java.lang.String",
+      "array": 1
+    }
+  },
+  "6:17-6:17": {
+    "type": {
+      "name": "java.util.Map"
+    },
+    "members": {
+      "ancestors": [
+        {
+          "name": "java.lang.Object"
+        }
+      ]
+    }
+  },
+  "16:17-16:19": {
+    "type": {
+      "name": "Res"
+    },
+    "members": {
+      "ancestors": [
+        {
+          "name": "java.lang.annotation.Annotation"
+        },
+        {
+          "name": "java.lang.Object"
+        }
+      ]
+    }
+  },
+  "17:17-17:21": {
+    "type": {
+      "name": "Other"
+    },
+    "members": {
+      "ancestors": [
+        {
+          "name": "java.lang.Object"
+        }
+      ]
+    }
+  },
+  "18:17-18:21": {
+    "type": {
+      "name": "Other"
+    },
+    "members": {
+      "ancestors": [
+        {
+          "name": "java.lang.Object"
+        }
+      ]
+    }
+  },
+  "19:18-19:20": {
+    "type": {
+      "name": "Res"
+    },
+    "members": {
+      "ancestors": [
+        {
+          "name": "java.lang.annotation.Annotation"
+        },
+        {
+          "name": "java.lang.Object"
+        }
+      ]
+    }
+  },
+  "19:36-19:38": {
+    "type": {
+      "name": "Res"
+    },
+    "members": {
+      "ancestors": [
+        {
+          "name": "java.lang.annotation.Annotation"
+        },
+        {
+          "name": "java.lang.Object"
+        }
+      ]
+    }
+  }
+}

@@ -7,6 +7,7 @@ import dev.ward.analysis.application.rule.CheckRegistry;
 import dev.ward.analysis.application.rule.TomlLists;
 import dev.ward.analysis.application.rule.TomlValues;
 import dev.ward.analysis.domain.rule.check.CovariantEqualsCheck;
+import dev.ward.analysis.domain.rule.check.EmptyIfCheck;
 import dev.ward.analysis.domain.rule.check.EqualsAvoidNullCheck;
 import dev.ward.analysis.domain.rule.check.EqualsHashCodeCheck;
 import dev.ward.analysis.domain.rule.check.FallThroughCheck;
@@ -44,6 +45,7 @@ final class CodingChecks {
                     TomlValues.required(toml, MESSAGE)
                 )
         ),
+        entry("empty-if", toml -> new EmptyIfCheck(TomlValues.required(toml, MESSAGE))),
         entry(
             "fall-through",
             toml ->

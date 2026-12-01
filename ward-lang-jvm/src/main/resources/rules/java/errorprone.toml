@@ -51,9 +51,7 @@ severity = "error"
 category = "correctness"
 presets = ["standard"]
 body = '''
-check = "forbidden-node"
-kinds = ["statement"]
-text = '^if\s*\(.*\)\s*(;|\{\s*\})$'
+check = "empty-if"
 message = "if statement with an empty body; remove it or put the intended code in the body"
 '''
 
@@ -82,6 +80,7 @@ body = '''
 check = "forbidden-node"
 kinds = ["statement"]
 text = '^new\s*[\w.]*(Exception|Error|Throwable)\s*\((?:[^;()]|\([^;()]*\))*\)\s*;?$'
+not-parent-path = "blockStatement>switchRuleOutcome>switchLabeledRule>switchExpression>expression"
 message = "exception created but never thrown; add the throw or remove the statement"
 '''
 

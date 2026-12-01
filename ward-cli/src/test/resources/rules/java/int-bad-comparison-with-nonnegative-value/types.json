@@ -1,0 +1,95 @@
+{
+  "3:12-3:17": {
+    "type": {
+      "name": "java.util.List"
+    },
+    "members": {
+      "ancestors": [
+        {
+          "name": "java.util.Collection"
+        },
+        {
+          "name": "java.lang.Iterable"
+        },
+        {
+          "name": "java.lang.Object"
+        }
+      ]
+    }
+  },
+  "11:12-11:14": {
+    "type": {
+      "name": "Res"
+    },
+    "members": {
+      "ancestors": [
+        {
+          "name": "java.lang.annotation.Annotation"
+        },
+        {
+          "name": "java.lang.Object"
+        }
+      ]
+    }
+  },
+  "11:36-11:38": {
+    "type": {
+      "name": "Res"
+    },
+    "members": {
+      "ancestors": [
+        {
+          "name": "java.lang.annotation.Annotation"
+        },
+        {
+          "name": "java.lang.Object"
+        }
+      ]
+    }
+  },
+  "3:16-3:19": {
+    "type": {
+      "name": "java.lang.StringBuilder"
+    },
+    "members": {
+      "ancestors": [
+        {
+          "name": "java.lang.CharSequence"
+        },
+        {
+          "name": "java.lang.Object"
+        }
+      ]
+    }
+  },
+  "7:13-7:15": {
+    "type": {
+      "name": "java.util.Map"
+    },
+    "members": {
+      "ancestors": [
+        {
+          "name": "java.lang.Object"
+        }
+      ]
+    }
+  },
+  "11:17-11:21": {
+    "type": {
+      "name": "java.util.List"
+    },
+    "members": {
+      "ancestors": [
+        {
+          "name": "java.util.Collection"
+        },
+        {
+          "name": "java.lang.Iterable"
+        },
+        {
+          "name": "java.lang.Object"
+        }
+      ]
+    }
+  }
+}
