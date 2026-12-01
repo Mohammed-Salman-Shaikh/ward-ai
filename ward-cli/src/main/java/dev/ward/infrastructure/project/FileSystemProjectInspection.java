@@ -15,12 +15,14 @@ import dev.ward.infrastructure.project.rust.CargoWorkspaces;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.util.stream.Collectors;
 import javax.inject.Inject;
 import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilder;
@@ -77,7 +79,7 @@ public final class FileSystemProjectInspection implements ProjectInspection {
     final Path from = start.toAbsolutePath().normalize();
     final Optional<Path> limit = ProjectRoots.searchLimit(from);
     for (Path dir = from; dir != null; dir = ProjectRoots.parentWithin(dir, limit)) {
-      final Optional<Project> project = projectAt(dir);
+      final Optional<Project> project = detectedAt(dir);
       if (project.isPresent()) {
         final Project root =
             ProjectRoots.inRepository(ProjectRoots.aggregatorOf(project.get(), limit));
@@ -117,6 +119,43 @@ public final class FileSystemProjectInspection implements ProjectInspection {
 
   private static boolean isRepositoryRoot(final Path dir) {
     return Files.exists(dir.resolve(GIT)) || Files.exists(dir.resolve(POM));
+  }
+
+  private static Optional<Project> detectedAt(final Path dir) {
+    return projectAt(dir).or(() -> sourcesOnly(dir));
+  }
+
+  /**
+   * Returns the project of a directory with {@code ward.toml} and no manifest: no build tool, and
+   * the languages of the projects below it (Java when it has none).
+   */
+  private static Optional<Project> sourcesOnly(final Path dir) {
+    if (!Files.isRegularFile(dir.resolve(ProjectRoots.WARD_TOML))) {
+      return Optional.empty();
+    }
+    final List<Project> nested =
+        RepositoryProjectScan.scan(dir, MAX_SEARCH_DEPTH).stream()
+            .map(DiscoveredProject::project)
+            .toList();
+    final Set<Language> languages =
+        nested.stream().flatMap(found -> found.languages().stream()).collect(
+            Collectors.toCollection(() -> EnumSet.noneOf(Language.class))
+        );
+    final Language primary = nested.isEmpty() ? Language.JAVA : nested.getFirst().language();
+    return Optional.of(
+        new Project(
+            dir,
+            primary,
+            BuildTool.NONE,
+            Framework.NONE,
+            false,
+            dir,
+            languages,
+            "",
+            TaskRunner.NONE,
+            null
+        )
+    );
   }
 
   /** Returns the project whose marker file is in {@code dir}, if there is one. */

@@ -162,6 +162,19 @@ Swift:        6.1
 Project root: /path/to/package
 ```
 
+## Repositories with several builds
+
+A directory with a `ward.toml` and no root manifest (no `pom.xml`, `build.gradle(.kts)`,
+`package.json`, `pyproject.toml` or other marker) is still a project. `ward detect` reports it with
+`Build tool: sources only`; its languages are those of the builds below it (Java when it has none).
+`ward check` analyses the sources of every language it finds and runs the gates that need no build
+tool, such as `ward`, `ward-format` and `secrets`. A gate whose command needs a build tool runs that
+command from the directory, so give it a path that exists there. `ward init` does not configure such
+a project: run it in a nested build, or `ward init` from the repository root to choose among the
+builds it finds.
+
+Without a `ward.toml` and without a manifest, the result is still `No supported project detected.`
+
 ## Where the search stops
 
 `ward detect`, `ward check` and every other command that finds the project look for a build file
