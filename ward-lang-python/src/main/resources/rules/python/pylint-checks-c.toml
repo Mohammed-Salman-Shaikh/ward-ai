@@ -332,7 +332,7 @@ message = "conditional statement with a constant test"
 [[rules]]
 id = "ward:python/try-except-raise"
 language = "python"
-capability = "SYNTAX"
+capability = "SCOPES"
 severity = "error"
 category = "correctness"
 presets = ["standard", "strict"]

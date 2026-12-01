@@ -1,7 +1,11 @@
 package dev.ward.analysis.domain.rule.check;
 
+import dev.ward.analysis.domain.ir.SourceUnit;
 import dev.ward.analysis.domain.ir.SyntaxNode;
+import dev.ward.analysis.domain.python.PythonImportAliases;
+import dev.ward.analysis.domain.rule.FlowView;
 import dev.ward.analysis.domain.rule.RuleMatch;
+import dev.ward.analysis.domain.rule.ScopeView;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -12,7 +16,9 @@ import java.util.regex.Pattern;
 /**
  * Reports an {@code except} clause whose body text matches a pattern, like Ruff {@code S112} (a
  * body that is only {@code continue}) and {@code SIM105} (only {@code pass}, in a {@code try} of
- * one statement and one handler).
+ * one statement and one handler). With {@code unlessLater} the exception classes that the other
+ * modules of the project declare are read through the scopes of the unit, when the rule runs with
+ * the capability that gives them.
  */
 public final class HandlerBodyCheck implements RuleCheck {
   private static final Set<String> KINDS = Set.of("try_stmt");
@@ -59,13 +65,41 @@ public final class HandlerBodyCheck implements RuleCheck {
 
   @Override
   public List<RuleMatch> matches(final SyntaxNode root) {
+    return run(root, Map.of(), Map.of());
+  }
+
+  @Override
+  public List<RuleMatch> matches(
+      final SyntaxNode root,
+      final FlowView flow,
+      final ScopeView scopes,
+      final SourceUnit unit
+  ) {
+    final Map<String, List<String>> project =
+        unlessLater ? scopes.analysis().projectClassBases() : Map.of();
+    return run(
+        root,
+        project.isEmpty() ? Map.of() : PythonImportAliases.of(root, unit.path()),
+        project
+    );
+  }
+
+  private List<RuleMatch> run(
+      final SyntaxNode root,
+      final Map<String,
+      String> imports,
+      final Map<String,
+      List<String>> project
+  ) {
     final List<RuleMatch> found = new ArrayList<>();
-    final Map<String, List<String>> local =
-        unlessLater ? PythonExceptionTypes.localClasses(root) : Map.of();
+    final ExceptionScope scope =
+        unlessLater
+            ? ExceptionScope.of(root, imports, project)
+            : ExceptionScope.local(Map.of());
     for (final SyntaxWalk.Visit visit : SyntaxWalk.visits(root, KINDS)) {
       final SyntaxNode attempt = visit.node();
       if (!sole || single(attempt)) {
-        handlers(attempt, local, found);
+        handlers(attempt, scope, found);
       }
     }
     return List.copyOf(found);
@@ -73,8 +107,7 @@ public final class HandlerBodyCheck implements RuleCheck {
 
   private void handlers(
       final SyntaxNode attempt,
-      final Map<String,
-      List<String>> local,
+      final ExceptionScope scope,
       final List<RuleMatch> found
   ) {
     final List<SyntaxNode> children = attempt.children();
@@ -82,7 +115,7 @@ public final class HandlerBodyCheck implements RuleCheck {
       final SyntaxNode clause = children.get(index);
       if (EXCEPT_CLAUSE.equals(clause.kind())
           && body.matcher(SyntaxWalk.text(children.get(index + BODY_OFFSET)).strip()).matches()
-          && !(unlessLater && caughtLater(children, index, local))) {
+          && !(unlessLater && caughtLater(children, index, scope))) {
         found.add(new RuleMatch(clause.span(), message));
       }
     }
@@ -91,8 +124,7 @@ public final class HandlerBodyCheck implements RuleCheck {
   private static boolean caughtLater(
       final List<SyntaxNode> children,
       final int index,
-      final Map<String,
-      List<String>> local
+      final ExceptionScope scope
   ) {
     final List<String> later =
         children.subList(index + 1, children.size()).stream()
@@ -102,7 +134,7 @@ public final class HandlerBodyCheck implements RuleCheck {
     return PythonExceptionTypes.caughtByLater(
         SyntaxWalk.spacedText(children.get(index)),
         later,
-        local
+        scope
     );
   }
 

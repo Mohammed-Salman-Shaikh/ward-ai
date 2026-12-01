@@ -3,6 +3,8 @@ package dev.ward.analysis.domain.port;
 import dev.ward.analysis.domain.ir.SourceUnit;
 import dev.ward.analysis.domain.ir.SyntaxNode;
 import dev.ward.analysis.domain.scope.UnitScopes;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -50,5 +52,18 @@ public interface ScopeAnalysis {
    */
   default String projectDigest() {
     return "";
+  }
+
+  /**
+   * Returns the classes the project declares outside the unit a rule reads, by the dotted name
+   * through which a file imports each class, with the dotted names of its bases, for a rule that
+   * follows a class hierarchy across files. A name that is only a re-export of a class has one
+   * base, which starts with {@code =} and names that class. An analysis with no such source
+   * returns none.
+   *
+   * @return the bases by class name, never null
+   */
+  default Map<String, List<String>> projectClassBases() {
+    return Map.of();
   }
 }
