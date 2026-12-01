@@ -24,8 +24,10 @@ Init reports these and writes nothing; say what to change before the user approv
 
 - **Project kind.** `Package.swift` at the root makes a SwiftPM package. An `.xcodeproj` makes an
   Xcode project. Tuist (`Project.swift`) and XcodeGen (`project.yml`) are refused.
-- **Xcode schemes.** Init reads the shared schemes with `xcodebuild -list -json`. One scheme is used
-  automatically; several need a choice.
+- **Xcode schemes.** Init reads the shared schemes with `xcodebuild -list -json`, which it stops after
+  120 seconds (Xcode can block on resolving remote Swift packages) and runs without package updates.
+  With `--scheme <name>` it does not run the listing. One scheme is used automatically; several need
+  a choice.
 - **Platform.** The Xcode test runs on `iOS Simulator`, unless every target builds for macOS only,
   then `macOS`.
 - **Earlier SwiftLint files.** An earlier init may have left Ward-owned `.swiftlint.yml`,
