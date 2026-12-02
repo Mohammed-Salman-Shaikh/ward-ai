@@ -16,7 +16,6 @@ final class NodeIfs {
   private final NodeBranches branches;
   private final NodeGuards guards;
   private final NodeReturnMarks marks;
-  private final NodeNullChecks nullChecks;
   private final NodeStatements statements;
 
   NodeIfs(
@@ -24,14 +23,12 @@ final class NodeIfs {
       final NodeBranches branches,
       final NodeGuards guards,
       final NodeReturnMarks marks,
-      final NodeNullChecks nullChecks,
       final NodeStatements statements
   ) {
     this.flow = flow;
     this.branches = branches;
     this.guards = guards;
     this.marks = marks;
-    this.nullChecks = nullChecks;
     this.statements = statements;
   }
 
@@ -49,7 +46,7 @@ final class NodeIfs {
     flow.edge(flow.current(), after, FlowEdgeKind.NORMAL);
     if (hasElse) {
       flow.moveTo(elseBlock);
-      nullChecks.otherwise(parts.get(CONDITION_INDEX));
+      guards.nullChecks().otherwise(parts.get(CONDITION_INDEX));
       statements.statement(parts.get(ELSE_BODY_INDEX), null);
       flow.edge(flow.current(), after, FlowEdgeKind.NORMAL);
     }

@@ -11,6 +11,7 @@ import java.util.Set;
 final class NodeNeverFixtures {
   static final String CALL_STOP = "stop(\"x\");\n";
   private static final String PATH = "src/a.ts";
+  private static final String EXPRESSION_STATEMENT = "expressionStatement";
 
   private NodeNeverFixtures() {}
 
@@ -26,7 +27,7 @@ final class NodeNeverFixtures {
   }
 
   private static Optional<SyntaxNode> statement(final SyntaxNode node) {
-    if ("expressionStatement".equals(node.kind())) {
+    if (EXPRESSION_STATEMENT.equals(node.kind())) {
       return Optional.of(node);
     }
     return node.children().stream()

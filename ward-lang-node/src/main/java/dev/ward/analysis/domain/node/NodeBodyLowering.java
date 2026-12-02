@@ -46,7 +46,6 @@ final class NodeBodyLowering implements NodeStatements {
 
   private final NodeAccesses accesses = new NodeAccesses();
   private final NodeFlowSites sites;
-  private final NodeParameterSites parameterSites;
   private final ControlFlowBuilder flow;
   private final NodeBranches branches;
   private final NodeIfs ifs;
@@ -56,7 +55,6 @@ final class NodeBodyLowering implements NodeStatements {
   private final NodeJumps jumps;
   private final NodeGuards guards;
   private final NodeReturnMarks marks;
-  private final NodeNullChecks nullChecks;
   private final NodeNeverCalls never;
   private final NodeImports imports;
 
@@ -79,19 +77,16 @@ final class NodeBodyLowering implements NodeStatements {
   ) {
     this.never = never;
     this.imports = imports;
-    final NodeTypes types = new NodeTypes(imports);
-    this.sites = new NodeFlowSites(types, accesses::isSkipped);
-    this.parameterSites = new NodeParameterSites(types);
+    this.sites = new NodeFlowSites(new NodeTypes(imports), accesses::isSkipped);
     this.flow = new ControlFlowBuilder(accesses, sites);
     this.branches = new NodeBranches(flow, accesses);
     this.loops = new NodeLoops(flow, branches, this, accesses);
     this.switches = new NodeSwitches(flow, this);
     this.tries = new NodeTries(flow, this, accesses);
     this.jumps = new NodeJumps(flow, branches);
-    this.nullChecks = new NodeNullChecks(flow);
     this.marks = new NodeReturnMarks(flow, collections, caches);
-    this.guards = new NodeGuards(flow, accesses, tables, nullChecks);
-    this.ifs = new NodeIfs(flow, branches, guards, marks, nullChecks, this);
+    this.guards = new NodeGuards(flow, accesses, tables, new NodeNullChecks(flow));
+    this.ifs = new NodeIfs(flow, branches, guards, marks, this);
   }
 
   /**
@@ -109,7 +104,7 @@ final class NodeBodyLowering implements NodeStatements {
       final List<SyntaxNode> statements,
       final Span span
   ) {
-    marks.entry(function, accesses.parameters(function), parameterSites.of(function));
+    marks.entry(function, accesses.parameters(function), sites.parametersOf(function));
     for (final SyntaxNode statement : statements) {
       statement(statement, null);
     }
@@ -132,7 +127,7 @@ final class NodeBodyLowering implements NodeStatements {
       final SyntaxNode expression,
       final Span span
   ) {
-    flow.record(accesses.parameters(function), parameterSites.of(function));
+    flow.record(accesses.parameters(function), sites.parametersOf(function));
     jumps.returnValue(expression);
     return flow.build(body, span);
   }
@@ -216,7 +211,7 @@ final class NodeBodyLowering implements NodeStatements {
       flow.tries().throwOut();
       return true;
     }
-    nullChecks.assigned(NodeFlowSyntax.text(part));
+    guards.nullChecks().assigned(NodeFlowSyntax.text(part));
     branches.valueStatement(part, NodeFlowSyntax.parts(part).get(0), false);
     return true;
   }

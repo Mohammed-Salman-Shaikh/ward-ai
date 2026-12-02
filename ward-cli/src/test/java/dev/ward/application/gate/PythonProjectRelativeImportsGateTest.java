@@ -1,12 +1,5 @@
 package dev.ward.application.gate;
 
-import static dev.ward.application.gate.PythonImportsProject.BAD;
-import static dev.ward.application.gate.PythonImportsProject.CALLER;
-import static dev.ward.application.gate.PythonImportsProject.NEVER;
-import static dev.ward.application.gate.PythonImportsProject.OUTCOMES;
-import static dev.ward.application.gate.PythonImportsProject.PACKAGE;
-import static dev.ward.application.gate.PythonImportsProject.RETURNS;
-import static dev.ward.application.gate.PythonImportsProject.findingOf;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
@@ -27,56 +20,82 @@ class PythonProjectRelativeImportsGateTest {
 
   @Test
   void aRelativeImportOfAFunctionOfAnotherModuleEndsThePath() throws IOException {
-    project().write(PACKAGE, "");
-    project().write(OUTCOMES, NEVER);
-    project().callerIn(CALLER, "from .outcomes import fail", BAD);
+    project().write(PythonImportsProject.PACKAGE, "");
+    project().write(PythonImportsProject.OUTCOMES, PythonImportsProject.NEVER);
+    project().callerIn(
+        PythonImportsProject.CALLER,
+        "from .outcomes import fail",
+        PythonImportsProject.BAD
+    );
 
     assertThat(project().findings()).isEmpty();
   }
 
   @Test
   void aRelativeImportOfAModuleEndsThePathOfItsFunction() throws IOException {
-    project().write(PACKAGE, "");
-    project().write(OUTCOMES, NEVER);
-    project().callerIn(CALLER, "from . import outcomes", "outcomes." + BAD);
+    project().write(PythonImportsProject.PACKAGE, "");
+    project().write(PythonImportsProject.OUTCOMES, PythonImportsProject.NEVER);
+    project().callerIn(
+        PythonImportsProject.CALLER,
+        "from . import outcomes",
+        "outcomes." + PythonImportsProject.BAD
+    );
 
     assertThat(project().findings()).isEmpty();
   }
 
   @Test
   void aRelativeImportThatClimbsToAParentPackageEndsThePath() throws IOException {
-    project().write(PACKAGE, "");
+    project().write(PythonImportsProject.PACKAGE, "");
     project().write("pkg/sub/__init__.py", "");
-    project().write(OUTCOMES, NEVER);
-    project().callerIn("pkg/sub/a.py", "from ..outcomes import fail", BAD);
+    project().write(PythonImportsProject.OUTCOMES, PythonImportsProject.NEVER);
+    project().callerIn("pkg/sub/a.py", "from ..outcomes import fail", PythonImportsProject.BAD);
 
     assertThat(project().findings()).isEmpty();
   }
 
   @Test
   void aRelativeImportOfAFunctionThatReturnsStillReports() throws IOException {
-    project().write(PACKAGE, "");
-    project().write(OUTCOMES, RETURNS);
-    project().callerIn(CALLER, "from .outcomes import fail", BAD);
+    project().write(PythonImportsProject.PACKAGE, "");
+    project().write(PythonImportsProject.OUTCOMES, PythonImportsProject.RETURNS);
+    project().callerIn(
+        PythonImportsProject.CALLER,
+        "from .outcomes import fail",
+        PythonImportsProject.BAD
+    );
 
-    assertThat(project().findings()).containsExactly(findingOf(CALLER));
+    assertThat(project().findings()).containsExactly(
+        PythonImportsProject.findingOf(PythonImportsProject.CALLER)
+    );
   }
 
   @Test
   void aRelativeImportOfAnotherModuleThanTheNoReturnOneStillReports() throws IOException {
-    project().write(PACKAGE, "");
-    project().write(OUTCOMES, NEVER);
-    project().write("pkg/other.py", RETURNS);
-    project().callerIn(CALLER, "from .other import fail", BAD);
+    project().write(PythonImportsProject.PACKAGE, "");
+    project().write(PythonImportsProject.OUTCOMES, PythonImportsProject.NEVER);
+    project().write("pkg/other.py", PythonImportsProject.RETURNS);
+    project().callerIn(
+        PythonImportsProject.CALLER,
+        "from .other import fail",
+        PythonImportsProject.BAD
+    );
 
-    assertThat(project().findings()).containsExactly(findingOf(CALLER));
+    assertThat(project().findings()).containsExactly(
+        PythonImportsProject.findingOf(PythonImportsProject.CALLER)
+    );
   }
 
   @Test
   void aRelativeImportThatClimbsAboveTheProjectStillReports() throws IOException {
-    project().write(OUTCOMES, NEVER);
-    project().callerIn(CALLER, "from ...outcomes import fail", BAD);
+    project().write(PythonImportsProject.OUTCOMES, PythonImportsProject.NEVER);
+    project().callerIn(
+        PythonImportsProject.CALLER,
+        "from ...outcomes import fail",
+        PythonImportsProject.BAD
+    );
 
-    assertThat(project().findings()).containsExactly(findingOf(CALLER));
+    assertThat(project().findings()).containsExactly(
+        PythonImportsProject.findingOf(PythonImportsProject.CALLER)
+    );
   }
 }

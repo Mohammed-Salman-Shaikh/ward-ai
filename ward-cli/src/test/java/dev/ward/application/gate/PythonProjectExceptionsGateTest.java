@@ -1,13 +1,5 @@
 package dev.ward.application.gate;
 
-import static dev.ward.application.gate.PythonExceptionsProject.APP_ERROR;
-import static dev.ward.application.gate.PythonExceptionsProject.BOTH;
-import static dev.ward.application.gate.PythonExceptionsProject.ERRORS;
-import static dev.ward.application.gate.PythonExceptionsProject.HANDLERS;
-import static dev.ward.application.gate.PythonExceptionsProject.HIERARCHY;
-import static dev.ward.application.gate.PythonExceptionsProject.NOT_FOUND;
-import static dev.ward.application.gate.PythonExceptionsProject.PACKAGE;
-import static dev.ward.application.gate.PythonExceptionsProject.handler;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
@@ -28,26 +20,38 @@ class PythonProjectExceptionsGateTest {
 
   @Test
   void aReRaiseAheadOfASupertypeImportedByAnAbsolutePathIsAccepted() throws IOException {
-    project().project(BOTH, NOT_FOUND, APP_ERROR);
+    project().project(
+        PythonExceptionsProject.BOTH,
+        PythonExceptionsProject.NOT_FOUND,
+        PythonExceptionsProject.APP_ERROR
+    );
 
     assertThat(project().findings()).isEmpty();
   }
 
   @Test
   void aReRaiseAheadOfASupertypeImportedByARelativePathIsAccepted() throws IOException {
-    project().project("from .errors import AppError, NotFound", NOT_FOUND, APP_ERROR);
+    project().project(
+        "from .errors import AppError, NotFound",
+        PythonExceptionsProject.NOT_FOUND,
+        PythonExceptionsProject.APP_ERROR
+    );
 
     assertThat(project().findings()).isEmpty();
   }
 
   @Test
   void aReRaiseAheadOfASupertypeImportedFromAParentPackageIsAccepted() throws IOException {
-    project().write(PACKAGE, "");
+    project().write(PythonExceptionsProject.PACKAGE, "");
     project().write("app/sub/__init__.py", "");
-    project().write(ERRORS, HIERARCHY);
+    project().write(PythonExceptionsProject.ERRORS, PythonExceptionsProject.HIERARCHY);
     project().write(
         "app/sub/handlers.py",
-        handler("from ..errors import AppError, NotFound", NOT_FOUND, APP_ERROR)
+        PythonExceptionsProject.handler(
+            "from ..errors import AppError, NotFound",
+            PythonExceptionsProject.NOT_FOUND,
+            PythonExceptionsProject.APP_ERROR
+        )
     );
 
     assertThat(project().findings()).isEmpty();
@@ -69,25 +73,29 @@ class PythonProjectExceptionsGateTest {
 
   @Test
   void aReRaiseOfATupleOfProjectTypesAheadOfTheirSupertypeIsAccepted() throws IOException {
-    project().project(BOTH, "(NotFound, AppError)", APP_ERROR);
+    project().project(
+        PythonExceptionsProject.BOTH,
+        "(NotFound, AppError)",
+        PythonExceptionsProject.APP_ERROR
+    );
 
     assertThat(project().findings()).isEmpty();
   }
 
   @Test
   void aSupertypeTwoModulesAboveTheReRaisedTypeIsAccepted() throws IOException {
-    project().write(PACKAGE, "");
+    project().write(PythonExceptionsProject.PACKAGE, "");
     project().write("app/base.py", "class AppError(Exception):\n    pass\n");
     project().write(
-        ERRORS,
+        PythonExceptionsProject.ERRORS,
         "from .base import AppError\n\n\nclass NotFound(AppError):\n    pass\n"
     );
     project().write(
-        HANDLERS,
-        handler(
+        PythonExceptionsProject.HANDLERS,
+        PythonExceptionsProject.handler(
             "from app.errors import NotFound\nfrom app.base import AppError",
-            NOT_FOUND,
-            APP_ERROR
+            PythonExceptionsProject.NOT_FOUND,
+            PythonExceptionsProject.APP_ERROR
         )
     );
 
@@ -96,9 +104,16 @@ class PythonProjectExceptionsGateTest {
 
   @Test
   void aSupertypeBehindAReExportOfThePackageIsAccepted() throws IOException {
-    project().write(PACKAGE, "from .errors import AppError, NotFound\n");
-    project().write(ERRORS, HIERARCHY);
-    project().write(HANDLERS, handler("from app import AppError, NotFound", NOT_FOUND, APP_ERROR));
+    project().write(PythonExceptionsProject.PACKAGE, "from .errors import AppError, NotFound\n");
+    project().write(PythonExceptionsProject.ERRORS, PythonExceptionsProject.HIERARCHY);
+    project().write(
+        PythonExceptionsProject.HANDLERS,
+        PythonExceptionsProject.handler(
+            "from app import AppError, NotFound",
+            PythonExceptionsProject.NOT_FOUND,
+            PythonExceptionsProject.APP_ERROR
+        )
+    );
 
     assertThat(project().findings()).isEmpty();
   }
