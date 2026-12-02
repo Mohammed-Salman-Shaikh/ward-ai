@@ -1361,6 +1361,10 @@ jobs:
         uses: gradle/actions/setup-gradle@v5
         with:
           gradle-version: ${{ matrix.cell.gradle }}
+          # The plugins resolve the tools they run (PIT, JaCoCo) into ~/.gradle when the task runs.
+          # setup-gradle saves that cache only on the default branch, so a release branch downloaded
+          # them from Maven Central in every cell and a busy run failed the task (429).
+          cache-read-only: false
 
       # setup-gradle caches ~/.gradle. This cache keeps what the fixture builds resolve on top of the
       # shared repository: the plugins the gates run (JaCoCo, PIT, the dependency plugin of
