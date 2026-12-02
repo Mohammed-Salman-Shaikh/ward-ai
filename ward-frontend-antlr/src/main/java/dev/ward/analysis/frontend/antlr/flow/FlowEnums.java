@@ -27,8 +27,9 @@ final class FlowEnums {
     if (!tokens.isText(at, KEYWORD) || !tokens.word(at + 1) || !tokens.sameLine(at, at + 1)) {
       return false;
     }
-    return tokens.is(at + 2, JavaScriptLexer.OpenBrace)
-        || tokens.isText(at + 2, "of") && tokens.word(at + 3);
+    final int afterName = at + 2;
+    return tokens.is(afterName, JavaScriptLexer.OpenBrace)
+        || tokens.isText(afterName, "of") && tokens.word(afterName + 1);
   }
 
   /**

@@ -34,11 +34,12 @@ final class FlowImportSpecifiers {
     if (tokens.is(at + 1, JavaScriptLexer.OpenBrace)) {
       return at + 1;
     }
+    final int comma = at + 2;
     final boolean afterDefault =
         tokens.word(at + 1)
-            && tokens.is(at + 2, JavaScriptLexer.Comma)
-            && tokens.is(at + 3, JavaScriptLexer.OpenBrace);
-    return afterDefault ? at + 3 : -1;
+            && tokens.is(comma, JavaScriptLexer.Comma)
+            && tokens.is(comma + 1, JavaScriptLexer.OpenBrace);
+    return afterDefault ? comma + 1 : -1;
   }
 
   private int blankSpecifier(final int start) {

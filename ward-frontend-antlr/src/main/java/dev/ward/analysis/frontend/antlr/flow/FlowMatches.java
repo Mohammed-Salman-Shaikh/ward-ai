@@ -82,12 +82,7 @@ final class FlowMatches {
    * @return the index to continue the scan at, or -1 when the tokens are not a match
    */
   int rewrite(final int at, final boolean statement, final boolean inClass) {
-    final int previous = blanker.previous(at);
-    final boolean member =
-        tokens.is(previous, JavaScriptLexer.Dot)
-            || tokens.is(previous, JavaScriptLexer.Function_)
-            || inClass;
-    if (!tokens.isText(at, KEYWORD) || !tokens.is(at + 1, JavaScriptLexer.OpenParen) || member) {
+    if (!startsMatch(at, inClass)) {
       return NONE;
     }
     final int open = tokens.partner(at + 1) + 1;
@@ -107,6 +102,16 @@ final class FlowMatches {
     }
     arms.forEach(arm -> jumps.put(arm.pattern(), arm.arrow() + 1));
     return at + 1;
+  }
+
+  /** Whether {@code match (} starts at {@code at} and is not a member or method named match. */
+  private boolean startsMatch(final int at, final boolean inClass) {
+    final int previous = blanker.previous(at);
+    final boolean member =
+        tokens.is(previous, JavaScriptLexer.Dot)
+            || tokens.is(previous, JavaScriptLexer.Function_)
+            || inClass;
+    return tokens.isText(at, KEYWORD) && tokens.is(at + 1, JavaScriptLexer.OpenParen) && !member;
   }
 
   private void asStatement(final int at, final List<Arm> arms) {

@@ -90,7 +90,7 @@ public abstract class JavaScriptParserBase extends Parser {
   protected boolean hookDeclaration() {
     final Token first = _input.LT(1);
     final Token second = _input.LT(2);
-    return first.getText().equals("hook")
+    return "hook".equals(first.getText())
         && first.getLine() == second.getLine()
         && second.getType() == JavaScriptParser.Identifier;
   }
