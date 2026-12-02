@@ -11,13 +11,15 @@ import java.util.List;
  */
 final class PythonFalsyOperands {
   private static final String OR = "or";
+  /** The token count of a condition that is one name. */
+  private static final int ONE_TOKEN = 1;
 
   private PythonFalsyOperands() {}
 
   /** Whether {@code name} is falsy whenever the condition in {@code range} is false. */
   static boolean impliedBy(final List<String> tokens, final Range range, final String name) {
     final Range whole = PythonTokens.unwrapped(tokens, range);
-    if (whole.to() - whole.from() == 1) {
+    if (whole.to() - whole.from() == ONE_TOKEN) {
       return name.equals(tokens.get(whole.from()));
     }
     final List<Range> operands = PythonTokens.split(tokens, whole, OR);
