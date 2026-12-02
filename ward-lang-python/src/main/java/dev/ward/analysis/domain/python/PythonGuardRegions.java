@@ -52,11 +52,7 @@ final class PythonGuardRegions {
    * the condition is a negated check of it.
    */
   void carryFallback(final SyntaxNode condition, final SyntaxNode branch, final Set<String> bound) {
-    final List<String> tokens = PythonLiteralCollections.words(condition);
-    carried =
-        uses(PythonValidatedGuards.past(tokens), tokens).stream()
-            .filter(use -> PythonFallbackValues.fallsBack(branch, use.tokens().get(0), bound))
-            .toList();
+    carried = new PythonGuardFallbacks(this).past(condition, branch, bound);
   }
 
   /**
@@ -86,7 +82,7 @@ final class PythonGuardRegions {
   }
 
   /** The uses of the arguments of the guard calls that a branch can rely on. */
-  private List<Use> uses(final List<Call> calls, final List<String> tokens) {
+  List<Use> uses(final List<Call> calls, final List<String> tokens) {
     return calls.stream()
         .flatMap(call -> usesOf(call, tokens).stream())
         .toList();

@@ -184,3 +184,67 @@ def go_fallback_then_tainted_again(request):
         nxt = "/"
     nxt = request.GET.get("again")
     return redirect(nxt)
+
+
+def go_nested_fallback_is_request_data(request):
+    target = request.GET.get("next")
+    if not url_has_allowed_host_and_scheme(url=target, allowed_hosts={request.get_host()}):
+        target = request.META.get("HTTP_REFERER")
+        if not url_has_allowed_host_and_scheme(url=target, allowed_hosts={request.get_host()}):
+            target = request.GET.get("other")
+    return redirect(target)
+
+
+def go_nested_guard_checks_another_name(request):
+    target = request.GET.get("next")
+    other = request.GET.get("other")
+    if not url_has_allowed_host_and_scheme(url=target, allowed_hosts={request.get_host()}):
+        target = request.META.get("HTTP_REFERER")
+        if not url_has_allowed_host_and_scheme(url=other, allowed_hosts={request.get_host()}):
+            target = "/"
+    return redirect(target)
+
+
+def go_nested_guard_is_not_negated(request):
+    target = request.GET.get("next")
+    if not url_has_allowed_host_and_scheme(url=target, allowed_hosts={request.get_host()}):
+        target = request.META.get("HTTP_REFERER")
+        if url_has_allowed_host_and_scheme(url=target, allowed_hosts={request.get_host()}):
+            target = "/"
+    return redirect(target)
+
+
+def go_truthy_check_on_another_name(request):
+    target = request.GET.get("next")
+    other = request.GET.get("other")
+    if other and not url_has_allowed_host_and_scheme(url=target, allowed_hosts={request.get_host()}):
+        target = "/"
+    return redirect(target)
+
+
+def go_guard_is_not_negated_with_truthy_check(request):
+    target = request.GET.get("next")
+    if target and url_has_allowed_host_and_scheme(url=target, allowed_hosts={request.get_host()}):
+        target = "/"
+    return redirect(target)
+
+
+def go_truthy_and_negated_guard_with_a_tainted_fallback(request):
+    target = request.GET.get("next")
+    if target and not url_has_allowed_host_and_scheme(url=target, allowed_hosts={request.get_host()}):
+        target = request.GET.get("other")
+    return redirect(target)
+
+
+def go_truthy_and_negated_guard_in_three_parts(request):
+    target = request.GET.get("next")
+    if target and request.method == "GET" and not url_has_allowed_host_and_scheme(url=target, allowed_hosts={request.get_host()}):
+        target = "/"
+    return redirect(target)
+
+
+def go_truthy_or_guard_not_negated(request):
+    target = request.GET.get("next")
+    if target or url_has_allowed_host_and_scheme(url=target, allowed_hosts={request.get_host()}):
+        target = "/"
+    return redirect(target)
