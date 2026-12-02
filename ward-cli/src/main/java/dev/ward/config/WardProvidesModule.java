@@ -53,6 +53,13 @@ final class WardProvidesModule {
     return VersionProvider.current();
   }
 
+  /** The analyzer name of the analysis cache keys: the version and the build time. */
+  @Provides
+  @Named("ward.engine")
+  static String engine() {
+    return VersionProvider.engine();
+  }
+
   /** The number of processors, which {@code ward check --jobs auto} uses as its limit. */
   @Provides
   @Named("ward.processors")

@@ -28,6 +28,9 @@
 
     <properties>
         <java.version>25</java.version>
+        <!-- Names each build in the analysis cache key, so a rebuilt analyzer never reuses old results. -->
+        <maven.build.timestamp.format>yyyyMMddHHmmss</maven.build.timestamp.format>
+        <ward.build.time>${maven.build.timestamp}</ward.build.time>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <picocli.version>4.7.7</picocli.version>
         <tomlj.version>2.2.0</tomlj.version>

@@ -77,7 +77,7 @@ interface GateExtensionBindingsModule {
       final RuleMatcher matcher,
       final AnalysisSourceUnits sources,
       final AnalysisServices services,
-      @Named("ward.version") final String wardVersion
+      @Named("ward.engine") final String engine
   ) {
     final AntlrLanguageFrontend frontend = new AntlrLanguageFrontend();
     final List<FrontendSupport> frontends = GateFrontends.create(frontend);
@@ -88,7 +88,7 @@ interface GateExtensionBindingsModule {
         frontends,
         projectRoot -> new FileAnalysisCache(projectRoot.resolve(CACHE_DIRECTORY)),
         services.codec(),
-        wardVersion,
+        engine,
         ProjectDependencyAdapters.bundled(),
         (projectRoot, classpathFile) ->
             NativeTypeFactsBindings.forProject(
