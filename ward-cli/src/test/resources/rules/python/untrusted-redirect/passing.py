@@ -236,3 +236,42 @@ def go_fallback_to_a_setting(request):
     if not url_has_allowed_host_and_scheme(nxt, allowed_hosts=None):
         nxt = settings.LOGIN_REDIRECT_URL
     return redirect(nxt)
+
+
+def go_nested_fallback(request):
+    target = request.GET.get("next")
+    if not url_has_allowed_host_and_scheme(url=target, allowed_hosts={request.get_host()}):
+        target = request.META.get("HTTP_REFERER")
+        if not url_has_allowed_host_and_scheme(url=target, allowed_hosts={request.get_host()}):
+            target = "/"
+    return HttpResponseRedirect(target)
+
+
+def go_nested_fallback_positional(request):
+    target = request.GET.get("next")
+    if not url_has_allowed_host_and_scheme(target, allowed_hosts=None):
+        target = request.META.get("HTTP_REFERER")
+        if not url_has_allowed_host_and_scheme(target, allowed_hosts=None):
+            target = reverse("home")
+    return redirect(target)
+
+
+def go_truthy_and_negated_guard(request):
+    target = request.GET.get("next")
+    if target and not url_has_allowed_host_and_scheme(url=target, allowed_hosts={request.get_host()}):
+        target = "/"
+    return HttpResponseRedirect(target) if target else HttpResponse(status=204)
+
+
+def go_truthy_and_negated_guard_then_redirect(request):
+    target = request.GET.get("next")
+    if target and not url_has_allowed_host_and_scheme(url=target, allowed_hosts={request.get_host()}):
+        target = "/"
+    return HttpResponseRedirect(target)
+
+
+def go_negated_guard_and_truthy(request):
+    target = request.GET.get("next")
+    if not url_has_allowed_host_and_scheme(url=target, allowed_hosts={request.get_host()}) and target:
+        target = settings.LOGIN_REDIRECT_URL
+    return redirect(target)

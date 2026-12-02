@@ -30,21 +30,8 @@ final class PythonFallbackValues {
 
   private PythonFallbackValues() {}
 
-  /** Whether every statement of the branch that assigns {@code name} sets it to a fixed value. */
-  static boolean fallsBack(final SyntaxNode branch, final String name, final Set<String> bound) {
-    final List<SyntaxNode> assigning =
-        PythonStatementLeaves.leaves(branch).stream()
-            .filter(leaf -> PythonAssignedNames.assigns(PythonLiteralCollections.words(leaf), name))
-            .toList();
-    return !assigning.isEmpty()
-        && assigning.stream().allMatch(leaf -> setsFixed(leaf, name, bound));
-  }
-
-  private static boolean setsFixed(
-      final SyntaxNode leaf,
-      final String name,
-      final Set<String> bound
-  ) {
+  /** Whether the statement is {@code name = <fixed value>}. */
+  static boolean setsFixed(final SyntaxNode leaf, final String name, final Set<String> bound) {
     final List<SyntaxNode> parts = leaf.children();
     return EXPRESSION_STATEMENT.equals(leaf.kind())
         && parts.size() == ASSIGNMENT_PARTS
