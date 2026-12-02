@@ -131,8 +131,8 @@ final class FlowBrackets {
     if (!tokens.is(after, JavaScriptLexer.Colon)) {
       return false;
     }
-    final int end = types.type(after + 1, false);
-    return end > 0 && tokens.is(types.predicate(end), JavaScriptLexer.OpenBrace);
+    final int end = types.returnType(after + 1, false);
+    return end > 0 && tokens.is(end, JavaScriptLexer.OpenBrace);
   }
 
   /** Tells whether the parentheses at {@code at} are arrow parameters, with or without a type. */
@@ -147,16 +147,16 @@ final class FlowBrackets {
     if (!tokens.is(close + 1, JavaScriptLexer.Colon)) {
       return false;
     }
-    final int end = types.type(close + 2, true);
-    return end > 0 && tokens.is(types.predicate(end), JavaScriptLexer.ARROW);
+    final int end = types.returnType(close + 2, true);
+    return end > 0 && tokens.is(end, JavaScriptLexer.ARROW);
   }
 
   /** Blanks the return type, the predicate and the {@code renders} clause after a parameters. */
   private int afterParameters(final int close, final FlowFrame frame) {
     final int next = close + 1;
     if (tokens.is(next, JavaScriptLexer.Colon)) {
-      final int end = types.type(next + 1, frame.arrow());
-      return end > 0 ? blanker.blankThrough(next, types.predicate(end)) : next;
+      final int end = types.returnType(next + 1, frame.arrow());
+      return end > 0 ? blanker.blankThrough(next, end) : next;
     }
     if (frame.component() && tokens.isText(next, "renders")) {
       final boolean marker =
