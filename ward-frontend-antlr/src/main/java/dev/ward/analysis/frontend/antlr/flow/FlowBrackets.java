@@ -116,12 +116,13 @@ final class FlowBrackets {
     return index >= 0 && OPERANDS.contains(tokens.type(index));
   }
 
-  /** A method head in a class or object: {@code name(...) {} } or {@code name(...): T {}}. */
+  /** A method head in a class or object: {@code name(...) {} }, {@code [key](...): T {}}. */
   private boolean isMethod(final int at, final int previous) {
     final FlowFrame.Kind kind = state.frames().top().kind();
-    if (previous < 0
-        || tokens.type(previous) != JavaScriptLexer.Identifier
-        || kind != FlowFrame.Kind.CLASS && kind != FlowFrame.Kind.BRACE) {
+    final boolean named =
+        tokens.is(previous, JavaScriptLexer.Identifier)
+            || tokens.is(previous, JavaScriptLexer.CloseBracket);
+    if (previous < 0 || !named || kind != FlowFrame.Kind.CLASS && kind != FlowFrame.Kind.BRACE) {
       return false;
     }
     final int after = tokens.partner(at) + 1;
