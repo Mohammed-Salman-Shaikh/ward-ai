@@ -86,8 +86,8 @@ final class FlowDeclares {
     if (!tokens.is(close + 1, JavaScriptLexer.Colon)) {
       return close + 1;
     }
-    final int end = types.type(close + 2, false);
-    return end > 0 ? types.predicate(end) : NONE;
+    final int end = types.returnType(close + 2, false);
+    return end > 0 ? end : NONE;
   }
 
   /** A class or interface-like body: everything up to the matching brace of the first {@code {}. */

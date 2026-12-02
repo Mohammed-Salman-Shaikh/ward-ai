@@ -19,7 +19,7 @@ final class FlowTypePrimaries {
   int primary(final int from, final boolean bare) {
     final int type = tokens.type(from);
     return switch (type) {
-      case JavaScriptLexer.OpenParen -> parenthesized(from);
+      case JavaScriptLexer.OpenParen -> parenthesized(from, bare);
       case JavaScriptLexer.LessThan -> keywords.genericFunction(from);
       case JavaScriptLexer.OpenBrace, JavaScriptLexer.OpenBracket -> after(from);
       case JavaScriptLexer.Multiply -> from + 1;
@@ -46,15 +46,20 @@ final class FlowTypePrimaries {
         || type == JavaScriptLexer.BigDecimalIntegerLiteral;
   }
 
-  private int parenthesized(final int open) {
+  /**
+   * A group, or the parameters of a function type. In {@code bare} mode the {@code =>} after a
+   * group belongs to an arrow function whose return type is this group.
+   */
+  private int parenthesized(final int open, final boolean bare) {
     final int close = tokens.partner(open);
     if (close < open) {
       return NONE;
     }
-    if (tokens.is(close + 1, JavaScriptLexer.ARROW)) {
+    final boolean group = types.type(open + 1, false) == close;
+    if (tokens.is(close + 1, JavaScriptLexer.ARROW) && !(bare && group)) {
       return types.type(close + 2, false);
     }
-    return types.type(open + 1, false) == close ? close + 1 : NONE;
+    return group ? close + 1 : NONE;
   }
 
   private int named(final int from, final boolean bare) {
