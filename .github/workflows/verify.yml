@@ -877,14 +877,27 @@ jobs:
           key: maven-shared-${{ runner.os }}-${{ hashFiles('pom.xml', 'ward-*/pom.xml', '.mvn/wrapper/maven-wrapper.properties') }}
           restore-keys: maven-shared-${{ runner.os }}-
 
+      # A cached jar avoids Maven Central, which answers a busy run with 429.
+      - name: Cache japicmp
+        id: japicmp-cache
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/japicmp
+          key: japicmp-0.23.1
+
       # The jar is checked against the SHA-1 that Maven Central publishes beside it.
       - name: Install japicmp
+        if: steps.japicmp-cache.outputs.cache-hit != 'true'
         run: |
           set -eu
           base="https://repo1.maven.org/maven2/com/github/siom79/japicmp/japicmp/0.23.1"
           jar="japicmp-0.23.1-jar-with-dependencies.jar"
-          curl -sSfL --retry 5 --retry-all-errors -o "$RUNNER_TEMP/japicmp.jar" "$base/$jar"
-          echo "$(curl -sSfL --retry 5 --retry-all-errors "$base/$jar.sha1" | cut -d' ' -f1)  $RUNNER_TEMP/japicmp.jar" | sha1sum -c -
+          mkdir -p ~/.cache/japicmp
+          curl -sSfL --retry 8 --retry-all-errors --retry-delay 15 -o ~/.cache/japicmp/japicmp.jar "$base/$jar"
+          echo "$(curl -sSfL --retry 8 --retry-all-errors --retry-delay 15 "$base/$jar.sha1" | cut -d' ' -f1)  $HOME/.cache/japicmp/japicmp.jar" | sha1sum -c -
+
+      - name: Place japicmp
+        run: cp ~/.cache/japicmp/japicmp.jar "$RUNNER_TEMP/japicmp.jar"
 
       - name: Install Kotlin compiler
         env:
@@ -1340,15 +1353,16 @@ jobs:
       # shared repository: the plugins the gates run (JaCoCo, PIT, the dependency plugin of
       # build-policy) and the Maven distribution the fixture wrapper fetches, which the shared cache
       # does not hold. Without it every cell downloads them from Maven Central, which limits a busy
-      # run (429) until a cell times out. Keyed on the catalogs so a pinned version change starts
-      # from the last cache of the same JDK.
+      # run (429) until a cell times out. A cache whose key exists is never saved again, so the key
+      # also covers the fixtures and seeded violations (new dependencies to resolve) and the root
+      # POM (a new Ward version may resolve more); a change starts from the last cache of the JDK.
       - name: Cache the fixture plugins and the Maven Wrapper
         uses: actions/cache@v5
         with:
           path: |
             ~/.m2/repository
             ~/.m2/wrapper
-          key: java-matrix-repo-${{ matrix.cell.jdk }}-${{ hashFiles('ward-cli/src/main/java/dev/ward/domain/init/maven/ManagedPluginCatalog.java', 'ward-cli/src/main/java/dev/ward/domain/init/gradle/GradleToolCatalog.java') }}
+          key: java-matrix-repo-${{ matrix.cell.jdk }}-${{ hashFiles('ward-cli/src/main/java/dev/ward/domain/init/maven/ManagedPluginCatalog.java', 'ward-cli/src/main/java/dev/ward/domain/init/gradle/GradleToolCatalog.java', 'ward-cli/src/test/resources/java-matrix/**', 'ward-cli/src/test/resources/fixtures/java-matrix/**', 'pom.xml') }}
           restore-keys: java-matrix-repo-${{ matrix.cell.jdk }}-
 
       - name: Build Ward
