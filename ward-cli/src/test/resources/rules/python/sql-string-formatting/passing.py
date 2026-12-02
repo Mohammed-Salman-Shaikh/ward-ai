@@ -113,3 +113,50 @@ def qn_concatenation(cursor, connection, table):
 
 def qn_module_alias_after_local_one(cursor, table):
     cursor.execute("ANALYZE " + q(table))
+
+
+def stored_percent(cursor, connection, name):
+    table = connection.ops.quote_name(name)
+    cursor.execute("SELECT COUNT(*) FROM %s" % table)
+
+
+def stored_fstring(cursor, connection, name):
+    qn = connection.ops.quote_name
+    table = qn(name)
+    cursor.execute(f"SELECT COUNT(*) FROM {table}")
+
+
+def stored_format(cursor, connection, name):
+    qn = connection.ops.quote_name
+    table = qn(name)
+    cursor.execute("SELECT COUNT(*) FROM {}".format(table))
+
+
+def stored_concatenation(cursor, connection, name):
+    qn = connection.ops.quote_name
+    table = qn(name)
+    cursor.execute("SELECT COUNT(*) FROM " + table)
+
+
+def stored_tuple(cursor, connection, col, name):
+    qn = connection.ops.quote_name
+    table = qn(name)
+    cursor.execute("SELECT %s FROM %s" % (qn(col), table))
+
+
+def stored_join_generator(cursor, connection, columns, name):
+    qn = connection.ops.quote_name
+    table = qn(name)
+    cols = ", ".join(qn(c) for c in columns)
+    cursor.execute("SELECT %s FROM %s" % (cols, table))
+
+
+def stored_join_list(cursor, connection, columns, name):
+    qn = connection.ops.quote_name
+    cols = ", ".join([qn(c) for c in columns])
+    cursor.execute(f"SELECT {cols} FROM {qn(name)}")
+
+
+def stored_with_parameters(cursor, connection, name, value):
+    table = connection.ops.quote_name(name)
+    cursor.execute("SELECT * FROM %s WHERE id = %%s" % table, [value])

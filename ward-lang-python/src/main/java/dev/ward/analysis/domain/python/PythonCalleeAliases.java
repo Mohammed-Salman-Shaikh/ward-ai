@@ -64,7 +64,7 @@ final class PythonCalleeAliases {
   }
 
   /** {@code node} without the bodies of the functions nested under {@code root}. */
-  private static SyntaxNode prune(final SyntaxNode node, final SyntaxNode root) {
+  static SyntaxNode prune(final SyntaxNode node, final SyntaxNode root) {
     final boolean nested = FUNCDEF.equals(node.kind()) && node != root;
     final List<SyntaxNode> kept =
         node.children().stream()

@@ -47,41 +47,61 @@ public final class AliasedTextCheck implements RuleCheck {
   public List<RuleMatch> matches(final SyntaxNode root) {
     final Map<String, String> imports = PythonImportAliases.of(root);
     final List<Candidate> candidates = new ArrayList<>();
-    collect(root, PythonCalleeAliases.of(root), candidates);
+    collect(root, new Scope(PythonCalleeAliases.of(root), Map.of()), imports, candidates);
     return candidates.stream()
-        .filter(c -> text.matcher(resolved(c.node(), c.aliases(), imports)).find())
+        .filter(
+            c -> text.matcher(
+                resolved(c.node(), c.scope().aliases(), c.scope().locals(), imports)
+            ).find()
+        )
         .map(c -> new RuleMatch(c.node().span(), message))
         .toList();
   }
 
-  /** A node to read, with the aliases in force in the scope that holds it. */
-  private record Candidate(SyntaxNode node, Map<String, String> aliases) {}
+  /** What a scope fixes: the callee aliases, and the locals bound once to a quoted identifier. */
+  private record Scope(Map<String, String> aliases, Map<String, String> locals) {}
+
+  /** A node to read, with the scope that holds it. */
+  private record Candidate(SyntaxNode node, Scope scope) {}
 
   private void collect(
       final SyntaxNode node,
+      final Scope scope,
       final Map<String,
-      String> aliases,
+      String> imports,
       final List<Candidate> out
   ) {
     if (kinds.contains(node.kind())) {
-      out.add(new Candidate(node, aliases));
+      out.add(new Candidate(node, scope));
     }
-    final Map<String, String> inner =
-        FUNCDEF.equals(node.kind()) ? PythonCalleeAliases.inner(node, aliases) : aliases;
-    node.children().forEach(child -> collect(child, inner, out));
+    final Scope inner = FUNCDEF.equals(node.kind()) ? enter(node, scope, imports) : scope;
+    node.children().forEach(child -> collect(child, inner, imports, out));
   }
 
-  private static String resolved(
+  private static Scope enter(
+      final SyntaxNode function,
+      final Scope outer,
+      final Map<String,
+      String> imports
+  ) {
+    final Map<String, String> aliases = PythonCalleeAliases.inner(function, outer.aliases());
+    return new Scope(aliases, PythonSanitizedLocals.of(function, aliases, imports));
+  }
+
+  static String resolved(
       final SyntaxNode node,
       final Map<String,
       String> aliases,
+      final Map<String,
+      String> locals,
       final Map<String,
       String> imports
   ) {
     final List<SyntaxNode> tokens = PythonSyntax.tokens(node);
+    final Scope scope = new Scope(aliases, locals);
     final StringBuilder out = new StringBuilder();
     for (int index = 0; index < tokens.size(); index++) {
-      out.append(token(tokens, index, aliases, imports));
+      out.append(token(tokens, index, scope, imports));
     }
     return out.toString();
   }
@@ -89,19 +109,24 @@ public final class AliasedTextCheck implements RuleCheck {
   private static String token(
       final List<SyntaxNode> tokens,
       final int index,
-      final Map<String,
-      String> aliases,
+      final Scope scope,
       final Map<String,
       String> imports
   ) {
     final String word = PythonSyntax.text(tokens.get(index));
     if (PythonFStrings.isFString(word)) {
-      return inFString(word, aliases, imports);
+      return inFString(word, scope, imports);
     }
     final boolean called =
         index + 1 < tokens.size() && OPEN_CALL.equals(PythonSyntax.text(tokens.get(index + 1)));
     final boolean member = index > 0 && MEMBER.equals(PythonSyntax.text(tokens.get(index - 1)));
-    return called && !member ? callee(word, aliases, imports) : word;
+    if (member) {
+      return word;
+    }
+    return called ? callee(word, scope.aliases(), imports) : scope.locals().getOrDefault(
+        word,
+        word
+    );
   }
 
   private static String callee(
@@ -118,15 +143,17 @@ public final class AliasedTextCheck implements RuleCheck {
 
   private static String inFString(
       final String literal,
-      final Map<String,
-      String> aliases,
+      final Scope scope,
       final Map<String,
       String> imports
   ) {
     String out = literal;
-    for (final String name : aliases.keySet()) {
-      final String real = callee(name, aliases, imports);
+    for (final String name : scope.aliases().keySet()) {
+      final String real = callee(name, scope.aliases(), imports);
       out = out.replace(FIELD + name + OPEN_CALL, FIELD + real + OPEN_CALL);
+    }
+    for (final Map.Entry<String, String> local : scope.locals().entrySet()) {
+      out = out.replace(FIELD + local.getKey() + "}", FIELD + local.getValue() + "}");
     }
     return out;
   }

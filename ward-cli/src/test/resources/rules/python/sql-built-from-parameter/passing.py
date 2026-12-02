@@ -120,3 +120,28 @@ def built_of_the_editor_method(schema_editor, table):
 def built_with_a_second_local_alias(cursor, table):
     qn = connection.ops.quote_name
     cursor.execute(f"TRUNCATE {qn(table)}")
+
+
+def stored_built(cursor, name):
+    table = connection.ops.quote_name(name)
+    sql = "SELECT COUNT(*) FROM %s" % table
+    cursor.execute(sql)
+
+
+def stored_built_fstring(cursor, name):
+    qn = connection.ops.quote_name
+    table = qn(name)
+    sql = f"SELECT COUNT(*) FROM {table}"
+    cursor.execute(sql)
+
+
+def stored_built_join(cursor, columns, name):
+    qn = connection.ops.quote_name
+    cols = ", ".join(qn(c) for c in columns)
+    sql = "SELECT %s FROM %s" % (cols, qn(name))
+    cursor.execute(sql)
+
+
+def stored_executed_directly(cursor, name):
+    table = connection.ops.quote_name(name)
+    cursor.execute("SELECT COUNT(*) FROM " + table)

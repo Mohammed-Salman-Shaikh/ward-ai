@@ -126,3 +126,53 @@ def near_one_quoted_one_raw(cursor, connection, column, value):
 
 def near_module_alias_with_raw(cursor, column, value):
     cursor.execute("SELECT " + qn(column) + " FROM t WHERE x = " + value)
+
+
+def stored_then_raw(cursor, connection, name):
+    table = connection.ops.quote_name(name)
+    table = name
+    cursor.execute("SELECT COUNT(*) FROM %s" % table)
+
+
+def stored_then_raw_in_a_branch(cursor, connection, name, x):
+    table = connection.ops.quote_name(name)
+    if x:
+        table = name
+    cursor.execute("SELECT COUNT(*) FROM %s" % table)
+
+
+def stored_on_one_path(cursor, connection, name, x):
+    qn = connection.ops.quote_name
+    if x:
+        t = qn(name)
+    else:
+        t = name
+    cursor.execute(f"SELECT COUNT(*) FROM {t}")
+
+
+def stored_then_appended(cursor, connection, name):
+    table = connection.ops.quote_name(name)
+    table += name
+    cursor.execute("SELECT COUNT(*) FROM " + table)
+
+
+def stored_parameter(cursor, connection, table):
+    cursor.execute("SELECT COUNT(*) FROM %s" % table)
+
+
+def stored_parameter_rebound(cursor, connection, table):
+    table = connection.ops.quote_name(table)
+    table = table + "x"
+    cursor.execute("SELECT COUNT(*) FROM {}".format(table))
+
+
+def stored_join_over_raw(cursor, connection, columns, name):
+    qn = connection.ops.quote_name
+    cols = ", ".join(c for c in columns)
+    cursor.execute("SELECT %s FROM %s" % (cols, qn(name)))
+
+
+def stored_join_of_mixed(cursor, connection, columns, name):
+    qn = connection.ops.quote_name
+    cols = ", ".join(qn(c) + name for c in columns)
+    cursor.execute(f"SELECT {cols} FROM {qn(name)}")
