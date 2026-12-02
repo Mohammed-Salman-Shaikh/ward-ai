@@ -14,8 +14,9 @@ def quoted_identifier(cursor, connection, column):
     cursor.execute("SELECT %s FROM t" % connection.ops.quote_name(column))
 
 
-def quoted_identifiers(self, cursor, table, column):
-    cursor.execute("ALTER TABLE %s DROP COLUMN %s" % (self.quote_name(table), self.quote_name(column)))
+class DropEditor(BaseDatabaseSchemaEditor):
+    def quoted_identifiers(self, cursor, table, column):
+        cursor.execute("ALTER TABLE %s DROP COLUMN %s" % (self.quote_name(table), self.quote_name(column)))
 
 
 def quoted_with_parameters(cursor, connection, column, value):
@@ -160,3 +161,71 @@ def stored_join_list(cursor, connection, columns, name):
 def stored_with_parameters(cursor, connection, name, value):
     table = connection.ops.quote_name(name)
     cursor.execute("SELECT * FROM %s WHERE id = %%s" % table, [value])
+
+
+class MappingEditor(BaseDatabaseSchemaEditor):
+    def drop_default(self, table_name, column_name):
+        self.execute(
+            "ALTER TABLE %(table)s ALTER %(column)s DROP DEFAULT"
+            % {
+                "table": self.quote_name(table_name),
+                "column": self.quote_name(column_name),
+            }
+        )
+
+    def drop_default_through_an_alias(self, table_name):
+        qn = self.quote_name
+        self.execute("ALTER TABLE %(table)s DROP x" % {"table": qn(table_name)})
+
+    def drop_default_through_a_local(self, table_name):
+        table = self.quote_name(table_name)
+        self.execute(f"ALTER TABLE {table} DROP x")
+
+    def nested_function(self, table_name):
+        def inner():
+            self.execute("DROP TABLE %s" % self.quote_name(table_name))
+
+        inner()
+
+
+class QualifiedEditor(schema.BaseDatabaseSchemaEditor):
+    def drop(self, table_name):
+        self.execute("DROP TABLE %s" % self.quote_name(table_name))
+
+
+def mapping_inline(cursor, connection, table_name):
+    cursor.execute("DROP TABLE %(table)s" % {"table": connection.ops.quote_name(table_name)})
+
+
+def mapping_inline_two_keys(cursor, connection, table_name, column_name):
+    qn = connection.ops.quote_name
+    cursor.execute(
+        "ALTER TABLE %(t)s DROP %(c)s" % {"t": qn(table_name), "c": qn(column_name)},
+    )
+
+
+def mapping_with_a_fixed_string(cursor, connection, table_name):
+    cursor.execute("ALTER TABLE %(t)s ADD %(kind)s" % {"t": connection.ops.quote_name(table_name), "kind": "x int"})
+
+
+def mapping_stored(cursor, connection, name):
+    params = {"dbname": connection.ops.quote_name(name)}
+    cursor.execute("DROP DATABASE %(dbname)s" % params)
+
+
+def mapping_stored_through_an_alias(cursor, connection, name, owner):
+    qn = connection.ops.quote_name
+    params = {"dbname": qn(name), "owner": qn(owner)}
+    cursor.execute("CREATE DATABASE %(dbname)s OWNER %(owner)s" % params)
+
+
+def mapping_of_quoted_locals(cursor, connection, name, owner):
+    qn = connection.ops.quote_name
+    db = qn(name)
+    who = qn(owner)
+    params = {"dbname": db, "owner": who, "x": "UTF8"}
+    cursor.execute("CREATE DATABASE %(dbname)s OWNER %(owner)s ENCODING %(x)s" % params)
+
+
+def mapping_of_a_schema_editor(schema_editor, table_name):
+    schema_editor.execute("DROP TABLE %(t)s" % {"t": schema_editor.quote_name(table_name)})

@@ -53,7 +53,7 @@ final class PythonClassBases {
   }
 
   /** The texts of the bases in the parentheses of a class header, keyword arguments left out. */
-  private static List<String> baseTexts(final SyntaxNode definition) {
+  static List<String> baseTexts(final SyntaxNode definition) {
     final List<String> tokens =
         definition.children().stream()
             .filter(child -> !BLOCK.equals(child.kind()))
