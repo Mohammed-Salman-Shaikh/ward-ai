@@ -121,3 +121,21 @@ def near_one_quoted_one_raw(cursor, column, value):
     qn = connection.ops.quote_name
     sql = "SELECT %s FROM t WHERE x = '%s'" % (qn(column), value)
     cursor.execute(sql)
+
+
+def stored_then_raw(cursor, name):
+    table = connection.ops.quote_name(name)
+    table = name
+    sql = "SELECT COUNT(*) FROM %s" % table
+    cursor.execute(sql)
+
+
+def stored_parameter(cursor, table):
+    sql = "SELECT COUNT(*) FROM %s" % table
+    cursor.execute(sql)
+
+
+def stored_join_over_raw(cursor, columns, name):
+    cols = ", ".join(c for c in columns)
+    sql = "SELECT %s FROM %s" % (cols, name)
+    cursor.execute(sql)
