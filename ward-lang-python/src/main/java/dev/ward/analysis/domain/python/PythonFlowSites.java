@@ -123,9 +123,9 @@ final class PythonFlowSites implements FlowSites {
 
   /**
    * The calls in the replacement fields of an f-string token. The grammar keeps the string as one
-   * token, so the callee is read from its text. shortcut: a call is found by its callee and has no
-   * argument spans, so a taint sink in a field gets no tainted argument; upgrade by parsing the
-   * field with the expression grammar.
+   * token, so the callee and its arguments are read from its text. shortcut: the arguments are the
+   * text between top-level commas, so a keyword argument spans its name too; upgrade by parsing
+   * the field with the expression grammar.
    */
   private void fStringCalls(final SyntaxNode node, final List<FlowSite> found) {
     final String text = PythonSyntax.text(node);
@@ -135,13 +135,29 @@ final class PythonFlowSites implements FlowSites {
     for (final PythonFStrings.Call call : PythonFStrings.calls(text)) {
       final Span span = PythonSpans.within(node.span(), text, call.from(), call.to());
       final int dot = call.callee().lastIndexOf(DOT);
-      final String name = call.callee().substring(dot + 1);
-      final String qualifier = dot < 0 ? "" : call.callee().substring(0, dot);
-      found.add(fStringSite(name, qualifier, span));
+      final PythonCalleeAliases.Callee callee =
+          PythonCalleeAliases.resolve(
+              new PythonCalleeAliases.Callee(
+                  call.callee().substring(dot + 1),
+                  dot < 0 ? "" : call.callee().substring(0, dot)
+              ),
+              aliases,
+              imports
+          );
+      final List<Span> arguments =
+          call.arguments().stream()
+              .map(a -> PythonSpans.within(node.span(), text, a.from(), a.to()))
+              .toList();
+      found.add(fStringSite(callee.name(), callee.qualifier(), span, arguments));
     }
   }
 
-  private FlowSite fStringSite(final String name, final String qualifier, final Span span) {
+  private FlowSite fStringSite(
+      final String name,
+      final String qualifier,
+      final Span span,
+      final List<Span> arguments
+  ) {
     final String imported = qualifier.isEmpty() ? imports.get(name) : null;
     if (imported == null) {
       return new FlowSite(
@@ -150,7 +166,7 @@ final class PythonFlowSites implements FlowSites {
           qualifier,
           validated.receiverOf(qualifier),
           List.of(),
-          List.of(),
+          arguments,
           span
       );
     }
@@ -161,7 +177,7 @@ final class PythonFlowSites implements FlowSites {
         "",
         Optional.of(imported.substring(0, Math.max(dot, 0))).filter(module -> !module.isEmpty()),
         List.of(),
-        List.of(),
+        arguments,
         span
     );
   }

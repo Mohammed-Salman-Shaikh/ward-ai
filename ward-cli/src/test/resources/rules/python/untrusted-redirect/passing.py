@@ -197,3 +197,42 @@ def go_checked_by_keyword(request):
     if url_has_allowed_host_and_scheme(allowed_hosts=None, url=nxt):
         return redirect(nxt)
     return redirect("/")
+
+
+def go_fallback_to_a_constant(request):
+    nxt = request.GET.get("next")
+    if not url_has_allowed_host_and_scheme(nxt, allowed_hosts={request.get_host()}):
+        nxt = "/"
+    return HttpResponseRedirect(nxt)
+
+
+def go_fallback_with_keyword(request):
+    nxt = request.POST.get("next", "")
+    if not url_has_allowed_host_and_scheme(url=nxt, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+        nxt = "/"
+    return redirect(nxt)
+
+
+def go_fallback_over_several_lines(request):
+    nxt = request.POST.get("next")
+    if not url_has_allowed_host_and_scheme(
+        url=nxt,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
+        nxt = "/"
+    return redirect(url=nxt)
+
+
+def go_fallback_to_a_reversed_name(request):
+    nxt = request.GET.get("next")
+    if not url_has_allowed_host_and_scheme(nxt, allowed_hosts=None):
+        nxt = reverse("home")
+    return redirect(nxt)
+
+
+def go_fallback_to_a_setting(request):
+    nxt = request.GET.get("next")
+    if not url_has_allowed_host_and_scheme(nxt, allowed_hosts=None):
+        nxt = settings.LOGIN_REDIRECT_URL
+    return redirect(nxt)

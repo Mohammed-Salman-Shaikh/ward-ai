@@ -78,3 +78,45 @@ def quoted_through_a_bound_method_of_self(self, cursor, table, column):
 def quoted_through_an_alias_of_the_module(cursor, column):
     sql = "SELECT %s FROM t" % quote_of_the_module(column)
     cursor.execute(sql)
+
+
+qn = connection.ops.quote_name
+
+
+def built_module_alias(cursor, table):
+    sql = "SELECT COUNT(*) FROM %s" % qn(table)
+    cursor.execute(sql)
+
+
+def built_local_alias(cursor, column, table):
+    qn = connection.ops.quote_name
+    sql = "SELECT %s FROM %s" % (qn(column), qn(table))
+    cursor.execute(sql)
+
+
+def built_fstring(cursor, column, table):
+    qn = connection.ops.quote_name
+    sql = f"SELECT {qn(column)} FROM {qn(table)} WHERE id = %s"
+    cursor.execute(sql, [1])
+
+
+def built_format(cursor, table):
+    qn = connection.ops.quote_name
+    sql = "DELETE FROM {}".format(qn(table))
+    cursor.execute(sql)
+
+
+def built_of_the_editor(schema_editor, table):
+    qn = schema_editor.connection.ops.quote_name
+    sql = "DROP TABLE %s" % qn(table)
+    schema_editor.execute(sql)
+
+
+def built_of_the_editor_method(schema_editor, table):
+    q = schema_editor.quote_name
+    schema_editor.execute("ALTER TABLE %s ADD x int" % q(table))
+
+
+def built_with_a_second_local_alias(cursor, table):
+    qn = connection.ops.quote_name
+    cursor.execute(f"TRUNCATE {qn(table)}")

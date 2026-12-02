@@ -61,3 +61,55 @@ def aliased_fstring(cursor, column):
 
 def aliased_concatenation(cursor, column):
     cursor.execute("SELECT " + quote(column) + " FROM t")
+
+
+qn = connection.ops.quote_name
+q = schema_editor.quote_name
+
+
+def qn_module_alias(cursor, table):
+    cursor.execute("SELECT COUNT(*) FROM %s" % qn(table))
+
+
+def qn_local_alias(cursor, connection, column, table):
+    qn = connection.ops.quote_name
+    cursor.execute("SELECT %s FROM %s" % (qn(column), qn(table)))
+
+
+def qn_of_the_editor(schema_editor, table):
+    qn = schema_editor.connection.ops.quote_name
+    schema_editor.execute("DROP TABLE %s" % qn(table))
+
+
+def qn_of_self(self, cursor, table):
+    qn = self.connection.ops.quote_name
+    cursor.execute("DROP TABLE %s" % qn(table))
+
+
+def q_of_the_editor_method(schema_editor, table):
+    q = schema_editor.quote_name
+    schema_editor.execute("ALTER TABLE %s ADD x int" % q(table))
+
+
+def qn_with_parameters(cursor, connection, table, value):
+    qn = connection.ops.quote_name
+    cursor.execute("SELECT * FROM %s WHERE id = %%s" % qn(table), [value])
+
+
+def qn_fstring(cursor, connection, table):
+    qn = connection.ops.quote_name
+    cursor.execute(f"TRUNCATE {qn(table)}")
+
+
+def qn_format(cursor, connection, table):
+    qn = connection.ops.quote_name
+    cursor.execute("DELETE FROM {}".format(qn(table)))
+
+
+def qn_concatenation(cursor, connection, table):
+    qn = connection.ops.quote_name
+    cursor.execute("ANALYZE " + qn(table))
+
+
+def qn_module_alias_after_local_one(cursor, table):
+    cursor.execute("ANALYZE " + q(table))

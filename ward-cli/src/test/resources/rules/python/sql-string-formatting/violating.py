@@ -89,3 +89,40 @@ def alias_fstring_with_raw(cursor, value, column):
 
 def alias_concatenation_with_raw(cursor, value, column):
     cursor.execute("SELECT " + checked(column) + " FROM t WHERE x = " + value)
+
+
+qn = connection.ops.quote_name
+
+
+def near_local_alias_of_a_builtin(cursor, column):
+    qn = str.upper
+    cursor.execute("SELECT %s FROM t" % qn(column))
+
+
+def near_local_alias_of_an_unknown_object(cursor, column):
+    qn = helper.quote_name
+    cursor.execute("SELECT %s FROM t" % qn(column))
+
+
+def near_local_alias_rebound(cursor, column):
+    qn = connection.ops.quote_name
+    qn = str.upper
+    cursor.execute("SELECT %s FROM t" % qn(column))
+
+
+def near_alias_shadowed_by_a_parameter(cursor, qn, column):
+    cursor.execute("SELECT %s FROM t" % qn(column))
+
+
+def near_alias_rebound_to_a_call(cursor, column):
+    qn = make_quoter()
+    cursor.execute("SELECT %s FROM t" % qn(column))
+
+
+def near_one_quoted_one_raw(cursor, connection, column, value):
+    qn = connection.ops.quote_name
+    cursor.execute("SELECT %s FROM t WHERE x = '%s'" % (qn(column), value))
+
+
+def near_module_alias_with_raw(cursor, column, value):
+    cursor.execute("SELECT " + qn(column) + " FROM t WHERE x = " + value)

@@ -4,8 +4,6 @@ import dev.ward.analysis.domain.ir.SyntaxNode;
 import dev.ward.analysis.domain.rule.RuleMatch;
 import dev.ward.analysis.domain.rule.check.RuleCheck;
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -47,53 +45,30 @@ public final class AliasedTextCheck implements RuleCheck {
 
   @Override
   public List<RuleMatch> matches(final SyntaxNode root) {
-    final Map<String, String> aliases = PythonCalleeAliases.of(root);
     final Map<String, String> imports = PythonImportAliases.of(root);
     final List<Candidate> candidates = new ArrayList<>();
-    collect(root, Set.of(), candidates);
+    collect(root, PythonCalleeAliases.of(root), candidates);
     return candidates.stream()
-        .filter(
-            c -> text.matcher(resolved(c.node(), without(aliases, c.shadowed()), imports)).find()
-        )
+        .filter(c -> text.matcher(resolved(c.node(), c.aliases(), imports)).find())
         .map(c -> new RuleMatch(c.node().span(), message))
         .toList();
   }
 
-  /** A node to read, with the parameter names of the functions around it, which shadow aliases. */
-  private record Candidate(SyntaxNode node, Set<String> shadowed) {}
+  /** A node to read, with the aliases in force in the scope that holds it. */
+  private record Candidate(SyntaxNode node, Map<String, String> aliases) {}
 
   private void collect(
       final SyntaxNode node,
-      final Set<String> shadowed,
+      final Map<String,
+      String> aliases,
       final List<Candidate> out
   ) {
     if (kinds.contains(node.kind())) {
-      out.add(new Candidate(node, shadowed));
+      out.add(new Candidate(node, aliases));
     }
-    final Set<String> inner = FUNCDEF.equals(node.kind()) ? withParameters(
-        node,
-        shadowed
-    ) : shadowed;
+    final Map<String, String> inner =
+        FUNCDEF.equals(node.kind()) ? PythonCalleeAliases.inner(node, aliases) : aliases;
     node.children().forEach(child -> collect(child, inner, out));
-  }
-
-  private static Set<String> withParameters(final SyntaxNode function, final Set<String> outer) {
-    final Set<String> names = new HashSet<>(outer);
-    PythonParameters.of(function, List.of()).accesses().forEach(a -> names.add(a.name()));
-    return names;
-  }
-
-  private static Map<String, String> without(
-      final Map<String,
-      String> aliases,
-      final Set<String> shadowed
-  ) {
-    if (shadowed.isEmpty()) {
-      return aliases;
-    }
-    final Map<String, String> visible = new HashMap<>(aliases);
-    visible.keySet().removeAll(shadowed);
-    return visible;
   }
 
   private static String resolved(

@@ -8,7 +8,6 @@ import dev.ward.analysis.domain.port.ControlFlowLowering;
 import dev.ward.analysis.domain.port.ControlFlowResult;
 import dev.ward.analysis.domain.port.ProjectContext;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -127,9 +126,8 @@ public final class PythonControlFlow implements ControlFlowLowering {
     final SyntaxNode block = PythonSyntax.children(definition, BLOCK).get(0);
     final PythonParameters parameters = PythonParameters.of(definition, decorators);
     final Set<String> usable = new HashSet<>(facts.collections());
-    final Map<String, String> aliases = new HashMap<>(facts.aliases());
+    final Map<String, String> aliases = PythonCalleeAliases.inner(definition, facts.aliases());
     parameters.accesses().forEach(access -> usable.remove(access.name()));
-    parameters.accesses().forEach(access -> aliases.remove(access.name()));
     final String name =
         PythonSyntax.firstOfKind(definition, NAME).map(PythonControlFlow::text).orElse(MODULE);
     return body(

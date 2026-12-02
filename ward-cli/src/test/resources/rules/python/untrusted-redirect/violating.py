@@ -144,3 +144,43 @@ def go_before_the_negated_check(request):
     if not url_has_allowed_host_and_scheme(nxt, allowed_hosts=None):
         return redirect("/")
     return response
+
+
+def go_fallback_to_another_tainted_value(request):
+    nxt = request.GET.get("next")
+    other = request.GET.get("other")
+    if not url_has_allowed_host_and_scheme(nxt, allowed_hosts=None):
+        nxt = other
+    return redirect(nxt)
+
+
+def go_fallback_assigns_another_variable(request):
+    nxt = request.GET.get("next")
+    safe = "/"
+    if not url_has_allowed_host_and_scheme(nxt, allowed_hosts=None):
+        safe = "/home"
+    return redirect(nxt)
+
+
+def go_assignment_under_a_guard_that_is_not_negated(request):
+    nxt = request.GET.get("next")
+    if url_has_allowed_host_and_scheme(nxt, allowed_hosts=None):
+        nxt = "/"
+    return redirect(nxt)
+
+
+def go_else_path_reassigns_tainted_data(request):
+    nxt = request.GET.get("next")
+    if not url_has_allowed_host_and_scheme(nxt, allowed_hosts=None):
+        nxt = "/"
+    else:
+        nxt = request.GET.get("again")
+    return redirect(nxt)
+
+
+def go_fallback_then_tainted_again(request):
+    nxt = request.GET.get("next")
+    if not url_has_allowed_host_and_scheme(nxt, allowed_hosts=None):
+        nxt = "/"
+    nxt = request.GET.get("again")
+    return redirect(nxt)
