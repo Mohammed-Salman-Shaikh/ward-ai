@@ -275,3 +275,38 @@ def go_negated_guard_and_truthy(request):
     if not url_has_allowed_host_and_scheme(url=target, allowed_hosts={request.get_host()}) and target:
         target = settings.LOGIN_REDIRECT_URL
     return redirect(target)
+
+
+def go_grouped_truthy_and_negated_guard(request):
+    target = request.GET.get("next")
+    if (target or request.accepts("text/html")) and not url_has_allowed_host_and_scheme(url=target, allowed_hosts=set()):
+        target = "/"
+    return HttpResponseRedirect(target) if target else HttpResponse(status=204)
+
+
+def go_grouped_truthy_and_negated_guard_then_redirect(request):
+    target = request.GET.get("next")
+    if (target or request.accepts("text/html")) and not url_has_allowed_host_and_scheme(url=target, allowed_hosts=set()):
+        target = "/"
+    return HttpResponseRedirect(target)
+
+
+def go_grouped_truthy_last_and_negated_guard(request):
+    target = request.GET.get("next")
+    if (request.accepts("text/html") or target) and not url_has_allowed_host_and_scheme(url=target, allowed_hosts=set()):
+        target = "/"
+    return redirect(target)
+
+
+def go_negated_guard_and_grouped_truthy(request):
+    target = request.GET.get("next")
+    if not url_has_allowed_host_and_scheme(url=target, allowed_hosts=set()) and (target or request.accepts("text/html")):
+        target = "/"
+    return redirect(target)
+
+
+def go_grouped_truthy_of_three_and_negated_guard(request):
+    target = request.GET.get("next")
+    if (request.is_ajax() or target or request.accepts("text/html")) and not url_has_allowed_host_and_scheme(url=target, allowed_hosts=set()):
+        target = "/"
+    return redirect(target)

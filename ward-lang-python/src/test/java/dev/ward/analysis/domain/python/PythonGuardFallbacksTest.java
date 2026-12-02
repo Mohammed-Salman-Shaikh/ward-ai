@@ -92,4 +92,23 @@ class PythonGuardFallbacksTest {
     assertThat(uses("    if t and not check(t):\n        t = o\n")).isEmpty();
     assertThat(uses("    if t and not check(t):\n        o = '/'\n")).isEmpty();
   }
+
+  @Test
+  void aGroupOfOrOperandsWithTheNameMakesTheNameSafe() {
+    final String body = "    if (t or o) and not check(t):\n        t = '/'\n";
+    final String last = "    if (o or t) and not check(t):\n        t = '/'\n";
+    final String inner = "    if (o or (x or t)) and not check(t):\n        t = '/'\n";
+
+    assertThat(uses(body)).containsExactly("host:check@0");
+    assertThat(uses(last)).containsExactly("host:check@0");
+    assertThat(uses(inner)).containsExactly("host:check@0");
+  }
+
+  @Test
+  void aGroupThatCanBeFalseWhileTheNameIsTruthyMakesNone() {
+    assertThat(uses("    if (o or x) and not check(t):\n        t = '/'\n")).isEmpty();
+    assertThat(uses("    if (t and o) and not check(t):\n        t = '/'\n")).isEmpty();
+    assertThat(uses("    if (t or o) or not check(t):\n        t = o\n")).isEmpty();
+    assertThat(uses("    if (t or o) and check(t):\n        t = '/'\n")).isEmpty();
+  }
 }

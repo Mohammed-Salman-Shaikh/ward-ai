@@ -248,3 +248,39 @@ def go_truthy_or_guard_not_negated(request):
     if target or url_has_allowed_host_and_scheme(url=target, allowed_hosts={request.get_host()}):
         target = "/"
     return redirect(target)
+
+
+def go_group_without_the_name(request):
+    target = request.GET.get("next")
+    other = request.GET.get("other")
+    if (other or request.accepts("text/html")) and not url_has_allowed_host_and_scheme(url=target, allowed_hosts=set()):
+        target = "/"
+    return redirect(target)
+
+
+def go_group_that_needs_the_name_and_more(request):
+    target = request.GET.get("next")
+    if (target and request.accepts("text/html")) and not url_has_allowed_host_and_scheme(url=target, allowed_hosts=set()):
+        target = "/"
+    return redirect(target)
+
+
+def go_group_or_negated_guard_with_a_tainted_fallback(request):
+    target = request.GET.get("next")
+    if (target or request.accepts("text/html")) and not url_has_allowed_host_and_scheme(url=target, allowed_hosts=set()):
+        target = request.GET.get("other")
+    return redirect(target)
+
+
+def go_group_and_guard_that_is_not_negated(request):
+    target = request.GET.get("next")
+    if (target or request.accepts("text/html")) and url_has_allowed_host_and_scheme(url=target, allowed_hosts=set()):
+        target = "/"
+    return redirect(target)
+
+
+def go_group_or_guard_that_is_not_negated(request):
+    target = request.GET.get("next")
+    if (target or request.accepts("text/html")) or url_has_allowed_host_and_scheme(url=target, allowed_hosts=set()):
+        target = "/"
+    return redirect(target)
