@@ -1,5 +1,6 @@
 package dev.ward.analysis.domain.python;
 
+import dev.ward.analysis.domain.ir.SyntaxNode;
 import java.util.List;
 import java.util.Set;
 import java.util.regex.Pattern;
@@ -23,8 +24,34 @@ final class PythonFallbackValues {
   private static final String CLOSE = ")";
   private static final String EQUALS = "=";
   private static final String DOT = ".";
+  private static final String EXPRESSION_STATEMENT = "expr_stmt";
+  /** A plain assignment: the target, the {@code =} and the value. */
+  private static final int ASSIGNMENT_PARTS = 3;
 
   private PythonFallbackValues() {}
+
+  /** Whether every statement of the branch that assigns {@code name} sets it to a fixed value. */
+  static boolean fallsBack(final SyntaxNode branch, final String name, final Set<String> bound) {
+    final List<SyntaxNode> assigning =
+        PythonStatementLeaves.leaves(branch).stream()
+            .filter(leaf -> PythonAssignedNames.assigns(PythonLiteralCollections.words(leaf), name))
+            .toList();
+    return !assigning.isEmpty()
+        && assigning.stream().allMatch(leaf -> setsFixed(leaf, name, bound));
+  }
+
+  private static boolean setsFixed(
+      final SyntaxNode leaf,
+      final String name,
+      final Set<String> bound
+  ) {
+    final List<SyntaxNode> parts = leaf.children();
+    return EXPRESSION_STATEMENT.equals(leaf.kind())
+        && parts.size() == ASSIGNMENT_PARTS
+        && EQUALS.equals(PythonSyntax.text(parts.get(1)))
+        && List.of(name).equals(PythonLiteralCollections.words(parts.get(0)))
+        && isFixed(PythonLiteralCollections.words(parts.get(2)), bound);
+  }
 
   /** Whether {@code tokens} are a fixed value, given the names that the body binds. */
   static boolean isFixed(final List<String> tokens, final Set<String> bound) {

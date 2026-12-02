@@ -13,7 +13,6 @@ import java.util.Set;
  * branch that exits.
  */
 final class PythonGuardRegions {
-  private static final Set<String> COMPARISONS = Set.of("==", "!=", "<=", ">=");
   private static final String IDENTIFIER = "[A-Za-z_]\\w*";
 
   private final PythonValidatedSites sites;
@@ -56,35 +55,8 @@ final class PythonGuardRegions {
     final List<String> tokens = PythonLiteralCollections.words(condition);
     carried =
         uses(PythonValidatedGuards.past(tokens), tokens).stream()
-            .filter(use -> fallsBack(branch, use.tokens().get(0), bound))
+            .filter(use -> PythonFallbackValues.fallsBack(branch, use.tokens().get(0), bound))
             .toList();
-  }
-
-  /** Whether every statement of the branch that assigns {@code name} sets it to a fixed value. */
-  private static boolean fallsBack(
-      final SyntaxNode branch,
-      final String name,
-      final Set<String> bound
-  ) {
-    final List<SyntaxNode> assigning =
-        PythonStatementLeaves.leaves(branch).stream()
-            .filter(leaf -> assigns(PythonLiteralCollections.words(leaf), name))
-            .toList();
-    return !assigning.isEmpty()
-        && assigning.stream().allMatch(leaf -> setsFixed(leaf, name, bound));
-  }
-
-  private static boolean setsFixed(
-      final SyntaxNode leaf,
-      final String name,
-      final Set<String> bound
-  ) {
-    final List<SyntaxNode> parts = leaf.children();
-    return "expr_stmt".equals(leaf.kind())
-        && parts.size() == 3
-        && "=".equals(PythonSyntax.text(parts.get(1)))
-        && List.of(name).equals(PythonLiteralCollections.words(parts.get(0)))
-        && PythonFallbackValues.isFixed(PythonLiteralCollections.words(parts.get(2)), bound);
   }
 
   /**
@@ -108,24 +80,9 @@ final class PythonGuardRegions {
   private static List<Use> stable(final List<Use> uses, final List<SyntaxNode> region) {
     final List<String> tokens = new ArrayList<>();
     region.forEach(node -> tokens.addAll(PythonLiteralCollections.words(node)));
-    return uses.stream().filter(use -> !assigns(tokens, use.tokens().get(0))).toList();
-  }
-
-  private static boolean assigns(final List<String> tokens, final String name) {
-    for (int index = 0; index < tokens.size(); index++) {
-      if (name.equals(tokens.get(index)) && assignedAt(tokens, index)) {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  private static boolean assignedAt(final List<String> tokens, final int index) {
-    final String before = index > 0 ? tokens.get(index - 1) : "";
-    final String next = index + 1 < tokens.size() ? tokens.get(index + 1) : "";
-    final boolean attribute = ".".equals(before);
-    final boolean assignment = next.endsWith("=") && !COMPARISONS.contains(next);
-    return !attribute && (assignment || "as".equals(before) || "for".equals(before));
+    return uses.stream().filter(
+        use -> !PythonAssignedNames.assigns(tokens, use.tokens().get(0))
+    ).toList();
   }
 
   /** The uses of the arguments of the guard calls that a branch can rely on. */

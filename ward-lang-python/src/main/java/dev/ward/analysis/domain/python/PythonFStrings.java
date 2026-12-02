@@ -7,7 +7,6 @@ import dev.ward.analysis.domain.ir.VariableAccess;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -20,7 +19,6 @@ import java.util.regex.Pattern;
  */
 final class PythonFStrings {
   private static final Pattern PREFIX = Pattern.compile("^[rRbBuU]*[fF][rRbBuU]*['\"]");
-  private static final Pattern ATTRIBUTE = Pattern.compile("\\.[A-Za-z_][A-Za-z0-9_]*");
   private static final int NONE = Integer.MAX_VALUE;
   private static final char OPEN = '{';
   private static final char CLOSE = '}';
@@ -49,68 +47,6 @@ final class PythonFStrings {
         final Span span = PythonSpans.within(token.span(), text, use.from(), use.to());
         out.add(new VariableAccess(use.name(), AccessKind.READ, span, span));
       }
-    }
-  }
-
-  /**
-   * The calls the replacement fields of the f-string token make: a name, attributes and an opening
-   * parenthesis, such as {@code hashlib.md5(}.
-   */
-  static List<Call> calls(final String token) {
-    final List<Call> calls = new ArrayList<>();
-    for (final Use use : names(token)) {
-      int end = use.to();
-      Matcher attribute = ATTRIBUTE.matcher(token).region(end, token.length());
-      while (attribute.lookingAt()) {
-        end = attribute.end();
-        attribute = ATTRIBUTE.matcher(token).region(end, token.length());
-      }
-      if (end < token.length() && token.charAt(end) == '(') {
-        calls.add(
-            new Call(token.substring(use.from(), end), use.from(), end, arguments(token, end))
-        );
-      }
-    }
-    return calls;
-  }
-
-  /**
-   * The arguments of the call whose opening parenthesis is at {@code open}: the text between
-   * top-level commas up to the matching parenthesis, as ranges of the token text.
-   */
-  private static List<Range> arguments(final String token, final int open) {
-    final List<Range> found = new ArrayList<>();
-    int depth = 0;
-    int from = open + 1;
-    int index = open;
-    while (index < token.length()) {
-      final char current = token.charAt(index);
-      if (isQuote(current)) {
-        index = skipString(token, index);
-        continue;
-      }
-      depth += "([{".indexOf(current) >= 0 ? 1 : 0;
-      depth -= ")]}".indexOf(current) >= 0 ? 1 : 0;
-      if (depth == 0 || depth == 1 && current == ',') {
-        addArgument(token, from, index, found);
-        from = index + 1;
-      }
-      if (depth == 0) {
-        return found;
-      }
-      index++;
-    }
-    return List.of();
-  }
-
-  private static void addArgument(
-      final String token,
-      final int from,
-      final int to,
-      final List<Range> found
-  ) {
-    if (!token.substring(from, to).isBlank()) {
-      found.add(new Range(from, to));
     }
   }
 
@@ -156,7 +92,7 @@ final class PythonFStrings {
     return index;
   }
 
-  private static boolean isQuote(final char current) {
+  static boolean isQuote(final char current) {
     return current == '\'' || current == '"';
   }
 
@@ -199,7 +135,7 @@ final class PythonFStrings {
     return depth;
   }
 
-  private static int skipString(final String token, final int open) {
+  static int skipString(final String token, final int open) {
     final char quote = token.charAt(open);
     int index = open + 1;
     while (index < token.length() && token.charAt(index) != quote) {

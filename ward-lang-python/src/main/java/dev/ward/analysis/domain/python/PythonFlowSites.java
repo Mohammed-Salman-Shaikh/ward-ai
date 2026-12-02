@@ -132,24 +132,25 @@ final class PythonFlowSites implements FlowSites {
     if (!node.children().isEmpty() || !PythonFStrings.isFString(text)) {
       return;
     }
-    for (final PythonFStrings.Call call : PythonFStrings.calls(text)) {
+    for (final PythonFStrings.Call call : PythonFStringCalls.calls(text)) {
       final Span span = PythonSpans.within(node.span(), text, call.from(), call.to());
-      final int dot = call.callee().lastIndexOf(DOT);
       final PythonCalleeAliases.Callee callee =
-          PythonCalleeAliases.resolve(
-              new PythonCalleeAliases.Callee(
-                  call.callee().substring(dot + 1),
-                  dot < 0 ? "" : call.callee().substring(0, dot)
-              ),
-              aliases,
-              imports
-          );
+          PythonCalleeAliases.resolve(written(call.callee()), aliases, imports);
       final List<Span> arguments =
           call.arguments().stream()
               .map(a -> PythonSpans.within(node.span(), text, a.from(), a.to()))
               .toList();
       found.add(fStringSite(callee.name(), callee.qualifier(), span, arguments));
     }
+  }
+
+  /** The callee of an f-string call as written, split at its last dot. */
+  private static PythonCalleeAliases.Callee written(final String callee) {
+    final int dot = callee.lastIndexOf(DOT);
+    return new PythonCalleeAliases.Callee(
+        callee.substring(dot + 1),
+        dot < 0 ? "" : callee.substring(0, dot)
+    );
   }
 
   private FlowSite fStringSite(
