@@ -66,21 +66,15 @@ final class PythonGuardFallbacks {
       final Range truthy,
       final Range negated
   ) {
-    final boolean name =
-        truthy.to() - truthy.from() == 1
-            && tokens.get(truthy.from()).matches(IDENTIFIER)
-            && !NOT.equals(tokens.get(truthy.from()));
-    if (!name
-        || negated.to() - negated.from() < CONJUNCTS
-        || !NOT.equals(tokens.get(negated.from()))) {
+    if (negated.to() - negated.from() < CONJUNCTS || !NOT.equals(tokens.get(negated.from()))) {
       return List.of();
     }
-    final List<String> expected = List.of(tokens.get(truthy.from()));
     return PythonTokens.call(tokens, new Range(negated.from() + 1, negated.to()))
         .map(call -> regions.uses(List.of(call), tokens))
         .orElse(List.of())
         .stream()
-        .filter(use -> expected.equals(use.tokens()))
+        .filter(use -> use.tokens().size() == 1 && use.tokens().get(0).matches(IDENTIFIER))
+        .filter(use -> PythonFalsyOperands.impliedBy(tokens, truthy, use.tokens().get(0)))
         .toList();
   }
 
