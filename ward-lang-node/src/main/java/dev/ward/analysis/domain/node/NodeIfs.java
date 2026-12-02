@@ -14,20 +14,20 @@ final class NodeIfs {
 
   private final ControlFlowBuilder flow;
   private final NodeBranches branches;
-  private final NodeGuards guards;
+  private final NodeConditions conditions;
   private final NodeReturnMarks marks;
   private final NodeStatements statements;
 
   NodeIfs(
       final ControlFlowBuilder flow,
       final NodeBranches branches,
-      final NodeGuards guards,
+      final NodeConditions conditions,
       final NodeReturnMarks marks,
       final NodeStatements statements
   ) {
     this.flow = flow;
     this.branches = branches;
-    this.guards = guards;
+    this.conditions = conditions;
     this.marks = marks;
     this.statements = statements;
   }
@@ -39,20 +39,20 @@ final class NodeIfs {
     final int elseBlock = hasElse ? flow.newBlock() : after;
     branches.condition(parts.get(CONDITION_INDEX), thenBlock, elseBlock);
     flow.moveTo(thenBlock);
-    guards.inside(parts.get(CONDITION_INDEX));
+    conditions.guards().inside(parts.get(CONDITION_INDEX));
     marks.enter(parts.get(CONDITION_INDEX));
     statements.statement(parts.get(BODY_INDEX), null);
     marks.leave();
     flow.edge(flow.current(), after, FlowEdgeKind.NORMAL);
     if (hasElse) {
       flow.moveTo(elseBlock);
-      guards.nullChecks().otherwise(parts.get(CONDITION_INDEX));
+      conditions.nullChecks().otherwise(parts.get(CONDITION_INDEX));
       statements.statement(parts.get(ELSE_BODY_INDEX), null);
       flow.edge(flow.current(), after, FlowEdgeKind.NORMAL);
     }
     flow.moveTo(after);
     if (!hasElse) {
-      guards.past(parts.get(CONDITION_INDEX), parts.get(BODY_INDEX));
+      conditions.guards().past(parts.get(CONDITION_INDEX), parts.get(BODY_INDEX));
     }
     return true;
   }

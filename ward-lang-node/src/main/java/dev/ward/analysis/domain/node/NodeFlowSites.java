@@ -29,7 +29,6 @@ final class NodeFlowSites implements FlowSites {
 
   private final NodeTypes types;
   private final Predicate<SyntaxNode> skipped;
-  private final NodeParameterSites parameters;
 
   /**
    * Creates the finder of one body.
@@ -40,17 +39,6 @@ final class NodeFlowSites implements FlowSites {
   NodeFlowSites(final NodeTypes types, final Predicate<SyntaxNode> skipped) {
     this.types = types;
     this.skipped = skipped;
-    this.parameters = new NodeParameterSites(types);
-  }
-
-  /**
-   * Returns the decorated parameters of a function, and records every parameter's type.
-   *
-   * @param function the function node, or null for a body without one
-   * @return one site per decorated parameter, in source order
-   */
-  List<FlowSite> parametersOf(final SyntaxNode function) {
-    return parameters.of(function);
   }
 
   @Override

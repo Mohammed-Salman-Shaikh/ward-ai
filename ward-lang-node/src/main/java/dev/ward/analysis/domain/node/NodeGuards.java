@@ -82,11 +82,6 @@ final class NodeGuards {
     this.nullChecks = nullChecks;
   }
 
-  /** The null checks that these guards record into. */
-  NodeNullChecks nullChecks() {
-    return nullChecks;
-  }
-
   /**
    * Notes a declaration: a name assigned a resolved path can be proved by a later check, and a name
    * assigned a member of a constant table holds a value of the program.
