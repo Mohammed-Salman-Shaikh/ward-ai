@@ -14,11 +14,12 @@ final class FlowImportSpecifiers {
 
   /** Blanks the typed specifiers of the {@code import} at {@code at}, if it has braces. */
   void blank(final int at) {
-    if (!tokens.is(at + 1, JavaScriptLexer.OpenBrace)) {
+    final int open = braces(at);
+    if (open < 0) {
       return;
     }
-    final int close = tokens.partner(at + 1);
-    int index = at + 2;
+    final int close = tokens.partner(open);
+    int index = open + 1;
     while (index < close) {
       final boolean typed =
           (tokens.isText(index, "type") || tokens.isText(index, "typeof"))
@@ -26,6 +27,18 @@ final class FlowImportSpecifiers {
               && !tokens.isText(index + 1, "as");
       index = typed ? blankSpecifier(index) : afterComma(index, close);
     }
+  }
+
+  /** The index of the brace of {@code import {...}} or of {@code import Name, {...}}, or -1. */
+  private int braces(final int at) {
+    if (tokens.is(at + 1, JavaScriptLexer.OpenBrace)) {
+      return at + 1;
+    }
+    final boolean afterDefault =
+        tokens.word(at + 1)
+            && tokens.is(at + 2, JavaScriptLexer.Comma)
+            && tokens.is(at + 3, JavaScriptLexer.OpenBrace);
+    return afterDefault ? at + 3 : -1;
   }
 
   private int blankSpecifier(final int start) {

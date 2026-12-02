@@ -138,7 +138,12 @@ class EcmaSyntaxFixturesTest {
           Map.entry("empty-tuple-type.ts", List.of("tupleElementTypes", "typeParameters")),
           Map.entry("indexed-access-index-key.ts", List.of("indexSignature")),
           Map.entry("switch-case-identifier.ts", List.of("caseClause", "labelledStatement")),
-          Map.entry("parameter-properties.ts", List.of("formalParameterArg", "decorator"))
+          Map.entry("parameter-properties.ts", List.of("formalParameterArg", "decorator")),
+          Map.entry("negative-literal-types.ts", List.of("predefinedType", "tupleElementTypes")),
+          Map.entry(
+              "bodyless-function-asi.ts",
+              List.of("functionDeclaration", "namespaceDeclaration")
+          )
       );
 
   /** The node kinds each JavaScript fixture must produce; see {@link #TYPESCRIPT_KINDS}. */

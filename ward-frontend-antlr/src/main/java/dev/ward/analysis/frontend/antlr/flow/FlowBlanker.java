@@ -25,6 +25,11 @@ final class FlowBlanker {
     replacement.getChars(0, replacement.length(), out, start);
   }
 
+  /** Tells whether the character at {@code offset} is a space or a tab, so it can be replaced. */
+  boolean isBlank(final int offset) {
+    return offset >= 0 && offset < out.length && (out[offset] == ' ' || out[offset] == '\t');
+  }
+
   /** The index of the closest token before {@code at} that was not blanked, or -1. */
   int previous(final int at) {
     int index = at - 1;

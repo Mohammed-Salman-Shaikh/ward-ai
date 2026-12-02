@@ -27,6 +27,45 @@ final class FlowTypes {
    * @return the index after the type, or -1
    */
   int type(final int from, final boolean bare) {
+    final int checked = union(from, bare);
+    return checked > 0 && tokens.is(checked, JavaScriptLexer.Extends)
+        ? conditional(checked, bare)
+        : checked;
+  }
+
+  /**
+   * Returns the index after the return type that starts at {@code from}: a type, a type guard
+   * {@code x is T} or {@code implies x is T}, and a {@code %checks} predicate.
+   *
+   * @param from the index of the first token of the return type
+   * @param bare {@code true} when {@code A => B} must not be read as a function type
+   * @return the index after the return type, or -1
+   */
+  int returnType(final int from, final boolean bare) {
+    final boolean implies =
+        tokens.isText(from, "implies") && tokens.word(from + 1) && tokens.isText(from + 2, "is");
+    final int end = type(implies ? from + 1 : from, bare);
+    final boolean guard =
+        end > 0 && tokens.isText(end, "is") && tokens.word(end + 1) && tokens.sameLine(
+            end - 1,
+            end
+        );
+    return predicate(guard ? type(end + 1, bare) : end);
+  }
+
+  /** {@code A extends B ? C : D}; without the {@code ?} the {@code extends} is a bound, not ours. */
+  private int conditional(final int extendsAt, final boolean bare) {
+    final int bound = union(extendsAt + 1, bare);
+    if (bound <= 0 || !tokens.is(bound, JavaScriptLexer.QuestionMark)) {
+      return extendsAt;
+    }
+    final int whenTrue = type(bound + 1, false);
+    return whenTrue > 0 && tokens.is(whenTrue, JavaScriptLexer.Colon)
+        ? type(whenTrue + 1, bare)
+        : extendsAt;
+  }
+
+  private int union(final int from, final boolean bare) {
     int next = tokens.is(from, JavaScriptLexer.BitOr) ? from + 1 : from;
     next = intersection(next, bare);
     while (next > 0 && tokens.is(next, JavaScriptLexer.BitOr)) {

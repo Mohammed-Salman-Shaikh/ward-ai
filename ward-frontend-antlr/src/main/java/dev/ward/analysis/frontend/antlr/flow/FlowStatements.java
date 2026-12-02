@@ -45,6 +45,15 @@ final class FlowStatements {
             || tokens.is(from + 2, JavaScriptLexer.LessThan));
   }
 
+  /** Tells whether the {@code hook} declaration header starts at {@code from}. */
+  boolean isHook(final int from) {
+    return tokens.isText(from, "hook")
+        && tokens.word(from + 1)
+        && tokens.sameLine(from, from + 1)
+        && (tokens.is(from + 2, JavaScriptLexer.OpenParen)
+            || tokens.is(from + 2, JavaScriptLexer.LessThan));
+  }
+
   private int exportedType(final int from) {
     final int kind = from + 1;
     final boolean typeLike =

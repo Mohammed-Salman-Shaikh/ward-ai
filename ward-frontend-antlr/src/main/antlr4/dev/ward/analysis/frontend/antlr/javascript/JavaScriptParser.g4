@@ -265,6 +265,8 @@ debuggerStatement
 
 functionDeclaration
     : Async? Function_ '*'? identifier '(' formalParameterList? ')' functionBody
+    // Flow hook declaration: `hook` is a name elsewhere, so the predicate demands a name after it
+    | {this.hookDeclaration()}? Identifier identifier '(' formalParameterList? ')' functionBody
     ;
 
 classDeclaration

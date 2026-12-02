@@ -57,7 +57,7 @@ final class FlowTypePrimaries {
   }
 
   private int genericFunction(final int from) {
-    final int params = types.list(from);
+    final int params = tokens.is(from, JavaScriptLexer.LessThan) ? types.list(from) : from;
     final int close = params > 0 ? tokens.partner(params) : NONE;
     if (!tokens.is(params, JavaScriptLexer.OpenParen) || close < 0) {
       return NONE;
@@ -72,14 +72,67 @@ final class FlowTypePrimaries {
     if (!tokens.word(from)) {
       return NONE;
     }
-    if (tokens.isText(from, "interface") && tokens.is(from + 1, JavaScriptLexer.OpenBrace)) {
-      return after(from + 1);
+    final int special = keyword(from);
+    if (special != NONE) {
+      return special;
     }
     final int next = arguments(qualifiedEnd(from));
     if (next > 0 && !bare && tokens.is(next, JavaScriptLexer.ARROW)) {
       return types.type(next + 1, false);
     }
     return next;
+  }
+
+  /** The types that start with a contextual word: {@code interface}, {@code component}, ... */
+  private int keyword(final int from) {
+    final boolean open =
+        tokens.is(from + 1, JavaScriptLexer.OpenParen)
+            || tokens.is(from + 1, JavaScriptLexer.LessThan);
+    if (tokens.isText(from, "interface")) {
+      return inlineInterface(from + 1);
+    }
+    if (tokens.isText(from, "component") && open) {
+      return componentType(from + 1);
+    }
+    if (tokens.isText(from, "hook") && open) {
+      return genericFunction(from + 1);
+    }
+    if (tokens.isText(from, "infer") && tokens.word(from + 1)) {
+      return from + 2;
+    }
+    return NONE;
+  }
+
+  /** The body of {@code interface {...}} or {@code interface extends A, B {...}}. */
+  private int inlineInterface(final int from) {
+    int next = from;
+    if (tokens.is(next, JavaScriptLexer.Extends)) {
+      next = types.type(next + 1, false);
+      while (next > 0 && tokens.is(next, JavaScriptLexer.Comma)) {
+        next = types.type(next + 1, false);
+      }
+    }
+    return next > 0 && tokens.is(next, JavaScriptLexer.OpenBrace) ? after(next) : NONE;
+  }
+
+  /** {@code component(...props: P) renders T}, with optional type parameters. */
+  private int componentType(final int from) {
+    final int params = tokens.is(from, JavaScriptLexer.LessThan) ? types.list(from) : from;
+    if (params < 0 || !tokens.is(params, JavaScriptLexer.OpenParen)) {
+      return NONE;
+    }
+    final int close = tokens.partner(params);
+    if (close < 0) {
+      return NONE;
+    }
+    final int renders = close + 1;
+    if (!tokens.isText(renders, "renders")) {
+      return renders;
+    }
+    final boolean marker =
+        tokens.is(renders + 1, JavaScriptLexer.QuestionMark)
+            || tokens.is(renders + 1, JavaScriptLexer.Multiply);
+    return types.type(marker ? renders + 2 : renders + 1, false);
   }
 
   private int qualifiedEnd(final int from) {

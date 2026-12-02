@@ -82,7 +82,7 @@ class FlowSyntaxFixturesTest {
 
   @Test
   void flowSyntaxThatIsNotSupportedStaysASyntaxError() {
-    assertThat(parse("// @flow\nhook useThing(x: number) { return x; }\n").diagnostics())
+    assertThat(parse("// @flow\nfunction f(x: renders? Foo) { return x; }\n").diagnostics())
         .isNotEmpty();
   }
 

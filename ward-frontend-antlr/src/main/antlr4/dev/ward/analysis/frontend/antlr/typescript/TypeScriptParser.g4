@@ -139,6 +139,9 @@ predefinedType
     | NullLiteral
     | Number
     | DecimalLiteral
+    | BigDecimalIntegerLiteral
+    | '-' DecimalLiteral
+    | '-' BigDecimalIntegerLiteral
     | Boolean
     | BooleanLiteral
     | String
@@ -647,7 +650,7 @@ debuggerStatement
     ;
 
 functionDeclaration
-    : Declare? Async? Function_ '*'? identifier callSignature (('{' functionBody '}') | SemiColon)
+    : Declare? Async? Function_ '*'? identifier callSignature (('{' functionBody '}') | eos)
     ;
 
 //Ovveride ECMA

@@ -16,10 +16,13 @@ import java.util.logging.Logger;
 public final class FlowStripper {
   private static final Logger LOG = Logger.getLogger(FlowStripper.class.getName());
   private static final String COMPONENT = "component";
+  private static final String HOOK = "hook";
+  private static final String ENUM = "enum";
+  private static final String MATCH = "match";
   private static final String COMPONENT_AS_FUNCTION = "function ";
 
   private static final Set<String> STATEMENT_WORDS =
-      Set.of("type", "opaque", "interface", "declare", "export", "import", COMPONENT);
+      Set.of("type", "opaque", "interface", "declare", "export", "import", COMPONENT, HOOK, ENUM);
 
   private final FlowTokens tokens;
   private final FlowStatements statements;
@@ -29,6 +32,8 @@ public final class FlowStripper {
   private final FlowMarks marks;
   private final FlowWords words;
   private final FlowImportSpecifiers imports;
+  private final FlowMatches matches;
+  private final FlowEnums enums;
 
   private FlowStripper(final String text) {
     this.tokens = FlowTokens.of(text);
@@ -39,6 +44,8 @@ public final class FlowStripper {
     this.marks = new FlowMarks(tokens, types, state, blanker);
     this.words = new FlowWords(tokens, types, state, blanker);
     this.imports = new FlowImportSpecifiers(tokens, blanker);
+    this.matches = new FlowMatches(tokens, blanker);
+    this.enums = new FlowEnums(tokens, blanker);
   }
 
   /**
@@ -80,7 +87,7 @@ public final class FlowStripper {
   private void run() {
     int at = 0;
     while (at < tokens.size()) {
-      at = step(at);
+      at = step(matches.jump(at));
     }
   }
 
@@ -93,6 +100,13 @@ public final class FlowStripper {
     }
     if (state.headers().headerPending() && !continuesHeader(at)) {
       state.headers().headerPending(false);
+    }
+    if (tokens.isText(at, MATCH)) {
+      final boolean inClass = state.frames().top().kind() == FlowFrame.Kind.CLASS;
+      final int next = matches.rewrite(at, startsStatement(at), inClass);
+      if (next > 0) {
+        return next;
+      }
     }
     final int type = tokens.type(at);
     if (FlowTokens.OPENERS.contains(type)) {
@@ -129,7 +143,8 @@ public final class FlowStripper {
       return true;
     }
     final int type = tokens.type(previous);
-    return tokens.isText(at, COMPONENT) && afterExport(previous)
+    return (tokens.isText(at, COMPONENT) || tokens.isText(at, HOOK)) && afterExport(previous)
+        || tokens.isText(at, ENUM) && tokens.is(previous, JavaScriptLexer.Export)
         || type == JavaScriptLexer.SemiColon
         || type == JavaScriptLexer.OpenBrace
         || type == JavaScriptLexer.CloseBrace
@@ -149,6 +164,16 @@ public final class FlowStripper {
       state.headers().headerPending(true);
       state.headers().componentPending(true);
       return at + 1;
+    }
+    if (statements.isHook(at)) {
+      state.headers().headerPending(true);
+      return at + 1;
+    }
+    if (enums.isEnum(at)) {
+      final int rewritten = enums.rewrite(at);
+      if (rewritten > 0) {
+        return rewritten;
+      }
     }
     final int end = statements.statement(at);
     if (end > 0) {
