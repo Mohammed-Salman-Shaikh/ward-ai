@@ -7,6 +7,7 @@ import dev.ward.analysis.domain.ir.FlowEdgeKind;
 import dev.ward.analysis.domain.ir.Span;
 import dev.ward.analysis.domain.ir.SyntaxNode;
 import dev.ward.analysis.domain.ir.VariableAccess;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -27,6 +28,7 @@ final class PythonBodyLowering {
   private final PythonFileFacts facts;
   private final Set<String> collections;
   private final PythonGuardRegions regions;
+  private Set<String> bound = Set.of();
 
   /**
    * Starts the lowering of one body.
@@ -69,6 +71,9 @@ final class PythonBodyLowering {
       final PythonParameters parameters,
       final Span span
   ) {
+    final Set<String> names = new HashSet<>(PythonLiteralCollections.bindings(block).keySet());
+    parameters.accesses().forEach(access -> names.add(access.name()));
+    bound = names;
     accesses.declare(parameters.accesses());
     flow.record(parameters.accesses(), parameters.sites());
     flow.record(
@@ -193,6 +198,8 @@ final class PythonBodyLowering {
           .ifPresent(name -> clean(name, node));
       if (PythonMembershipGuards.exits(blocks.get(0), facts)) {
         regions.carry(conditions.get(0));
+      } else {
+        regions.carryFallback(conditions.get(0), blocks.get(0), bound);
       }
     }
   }

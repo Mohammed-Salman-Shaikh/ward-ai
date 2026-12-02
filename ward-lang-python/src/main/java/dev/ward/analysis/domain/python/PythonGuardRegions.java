@@ -48,6 +48,46 @@ final class PythonGuardRegions {
   }
 
   /**
+   * Remembers that the statements after a branch that falls back rely on the condition: a branch
+   * that only gives a name a fixed value makes the name safe on both paths past the statement, when
+   * the condition is a negated check of it.
+   */
+  void carryFallback(final SyntaxNode condition, final SyntaxNode branch, final Set<String> bound) {
+    final List<String> tokens = PythonLiteralCollections.words(condition);
+    carried =
+        uses(PythonValidatedGuards.past(tokens), tokens).stream()
+            .filter(use -> fallsBack(branch, use.tokens().get(0), bound))
+            .toList();
+  }
+
+  /** Whether every statement of the branch that assigns {@code name} sets it to a fixed value. */
+  private static boolean fallsBack(
+      final SyntaxNode branch,
+      final String name,
+      final Set<String> bound
+  ) {
+    final List<SyntaxNode> assigning =
+        PythonStatementLeaves.leaves(branch).stream()
+            .filter(leaf -> assigns(PythonLiteralCollections.words(leaf), name))
+            .toList();
+    return !assigning.isEmpty()
+        && assigning.stream().allMatch(leaf -> setsFixed(leaf, name, bound));
+  }
+
+  private static boolean setsFixed(
+      final SyntaxNode leaf,
+      final String name,
+      final Set<String> bound
+  ) {
+    final List<SyntaxNode> parts = leaf.children();
+    return "expr_stmt".equals(leaf.kind())
+        && parts.size() == 3
+        && "=".equals(PythonSyntax.text(parts.get(1)))
+        && List.of(name).equals(PythonLiteralCollections.words(parts.get(0)))
+        && PythonFallbackValues.isFixed(PythonLiteralCollections.words(parts.get(2)), bound);
+  }
+
+  /**
    * Enters the region of what was carried, for the statements that follow; returns whether there
    * was one, which the caller must leave when the statements end.
    */

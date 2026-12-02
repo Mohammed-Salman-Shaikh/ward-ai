@@ -66,10 +66,52 @@ final class PythonFStrings {
         attribute = ATTRIBUTE.matcher(token).region(end, token.length());
       }
       if (end < token.length() && token.charAt(end) == '(') {
-        calls.add(new Call(token.substring(use.from(), end), use.from(), end));
+        calls.add(
+            new Call(token.substring(use.from(), end), use.from(), end, arguments(token, end))
+        );
       }
     }
     return calls;
+  }
+
+  /**
+   * The arguments of the call whose opening parenthesis is at {@code open}: the text between
+   * top-level commas up to the matching parenthesis, as ranges of the token text.
+   */
+  private static List<Range> arguments(final String token, final int open) {
+    final List<Range> found = new ArrayList<>();
+    int depth = 0;
+    int from = open + 1;
+    int index = open;
+    while (index < token.length()) {
+      final char current = token.charAt(index);
+      if (isQuote(current)) {
+        index = skipString(token, index);
+        continue;
+      }
+      depth += "([{".indexOf(current) >= 0 ? 1 : 0;
+      depth -= ")]}".indexOf(current) >= 0 ? 1 : 0;
+      if (depth == 0 || depth == 1 && current == ',') {
+        addArgument(token, from, index, found);
+        from = index + 1;
+      }
+      if (depth == 0) {
+        return found;
+      }
+      index++;
+    }
+    return List.of();
+  }
+
+  private static void addArgument(
+      final String token,
+      final int from,
+      final int to,
+      final List<Range> found
+  ) {
+    if (!token.substring(from, to).isBlank()) {
+      found.add(new Range(from, to));
+    }
   }
 
   /** The names the replacement fields of the f-string token read, in order. */
@@ -169,6 +211,16 @@ final class PythonFStrings {
   /** A name read in an f-string, with where it starts and ends in the token text. */
   record Use(String name, int from, int to) {}
 
-  /** A call in an f-string: its callee as written, and where the callee is in the token text. */
-  record Call(String callee, int from, int to) {}
+  /** A range of the token text. */
+  record Range(int from, int to) {}
+
+  /**
+   * A call in an f-string: its callee as written, where the callee is in the token text, and its
+   * arguments; an unclosed call has none.
+   */
+  record Call(String callee, int from, int to, List<Range> arguments) {
+    Call {
+      arguments = List.copyOf(arguments);
+    }
+  }
 }

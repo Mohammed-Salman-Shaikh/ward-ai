@@ -98,3 +98,26 @@ def quoted_alias_with_raw_value(cursor, column, value):
     qn = connection.ops.quote_name
     sql = "SELECT %s FROM t WHERE x = '%s'" % (qn(column), value)
     cursor.execute(sql)
+
+
+def near_local_alias_of_a_builtin(cursor, column):
+    qn = str.upper
+    sql = "SELECT %s FROM t" % qn(column)
+    cursor.execute(sql)
+
+
+def near_local_alias_of_an_unknown_object(cursor, column):
+    qn = helper.quote_name
+    sql = "SELECT %s FROM t" % qn(column)
+    cursor.execute(sql)
+
+
+def near_alias_shadowed_by_a_parameter(cursor, qn, column):
+    sql = "SELECT %s FROM t" % qn(column)
+    cursor.execute(sql)
+
+
+def near_one_quoted_one_raw(cursor, column, value):
+    qn = connection.ops.quote_name
+    sql = "SELECT %s FROM t WHERE x = '%s'" % (qn(column), value)
+    cursor.execute(sql)
