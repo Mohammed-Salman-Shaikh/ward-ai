@@ -21,7 +21,10 @@ resolve() {
     done
     echo '</dependencies></project>'
   } >"$dir/pom.xml"
-  "$mvnw" -q -B -f "$dir/pom.xml" dependency:build-classpath -Dmdep.outputFile="$dir/cp.txt"
+  # The full coordinates need no plugin-prefix lookup on Maven Central; 3.11.0 is the version
+  # MavenGraphTool pins.
+  "$mvnw" -q -B -f "$dir/pom.xml" org.apache.maven.plugins:maven-dependency-plugin:3.11.0:build-classpath \
+    -Dmdep.outputFile="$dir/cp.txt"
 }
 
 resolve checkstyle com.puppycrawl.tools:checkstyle:14.5.0

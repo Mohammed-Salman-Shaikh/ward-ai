@@ -643,6 +643,18 @@ jobs:
           key: maven-shared-${{ runner.os }}-${{ hashFiles('pom.xml', 'ward-*/pom.xml', '.mvn/wrapper/maven-wrapper.properties') }}
           restore-keys: maven-shared-${{ runner.os }}-
 
+      # Keeps the pinned tools and the Enforcer plugins on top of the shared repository, which does
+      # not hold them; without it every run downloads them from Maven Central, which answers a busy
+      # run with 429.
+      - name: Cache the parity tools
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: java-parity-repo-${{ hashFiles('ward-cli/src/test/resources/parity/resolve-tools.sh', 'ward-cli/src/test/resources/build-policy/maven/**', 'ward-cli/src/test/resources/build-policy/maven-inventory/**', 'pom.xml') }}
+          restore-keys: java-parity-repo-
+
       - name: Resolve the tools
         run: ward-cli/src/test/resources/parity/resolve-tools.sh "$RUNNER_TEMP/parity-tools"
 
