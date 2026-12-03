@@ -54,7 +54,13 @@ class EnforcerParitySmokeTest {
   private static final Path WRAPPER = Path.of("..", "mvnw").toAbsolutePath().normalize();
   private static final String ENFORCER =
       "org.apache.maven.plugins:maven-enforcer-plugin:3.5.0:enforce";
-  private static final Duration TIMEOUT = Duration.ofMinutes(3);
+  /**
+   * A fixture without a plugin version makes Maven read plugin metadata from Maven Central, and
+   * CI retries a refused request ten times, so a throttled run needs more than a few minutes.
+   */
+  private static final Duration TIMEOUT = Duration.ofMinutes(8);
+  /** How much of the end of the Maven log a timeout shows. */
+  private static final int LOG_TAIL = 4000;
 
   private static final List<Pairing> PAIRINGS =
       List.of(
@@ -191,7 +197,11 @@ class EnforcerParitySmokeTest {
             .start();
     if (!process.waitFor(TIMEOUT.toMillis(), TimeUnit.MILLISECONDS)) {
       process.destroyForcibly();
-      throw new IllegalStateException("enforcer timed out on " + folder);
+      final String output = Files.readString(log, StandardCharsets.UTF_8);
+      throw new IllegalStateException(
+          "enforcer timed out on " + folder + "\n"
+              + output.substring(Math.max(0, output.length() - LOG_TAIL))
+      );
     }
     return new Run(process.exitValue(), Files.readString(log, StandardCharsets.UTF_8));
   }
