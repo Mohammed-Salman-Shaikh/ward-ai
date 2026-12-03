@@ -190,8 +190,8 @@ def outside_a_class(self, table_name):
     self.execute("DROP TABLE %s" % self.quote_name(table_name))
 
 
-def mapping_with_a_request_value(cursor, request):
-    cursor.execute("DROP TABLE %(t)s" % {"t": request.GET["t"]})
+def mapping_with_an_unquoted_value(cursor, settings):
+    cursor.execute("DROP TABLE %(t)s" % {"t": settings.table_name()})
 
 
 def mapping_with_a_raw_parameter(cursor, connection, table_name, column_name):
