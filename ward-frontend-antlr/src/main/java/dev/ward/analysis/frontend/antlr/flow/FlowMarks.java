@@ -76,7 +76,32 @@ final class FlowMarks {
       return at + 1;
     }
     final int end = tokens.is(previous, JavaScriptLexer.Multiply) ? -1 : types.type(at + 1, false);
+    if (end > 0) {
+      parenthesize(previous, at);
+    }
     return end > 0 ? blanker.blankThrough(at, end) : at + 1;
+  }
+
+  /**
+   * Keeps a cast visible as a non-name expression, like the parentheses of {@code (x: T)}: a name
+   * or member path before {@code as} gets a {@code (} and {@code )} in the blanks around it, when
+   * both exist. Without them the cast would leave a bare {@code x}, and {@code x = x as T} would
+   * read as a self-assignment.
+   */
+  private void parenthesize(final int last, final int as) {
+    if (!tokens.is(last, JavaScriptLexer.Identifier)) {
+      return;
+    }
+    int first = last;
+    while (tokens.is(first - 1, JavaScriptLexer.Dot) && tokens.word(first - 2)) {
+      first -= 2;
+    }
+    final int open = tokens.at(first).start() - 1;
+    final int close = tokens.at(last).stop();
+    if (close < tokens.at(as).start() && blanker.isBlank(open) && blanker.isBlank(close)) {
+      blanker.overwrite(open, "(");
+      blanker.overwrite(close, ")");
+    }
   }
 
   /** A {@code +} or {@code -} before a class property name is its variance. */
