@@ -23,14 +23,14 @@ final class PythonSanitizedLocals {
   static final String QUOTE =
       "(?:[\\w.]*\\.ops|schema_editor|[\\w.]*\\.schema_editor)\\.quote_name\\([\\w.]+\\)";
   static final String STRING = "(?:\"[^\"]*\"|'[^']*')";
+  static final String QUOTED = "schema_editor.quote_name(x)";
+  static final String QUOTED_DICT = "{\"k\":" + QUOTED + "}";
   private static final String ENTRY = STRING + ":(?:" + QUOTE + "|" + STRING + "),?";
   private static final Pattern SANITIZED =
       Pattern.compile(
           "(?:" + QUOTE + "|\"[^\"]*\"\\.join\\(\\[?" + QUOTE + "for\\w+in[\\w.]+\\]?\\))"
       );
   private static final Pattern DICT = Pattern.compile("\\{(?:" + ENTRY + ")+\\}");
-  static final String QUOTED = "schema_editor.quote_name(x)";
-  static final String QUOTED_DICT = "{\"k\":" + QUOTED + "}";
   private static final String EXPR_STMT = "expr_stmt";
   private static final int PARTS = 3;
 
