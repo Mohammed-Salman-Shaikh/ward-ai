@@ -176,3 +176,87 @@ def stored_join_of_mixed(cursor, connection, columns, name):
     qn = connection.ops.quote_name
     cols = ", ".join(qn(c) + name for c in columns)
     cursor.execute(f"SELECT {cols} FROM {qn(name)}")
+
+
+class NotAnEditor(Base):
+    def drop(self, table_name):
+        self.execute("DROP TABLE %s" % self.quote_name(table_name))
+
+    def drop_mapping(self, table_name):
+        self.execute("DROP TABLE %(t)s" % {"t": self.quote_name(table_name)})
+
+
+def outside_a_class(self, table_name):
+    self.execute("DROP TABLE %s" % self.quote_name(table_name))
+
+
+def mapping_with_a_request_value(cursor, request):
+    cursor.execute("DROP TABLE %(t)s" % {"t": request.GET["t"]})
+
+
+def mapping_with_a_raw_parameter(cursor, connection, table_name, column_name):
+    cursor.execute("ALTER TABLE %(t)s DROP %(c)s" % {"t": connection.ops.quote_name(table_name), "c": column_name})
+
+
+def mapping_stored_with_a_raw_value(cursor, connection, name, other):
+    params = {"dbname": connection.ops.quote_name(name), "owner": other}
+    cursor.execute("CREATE DATABASE %(dbname)s OWNER %(owner)s" % params)
+
+
+def mapping_stored_then_indexed(cursor, connection, name, other):
+    params = {"dbname": connection.ops.quote_name(name)}
+    params["owner"] = other
+    cursor.execute("CREATE DATABASE %(dbname)s OWNER %(owner)s" % params)
+
+
+def mapping_stored_then_updated(cursor, connection, name, other):
+    params = {"dbname": connection.ops.quote_name(name)}
+    params.update(owner=other)
+    cursor.execute("CREATE DATABASE %(dbname)s OWNER %(owner)s" % params)
+
+
+def mapping_stored_then_passed_on(cursor, connection, name, other):
+    params = {"dbname": connection.ops.quote_name(name)}
+    fill(params, other)
+    cursor.execute("CREATE DATABASE %(dbname)s" % params)
+
+
+def mapping_stored_then_rebound(cursor, connection, name, other):
+    params = {"dbname": connection.ops.quote_name(name)}
+    params = {"dbname": other}
+    cursor.execute("CREATE DATABASE %(dbname)s" % params)
+
+
+def mapping_stored_in_a_branch(cursor, connection, name, other, x):
+    params = {"dbname": connection.ops.quote_name(name)}
+    if x:
+        params = {"dbname": other}
+    cursor.execute("CREATE DATABASE %(dbname)s" % params)
+
+
+def mapping_stored_that_is_a_parameter(cursor, params):
+    cursor.execute("CREATE DATABASE %(dbname)s" % params)
+
+
+def mapping_built_with_dict(cursor, connection, name):
+    params = dict(dbname=name)
+    cursor.execute("CREATE DATABASE %(dbname)s" % params)
+
+
+def mapping_built_with_dict_inline(cursor, connection, name):
+    cursor.execute("CREATE DATABASE %(dbname)s" % dict(dbname=name))
+
+
+def mapping_built_by_a_comprehension(cursor, connection, names):
+    params = {n: n for n in names}
+    cursor.execute("CREATE DATABASE %(dbname)s" % params)
+
+
+def mapping_of_a_raw_local(cursor, connection, name):
+    raw = name
+    params = {"dbname": raw}
+    cursor.execute("CREATE DATABASE %(dbname)s" % params)
+
+
+def mapping_with_a_concatenated_value(cursor, connection, name):
+    cursor.execute("DROP %(t)s" % {"t": connection.ops.quote_name(name) + name})

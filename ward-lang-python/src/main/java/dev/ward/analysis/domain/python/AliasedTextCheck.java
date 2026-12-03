@@ -25,6 +25,10 @@ public final class AliasedTextCheck implements RuleCheck {
   private static final String MEMBER = ".";
   private static final String FIELD = "{";
   private static final String FUNCDEF = "funcdef";
+  private static final String CLASSDEF = "classdef";
+  private static final String SCHEMA_EDITOR = "SchemaEditor";
+  private static final Pattern SELF_QUOTE = Pattern.compile("(?<![\\w.])self\\.quote_name\\(");
+  private static final String EDITOR_QUOTE = "schema_editor.quote_name(";
 
   private final Set<String> kinds;
   private final Pattern text;
@@ -47,19 +51,18 @@ public final class AliasedTextCheck implements RuleCheck {
   public List<RuleMatch> matches(final SyntaxNode root) {
     final Map<String, String> imports = PythonImportAliases.of(root);
     final List<Candidate> candidates = new ArrayList<>();
-    collect(root, new Scope(PythonCalleeAliases.of(root), Map.of()), imports, candidates);
+    collect(root, new Scope(PythonCalleeAliases.of(root), Map.of(), false), imports, candidates);
     return candidates.stream()
-        .filter(
-            c -> text.matcher(
-                resolved(c.node(), c.scope().aliases(), c.scope().locals(), imports)
-            ).find()
-        )
+        .filter(c -> text.matcher(resolved(c.node(), c.scope(), imports)).find())
         .map(c -> new RuleMatch(c.node().span(), message))
         .toList();
   }
 
-  /** What a scope fixes: the callee aliases, and the locals bound once to a quoted identifier. */
-  private record Scope(Map<String, String> aliases, Map<String, String> locals) {}
+  /**
+   * What a scope fixes: the callee aliases, the locals bound once to a quoted value, and whether
+   * the scope is in a schema editor, whose {@code self.quote_name} quotes.
+   */
+  record Scope(Map<String, String> aliases, Map<String, String> locals, boolean editor) {}
 
   /** A node to read, with the scope that holds it. */
   private record Candidate(SyntaxNode node, Scope scope) {}
@@ -74,8 +77,27 @@ public final class AliasedTextCheck implements RuleCheck {
     if (kinds.contains(node.kind())) {
       out.add(new Candidate(node, scope));
     }
-    final Scope inner = FUNCDEF.equals(node.kind()) ? enter(node, scope, imports) : scope;
+    final Scope inner = inner(node, scope, imports);
     node.children().forEach(child -> collect(child, inner, imports, out));
+  }
+
+  private static Scope inner(
+      final SyntaxNode node,
+      final Scope scope,
+      final Map<String,
+      String> imports
+  ) {
+    if (FUNCDEF.equals(node.kind())) {
+      return enter(node, scope, imports);
+    }
+    return CLASSDEF.equals(node.kind())
+        ? new Scope(scope.aliases(), Map.of(), isSchemaEditor(node))
+        : scope;
+  }
+
+  private static boolean isSchemaEditor(final SyntaxNode definition) {
+    return PythonClassBases.baseTexts(definition).stream()
+        .anyMatch(base -> base.substring(base.lastIndexOf(MEMBER) + 1).endsWith(SCHEMA_EDITOR));
   }
 
   private static Scope enter(
@@ -85,25 +107,26 @@ public final class AliasedTextCheck implements RuleCheck {
       String> imports
   ) {
     final Map<String, String> aliases = PythonCalleeAliases.inner(function, outer.aliases());
-    return new Scope(aliases, PythonSanitizedLocals.of(function, aliases, imports));
+    return new Scope(
+        aliases,
+        PythonSanitizedLocals.of(function, aliases, imports, outer.editor()),
+        outer.editor()
+    );
   }
 
   static String resolved(
       final SyntaxNode node,
-      final Map<String,
-      String> aliases,
-      final Map<String,
-      String> locals,
+      final Scope scope,
       final Map<String,
       String> imports
   ) {
     final List<SyntaxNode> tokens = PythonSyntax.tokens(node);
-    final Scope scope = new Scope(aliases, locals);
     final StringBuilder out = new StringBuilder();
     for (int index = 0; index < tokens.size(); index++) {
       out.append(token(tokens, index, scope, imports));
     }
-    return out.toString();
+    final String text = out.toString();
+    return scope.editor() ? SELF_QUOTE.matcher(text).replaceAll(EDITOR_QUOTE) : text;
   }
 
   private static String token(
