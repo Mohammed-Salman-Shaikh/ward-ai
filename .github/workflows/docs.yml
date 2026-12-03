@@ -30,7 +30,19 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-          cache: maven
+      # A version bump changes every POM, so an exact-key cache misses and every plugin comes from
+      # Maven Central, which answers a busy run with 429. Fall back to the last docs cache, then to
+      # the shared repository that the verify workflow keeps.
+      - name: Cache the Maven repository
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: maven-docs-${{ runner.os }}-${{ hashFiles('pom.xml', 'ward-*/pom.xml', '.mvn/wrapper/maven-wrapper.properties') }}
+          restore-keys: |
+            maven-docs-${{ runner.os }}-
+            maven-shared-${{ runner.os }}-
       # The rule reference pages are generated from the catalog and are not committed.
       - name: Generate the rule reference
         run: >
