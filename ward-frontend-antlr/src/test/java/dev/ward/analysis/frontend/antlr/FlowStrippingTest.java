@@ -37,7 +37,9 @@ class FlowStrippingTest {
       }
       for (int i = 0; i < text.length(); i++) {
         final char kept = stripped.charAt(i);
-        assertThat(kept == text.charAt(i) || kept == ' ' && text.charAt(i) != '\n')
+        // A cast operand gets parentheses in the blanks around it.
+        final boolean parenthesis = (kept == '(' || kept == ')') && text.charAt(i) == ' ';
+        assertThat(kept == text.charAt(i) || parenthesis || kept == ' ' && text.charAt(i) != '\n')
             .as("%s offset %d", fixture, i)
             .isTrue();
       }
@@ -80,5 +82,12 @@ class FlowStrippingTest {
   void anEnumKeepsItsNameAsAVariable() {
     assertThat(FlowStripper.stripAlways("enum E of string { A = 'a' }\n"))
         .isEqualTo("var  E          ={         }\n");
+  }
+
+  @Test
+  void anAsCastKeepsItsOperandInParenthesesLikeATypecast() {
+    assertThat(FlowStripper.stripAlways("x = x as T;\n")).isEqualTo("x =(x)    ;\n");
+    assertThat(FlowStripper.stripAlways("o.a = o.a as T;\n")).isEqualTo("o.a =(o.a)    ;\n");
+    assertThat(FlowStripper.stripAlways("f(x as T);\n")).isEqualTo("f(x     );\n");
   }
 }
