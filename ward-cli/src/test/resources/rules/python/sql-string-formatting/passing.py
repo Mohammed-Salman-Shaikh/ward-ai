@@ -229,3 +229,75 @@ def mapping_of_quoted_locals(cursor, connection, name, owner):
 
 def mapping_of_a_schema_editor(schema_editor, table_name):
     schema_editor.execute("DROP TABLE %(t)s" % {"t": schema_editor.quote_name(table_name)})
+
+
+def grown_dict_joined(schema_editor, name, column, unique):
+    options = {"column": schema_editor.quote_name(column)}
+    if unique:
+        options["unique"] = "true"
+    schema_editor.execute(
+        "CREATE THING %(name)s (%(opts)s)"
+        % {
+            "name": schema_editor.quote_name(name),
+            "opts": ", ".join(f"{key}={val}" for key, val in options.items()),
+        }
+    )
+
+
+def grown_dict_joined_by_a_list(schema_editor, name, column):
+    options = {"column": schema_editor.quote_name(column)}
+    options["kind"] = "btree"
+    schema_editor.execute(
+        "CREATE THING %s (%s)" % (schema_editor.quote_name(name), ", ".join([f"{k}={v}" for k, v in options.items()]))
+    )
+
+
+def grown_dict_joined_by_concatenation(schema_editor, name, column):
+    options = {"column": schema_editor.quote_name(column)}
+    schema_editor.execute("CREATE THING " + schema_editor.quote_name(name) + " (" + ", ".join(k + "=" + v for k, v in options.items()) + ")")
+
+
+def grown_dict_joined_by_a_format(schema_editor, name, column):
+    options = {"column": schema_editor.quote_name(column)}
+    schema_editor.execute(
+        "CREATE THING %(name)s (%(opts)s)"
+        % {"name": schema_editor.quote_name(name), "opts": ", ".join("%s=%s" % (k, v) for k, v in options.items())}
+    )
+
+
+def grown_dict_keys_and_values(schema_editor, name, column):
+    options = {"column": schema_editor.quote_name(column)}
+    options["unique"] = "true"
+    schema_editor.execute(
+        "CREATE THING %(name)s (%(keys)s) VALUES (%(vals)s)"
+        % {
+            "name": schema_editor.quote_name(name),
+            "keys": ", ".join(k for k in options.keys()),
+            "vals": ", ".join(v for v in options.values()),
+        }
+    )
+
+
+def grown_dict_with_a_quoted_value(schema_editor, name, column, other):
+    qn = schema_editor.quote_name
+    options = {"column": qn(column)}
+    options["other"] = qn(other)
+    schema_editor.execute(
+        "CREATE THING %(name)s (%(opts)s)"
+        % {"name": qn(name), "opts": ", ".join(f"{key}={val}" for key, val in options.items())}
+    )
+
+
+def grown_dict_joined_into_a_local(schema_editor, name, column, unique):
+    options = {"column": schema_editor.quote_name(column)}
+    if unique:
+        options["unique"] = "true"
+    opts = ", ".join(f"{key}={val}" for key, val in options.items())
+    schema_editor.execute("CREATE THING %s (%s)" % (schema_editor.quote_name(name), opts))
+
+
+def grown_dict_formatted(schema_editor, name, column, unique):
+    options = {"name": schema_editor.quote_name(name)}
+    if unique:
+        options["column"] = schema_editor.quote_name(column)
+    schema_editor.execute("CREATE THING %(name)s" % options)

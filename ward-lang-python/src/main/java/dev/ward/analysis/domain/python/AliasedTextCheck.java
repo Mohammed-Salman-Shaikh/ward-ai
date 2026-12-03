@@ -121,9 +121,17 @@ public final class AliasedTextCheck implements RuleCheck {
       String> imports
   ) {
     final List<SyntaxNode> tokens = PythonSyntax.tokens(node);
+    final Map<SyntaxNode, String> joins =
+        PythonQuotedJoins.replacements(
+            node,
+            scope.locals(),
+            PythonSanitizedLocals.QUOTED_DICT,
+            PythonSanitizedLocals.QUOTED
+        );
     final StringBuilder out = new StringBuilder();
     for (int index = 0; index < tokens.size(); index++) {
-      out.append(token(tokens, index, scope, imports));
+      final String joined = joins.get(tokens.get(index));
+      out.append(joined == null ? token(tokens, index, scope, imports) : joined);
     }
     final String text = out.toString();
     return scope.editor() ? SELF_QUOTE.matcher(text).replaceAll(EDITOR_QUOTE) : text;

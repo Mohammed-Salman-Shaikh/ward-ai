@@ -6,7 +6,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.Predicate;
 import java.util.regex.Pattern;
 
 /**
@@ -21,22 +20,18 @@ import java.util.regex.Pattern;
  * upgrade when the scope analysis can tell which calls mutate.
  */
 final class PythonSanitizedLocals {
-  private static final String QUOTE =
+  static final String QUOTE =
       "(?:[\\w.]*\\.ops|schema_editor|[\\w.]*\\.schema_editor)\\.quote_name\\([\\w.]+\\)";
-  private static final String STRING = "(?:\"[^\"]*\"|'[^']*')";
+  static final String STRING = "(?:\"[^\"]*\"|'[^']*')";
   private static final String ENTRY = STRING + ":(?:" + QUOTE + "|" + STRING + "),?";
   private static final Pattern SANITIZED =
       Pattern.compile(
           "(?:" + QUOTE + "|\"[^\"]*\"\\.join\\(\\[?" + QUOTE + "for\\w+in[\\w.]+\\]?\\))"
       );
   private static final Pattern DICT = Pattern.compile("\\{(?:" + ENTRY + ")+\\}");
-  private static final String QUOTED = "schema_editor.quote_name(x)";
-  private static final String QUOTED_DICT = "{\"k\":" + QUOTED + "}";
+  static final String QUOTED = "schema_editor.quote_name(x)";
+  static final String QUOTED_DICT = "{\"k\":" + QUOTED + "}";
   private static final String EXPR_STMT = "expr_stmt";
-  private static final Set<String> BEFORE_ARGUMENT = Set.of("(", ",");
-  private static final Set<String> AFTER_ARGUMENT = Set.of(")", ",");
-  private static final String MEMBER = ".";
-  private static final String INDEX = "[";
   private static final int PARTS = 3;
 
   private PythonSanitizedLocals() {}
@@ -65,15 +60,52 @@ final class PythonSanitizedLocals {
     PythonParameters.of(function, List.of()).accesses().forEach(a -> parameters.add(a.name()));
     final Map<String, String> found = new HashMap<>();
     final Reading reading = new Reading(aliases, imports, editor);
-    final Predicate<String> bindsOnce =
-        name -> bound.getOrDefault(name, 0) == 1 && !parameters.contains(name);
+    final Facts facts = new Facts(bound, parameters, words);
     boolean grew = true;
     while (grew) {
       final int known = found.size();
-      collect(scope, found, reading, bindsOnce, words);
+      pass(scope, found, reading, facts);
       grew = found.size() != known;
     }
     return found;
+  }
+
+  /** What the body says about its names: how often it binds them, its parameters and its words. */
+  private record Facts(Map<String, Integer> bound, Set<String> parameters, List<String> words) {}
+
+  /** One reading of the body, with the safe subscript assignments that the locals found allow. */
+  private record Pass(
+      Map<String,
+      String> found,
+      Map<String,
+      Integer> safe,
+      Reading reading,
+      Facts facts
+  ) {}
+
+  private static void pass(
+      final SyntaxNode scope,
+      final Map<String,
+      String> found,
+      final Reading reading,
+      final Facts facts
+  ) {
+    final Map<String, Integer> safe =
+        PythonQuotedDicts.safeWrites(scope, value -> read(value, found, reading));
+    collect(scope, new Pass(found, safe, reading, facts));
+  }
+
+  private static String read(
+      final SyntaxNode value,
+      final Map<String,
+      String> found,
+      final Reading reading
+  ) {
+    return AliasedTextCheck.resolved(
+        value,
+        new AliasedTextCheck.Scope(reading.aliases(), found, reading.editor()),
+        reading.imports()
+    );
   }
 
   /** What reads an assigned value: the aliases, the imports and whether {@code self} quotes. */
@@ -85,62 +117,32 @@ final class PythonSanitizedLocals {
       boolean editor
   ) {}
 
-  private static void collect(
-      final SyntaxNode node,
-      final Map<String,
-      String> found,
-      final Reading reading,
-      final Predicate<String> bindsOnce,
-      final List<String> words
-  ) {
+  private static void collect(final SyntaxNode node, final Pass pass) {
     final List<SyntaxNode> parts = node.children();
     if (EXPR_STMT.equals(node.kind())
         && parts.size() == PARTS
         && "=".equals(PythonSyntax.text(parts.get(1)))) {
       final List<String> target = PythonLiteralCollections.words(parts.get(0));
-      if (target.size() == 1 && bindsOnce.test(target.get(0))) {
-        classify(target.get(0), parts.get(2), found, reading, words);
+      if (target.size() == 1 && !pass.facts().parameters().contains(target.get(0))) {
+        classify(target.get(0), parts.get(2), pass);
       }
     }
-    parts.forEach(child -> collect(child, found, reading, bindsOnce, words));
+    parts.forEach(child -> collect(child, pass));
   }
 
-  private static void classify(
-      final String name,
-      final SyntaxNode value,
-      final Map<String,
-      String> found,
-      final Reading reading,
-      final List<String> words
-  ) {
-    final String text =
-        AliasedTextCheck.resolved(
-            value,
-            new AliasedTextCheck.Scope(reading.aliases(), found, reading.editor()),
-            reading.imports()
-        );
-    if (SANITIZED.matcher(text).matches()) {
-      found.put(name, QUOTED);
-    } else if (DICT.matcher(text).matches() && !changed(words, name)) {
-      found.put(name, QUOTED_DICT);
+  private static void classify(final String name, final SyntaxNode value, final Pass pass) {
+    final String text = read(value, pass.found(), pass.reading());
+    final int bound = pass.facts().bound().getOrDefault(name, 0);
+    if (bound == 1 && SANITIZED.matcher(text).matches()) {
+      pass.found().put(name, QUOTED);
+    } else if (DICT.matcher(text).matches()
+        && PythonQuotedDicts.growsSafely(
+            pass.facts().words(),
+            name,
+            bound,
+            pass.safe().getOrDefault(name, 0)
+        )) {
+      pass.found().put(name, QUOTED_DICT);
     }
-  }
-
-  /** Whether the body indexes the name, calls a method on it, or passes it as an argument. */
-  private static boolean changed(final List<String> words, final String name) {
-    for (int index = 0; index < words.size(); index++) {
-      if (name.equals(words.get(index)) && touched(words, index)) {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  private static boolean touched(final List<String> words, final int index) {
-    final String before = index > 0 ? words.get(index - 1) : "";
-    final String after = index + 1 < words.size() ? words.get(index + 1) : "";
-    return MEMBER.equals(after)
-        || INDEX.equals(after)
-        || BEFORE_ARGUMENT.contains(before) && AFTER_ARGUMENT.contains(after);
   }
 }

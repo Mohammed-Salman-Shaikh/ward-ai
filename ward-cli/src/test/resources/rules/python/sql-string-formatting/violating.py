@@ -260,3 +260,66 @@ def mapping_of_a_raw_local(cursor, connection, name):
 
 def mapping_with_a_concatenated_value(cursor, connection, name):
     cursor.execute("DROP %(t)s" % {"t": connection.ops.quote_name(name) + name})
+
+
+def joined_dict_with_a_parameter_value(schema_editor, name, column, unique):
+    options = {"column": column}
+    if unique:
+        options["unique"] = "true"
+    schema_editor.execute("CREATE THING %s (%s)" % (schema_editor.quote_name(name), ", ".join(f"{k}={v}" for k, v in options.items())))
+
+
+def joined_dict_with_a_raw_value_added(schema_editor, name, column, other):
+    options = {"column": schema_editor.quote_name(column)}
+    options["x"] = other
+    schema_editor.execute("CREATE THING %s (%s)" % (schema_editor.quote_name(name), ", ".join(f"{k}={v}" for k, v in options.items())))
+
+
+def joined_dict_with_a_non_literal_key(schema_editor, name, column, key):
+    options = {"column": schema_editor.quote_name(column)}
+    options[key] = schema_editor.quote_name(name)
+    schema_editor.execute("CREATE THING %s (%s)" % (schema_editor.quote_name(name), ", ".join(f"{k}={v}" for k, v in options.items())))
+
+
+def joined_with_an_outside_variable(schema_editor, name, column, other):
+    options = {"column": schema_editor.quote_name(column)}
+    schema_editor.execute("CREATE THING %s (%s)" % (schema_editor.quote_name(name), ", ".join(f"{k}={other}" for k, v in options.items())))
+
+
+def joined_with_an_outside_variable_by_concatenation(schema_editor, name, column, other):
+    options = {"column": schema_editor.quote_name(column)}
+    schema_editor.execute("CREATE THING %s (%s)" % (schema_editor.quote_name(name), ", ".join(k + other for k, v in options.items())))
+
+
+def joined_over_a_parameter(schema_editor, name, options):
+    schema_editor.execute("CREATE THING %s (%s)" % (schema_editor.quote_name(name), ", ".join(f"{k}={v}" for k, v in options.items())))
+
+
+def joined_dict_that_is_updated(schema_editor, name, column, other):
+    options = {"column": schema_editor.quote_name(column)}
+    options.update(x=other)
+    schema_editor.execute("CREATE THING %s (%s)" % (schema_editor.quote_name(name), ", ".join(f"{k}={v}" for k, v in options.items())))
+
+
+def joined_dict_that_is_passed_on(schema_editor, name, column, other):
+    options = {"column": schema_editor.quote_name(column)}
+    fill(options, other)
+    schema_editor.execute("CREATE THING %s (%s)" % (schema_editor.quote_name(name), ", ".join(f"{k}={v}" for k, v in options.items())))
+
+
+def joined_dict_that_is_deleted_from(schema_editor, name, column):
+    options = {"column": schema_editor.quote_name(column)}
+    del options["column"]
+    schema_editor.execute("CREATE THING %s (%s)" % (schema_editor.quote_name(name), ", ".join(f"{k}={v}" for k, v in options.items())))
+
+
+def joined_dict_merged_in_place(schema_editor, name, column, other):
+    options = {"column": schema_editor.quote_name(column)}
+    options |= other
+    schema_editor.execute("CREATE THING %s (%s)" % (schema_editor.quote_name(name), ", ".join(f"{k}={v}" for k, v in options.items())))
+
+
+def formatted_dict_with_a_raw_value_added(schema_editor, name, other):
+    options = {"name": schema_editor.quote_name(name)}
+    options["x"] = other
+    schema_editor.execute("CREATE THING %(name)s %(x)s" % options)
