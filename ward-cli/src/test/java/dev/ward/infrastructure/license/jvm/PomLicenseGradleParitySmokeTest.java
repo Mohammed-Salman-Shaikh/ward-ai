@@ -12,6 +12,8 @@ import dev.ward.domain.project.Project;
 import dev.ward.infrastructure.dependency.InventoryFixtures;
 import dev.ward.infrastructure.license.BundledLicenseCatalog;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
 import java.util.Set;
@@ -35,6 +37,11 @@ import org.junit.jupiter.api.io.TempDir;
 class PomLicenseGradleParitySmokeTest {
   private static final Path FIXTURE = Path.of("src/test/resources/fixtures/license-parity/gradle");
   private static final long TIMEOUT_MINUTES = 10;
+  /** Tries of the dependency resolution, which a throttled Maven Central can refuse. */
+  private static final int ATTEMPTS = 3;
+  private static final long PAUSE_SECONDS = 30;
+  /** What {@code gradle dependencies} prints beside a dependency it could not download. */
+  private static final String UNRESOLVED = "FAILED";
 
   @TempDir Path work;
 
@@ -66,8 +73,26 @@ class PomLicenseGradleParitySmokeTest {
     assertThat(actual).isEqualTo(PomLicenseParitySmokeTest.expected(FIXTURE));
   }
 
-  /** Resolves the runtime classpath, which downloads the POMs into the Gradle module cache. */
+  /**
+   * Resolves the runtime classpath, which downloads the POMs into the Gradle module cache. {@code
+   * gradle dependencies} exits 0 when a download fails and only marks the dependency, so the
+   * output is read, a refused run is tried again after a pause, and a run that never resolves
+   * fails here with Gradle's output instead of as empty licenses later.
+   */
   private void fillTheModuleCache() throws IOException, InterruptedException {
+    String output = "";
+    for (int attempt = 1; attempt <= ATTEMPTS; attempt++) {
+      output = resolve();
+      if (!output.contains(UNRESOLVED)) {
+        return;
+      }
+      TimeUnit.SECONDS.sleep(PAUSE_SECONDS);
+    }
+    throw new AssertionError("gradle could not resolve the fixture's dependencies:\n" + output);
+  }
+
+  private String resolve() throws IOException, InterruptedException {
+    final Path log = Files.createTempFile("gradle-dependencies", ".log");
     final Process process =
         new ProcessBuilder(
             System.getProperty("ward.license.parity.gradle"),
@@ -79,9 +104,10 @@ class PomLicenseGradleParitySmokeTest {
         )
             .directory(work.toFile())
             .redirectErrorStream(true)
-            .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+            .redirectOutput(log.toFile())
             .start();
     assertThat(process.waitFor(TIMEOUT_MINUTES, TimeUnit.MINUTES)).isTrue();
     assertThat(process.exitValue()).isZero();
+    return Files.readString(log, StandardCharsets.UTF_8);
   }
 }
