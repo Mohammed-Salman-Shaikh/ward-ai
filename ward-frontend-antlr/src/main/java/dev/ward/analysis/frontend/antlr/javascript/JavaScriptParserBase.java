@@ -81,6 +81,20 @@ public abstract class JavaScriptParserBase extends Parser {
         && nextTokenType != JavaScriptParser.Function_;
   }
 
+  /**
+   * Tells whether the next tokens are the head of a Flow {@code hook} declaration: the word {@code
+   * hook} and a name on the same line. {@code hook} is an ordinary name in every other place.
+   *
+   * @return {@code true} for {@code hook name}
+   */
+  protected boolean hookDeclaration() {
+    final Token first = _input.LT(1);
+    final Token second = _input.LT(2);
+    return "hook".equals(first.getText())
+        && first.getLine() == second.getLine()
+        && second.getType() == JavaScriptParser.Identifier;
+  }
+
   protected boolean closeBrace() {
     return _input.LT(1).getType() == JavaScriptParser.CloseBrace;
   }

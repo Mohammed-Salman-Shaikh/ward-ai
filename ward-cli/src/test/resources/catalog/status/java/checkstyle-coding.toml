@@ -10,10 +10,12 @@ default-comes-last = { status = "planned", issue = "#288" }
 empty-statement = "implemented"
 equals-avoid-null = "implemented"
 equals-hash-code = "implemented"
+exception-throw-should-use-context = { status = "planned", issue = "#932" }
 explicit-initialization = "implemented"
 expression-over-block-lambda = { status = "planned", issue = "#289" }
 fall-through = "implemented"
 final-local-variable = "implemented"
+final-pattern-variable = { status = "planned", issue = "#932" }
 hidden-field = "implemented"
 illegal-catch = "implemented"
 illegal-instantiation = "implemented"
@@ -34,6 +36,7 @@ nested-for-depth = "implemented"
 nested-if-depth = "implemented"
 nested-try-depth = "implemented"
 no-array-trailing-comma = "implemented"
+no-cause-get-message-in-exception-constructor = { status = "planned", issue = "#932" }
 no-clone = "implemented"
 no-enum-trailing-comma = "implemented"
 no-finalizer = "implemented"
@@ -42,6 +45,7 @@ overload-methods-declaration-order = "implemented"
 package-declaration = "implemented"
 parameter-assignment = "implemented"
 pattern-variable-assignment = "implemented"
+redundant-this = { status = "planned", issue = "#932" }
 require-this = { status = "planned", issue = "#289" }
 return-count = "implemented"
 simplify-boolean-expression = "implemented"

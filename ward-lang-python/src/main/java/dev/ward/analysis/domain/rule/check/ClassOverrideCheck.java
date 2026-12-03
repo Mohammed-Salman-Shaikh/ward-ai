@@ -106,7 +106,9 @@ public final class ClassOverrideCheck implements RuleCheck {
       final String owner = PythonClassMembers.owner(visit.ancestors());
       final String name = PythonClassMembers.first(FUNCTION_NAME, SyntaxWalk.text(visit.node()));
       final PythonClassMembers.Members own = members.get(owner);
-      if (own != null && own.attributes().contains(name)) {
+      if (own != null
+          && own.attributes().contains(name)
+          && !FunctionDecorators.propertyAccessor(visit.ancestors())) {
         found.add(new RuleMatch(visit.node().span(), message));
       }
     }

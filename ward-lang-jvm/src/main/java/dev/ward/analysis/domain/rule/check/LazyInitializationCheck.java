@@ -10,8 +10,9 @@ import java.util.regex.Pattern;
 
 /**
  * Reports {@code if (x == null) x = new T(...)}, the lazy initialization that two threads can both
- * run. A name that a parameter or local of the enclosing method declares is not a field, so the
- * statement gives a default to that variable and is not reported.
+ * run. Only a static field is reported, as PMD does by default: the instance field of an object that
+ * each caller creates is not shared. A name that a parameter or local of the enclosing method
+ * declares is not a field, so the statement gives a default to that variable and is not reported.
  */
 public final class LazyInitializationCheck implements UnitCheck {
   private static final Pattern LAZY = Pattern.compile("^if\\((\\w+)==null\\)\\{?\\1=new[\\w.]+\\(");
@@ -30,7 +31,7 @@ public final class LazyInitializationCheck implements UnitCheck {
   @Override
   public List<RuleMatch> check(final SyntaxNode root, final SourceFile file) {
     return SyntaxWalk.visits(root, Set.of("statement")).stream()
-        .filter(visit -> isLazy(visit.node()) && !declaredHere(visit))
+        .filter(visit -> isLazy(visit.node()) && !declaredHere(visit) && staticField(visit))
         .map(visit -> CheckSupport.at(visit.node().span(), CheckSupport.fill(message, "", "")))
         .toList();
   }
@@ -39,6 +40,24 @@ public final class LazyInitializationCheck implements UnitCheck {
     return !node.children().isEmpty()
         && "'if'".equals(node.children().get(0).kind())
         && LAZY.matcher(SyntaxWalk.text(node)).find();
+  }
+
+  private static boolean staticField(final SyntaxWalk.Visit visit) {
+    final Matcher name = LAZY.matcher(SyntaxWalk.text(visit.node()));
+    final List<SyntaxNode> ancestors = visit.ancestors();
+    if (!name.find()) {
+      return false;
+    }
+    for (int index = ancestors.size() - 1; index >= 0; index--) {
+      if (MemberDeclarations.CLASS.equals(ancestors.get(index).kind())) {
+        final FieldAccessScan.Field field =
+            FieldAccessScan.fieldsOnly(ancestors.get(index)).fields().get(name.group(1));
+        if (field != null) {
+          return field.has(MemberDeclarations.STATIC);
+        }
+      }
+    }
+    return false;
   }
 
   private static boolean declaredHere(final SyntaxWalk.Visit visit) {

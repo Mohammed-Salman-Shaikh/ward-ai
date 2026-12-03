@@ -5,6 +5,7 @@ import dev.ward.application.buildpolicy.BuildPolicySetting;
 import dev.ward.application.gate.AnalysisRuleSource;
 import dev.ward.application.gate.RuleConfigFile;
 import dev.ward.domain.buildpolicy.BuildFileException;
+import dev.ward.domain.buildpolicy.BuildRule;
 import dev.ward.domain.dependency.DependencyInventoryException;
 import dev.ward.domain.gate.Finding;
 import dev.ward.domain.gate.FindingSeverity;
@@ -17,6 +18,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.util.stream.Collectors;
 
 /** The {@code build-policy} gate: runs the selected build rules, starting no process. */
 final class BuildPolicyGate implements QualityGate {
@@ -61,12 +63,39 @@ final class BuildPolicyGate implements QualityGate {
     } else {
       settings = BuildPolicyConfig.defaults();
     }
+    if (settings.isEmpty()) {
+      LOGGER.log(Level.FINE, "event=build-policy-no-rule-selected");
+      return result(List.of(noRuleSelected()), 0);
+    }
     try {
       return result(service.run(project, name, settings), settings.size());
     } catch (final BuildFileException | DependencyInventoryException exception) {
       LOGGER.log(Level.FINE, "event=build-policy-error");
       return error("Build policy could not run", exception.getMessage());
     }
+  }
+
+  private Finding noRuleSelected() {
+    final String names =
+        List.of(BuildRule.values()).stream()
+            .map(rule -> "build." + rule.ruleName())
+            .collect(Collectors.joining(", "));
+    return new Finding(
+        name,
+        "build-policy",
+        "ward:build/no-rule-selected",
+        FindingSeverity.WARNING,
+        "No build rule is selected, so this gate checked nothing. Select the strict preset or add"
+            + " rules to [select] include in ward-rules.toml: "
+            + names,
+        null,
+        null,
+        null,
+        null,
+        List.of(),
+        null,
+        List.of()
+    );
   }
 
   private GateResult result(final List<Finding> findings, final int ruleCount) {

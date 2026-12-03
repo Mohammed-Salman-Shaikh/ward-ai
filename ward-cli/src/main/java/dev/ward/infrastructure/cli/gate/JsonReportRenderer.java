@@ -238,7 +238,7 @@ public class JsonReportRenderer {
       final GateOutputVisibility visibility = GateOutputVisibility.of(result, threshold);
       final boolean full = visibility == GateOutputVisibility.FULL;
       final boolean tail = full || visibility == GateOutputVisibility.TAIL;
-      final GateFindings.Visible visible = result.findings().visible(threshold);
+      final GateFindings.Visible visible = result.visibleFindings(threshold);
       return new CheckDto(
           result.name(),
           result.type(),

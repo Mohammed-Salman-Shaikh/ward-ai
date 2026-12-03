@@ -5,6 +5,7 @@ import dev.ward.analysis.domain.port.ControlFlowLowering;
 import dev.ward.analysis.domain.port.ControlFlowResult;
 import dev.ward.analysis.domain.port.FindingSuppression;
 import dev.ward.analysis.domain.port.LanguageFrontend;
+import dev.ward.analysis.domain.port.ProjectContext;
 import dev.ward.analysis.domain.port.ScopeAnalysis;
 import dev.ward.analysis.domain.port.TypeFacts;
 import dev.ward.analysis.domain.rule.RuleCapability;
@@ -61,6 +62,27 @@ public record FrontendSupport(
         scopes,
         types,
         names,
+        projectLanguages,
+        suppression
+    );
+  }
+
+  /**
+   * Returns this frontend with a scope analysis that also knows the names the project declares
+   * outside any unit, such as ambient declarations and the globals of a lint config.
+   *
+   * @param project what the run knows about its project
+   * @throws NullPointerException if the project is missing
+   */
+  public FrontendSupport forProject(final ProjectContext project) {
+    return new FrontendSupport(
+        language,
+        frontend,
+        capabilities,
+        lowering.forProject(project),
+        scopes.forProject(project),
+        types,
+        manifests,
         projectLanguages,
         suppression
     );

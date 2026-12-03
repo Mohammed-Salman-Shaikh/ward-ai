@@ -1,6 +1,7 @@
 package dev.ward.analysis.application.rule;
 
 import dev.ward.analysis.domain.ir.AnalysisLanguage;
+import dev.ward.analysis.domain.port.FileWork;
 import dev.ward.analysis.domain.port.TypeFacts;
 import java.util.Map;
 import java.util.concurrent.locks.Lock;
@@ -17,36 +18,46 @@ final class LockedTypeSources {
   /** Returns the frontends by language, each with a type-fact source that shares one lock. */
   static Map<AnalysisLanguage, FrontendSupport> of(
       final Map<AnalysisLanguage,
-      FrontendSupport> support
+      FrontendSupport> support,
+      final FileWork fileWork
   ) {
     final Lock typeSources = new ReentrantLock();
     return support.values().stream()
         .collect(
             Collectors.toUnmodifiableMap(
                 FrontendSupport::language,
-                frontend -> withLockedTypes(frontend, typeSources)
+                frontend -> withLockedTypes(frontend, typeSources, fileWork)
             )
         );
   }
 
   /** Returns {@code frontend} with a type-fact source that answers only while it holds the lock. */
-  private static FrontendSupport withLockedTypes(final FrontendSupport frontend, final Lock lock) {
+  private static FrontendSupport withLockedTypes(
+      final FrontendSupport frontend,
+      final Lock lock,
+      final FileWork fileWork
+  ) {
     return new FrontendSupport(
         frontend.language(),
         frontend.frontend(),
         frontend.capabilities(),
         frontend.lowering(),
         frontend.scopes(),
-        frontend.types().map(facts -> locked(facts, lock)),
+        frontend.types().map(facts -> locked(facts, lock, fileWork)),
         frontend.manifests(),
         frontend.projectLanguages(),
         frontend.suppression()
     );
   }
 
-  private static TypeFacts locked(final TypeFacts facts, final Lock lock) {
+  /** Takes {@code lock}, telling {@code fileWork} that the file waits while it is held. */
+  static void lockWaiting(final Lock lock, final FileWork fileWork) {
+    fileWork.waiting(lock::lock);
+  }
+
+  private static TypeFacts locked(final TypeFacts facts, final Lock lock, final FileWork fileWork) {
     return (unit, spans, kinds) -> {
-      lock.lock();
+      lockWaiting(lock, fileWork);
       try {
         return facts.factsOf(unit, spans, kinds);
       } finally {

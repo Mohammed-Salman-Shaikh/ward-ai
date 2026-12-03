@@ -94,7 +94,11 @@ final class KotlinScopeWalk {
 
   /** A {@code $name} in a string template reads the name, which follows the dollar sign. */
   private void stringReference(final SyntaxNode node) {
-    builder.reference(JavaSyntax.textOf(node).substring(1), node.span(), ReferenceAccess.READ);
+    builder.reference(
+        KotlinReferences.templateName(JavaSyntax.textOf(node)),
+        node.span(),
+        ReferenceAccess.READ
+    );
   }
 
   /**

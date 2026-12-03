@@ -1,5 +1,6 @@
 import java.nio.charset.StandardCharsets;
 import java.net.URLEncoder;
+import java.net.URI;
 import java.net.URL;
 import javax.servlet.http.HttpServletRequest;
 import org.springframework.web.client.RestTemplate;
@@ -96,5 +97,20 @@ class Fetcher {
   Object calledGuardReturning(HttpServletRequest request, RestTemplate rest) {
     String url = authorize(request.getParameter("provider"));
     return rest.getForObject(url, String.class);
+  }
+
+  // Parsing a string into a URI makes no request.
+  String parsed(HttpServletRequest request) {
+    URI uri = URI.create(request.getParameter("url"));
+    return uri.getPath();
+  }
+
+  String parsedWithConstructor(HttpServletRequest request) throws Exception {
+    return new URI(request.getParameter("url")).getHost();
+  }
+
+  Object parsedThenConstantRequest(HttpServletRequest request) {
+    URI ignored = URI.create(request.getParameter("url"));
+    return java.net.http.HttpRequest.newBuilder(URI.create("https://api.example.com/")).build();
   }
 }

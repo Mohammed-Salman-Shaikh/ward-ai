@@ -39,15 +39,53 @@ lockfile is checked like a new one: there is no grandfathering.
 | `minimum-age-days` | `2` | How old a resolved version must be. `0` turns `ward:deps/minimum-release-age` off. |
 | `internal` | none | Package names that no public registry holds: an exact name, or a prefix that ends in `*`, such as `@company/*`. They are never asked about, so they are not reported as unknown and their names are not sent. |
 
-A dependency that does not come from a registry (a Git revision, a URL or a local path) is not
-checked either.
-
 ## Ecosystems
 
-The first version checks **npm** (npm, pnpm, Yarn and Bun projects) against
-`https://registry.npmjs.org` and **PyPI** (uv, Poetry and pip projects) against
-`https://pypi.org`. The other ecosystems (Maven, Gradle, SwiftPM, Cargo, .NET) are not checked yet.
-The check does not fail on them, and the finished line lists them as not checked.
+Every ecosystem whose [dependency inventory](/getting-started/how-it-works/) Ward reads has a
+registry adapter:
+
+| Ecosystem | Build tools | Registry | Publication date |
+|---|---|---|---|
+| Maven | Maven, Gradle | `https://repo1.maven.org/maven2` (Maven Central) | `Last-Modified` of the version's POM, which is when it was uploaded |
+| npm | npm, pnpm, Yarn, Bun | `https://registry.npmjs.org` | the registry's `time` for the version |
+| PyPI | uv, Poetry, pip | `https://pypi.org` | the first file uploaded for the version |
+| SwiftURL | SwiftPM | the package's Git repository on `github.com`, through `https://api.github.com` | the tagger date of the version's tag, or the commit date of a lightweight tag (the tag is the version or `v` plus the version) |
+| crates.io | Cargo | `https://crates.io` | `created_at` of the version |
+| NuGet | .NET | `https://api.nuget.org` | `published` of the version's registration leaf |
+
+Every lockfile format of each package manager feeds the check (`package-lock.json`, `pnpm-lock.yaml`,
+`yarn.lock` classic and berry, `bun.lock`, `uv.lock`, `poetry.lock`, pinned `requirements.txt`, `Cargo.lock`,
+`Package.resolved`, `packages.lock.json`, Gradle lockfiles, the Maven dependency tree). Projects nested
+under the project root, such as a `website/` with its own `package-lock.json`, are checked with it, and
+their finding paths start with the folder. A nested project whose dependencies cannot be read is listed as not
+checked with the reason.
+
+## What is not checked
+
+A package that Ward cannot check is never counted as trusted. The finished line counts the packages
+checked per ecosystem and lists the others with the reason:
+
+- **Not from a registry**: a Git revision or branch, a URL, a local path or a `-SNAPSHOT` version. A Cargo
+  crate from a Git source is in this group; a crate from a registry other than crates.io is asked about
+  crates.io, so list it in `internal`.
+- **No publication date**: the registry knows the package but gives no date for the resolved version
+  (for example a SwiftPM version without a tag on GitHub, or a Maven version whose POM is not on Maven
+  Central).
+- **A source the registry cannot answer for**: a SwiftPM package on a host other than `github.com`, whose tag
+  dates Ward does not read.
+- **A transitive package the registry does not know**, which is usually a private or internal one.
+
+```text
+✓ dependency-trust — 850 packages checked (Maven 120, npm 730), all trusted; not checked: 2 (SwiftURL gitlab.com/acme/lib 1.0.0, ...): only repositories on github.com serve a tag date that Ward reads
+```
+
+A declared name that only a private repository holds is not on the public registry, so the check reports it as
+unknown: list it in `internal`. Ward asks the public registry only; the extra repositories of a Maven or Gradle
+build are not read.
+
+GitHub limits unauthenticated requests to 60 an hour, which a SwiftPM project can exceed. When the
+`GITHUB_TOKEN` environment variable is set, Ward sends it to `api.github.com` and nowhere else, and never
+logs it. Without enough requests left the check reports that it could not verify.
 
 ## Network and offline
 

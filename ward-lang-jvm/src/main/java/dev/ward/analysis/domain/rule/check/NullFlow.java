@@ -17,7 +17,6 @@ final class NullFlow {
   static final String ASSIGN = "=";
 
   private static final Pattern NAME = Pattern.compile("[A-Za-z_$][A-Za-z0-9_$]*");
-  private static final Set<String> CHECKS = Set.of("requireNonNull", "nonNull", "isNull");
   private static final String EXPRESSION = "expression";
   private static final String METHOD_CALL = "methodCall";
 
@@ -62,26 +61,6 @@ final class NullFlow {
         .orElse(List.of());
   }
 
-  /** Returns the names that a method checks against null, tests with instanceof or assigns. */
-  static Set<String> guarded(final NullModel.Method method) {
-    final Set<String> names = new HashSet<>();
-    for (final SyntaxNode expression : NullSyntax.expressions(method.body())) {
-      final List<SyntaxNode> parts = expression.children();
-      final String operator = NullSyntax.operator(expression);
-      if ("==".equals(operator) || "!=".equals(operator)) {
-        names.add(NullSyntax.name(NullSyntax.isNull(parts.get(2)) ? parts.get(0) : parts.get(2)));
-      } else if (ASSIGN.equals(operator)) {
-        names.add(NullSyntax.name(parts.get(0)));
-      } else if (parts.size() > 1 && "instanceof".equals(SyntaxWalk.text(parts.get(1)))) {
-        names.add(NullSyntax.name(parts.get(0)));
-      }
-      call(expression)
-          .filter(call -> CHECKS.contains(call.name()) && !call.args().isEmpty())
-          .ifPresent(call -> names.add(NullSyntax.name(call.args().get(0))));
-    }
-    return names;
-  }
-
   /** Returns the names of the parameters and fields that are nullable and never checked. */
   static Set<String> nullable(final NullModel.Type type, final NullModel.Method method) {
     final Set<String> names = new HashSet<>();
@@ -89,10 +68,11 @@ final class NullFlow {
         .filter(field -> field.notes().nullable())
         .forEach(field -> names.add(field.name()));
     method.params().forEach(param -> names.remove(param.name()));
+    names.removeAll(NullGuards.declared(method));
     method.params().stream()
         .filter(param -> param.notes().nullable())
         .forEach(param -> names.add(param.name()));
-    names.removeAll(guarded(method));
+    names.removeAll(NullGuards.guarded(method));
     return names;
   }
 

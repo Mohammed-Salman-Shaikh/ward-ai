@@ -2,7 +2,6 @@ package dev.ward.analysis.domain.node;
 
 import dev.ward.analysis.domain.ir.ControlFlowBuilder;
 import dev.ward.analysis.domain.ir.ControlFlowGraph;
-import dev.ward.analysis.domain.ir.FlowEdgeKind;
 import dev.ward.analysis.domain.ir.Span;
 import dev.ward.analysis.domain.ir.SyntaxNode;
 import java.util.List;
@@ -21,11 +20,8 @@ final class NodeBodyLowering implements NodeStatements {
   private static final String IF_STATEMENT = "ifStatement";
   private static final String LABELLED = "labelledStatement";
   private static final String VARIABLE = "variableStatement";
+  private static final String USING = "usingDeclaration";
   private static final String EMPTY = "emptyStatement_";
-  private static final int CONDITION_INDEX = 2;
-  private static final int BODY_INDEX = 4;
-  private static final int ELSE_BODY_INDEX = 6;
-  private static final int PARTS_WITHOUT_ELSE = 5;
 
   /** Declarations whose bodies are lowered as graphs of their own; the node is one plain step. */
   private static final Set<String> DECLARATIONS =
@@ -40,6 +36,7 @@ final class NodeBodyLowering implements NodeStatements {
           "abstractDeclaration",
           "namespaceDeclaration",
           "importStatement",
+          "importEqualsDeclaration",
           "exportStatement"
       );
 
@@ -48,17 +45,18 @@ final class NodeBodyLowering implements NodeStatements {
       Set.of("yieldStatement", "debuggerStatement", "withStatement");
 
   private final NodeAccesses accesses = new NodeAccesses();
-  private final NodeFlowSites sites;
-  private final NodeParameterSites parameterSites;
+  private final NodeSiteFinders sites;
   private final ControlFlowBuilder flow;
   private final NodeBranches branches;
+  private final NodeIfs ifs;
   private final NodeLoops loops;
   private final NodeSwitches switches;
   private final NodeTries tries;
   private final NodeJumps jumps;
-  private final NodeGuards guards;
+  private final NodeConditions conditions;
   private final NodeReturnMarks marks;
-  private final NodeNullChecks nullChecks;
+  private final NodeNeverCalls never;
+  private final NodeImports imports;
 
   /**
    * Starts the lowering of one body.
@@ -67,26 +65,28 @@ final class NodeBodyLowering implements NodeStatements {
    * @param tables the names of the constant tables of the file
    * @param collections the names of the collections that only the file writes to
    * @param caches the objects that start empty, with the places that mention them
+   * @param never the functions of the file and of the project that return {@code never}
    */
   NodeBodyLowering(
       final NodeImports imports,
       final Set<String> tables,
       final Set<String> collections,
       final Map<String,
-      List<Integer>> caches
+      List<Integer>> caches,
+      final NodeNeverCalls never
   ) {
-    final NodeTypes types = new NodeTypes(imports);
-    this.sites = new NodeFlowSites(types, accesses::isSkipped);
-    this.parameterSites = new NodeParameterSites(types);
-    this.flow = new ControlFlowBuilder(accesses, sites);
+    this.never = never;
+    this.imports = imports;
+    this.sites = NodeSiteFinders.of(imports, accesses::isSkipped);
+    this.flow = new ControlFlowBuilder(accesses, sites.flow());
     this.branches = new NodeBranches(flow, accesses);
     this.loops = new NodeLoops(flow, branches, this, accesses);
     this.switches = new NodeSwitches(flow, this);
     this.tries = new NodeTries(flow, this, accesses);
     this.jumps = new NodeJumps(flow, branches);
-    this.nullChecks = new NodeNullChecks(flow);
     this.marks = new NodeReturnMarks(flow, collections, caches);
-    this.guards = new NodeGuards(flow, accesses, tables, nullChecks);
+    this.conditions = NodeConditions.of(flow, accesses, tables);
+    this.ifs = new NodeIfs(flow, branches, conditions, marks, this);
   }
 
   /**
@@ -104,7 +104,7 @@ final class NodeBodyLowering implements NodeStatements {
       final List<SyntaxNode> statements,
       final Span span
   ) {
-    marks.entry(function, accesses.parameters(function), parameterSites.of(function));
+    marks.entry(function, accesses.parameters(function), sites.parameters().of(function));
     for (final SyntaxNode statement : statements) {
       statement(statement, null);
     }
@@ -127,7 +127,7 @@ final class NodeBodyLowering implements NodeStatements {
       final SyntaxNode expression,
       final Span span
   ) {
-    flow.record(accesses.parameters(function), parameterSites.of(function));
+    flow.record(accesses.parameters(function), sites.parameters().of(function));
     jumps.returnValue(expression);
     return flow.build(body, span);
   }
@@ -156,7 +156,7 @@ final class NodeBodyLowering implements NodeStatements {
         blockStatements(part);
         yield true;
       }
-      case IF_STATEMENT -> ifStatement(NodeFlowSyntax.parts(part));
+      case IF_STATEMENT -> ifs.ifStatement(NodeFlowSyntax.parts(part));
       case ITERATION -> {
         accesses.enterScope();
         final boolean lowered = loops.iteration(NodeFlowSyntax.parts(part), label);
@@ -165,11 +165,17 @@ final class NodeBodyLowering implements NodeStatements {
       }
       case "tryStatement" -> tries.tryStatement(NodeFlowSyntax.parts(part));
       case "switchStatement" -> switches.switchOn(NodeFlowSyntax.parts(part));
-      case LABELLED -> labelled(part);
+      case LABELLED -> switches.labelled(part);
       case EXPRESSION_STATEMENT -> expressionStatement(part);
-      case VARIABLE -> branches.variableStatement(part) && guards.declared(part);
+      case VARIABLE, USING -> declaration(part);
       default -> false;
     };
+  }
+
+  private boolean declaration(final SyntaxNode part) {
+    return branches.variableStatement(part) && (!VARIABLE.equals(
+        part.kind()
+    ) || conditions.guards().declared(part));
   }
 
   /** Lowers the statements that leave a block. */
@@ -199,50 +205,13 @@ final class NodeBodyLowering implements NodeStatements {
     return EMPTY.equals(part.kind());
   }
 
-  private boolean ifStatement(final List<SyntaxNode> parts) {
-    final int thenBlock = flow.newBlock();
-    final int after = flow.newBlock();
-    final boolean hasElse = parts.size() > PARTS_WITHOUT_ELSE;
-    final int elseBlock = hasElse ? flow.newBlock() : after;
-    branches.condition(parts.get(CONDITION_INDEX), thenBlock, elseBlock);
-    flow.moveTo(thenBlock);
-    guards.inside(parts.get(CONDITION_INDEX));
-    marks.enter(parts.get(CONDITION_INDEX));
-    statement(parts.get(BODY_INDEX), null);
-    marks.leave();
-    flow.edge(flow.current(), after, FlowEdgeKind.NORMAL);
-    if (hasElse) {
-      flow.moveTo(elseBlock);
-      nullChecks.otherwise(parts.get(CONDITION_INDEX));
-      statement(parts.get(ELSE_BODY_INDEX), null);
-      flow.edge(flow.current(), after, FlowEdgeKind.NORMAL);
-    }
-    flow.moveTo(after);
-    if (!hasElse) {
-      guards.past(parts.get(CONDITION_INDEX), parts.get(BODY_INDEX));
-    }
-    return true;
-  }
-
-  private boolean labelled(final SyntaxNode part) {
-    final List<SyntaxNode> parts = NodeFlowSyntax.parts(part);
-    final String name = NodeFlowSyntax.text(parts.get(0));
-    final SyntaxNode inner = parts.get(CONDITION_INDEX);
-    if (ITERATION.equals(NodeFlowSyntax.parts(inner).get(0).kind())) {
-      statement(inner, name);
+  private boolean expressionStatement(final SyntaxNode part) {
+    if (never.isNeverCall(part, imports)) {
+      NodeSteps.add(flow, part, true);
+      flow.tries().throwOut();
       return true;
     }
-    final int after = flow.newBlock();
-    flow.jumps().pushLabel(name, after);
-    statement(inner, null);
-    flow.jumps().popFrame();
-    flow.edge(flow.current(), after, FlowEdgeKind.NORMAL);
-    flow.moveTo(after);
-    return true;
-  }
-
-  private boolean expressionStatement(final SyntaxNode part) {
-    nullChecks.assigned(NodeFlowSyntax.text(part));
+    conditions.nullChecks().assigned(NodeFlowSyntax.text(part));
     branches.valueStatement(part, NodeFlowSyntax.parts(part).get(0), false);
     return true;
   }

@@ -103,6 +103,7 @@ final class GradleTsv {
     final PackageId child = id(project, fields[CHILD]);
     final DependencyScope scope = scope(fields[1]);
     builder.add(child, !child.version().endsWith("-SNAPSHOT")).scope(child, scope);
+    builder.configuration(child, fields[1]);
     if (SELF.equals(fields[PARENT])) {
       builder.direct(child, scope, declaringFile);
     } else if (!fields[PARENT].startsWith(PROJECT)) {

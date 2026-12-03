@@ -4,7 +4,7 @@
 # A labelled finding is true (tp), false (fp) or undetermined (un), as read from the code at its line; the labels are in python-corpus-labels.txt. Every finding of a security rule is labelled; of another rule, its first 5 findings in path order.
 # The measured cost of the run is in python-corpus-cost.txt.
 # Regenerate: ./mvnw -pl ward-cli -am -Djacoco.skip=true -Dtest=PythonCorpusSmokeTest -Dward.benchmark.python-corpus=<dir> -Dward.benchmark.write=true -Dsurefire.failIfNoSpecifiedTests=false test
-files 657 | findings 4847
+files 657 | findings 4843
 ward:python/abbreviation-as-word-in-name | findings 11 | labelled 5 | tp 5 | fp 0 | un 0
 ward:python/abstract-base-class-without-abstract-method | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:python/abstract-class-instantiated | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
@@ -296,7 +296,7 @@ ward:python/pointless-exception-statement | findings 0 | labelled 0 | tp 0 | fp 
 ward:python/pointless-string-statement | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:python/positional-only-arguments-expected | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:python/possibly-unused-variable | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
-ward:python/possibly-used-before-assignment | findings 6 | labelled 5 | tp 2 | fp 0 | un 3
+ward:python/possibly-used-before-assignment | findings 3 | labelled 3 | tp 3 | fp 0 | un 0
 ward:python/potential-index-error | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:python/prefer-typing-namedtuple | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:python/print-empty-string | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
@@ -327,7 +327,7 @@ ward:python/return-in-init | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:python/return-outside-function | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:python/reuse-of-groupby-generator | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:python/self-assigning-variable | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
-ward:python/self-cls-assignment | findings 2 | labelled 2 | tp 2 | fp 0 | un 0
+ward:python/self-cls-assignment | findings 1 | labelled 1 | tp 1 | fp 0 | un 0
 ward:python/server-side-request-forgery | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:python/set-attr-with-constant | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:python/shadowed-import | findings 0 | labelled 0 | tp 0 | fp 0 | un 0

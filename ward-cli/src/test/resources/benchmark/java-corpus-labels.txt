@@ -112,7 +112,6 @@ ward:java/cognitive-complexity | spring-petclinic/src/test/java/org/springframew
 ward:java/collapsible-if-statements | commons-lang/src/main/java/org/apache/commons/lang3/StringUtils.java:1294 | tp | an if without else whose whole body is another if without else
 ward:java/collapsible-if-statements | commons-lang/src/main/java/org/apache/commons/lang3/StringUtils.java:2875 | tp | an if without else whose whole body is another if without else
 ward:java/collapsible-if-statements | spring-petclinic/src/main/java/org/springframework/samples/petclinic/owner/Owner.java:150 | tp | an if without else whose whole body is another if without else
-ward:java/command-injection | commons-lang/src/test/java/org/apache/commons/lang3/builder/ToStringBuilderTraversalMemoryTest.java:159 | un | a system property reaches a ProcessBuilder in a test that starts a child JVM; not attacker input
 ward:java/consecutive-appends-should-reuse | commons-lang/src/main/java/org/apache/commons/lang3/builder/ToStringStyle.java:2053 | tp | the next statement appends to the same builder
 ward:java/consecutive-appends-should-reuse | commons-lang/src/main/java/org/apache/commons/lang3/text/StrSubstitutor.java:454 | tp | the next statement appends to the same builder
 ward:java/consecutive-appends-should-reuse | commons-lang/src/test/java/org/apache/commons/lang3/text/ExtendedMessageFormatTest.java:444 | tp | the next statement appends to the same builder
@@ -141,9 +140,6 @@ ward:java/deduplicate-constants | commons-lang/src/test/java/org/apache/commons/
 ward:java/dm-convert-case | commons-lang/src/main/java/org/apache/commons/lang3/StringUtils.java:9263 | tp | toLowerCase or toUpperCase without a Locale
 ward:java/dm-convert-case | commons-lang/src/test/java/org/apache/commons/lang3/text/ExtendedMessageFormatTest.java:473 | tp | toLowerCase or toUpperCase without a Locale
 ward:java/dm-convert-case | spring-petclinic/src/main/java/org/springframework/samples/petclinic/owner/PetController.java:204 | tp | toLowerCase or toUpperCase without a Locale
-ward:java/dm-default-encoding | commons-lang/src/test/java/org/apache/commons/lang3/StringUtilsTest.java:3095 | tp | getBytes without a charset
-ward:java/dm-default-encoding | commons-lang/src/test/java/org/apache/commons/lang3/StringUtilsTest.java:3158 | tp | getBytes without a charset
-ward:java/dm-default-encoding | commons-lang/src/test/java/org/apache/commons/lang3/StringUtilsTest.java:703 | tp | getBytes without a charset
 ward:java/dm-useless-thread | commons-lang/src/test/java/org/apache/commons/lang3/ThreadUtilsTest.java:190 | tp | a Thread is created with no Runnable; the tests need only a thread object
 ward:java/dm-useless-thread | commons-lang/src/test/java/org/apache/commons/lang3/concurrent/BasicThreadFactoryTest.java:202 | tp | a Thread is created with no Runnable; the tests need only a thread object
 ward:java/dm-useless-thread | commons-lang/src/test/java/org/apache/commons/lang3/concurrent/BasicThreadFactoryTest.java:244 | tp | a Thread is created with no Runnable; the tests need only a thread object
@@ -289,9 +285,6 @@ ward:java/loose-coupling | commons-lang/src/main/java/org/apache/commons/lang3/A
 ward:java/loose-coupling | commons-lang/src/main/java/org/apache/commons/lang3/reflect/TypeUtils.java:796 | tp | a local is declared as HashMap or ArrayList
 ward:java/loose-coupling | commons-lang/src/test/java/org/apache/commons/lang3/builder/JsonToStringStyleTest.java:397 | tp | a local is declared as HashMap or ArrayList
 ward:java/mc-overridable-method-call-in-clone | commons-lang/src/main/java/org/apache/commons/lang3/text/StrTokenizer.java:459 | tp | clone calls a method that a subclass can override
-ward:java/mc-overridable-method-call-in-constructor | commons-lang/src/main/java/org/apache/commons/lang3/text/StrSubstitutor.java:387 | tp | the constructor calls a public setter of its non-final class
-ward:java/mc-overridable-method-call-in-constructor | commons-lang/src/main/java/org/apache/commons/lang3/text/StrSubstitutor.java:406 | tp | the constructor calls a public setter of its non-final class
-ward:java/mc-overridable-method-call-in-constructor | commons-lang/src/main/java/org/apache/commons/lang3/text/StrSubstitutor.java:440 | tp | the constructor calls a public setter of its non-final class
 ward:java/method-length | commons-lang/src/main/java/org/apache/commons/lang3/StringUtils.java:7795 | tp | the method is longer than the limit
 ward:java/method-length | commons-lang/src/test/java/org/apache/commons/lang3/StringUtilsTest.java:2756 | tp | the method is longer than the limit
 ward:java/method-length | spring-petclinic/src/test/java/org/springframework/samples/petclinic/PetClinicConcurrencyTests.java:41 | tp | the method is longer than the limit
@@ -371,7 +364,6 @@ ward:java/parameter-count | commons-lang/src/main/java/org/apache/commons/lang3/
 ward:java/parameter-count | commons-lang/src/test/java/org/apache/commons/lang3/CharSequenceUtilsTest.java:83 | tp | more than five parameters
 ward:java/parameter-name | commons-lang/src/main/java/org/apache/commons/lang3/time/ImmutableTimeZone.java:143 | tp | a parameter name that starts with a capital letter
 ward:java/parameter-name | commons-lang/src/test/java/org/apache/commons/lang3/builder/ReflectionToStringBuilderIncludeTest.java:222 | tp | a parameter name that starts with a capital letter
-ward:java/path-injection | commons-lang/src/test/java/org/apache/commons/lang3/builder/ToStringBuilderTraversalMemoryTest.java:155 | un | a system property builds the path of the java executable in a test; not attacker input
 ward:java/premature-declaration | commons-lang/src/main/java/org/apache/commons/lang3/reflect/MemberUtils.java:203 | un | the statements between the declaration and its use were not traced
 ward:java/premature-declaration | commons-lang/src/main/java/org/apache/commons/lang3/text/StrSubstitutor.java:1181 | un | the statements between the declaration and its use were not traced
 ward:java/premature-declaration | commons-lang/src/test/java/org/apache/commons/lang3/time/FastDateParserTest.java:817 | un | the statements between the declaration and its use were not traced
@@ -757,8 +749,6 @@ ward:java/unused-assignment | spring-data-examples/rest/starbucks/src/main/java/
 ward:java/unused-local-variable | commons-lang/src/test/java/org/apache/commons/lang3/SerializationUtilsTest.java:201 | tp | the local is assigned and never read
 ward:java/unused-local-variable | commons-lang/src/test/java/org/apache/commons/lang3/StringUtilsAbbreviateTest.java:278 | tp | the only other mention of the local is in a comment
 # Security findings of the layered web applications of #760 (RuoYi, mall, eladmin), read at the line.
-ward:java/cookie-missing-secure | ruoyi/ruoyi-common/src/main/java/com/ruoyi/common/utils/CookieUtils.java:75 | tp | the cookie of a helper that sets only the path and the age is added to the response without Secure
-ward:java/cookie-missing-secure | ruoyi/ruoyi-common/src/main/java/com/ruoyi/common/utils/CookieUtils.java:131 | tp | the same helper re-adds a cookie it read with its old attributes and no Secure
 ward:java/csrf-protection-disabled | mall/mall-demo/src/main/java/com/macro/mall/demo/config/SecurityConfig.java:33 | tp | the chain uses form login and http basic with sessions
 ward:java/insecure-random | eladmin/eladmin-tools/src/main/java/me/zhengjie/utils/AlipayUtils.java:42 | un | four digits of an order code that is also built from the time; unique, not secret
 ward:java/insecure-random | mall/mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberCouponServiceImpl.java:91 | un | four digits of an order number that also holds the time; unique, not secret

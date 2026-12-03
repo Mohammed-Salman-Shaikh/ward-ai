@@ -69,6 +69,9 @@ public abstract class JavaScriptLexerBase extends WardLexerBase {
   /** Whether JSX syntax is recognized; set per unit by the frontend. */
   private boolean jsxEnabled;
 
+  /** Whether a {@code <} that opens Flow type parameters is kept apart from JSX. */
+  private boolean flowEnabled;
+
   /** Preserves depth due to braces including template literals. */
   private int currentDepth;
 
@@ -104,6 +107,16 @@ public abstract class JavaScriptLexerBase extends WardLexerBase {
   }
 
   /**
+   * Makes a {@code <} that opens Flow type parameters, such as {@code <T>(x) => x} or {@code <T:
+   * Object>}, an operator instead of a JSX element. Only Ward's Flow stripper turns it on.
+   *
+   * @param value {@code true} to read type parameter lists
+   */
+  public void setFlow(final boolean value) {
+    flowEnabled = value;
+  }
+
+  /**
    * Tells whether a {@code <} directly before the input starts a JSX element here. Only a name or a
    * fragment closer can follow, and a generic arrow function's type parameters like {@code <T,>} or
    * {@code <T extends U>} are not JSX.
@@ -111,7 +124,10 @@ public abstract class JavaScriptLexerBase extends WardLexerBase {
    * @return {@code true} if a JSX element starts at the {@code <} just read
    */
   protected boolean isJsxStart() {
-    return jsxEnabled && isJsxExpressionPosition() && JsxLookahead.startsElement(_input);
+    return jsxEnabled
+        && isJsxExpressionPosition()
+        && JsxLookahead.startsElement(_input)
+        && !(flowEnabled && JsxLookahead.startsFlowTypeParameters(_input));
   }
 
   private boolean isJsxExpressionPosition() {

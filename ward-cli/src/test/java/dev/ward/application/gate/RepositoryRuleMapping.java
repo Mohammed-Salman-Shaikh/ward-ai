@@ -23,7 +23,7 @@ final class RepositoryRuleMapping {
   static final String JAVA = "java";
   private static final Path CATALOG = ROOT.resolve("ward-cli/src/test/resources/catalog");
   private static final Path STATUS = CATALOG.resolve("status/java");
-  private static final Path PMD_UPSTREAM = CATALOG.resolve("upstream/pmd-7.29.0.txt");
+  private static final Path PMD_UPSTREAM = CATALOG.resolve("upstream/pmd-7.30.0.txt");
   private static final String STANDARD = "standard";
   private static final String OUT_OF_SCOPE_SUFFIX = "out-of-scope.toml";
   private static final String WARD_OWN = "ward-own.toml";

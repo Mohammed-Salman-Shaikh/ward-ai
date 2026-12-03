@@ -466,3 +466,31 @@ category = "style"
 presets = ["strict"]
 not-applicable = { kotlin = "Java-only construct with no counterpart in this language", typescript = "Java-only construct with no counterpart in this language", javascript = "Java-only construct with no counterpart in this language", python = "Java-only construct with no counterpart in this language", swift = "Java-only construct with no counterpart in this language" }
 checkstyle = ["WhenShouldBeUsed"]
+
+[[rule]]
+name = "exception-throw-should-use-context"
+category = "correctness"
+presets = ["strict"]
+not-applicable = { kotlin = "Java-only construct with no counterpart in this language", typescript = "Java-only construct with no counterpart in this language", javascript = "Java-only construct with no counterpart in this language", python = "Java-only construct with no counterpart in this language", swift = "Java-only construct with no counterpart in this language" }
+checkstyle = ["ExceptionThrowShouldUseContext"]
+
+[[rule]]
+name = "final-pattern-variable"
+category = "style"
+presets = ["strict"]
+not-applicable = { kotlin = "Java-only construct with no counterpart in this language", typescript = "Java-only construct with no counterpart in this language", javascript = "Java-only construct with no counterpart in this language", python = "Java-only construct with no counterpart in this language", swift = "Java-only construct with no counterpart in this language" }
+checkstyle = ["FinalPatternVariable"]
+
+[[rule]]
+name = "no-cause-get-message-in-exception-constructor"
+category = "correctness"
+presets = ["strict"]
+not-applicable = { kotlin = "Java-only construct with no counterpart in this language", typescript = "Java-only construct with no counterpart in this language", javascript = "Java-only construct with no counterpart in this language", python = "Java-only construct with no counterpart in this language", swift = "Java-only construct with no counterpart in this language" }
+checkstyle = ["NoCauseGetMessageInExceptionConstructor"]
+
+[[rule]]
+name = "redundant-this"
+category = "style"
+presets = ["strict"]
+not-applicable = { python = "Java this. qualifier; Python uses self, which is a parameter" }
+checkstyle = ["RedundantThis"]

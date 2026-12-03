@@ -74,6 +74,7 @@ class GuardedTextResponseTest {
             List.of(0),
             Optional.empty(),
             List.of(TaintEntry.TEXT_RESPONSE),
+            List.of(),
             List.of()
         );
     return GuardedArgument.of(

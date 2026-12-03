@@ -70,10 +70,16 @@ public final class SameModuleCallCheck implements RuleCheck {
     return List.copyOf(found);
   }
 
-  /** True when a function around the call takes a parameter of this name. */
+  /** True when a function around the call takes a parameter or assigns a local of this name. */
   private static boolean shadowed(final List<SyntaxNode> ancestors, final String name) {
-    return ancestors.stream()
-        .filter(node -> "funcdef".equals(node.kind()))
+    final List<SyntaxNode> functions =
+        ancestors.stream().filter(node -> "funcdef".equals(node.kind())).toList();
+    return functions.stream().anyMatch(node -> !NameBindings.valuesOf(node, name).isEmpty())
+        || parameterShadows(functions, name);
+  }
+
+  private static boolean parameterShadows(final List<SyntaxNode> functions, final String name) {
+    return functions.stream()
         .map(
             node -> FunctionSignatures.signature(
                 SyntaxWalk.text(FunctionSignatures.parameters(node))

@@ -32,6 +32,11 @@ final class SpecIndex {
         spec.sinks().stream().anyMatch(entry -> entry.kind() == FlowSiteKind.PARAMETER);
   }
 
+  /** The members of a qualifier chain, split at {@code .} and {@code ?.}. */
+  static List<String> chainOf(final FlowSite site) {
+    return Entries.chainOf(site);
+  }
+
   /** The entries of each kind that match a site of the graph, in specification order. */
   SummaryMemo.Matched matched(final ControlFlowGraph graph) {
     final SortedSet<Integer> source = new TreeSet<>();

@@ -13,3 +13,28 @@ export type Shape = {
 export declare class Ambient {
   get side(): number;
 }
+function assertNever(value: never): never {
+  throw new Error(String(value));
+}
+const failWith = (message: string): never => {
+  throw new Error(message);
+};
+export class Kinds {
+  kind: "a" | "b" = "a";
+  get size(): number {
+    switch (this.kind) {
+      case "a":
+        return 1;
+      case "b":
+        return 2;
+      default:
+        assertNever(this.kind);
+    }
+  }
+  get weight(): number {
+    if (this.kind === "a") {
+      return 1;
+    }
+    failWith("unknown kind");
+  }
+}

@@ -15,6 +15,19 @@ class VersionProviderTest {
   }
 
   @Test
+  void engineAddsTheBuildTimeToTheVersion() {
+    assertThat(VersionProvider.engine()).matches("\\d+\\.\\d+\\.\\d+.*\\+\\d{14}");
+  }
+
+  @Test
+  void valueReadsTheBuildAndIgnoresAnUnfilteredOne() {
+    assertThat(VersionProvider.value(properties("version=1.0.0\nbuild=20261202101500\n"), "build="))
+        .isEqualTo("20261202101500");
+    assertThat(VersionProvider.value(properties("build=${ward.build.time}\n"), "build=")).isEmpty();
+    assertThat(VersionProvider.value(null, "build=")).isEmpty();
+  }
+
+  @Test
   void readReturnsDeclaredVersion() {
     assertThat(VersionProvider.read(properties("version=1.2.3 \n"))).isEqualTo("1.2.3");
   }

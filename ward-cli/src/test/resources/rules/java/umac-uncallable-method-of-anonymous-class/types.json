@@ -81,5 +81,30 @@
         }
       ]
     }
+  },
+  "21:16-21:22": {
+    "type": {
+      "name": "app.Handler"
+    },
+    "members": {
+      "methods": [
+        {
+          "declaring": {
+            "name": "app.Handler"
+          },
+          "name": "handle",
+          "params": [],
+          "returns": {
+            "name": "void",
+            "primitive": true
+          }
+        }
+      ],
+      "ancestors": [
+        {
+          "name": "java.lang.Object"
+        }
+      ]
+    }
   }
 }

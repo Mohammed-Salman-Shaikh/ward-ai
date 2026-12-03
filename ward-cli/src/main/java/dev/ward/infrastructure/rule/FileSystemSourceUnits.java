@@ -8,7 +8,6 @@ import dev.ward.application.gate.TextRead;
 import dev.ward.domain.config.WardException;
 import dev.ward.domain.process.CommandExecutor;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -21,6 +20,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
+import java.util.logging.Logger;
 import java.util.regex.Pattern;
 import javax.inject.Inject;
 
@@ -45,6 +45,7 @@ public final class FileSystemSourceUnits implements AnalysisSourceUnits {
           Map.entry("rs", AnalysisLanguage.RUST),
           Map.entry("cs", AnalysisLanguage.CSHARP)
       );
+  private static final Logger LOGGER = Logger.getLogger(FileSystemSourceUnits.class.getName());
   private static final Set<String> SKIPPED_DIRECTORIES =
       Set.of("target", "build", "dist", "node_modules", "mutants");
   private static final Set<AnalysisLanguage> JVM_LANGUAGES =
@@ -146,10 +147,9 @@ public final class FileSystemSourceUnits implements AnalysisSourceUnits {
           && !ignored.contains(path)
           && !isMinified(nameOf(file))
           && !isJvmResource(language, path)) {
-        final String text = Files.readString(file, StandardCharsets.UTF_8);
-        if (!isGeneratedCSharp(language, nameOf(file), text)) {
-          units.add(new SourceUnit(path, language, text));
-        }
+        TextReads.readOrSkip(file, path, LOGGER)
+            .filter(text -> !isGeneratedCSharp(language, nameOf(file), text))
+            .ifPresent(text -> units.add(new SourceUnit(path, language, text)));
       }
       return FileVisitResult.CONTINUE;
     }

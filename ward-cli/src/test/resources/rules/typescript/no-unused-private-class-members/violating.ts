@@ -9,3 +9,10 @@ class A {
     return this.#m;
   }
 }
+
+class Statements {
+  #p = 0;
+  bump() {
+    this.#p++;
+  }
+}

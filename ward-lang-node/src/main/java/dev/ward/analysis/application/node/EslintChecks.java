@@ -1,6 +1,7 @@
 package dev.ward.analysis.application.node;
 
 import dev.ward.analysis.application.rule.CheckFactory;
+import dev.ward.analysis.application.rule.CheckRegistry;
 import dev.ward.analysis.application.rule.TomlValues;
 import dev.ward.analysis.domain.rule.check.GetterReturnCheck;
 import dev.ward.analysis.domain.rule.check.NodeCatchParameterAssignCheck;
@@ -8,6 +9,7 @@ import dev.ward.analysis.domain.rule.check.NodeConstructorReturnCheck;
 import dev.ward.analysis.domain.rule.check.NodeConstructorSuperCheck;
 import dev.ward.analysis.domain.rule.check.NodeDupeClassMembersCheck;
 import dev.ward.analysis.domain.rule.check.NodeDupeElseIfCheck;
+import dev.ward.analysis.domain.rule.check.NodeGlobalDirnameFilenameCheck;
 import dev.ward.analysis.domain.rule.check.NodeLossOfPrecisionCheck;
 import dev.ward.analysis.domain.rule.check.NodeUnexpectedMultilineCheck;
 import dev.ward.analysis.domain.rule.check.NodeUnusedPrivateMembersCheck;
@@ -17,6 +19,7 @@ import dev.ward.analysis.domain.rule.check.PreferRestParamsCheck;
 import dev.ward.analysis.domain.rule.check.SetterReturnCheck;
 import dev.ward.analysis.domain.rule.check.StringEscapeCheck;
 import dev.ward.analysis.domain.rule.check.UnsafeNegationCheck;
+import java.util.List;
 import java.util.Map;
 import org.tomlj.TomlParseResult;
 
@@ -29,6 +32,10 @@ final class EslintChecks {
 
   /** The checks this family provides, by name. */
   static Map<String, CheckFactory> checks() {
+    return CheckRegistry.union(List.of(declarations(), options()));
+  }
+
+  private static Map<String, CheckFactory> declarations() {
     return Map.ofEntries(
         Map.entry("node-getter-return", EslintChecks::getterReturn),
         Map.entry("node-unsafe-negation", EslintChecks::unsafeNegation),
@@ -46,7 +53,12 @@ final class EslintChecks {
         Map.entry(
             "node-no-dupe-else-if",
             (CheckFactory)toml -> new NodeDupeElseIfCheck(TomlValues.required(toml, MESSAGE))
-        ),
+        )
+    );
+  }
+
+  private static Map<String, CheckFactory> options() {
+    return Map.ofEntries(
         Map.entry("node-no-irregular-whitespace", EslintOptionChecks::irregularWhitespace),
         Map.entry("node-no-inner-declarations", EslintOptionChecks::innerDeclarations),
         Map.entry("node-no-unsafe-optional-chaining", EslintOptionChecks::unsafeOptionalChaining),
@@ -64,6 +76,11 @@ final class EslintChecks {
         Map.entry(
             "node-no-unused-private-class-members",
             (CheckFactory)toml -> new NodeUnusedPrivateMembersCheck()
+        ),
+        Map.entry(
+            "node-no-global-dirname-filename",
+            (CheckFactory)
+                toml -> new NodeGlobalDirnameFilenameCheck(TomlValues.required(toml, MESSAGE))
         ),
         Map.entry(
             "node-no-unexpected-multiline",

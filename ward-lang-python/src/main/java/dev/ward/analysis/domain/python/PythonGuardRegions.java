@@ -2,7 +2,6 @@ package dev.ward.analysis.domain.python;
 
 import dev.ward.analysis.domain.ir.SyntaxNode;
 import dev.ward.analysis.domain.python.PythonTokens.Call;
-import dev.ward.analysis.domain.python.PythonTokens.Range;
 import dev.ward.analysis.domain.python.PythonValidatedSites.Use;
 import java.util.ArrayList;
 import java.util.List;
@@ -14,7 +13,6 @@ import java.util.Set;
  * branch that exits.
  */
 final class PythonGuardRegions {
-  private static final Set<String> COMPARISONS = Set.of("==", "!=", "<=", ">=");
   private static final String IDENTIFIER = "[A-Za-z_]\\w*";
 
   private final PythonValidatedSites sites;
@@ -49,6 +47,15 @@ final class PythonGuardRegions {
   }
 
   /**
+   * Remembers that the statements after a branch that falls back rely on the condition: a branch
+   * that only gives a name a fixed value makes the name safe on both paths past the statement, when
+   * the condition is a negated check of it.
+   */
+  void carryFallback(final SyntaxNode condition, final SyntaxNode branch, final Set<String> bound) {
+    carried = new PythonGuardFallbacks(this).past(condition, branch, bound);
+  }
+
+  /**
    * Enters the region of what was carried, for the statements that follow; returns whether there
    * was one, which the caller must leave when the statements end.
    */
@@ -69,28 +76,13 @@ final class PythonGuardRegions {
   private static List<Use> stable(final List<Use> uses, final List<SyntaxNode> region) {
     final List<String> tokens = new ArrayList<>();
     region.forEach(node -> tokens.addAll(PythonLiteralCollections.words(node)));
-    return uses.stream().filter(use -> !assigns(tokens, use.tokens().get(0))).toList();
-  }
-
-  private static boolean assigns(final List<String> tokens, final String name) {
-    for (int index = 0; index < tokens.size(); index++) {
-      if (name.equals(tokens.get(index)) && assignedAt(tokens, index)) {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  private static boolean assignedAt(final List<String> tokens, final int index) {
-    final String before = index > 0 ? tokens.get(index - 1) : "";
-    final String next = index + 1 < tokens.size() ? tokens.get(index + 1) : "";
-    final boolean attribute = ".".equals(before);
-    final boolean assignment = next.endsWith("=") && !COMPARISONS.contains(next);
-    return !attribute && (assignment || "as".equals(before) || "for".equals(before));
+    return uses.stream().filter(
+        use -> !PythonAssignedNames.assigns(tokens, use.tokens().get(0))
+    ).toList();
   }
 
   /** The uses of the arguments of the guard calls that a branch can rely on. */
-  private List<Use> uses(final List<Call> calls, final List<String> tokens) {
+  List<Use> uses(final List<Call> calls, final List<String> tokens) {
     return calls.stream()
         .flatMap(call -> usesOf(call, tokens).stream())
         .toList();
@@ -99,11 +91,16 @@ final class PythonGuardRegions {
   private List<Use> usesOf(final Call call, final List<String> tokens) {
     final List<Use> uses = new ArrayList<>();
     final int positional = PythonValidatedGuards.positional(tokens, call);
-    for (int index = 0; index < positional; index++) {
-      final Range argument = call.arguments().get(index);
-      final List<String> expression = tokens.subList(argument.from(), argument.to());
-      sites
-          .use(call.callee(), index, call.arguments().size(), expression)
+    for (int position = 0; position < call.arguments().size(); position++) {
+      PythonValidatedGuards.argument(tokens, call, position, positional)
+          .flatMap(
+              argument -> sites.use(
+                  call.callee(),
+                  argument.index(),
+                  call.arguments().size(),
+                  tokens.subList(argument.value().from(), argument.value().to())
+              )
+          )
           .filter(use -> use.tokens().stream().anyMatch(token -> token.matches(IDENTIFIER)))
           .ifPresent(uses::add);
     }

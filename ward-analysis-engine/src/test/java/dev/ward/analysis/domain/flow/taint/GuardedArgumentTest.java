@@ -27,6 +27,7 @@ class GuardedArgumentTest {
           List.of(0),
           Optional.empty(),
           List.of("JSON.stringify"),
+          List.of(),
           List.of()
       );
 

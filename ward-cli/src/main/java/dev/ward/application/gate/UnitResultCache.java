@@ -2,7 +2,6 @@ package dev.ward.application.gate;
 
 import dev.ward.analysis.application.rule.DependencyAnalysis;
 import dev.ward.analysis.application.rule.DependencySnapshot;
-import dev.ward.analysis.application.rule.DuplicateCodeFindings;
 import dev.ward.analysis.application.rule.FrontendSupport;
 import dev.ward.analysis.application.rule.RuleEngine;
 import dev.ward.analysis.application.rule.UnusedDefinitionFindings;
@@ -22,7 +21,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
@@ -37,6 +35,7 @@ final class UnitResultCache {
   private final String engineVersion;
   private final List<DependencySupport> dependencies;
   private final GateProgress progress;
+  private final StageLog log;
 
   /** Creates the partition that analyzes missing units with {@code engine}. */
   UnitResultCache(
@@ -64,6 +63,21 @@ final class UnitResultCache {
     this.engineVersion = engineVersion;
     this.dependencies = List.copyOf(dependencies);
     this.progress = progress;
+    this.log = StageLog.quiet();
+  }
+
+  private UnitResultCache(final UnitResultCache base, final StageLog stageLog) {
+    this.log = stageLog;
+    this.engine = base.engine;
+    this.codec = base.codec;
+    this.engineVersion = base.engineVersion;
+    this.dependencies = base.dependencies;
+    this.progress = base.progress;
+  }
+
+  /** Returns the same partition that tells {@code log} the duration of each stage. */
+  UnitResultCache logging(final StageLog stageLog) {
+    return new UnitResultCache(this, stageLog);
   }
 
   /** The findings of a run, in the stable report order, and the dependency graph it resolved. */
@@ -118,11 +132,14 @@ final class UnitResultCache {
             .toList();
     progress.step("resolving dependencies");
     final DependencySnapshot snapshot = summarize(cache, units, frontends, rules);
+    final long keysStarted = System.nanoTime();
     final UnitKeys unitKeys = unitKeys(cache, frontends, unitRules, snapshot);
+    final List<String> unitKeyList = engine.limit().map(units, unitKeys::of);
+    log.stage("unit keys", keysStarted);
     final Map<SourceUnit, String> keys = new LinkedHashMap<>();
     final List<AnalysisFinding> reused = new ArrayList<>();
     final List<SourceUnit> misses = new ArrayList<>();
-    final List<String> unitKeyList = engine.limit().map(units, unitKeys::of);
+    final long readStarted = System.nanoTime();
     for (int index = 0; index < units.size(); index++) {
       final SourceUnit unit = units.get(index);
       final String key = unitKeyList.get(index);
@@ -134,6 +151,7 @@ final class UnitResultCache {
         misses.add(unit);
       }
     }
+    log.stage("cache read", readStarted);
     progress.step(
         "analyzing "
             + misses.size()
@@ -143,24 +161,19 @@ final class UnitResultCache {
             + unitRules.size()
             + " rules"
     );
+    final long analysisStarted = System.nanoTime();
     final RuleRunResult analyzed = engine.run(misses, frontends, unitRules, snapshot);
-    if (analyzed.executionErrors().isEmpty() && analyzed.notRun().isEmpty()) {
-      store(cache, keys, misses, analyzed.findings());
-      cache.write(AnalysisCacheKey.index(), codec.encodeIndex(snapshot.graph()));
-    }
+    log.stage("analysis", analysisStarted);
+    storeComplete(cache, keys, misses, analyzed, snapshot);
     progress.step("project-wide rules");
+    final long projectStarted = System.nanoTime();
     final List<AnalysisFinding> wholeRunFindings =
-        new ArrayList<>(ArchitectureRun.findings(rules, snapshot, units));
-    wholeRunFindings.addAll(
-        DuplicateCodeFindings.findings(rules, units, frontends, engine.limit(), progress::step)
-    );
-    wholeRunFindings.addAll(
-        UnusedDefinitionFindings.findings(rules, snapshot.summaries(), moduleOf(), files)
-    );
-    wholeRunFindings.addAll(engine.runProject(units, frontends, rules, files));
+        new ProjectWideFindings(engine, dependencies, progress::step)
+            .of(rules, snapshot, units, frontends, files);
+    log.stage("project-wide rules", projectStarted);
     return new CachedRun(
         ArchitectureRun.withErrors(
-            merged(reused, analyzed, wholeRunFindings),
+            merged(reused, analyzed, wholeRunFindings, units, frontends),
             rules,
             snapshot,
             units
@@ -175,12 +188,16 @@ final class UnitResultCache {
       final List<FrontendSupport> frontends,
       final List<RuleDefinition> rules
   ) {
-    return new DependencyAnalysis(frontends, dependencies, engine.limit())
-        .analyze(
-            units,
-            new AnalysisSummaryCache(cache, codec, engineVersion),
-            DependencyReads.summarized(rules)
-        );
+    final long started = System.nanoTime();
+    final DependencySnapshot snapshot =
+        new DependencyAnalysis(frontends, dependencies, engine.limit(), log.fileWork())
+            .analyze(
+                units,
+                new AnalysisSummaryCache(cache, codec, engineVersion),
+                DependencyReads.summarized(rules)
+            );
+    log.stage("taint summaries", started);
+    return snapshot;
   }
 
   private UnitKeys unitKeys(
@@ -202,19 +219,25 @@ final class UnitResultCache {
     );
   }
 
-  /**
-   * The module of a file, as the first dependency adapter that knows the file's module names it.
-   */
-  private Function<String, Optional<String>> moduleOf() {
-    return path ->
-        dependencies.stream()
-            .map(support -> support.resolver().moduleOf(path))
-            .flatMap(Optional::stream)
-            .findFirst();
-  }
-
   private Optional<List<AnalysisFinding>> read(final AnalysisCache cache, final String key) {
     return cache.read(key).flatMap(value -> codec.decode(key, value));
+  }
+
+  /** Stores the results of a run only when it was complete, and rewrites the index. */
+  private void storeComplete(
+      final AnalysisCache cache,
+      final Map<SourceUnit,
+      String> keys,
+      final List<SourceUnit> misses,
+      final RuleRunResult analyzed,
+      final DependencySnapshot snapshot
+  ) {
+    if (analyzed.executionErrors().isEmpty() && analyzed.notRun().isEmpty()) {
+      final long writeStarted = System.nanoTime();
+      store(cache, keys, misses, analyzed.findings());
+      cache.write(AnalysisCacheKey.index(), codec.encodeIndex(snapshot.graph()));
+      log.stage("cache write", writeStarted);
+    }
   }
 
   private void store(
@@ -236,12 +259,17 @@ final class UnitResultCache {
   private static RuleRunResult merged(
       final List<AnalysisFinding> reused,
       final RuleRunResult analyzed,
-      final List<AnalysisFinding> graphFindings
+      final List<AnalysisFinding> graphFindings,
+      final List<SourceUnit> units,
+      final List<FrontendSupport> frontends
   ) {
     final List<AnalysisFinding> all = new ArrayList<>(reused);
     all.addAll(analyzed.findings());
     all.addAll(graphFindings);
-    all.sort(AnalysisFindingOrder.ORDER);
-    return new RuleRunResult(all, analyzed.executionErrors(), analyzed.notRun());
+    return new RuleRunResult(
+        RuleEngine.withoutDeclared(AnalysisFindingOrder.sortedDistinct(all), units, frontends),
+        analyzed.executionErrors(),
+        analyzed.notRun()
+    );
   }
 }

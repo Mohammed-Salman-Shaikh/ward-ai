@@ -6,8 +6,6 @@ import dev.ward.analysis.domain.port.LanguageFrontend;
 import dev.ward.analysis.domain.port.ParseResult;
 import dev.ward.analysis.frontend.antlr.java.JavaLexer;
 import dev.ward.analysis.frontend.antlr.java.JavaParser;
-import dev.ward.analysis.frontend.antlr.javascript.JavaScriptLexer;
-import dev.ward.analysis.frontend.antlr.javascript.JavaScriptParser;
 import dev.ward.analysis.frontend.antlr.kotlin.KotlinLexer;
 import dev.ward.analysis.frontend.antlr.kotlin.KotlinParser;
 import dev.ward.analysis.frontend.antlr.python.Python3Lexer;
@@ -47,7 +45,7 @@ public final class AntlrLanguageFrontend implements LanguageFrontend {
       case JAVA -> javaSession();
       case KOTLIN -> kotlinSession();
       case TYPESCRIPT -> typeScriptSession();
-      case JAVASCRIPT -> javaScriptSession();
+      case JAVASCRIPT -> JavaScriptSessions.session();
       case PYTHON -> pythonSession();
       case SWIFT -> CompiledLanguageSessions.swift();
       case RUST -> CompiledLanguageSessions.rust();
@@ -93,14 +91,6 @@ public final class AntlrLanguageFrontend implements LanguageFrontend {
       lexer.setJsx(unit.path().endsWith(".tsx"));
       return session.parse(unit);
     };
-  }
-
-  /** JavaScript has no type assertion that JSX could clash with, so JSX is always recognized. */
-  private static LanguageFrontend javaScriptSession() {
-    final JavaScriptLexer lexer = new JavaScriptLexer(empty());
-    final JavaScriptParser parser = new JavaScriptParser(new CommonTokenStream(lexer));
-    lexer.setJsx(true);
-    return new GrammarSession<>(lexer, parser, JavaScriptParser::program);
   }
 
   private static LanguageFrontend pythonSession() {

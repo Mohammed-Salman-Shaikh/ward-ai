@@ -41,6 +41,7 @@ final class TaintSpecFiles {
   private static final String FROM = "from";
   private static final String PATTERN = "pattern";
   private static final String EXCEPT_CALLS = "except-calls";
+  private static final String TEXT_CALLS = "text-calls";
   private static final String ASSUMED = "assumed";
   private static final String STRING = "string";
   private static final String LITERAL = "literal";
@@ -48,7 +49,18 @@ final class TaintSpecFiles {
   private static final String VALIDATED = "validated";
   private static final Set<String> TABLES = Set.of(SOURCES, SINKS, SANITIZERS, PROPAGATORS);
   private static final Set<String> KEYS =
-      Set.of(KIND, NAME, RECEIVER, QUALIFIER, ARGUMENTS, FROM, PATTERN, EXCEPT_CALLS, ASSUMED);
+      Set.of(
+          KIND,
+          NAME,
+          RECEIVER,
+          QUALIFIER,
+          ARGUMENTS,
+          FROM,
+          PATTERN,
+          EXCEPT_CALLS,
+          TEXT_CALLS,
+          ASSUMED
+      );
   private static final Map<String, FlowSiteKind> KINDS =
       Map.of(
           "call",
@@ -202,6 +214,7 @@ final class TaintSpecFiles {
         arguments,
         Optional.empty(),
         TaintSpecOptions.exceptCalls(where, table, entry),
+        TaintSpecOptions.textCalls(where, table, entry),
         TaintSpecOptions.assumed(where, table, entry)
     );
   }
@@ -221,6 +234,7 @@ final class TaintSpecFiles {
           Optional.empty(),
           List.of(),
           Optional.of(Pattern.compile(pattern)),
+          List.of(),
           List.of(),
           List.of()
       );

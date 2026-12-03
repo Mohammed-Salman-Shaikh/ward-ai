@@ -1,5 +1,6 @@
 package dev.ward.analysis.domain.rust;
 
+import dev.ward.analysis.domain.ir.AnalysisFinding;
 import dev.ward.analysis.domain.ir.SourceUnit;
 import dev.ward.analysis.domain.ir.Span;
 import dev.ward.analysis.domain.ir.SyntaxNode;
@@ -10,6 +11,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -46,6 +48,19 @@ public final class RustSuppression implements FindingSuppression {
           "wildcard_imports"
       );
 
+  @Override
+  public Predicate<AnalysisFinding> project(final List<SourceUnit> units) {
+    final Set<String> files = RustTestModules.files(units);
+    return finding ->
+        finding.file() != null
+            && files.contains(finding.file())
+            && TEST_EXEMPT.contains(lint(finding.ruleId()));
+  }
+
+  private static String lint(final String ruleId) {
+    return ruleId.substring(ruleId.lastIndexOf('/') + 1).replace('-', '_');
+  }
+
   /** The region that one attribute list covers, with the lints it allows and whether it is test. */
   private record Region(int start, int end, Set<String> lints, boolean test) {}
 
@@ -67,7 +82,7 @@ public final class RustSuppression implements FindingSuppression {
       final String ruleId,
       final Span span
   ) {
-    final String lint = ruleId.substring(ruleId.lastIndexOf('/') + 1).replace('-', '_');
+    final String lint = lint(ruleId);
     final boolean exempt = TEST_EXEMPT.contains(lint);
     return exempt && testFile
         || regions.stream()

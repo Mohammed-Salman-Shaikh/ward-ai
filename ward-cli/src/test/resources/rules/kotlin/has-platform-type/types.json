@@ -129,5 +129,101 @@
       "static": true,
       "annotations": []
     }
+  },
+  "21:21": {
+    "call": {
+      "declaring": {
+        "name": "java.lang.System"
+      },
+      "name": "getProperty",
+      "params": [
+        {
+          "name": "java.lang.String"
+        }
+      ],
+      "returns": {
+        "name": "java.lang.String"
+      },
+      "static": true,
+      "annotations": []
+    }
+  },
+  "23:25": {
+    "call": {
+      "declaring": {
+        "name": "java.lang.System"
+      },
+      "name": "lineSeparator",
+      "params": [],
+      "returns": {
+        "name": "java.lang.String"
+      },
+      "static": true,
+      "annotations": []
+    }
+  },
+  "33:25": {
+    "call": {
+      "declaring": {
+        "name": "java.lang.System"
+      },
+      "name": "getProperty",
+      "params": [
+        {
+          "name": "java.lang.String"
+        }
+      ],
+      "returns": {
+        "name": "java.lang.String"
+      },
+      "static": true,
+      "annotations": []
+    }
+  },
+  "8:22": {
+    "call": {
+      "declaring": {
+        "name": "java.lang.System"
+      },
+      "name": "getProperty",
+      "params": [
+        {
+          "name": "java.lang.String"
+        }
+      ],
+      "returns": {
+        "name": "java.lang.String"
+      },
+      "static": true,
+      "annotations": []
+    }
+  },
+  "13:19": {
+    "call": {
+      "declaring": {
+        "name": "java.lang.System"
+      },
+      "name": "lineSeparator",
+      "params": [],
+      "returns": {
+        "name": "java.lang.String"
+      },
+      "static": true,
+      "annotations": []
+    }
+  },
+  "37:17": {
+    "call": {
+      "declaring": {
+        "name": "java.lang.System"
+      },
+      "name": "lineSeparator",
+      "params": [],
+      "returns": {
+        "name": "java.lang.String"
+      },
+      "static": true,
+      "annotations": []
+    }
   }
 }

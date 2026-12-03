@@ -32,6 +32,7 @@ final class PythonFlowSites implements FlowSites {
 
   private final Map<String, String> imports;
   private final PythonValidatedSites validated;
+  private final Map<String, String> aliases;
   /** Names of this body assigned from a call to {@code cursor} or {@code connect}, so far. */
   private final Set<String> handles = new HashSet<>();
 
@@ -51,8 +52,26 @@ final class PythonFlowSites implements FlowSites {
    * @param validated the sites of the checked values of the body
    */
   PythonFlowSites(final Map<String, String> imports, final PythonValidatedSites validated) {
+    this(imports, validated, Map.of());
+  }
+
+  /**
+   * Creates the finder of one body of a module.
+   *
+   * @param imports what the names bound by the imports of the file stand for
+   * @param validated the sites of the checked values of the body
+   * @param aliases the names that the file binds once to a dotted name, which a call stands for
+   */
+  PythonFlowSites(
+      final Map<String,
+      String> imports,
+      final PythonValidatedSites validated,
+      final Map<String,
+      String> aliases
+  ) {
     this.imports = imports;
     this.validated = validated;
+    this.aliases = aliases;
   }
 
   @Override
@@ -104,25 +123,42 @@ final class PythonFlowSites implements FlowSites {
 
   /**
    * The calls in the replacement fields of an f-string token. The grammar keeps the string as one
-   * token, so the callee is read from its text. shortcut: a call is found by its callee and has no
-   * argument spans, so a taint sink in a field gets no tainted argument; upgrade by parsing the
-   * field with the expression grammar.
+   * token, so the callee and its arguments are read from its text. shortcut: the arguments are the
+   * text between top-level commas, so a keyword argument spans its name too; upgrade by parsing
+   * the field with the expression grammar.
    */
   private void fStringCalls(final SyntaxNode node, final List<FlowSite> found) {
     final String text = PythonSyntax.text(node);
     if (!node.children().isEmpty() || !PythonFStrings.isFString(text)) {
       return;
     }
-    for (final PythonFStrings.Call call : PythonFStrings.calls(text)) {
+    for (final PythonFStrings.Call call : PythonFStringCalls.calls(text)) {
       final Span span = PythonSpans.within(node.span(), text, call.from(), call.to());
-      final int dot = call.callee().lastIndexOf(DOT);
-      final String name = call.callee().substring(dot + 1);
-      final String qualifier = dot < 0 ? "" : call.callee().substring(0, dot);
-      found.add(fStringSite(name, qualifier, span));
+      final PythonCalleeAliases.Callee callee =
+          PythonCalleeAliases.resolve(written(call.callee()), aliases, imports);
+      final List<Span> arguments =
+          call.arguments().stream()
+              .map(a -> PythonSpans.within(node.span(), text, a.from(), a.to()))
+              .toList();
+      found.add(fStringSite(callee.name(), callee.qualifier(), span, arguments));
     }
   }
 
-  private FlowSite fStringSite(final String name, final String qualifier, final Span span) {
+  /** The callee of an f-string call as written, split at its last dot. */
+  private static PythonCalleeAliases.Callee written(final String callee) {
+    final int dot = callee.lastIndexOf(DOT);
+    return new PythonCalleeAliases.Callee(
+        callee.substring(dot + 1),
+        dot < 0 ? "" : callee.substring(0, dot)
+    );
+  }
+
+  private FlowSite fStringSite(
+      final String name,
+      final String qualifier,
+      final Span span,
+      final List<Span> arguments
+  ) {
     final String imported = qualifier.isEmpty() ? imports.get(name) : null;
     if (imported == null) {
       return new FlowSite(
@@ -131,7 +167,7 @@ final class PythonFlowSites implements FlowSites {
           qualifier,
           validated.receiverOf(qualifier),
           List.of(),
-          List.of(),
+          arguments,
           span
       );
     }
@@ -142,7 +178,7 @@ final class PythonFlowSites implements FlowSites {
         "",
         Optional.of(imported.substring(0, Math.max(dot, 0))).filter(module -> !module.isEmpty()),
         List.of(),
-        List.of(),
+        arguments,
         span
     );
   }
@@ -207,7 +243,13 @@ final class PythonFlowSites implements FlowSites {
     if (chain.name().isEmpty()) {
       return List.of();
     }
-    final String qualifier = chain.qualifier();
+    final PythonCalleeAliases.Callee callee =
+        PythonCalleeAliases.resolve(
+            new PythonCalleeAliases.Callee(chain.name(), chain.qualifier()),
+            aliases,
+            imports
+        );
+    final String qualifier = callee.qualifier();
     final String imported = qualifier.isEmpty() ? imports.get(chain.name()) : null;
     if (imported != null) {
       final int dot = imported.lastIndexOf(DOT);
@@ -227,10 +269,10 @@ final class PythonFlowSites implements FlowSites {
     final Optional<String> receiver =
         validated.receiverOf(qualifier)
             .or(() -> Optional.of(HANDLE).filter(h -> handles.contains(qualifier)))
-            .or(() -> validated.own(qualifier, chain.name()));
+            .or(() -> validated.own(qualifier, callee.name()));
     return PythonCallSites.withVector(
         PythonCallSites.site(
-            chain.name(),
+            callee.name(),
             qualifier,
             receiver,
             chain.span(),

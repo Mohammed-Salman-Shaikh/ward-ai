@@ -53,6 +53,8 @@ final class KotlinTypes {
           Map.entry("RuntimeException", "java.lang.RuntimeException")
       );
 
+  private static final String FUNCTION_TYPE = "functionType";
+  private static final String USER_TYPE = "userType";
   private static final int ONE = 1;
 
   private KotlinTypes() {}
@@ -98,7 +100,7 @@ final class KotlinTypes {
 
   /** Returns the type that the {@code type} node writes. */
   static Optional<JType> type(final SyntaxNode node, final TypeScope scope) {
-    final Optional<SyntaxNode> user = Syntax.find(node, "userType");
+    final Optional<SyntaxNode> user = userType(node);
     if (user.isEmpty()) {
       return Optional.empty();
     }
@@ -113,6 +115,23 @@ final class KotlinTypes {
               .orElse(List.of());
     }
     return named(names, arguments, nullable, scope);
+  }
+
+  /** Returns the user type a written type names; a function type names none, only its parts do. */
+  private static Optional<SyntaxNode> userType(final SyntaxNode node) {
+    if (FUNCTION_TYPE.equals(node.kind())) {
+      return Optional.empty();
+    }
+    if (USER_TYPE.equals(node.kind())) {
+      return Optional.of(node);
+    }
+    for (final SyntaxNode child : node.children()) {
+      final Optional<SyntaxNode> found = userType(child);
+      if (found.isPresent()) {
+        return found;
+      }
+    }
+    return Optional.empty();
   }
 
   private static List<JType> arguments(final SyntaxNode node, final TypeScope scope) {

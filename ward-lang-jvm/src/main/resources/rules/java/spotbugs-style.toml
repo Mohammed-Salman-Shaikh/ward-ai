@@ -19,14 +19,16 @@ message = "locale-dependent case conversion; pass a Locale, such as Locale.ROOT"
 [[rules]]
 id = "ward:java/dm-default-encoding"
 language = "java"
-capability = "SYNTAX"
+capability = "TYPES"
 severity = "error"
 category = "correctness"
 presets = ["standard", "strict"]
 body = '''
-check = "forbidden-node"
-kinds = ["expression"]
-text = '^(?:[\w.()\[\]]*\.getBytes\(\)|new(?:FileReader|FileWriter)\([^,]*\)|new(?:InputStreamReader|OutputStreamWriter)\((?:[^,()]|\([^()]*\))*\))$'
+check = "call-match"
+declaring-types = ["java.lang.String", "java.io.FileReader", "java.io.FileWriter", "java.io.InputStreamReader", "java.io.OutputStreamWriter"]
+names = ["getBytes", "<init>"]
+text = '^(?:[\w.()\[\]]*\.getBytes\(\)|new(?:FileReader|FileWriter)\([^,]*\)|new(?:InputStreamReader|OutputStreamWriter)\((?:[^,()]|\([^()]*\))*\)|new(?:java\.lang\.)?String\((?:(?:\w+\.)*\w*[Bb]ytes?\w*|(?:\w+(?:\((?:[^()]|\([^()]*\))*\))?\.)*\w*(?:[Dd]ecode|[Bb]ytes?|[Dd]igest|doFinal|[Ee]ncrypt|[Dd]ecrypt|[Bb]ody)\w*\((?:[^()]|\([^()]*\))*\))(?:,[^,()]+,[^,()]+)?\))$'
+# shortcut: a new String(x) is taken to hold bytes by the name of its argument or call, since the resolved constructor is no judge of that; reliance-on-default-charset reads the parameter types
 message = "uses the default platform encoding; pass a Charset"
 '''
 
@@ -40,7 +42,7 @@ presets = ["standard", "strict"]
 body = '''
 check = "forbidden-node"
 kinds = ["expression"]
-text = '^[\w.]*getConnection\(.*,"[^"]+"\)$'
+text = '^[\w.]*getConnection\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*,"[^"]+"\)$'
 message = "database password is a constant string; read it from configuration"
 '''
 
@@ -54,7 +56,7 @@ presets = ["standard", "strict"]
 body = '''
 check = "forbidden-node"
 kinds = ["expression"]
-text = '^[\w.]*getConnection\(.*,""\)$'
+text = '^[\w.]*getConnection\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*,""\)$'
 message = "database password is empty"
 '''
 

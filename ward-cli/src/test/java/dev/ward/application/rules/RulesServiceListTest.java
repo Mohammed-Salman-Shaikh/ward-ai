@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 
 /** {@code ward rules list}: the filters, and the selection that {@code --selected} reads. */
 class RulesServiceListTest {
+  private static final String BUILD = "ward:build/";
   private static final Path ROOT = Path.of("project");
 
   private final RuleFixtures.FakeSource source = new RuleFixtures.FakeSource();
@@ -67,6 +68,9 @@ class RulesServiceListTest {
   }
 
   private List<String> ids(final RuleFilter filter) {
-    return service.list(ROOT, filter).stream().map(RuleView::id).toList();
+    return service.list(ROOT, filter).stream()
+        .map(RuleView::id)
+        .filter(id -> !id.startsWith(BUILD))
+        .toList();
   }
 }

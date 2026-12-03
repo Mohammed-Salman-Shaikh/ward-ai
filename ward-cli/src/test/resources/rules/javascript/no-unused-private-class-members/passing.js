@@ -4,3 +4,10 @@ class A {
   get #g() { return this.#a; }
   n() { return A.#s + this.#g; }
 }
+
+class Counter {
+  #n = 0;
+  next() {
+    return this.#n++;
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "3:12": {"call": {"declaring": {"name": "java.util.Objects"}, "name": "requireNonNull", "params": [{"name": "java.lang.Object"}, {"name": "java.lang.String"}], "returns": {"name": "java.lang.Object"}, "static": true}},
+  "7:12": {"call": {"declaring": {"name": "io.micronaut.core.util.ArgumentUtils"}, "name": "requireNonNull", "params": [{"name": "java.lang.String"}, {"name": "java.lang.Object"}], "returns": {"name": "java.lang.Object"}, "static": true}},
+  "9:12": {"call": {"declaring": {"name": "com.google.common.base.Preconditions"}, "name": "checkNotNull", "params": [{"name": "java.lang.Object"}, {"name": "java.lang.Object"}], "returns": {"name": "java.lang.Object"}, "static": true}},
+  "10:12": {"call": {"declaring": {"name": "com.google.common.base.Preconditions"}, "name": "checkNotNull", "params": [{"name": "java.lang.Object"}, {"name": "java.lang.Object"}], "returns": {"name": "java.lang.Object"}, "static": true}},
+  "13:12": {"call": {"declaring": {"name": "com.example.Checks"}, "name": "requireNonNull", "params": [{"name": "java.lang.String"}, {"name": "java.lang.Object"}], "returns": {"name": "java.lang.Object"}, "static": true}}
+}

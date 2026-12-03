@@ -1,3 +1,2 @@
 # False positives of the Flask corpus run that are known and open: rule | file:line | reason | #issue (#724).
 ward:python/hashlib-insecure-hash-function | CTFd/cache/__init__.py:122 | the digest is the key of a memoized call, returned to callers in other files that the rule does not see | #732
-ward:python/sql-built-from-parameter | migrations/versions/1093835a1051_add_default_email_templates.py:43 | the parameters reach execute as keyword arguments of a SQLAlchemy insert().values(), which binds them; the rule follows any call result, not only string building | #867

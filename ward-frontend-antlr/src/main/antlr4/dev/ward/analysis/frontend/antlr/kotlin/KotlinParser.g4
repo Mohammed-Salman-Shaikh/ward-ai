@@ -93,6 +93,7 @@ delegationSpecifier
     : constructorInvocation
     | userType
     | explicitDelegation
+    | typeModifierList? functionType
     ;
 
 // The braces after a supertype call are the class body, never a trailing lambda.
@@ -194,7 +195,7 @@ companionObject
     ;
 
 propertyDeclaration
-    : contextModifier? modifierList? (VAL | VAR) (NL* typeParameters)? (NL* type NL* DOT)? (
+    : (contextModifier? modifierList? | modifierList contextModifier modifierList?) (VAL | VAR) (NL* typeParameters)? (NL* type NL* DOT)? (
         NL* (multiVariableDeclaration | variableDeclaration)
     ) (NL* typeConstraints)? (NL* (BY | ASSIGNMENT) NL* expression)? (
         (NL* getter (semi setter)?
@@ -266,7 +267,7 @@ typeReference
     ;
 
 functionType
-    : (functionTypeReceiver NL* DOT NL*)? functionTypeParameters NL* ARROW (NL* type)
+    : contextModifier? (functionTypeReceiver NL* DOT NL*)? functionTypeParameters NL* ARROW (NL* type)
     ;
 
 functionTypeReceiver
@@ -413,7 +414,7 @@ valueArguments
     ;
 
 typeArguments
-    : LANGLE NL* typeProjection (NL* COMMA typeProjection)* (NL* COMMA)? NL* RANGLE QUEST?
+    : LANGLE NL* typeProjection (NL* COMMA NL* typeProjection)* (NL* COMMA)? NL* RANGLE QUEST?
     ;
 
 typeProjection
@@ -535,7 +536,7 @@ whenExpression
 
 whenEntry
     : whenCondition (NL* COMMA NL* whenCondition)* (NL* COMMA)? (NL* whenGuard)? NL* ARROW NL* controlStructureBody semi?
-    | ELSE NL* ARROW NL* controlStructureBody
+    | ELSE NL* (whenGuard NL*)? ARROW NL* controlStructureBody
     ;
 
 whenCondition
@@ -684,7 +685,7 @@ functionModifierList
     ;
 
 contextParameters
-    : LPAREN (parameter (COMMA parameter)* COMMA?)? RPAREN
+    : LPAREN NL* ((parameter | type) (NL* COMMA NL* (parameter | type))* (NL* COMMA)?)? NL* RPAREN
     ;
 
 contextModifier

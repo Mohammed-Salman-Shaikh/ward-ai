@@ -1086,10 +1086,6 @@ name = "mc-overridable-method-call-in-clone"
 spotbugs = ["MC_OVERRIDABLE_METHOD_CALL_IN_CLONE"]
 
 [[rule]]
-name = "mc-overridable-method-call-in-constructor"
-spotbugs = ["MC_OVERRIDABLE_METHOD_CALL_IN_CONSTRUCTOR"]
-
-[[rule]]
 name = "mc-overridable-method-call-in-read-object"
 spotbugs = ["MC_OVERRIDABLE_METHOD_CALL_IN_READ_OBJECT"]
 
@@ -2316,3 +2312,33 @@ spotbugs = ["WS_WRITEOBJECT_SYNC"]
 [[rule]]
 name = "xfb-xml-factory-bypass"
 spotbugs = ["XFB_XML_FACTORY_BYPASS"]
+
+[[rule]]
+name = "iaom-do-not-increase-method-accessibility"
+category = "security"
+spotbugs = ["IAOM_DO_NOT_INCREASE_METHOD_ACCESSIBILITY"]
+
+[[rule]]
+name = "ncr-not-properly-checked-read"
+category = "correctness"
+spotbugs = ["NCR_NOT_PROPERLY_CHECKED_READ"]
+
+[[rule]]
+name = "uns-unsafe-call"
+category = "security"
+spotbugs = ["UNS_UNSAFE_CALL"]
+
+[[rule]]
+name = "usbc-unsafe-synchronization-with-backing-collection"
+category = "concurrency"
+spotbugs = ["USBC_UNSAFE_SYNCHRONIZATION_WITH_ACCESSIBLE_BACKING_COLLECTION", "USBC_UNSAFE_SYNCHRONIZATION_WITH_BACKING_COLLECTION", "USBC_UNSAFE_SYNCHRONIZATION_WITH_INHERITABLE_BACKING_COLLECTION"]
+
+[[rule]]
+name = "uso-unsafe-method-synchronization"
+category = "concurrency"
+spotbugs = ["USO_UNSAFE_METHOD_SYNCHRONIZATION", "USO_UNSAFE_STATIC_METHOD_SYNCHRONIZATION"]
+
+[[rule]]
+name = "uso-unsafe-object-synchronization"
+category = "concurrency"
+spotbugs = ["USO_UNSAFE_ACCESSIBLE_OBJECT_SYNCHRONIZATION", "USO_UNSAFE_EXPOSED_OBJECT_SYNCHRONIZATION", "USO_UNSAFE_INHERITABLE_OBJECT_SYNCHRONIZATION", "USO_UNSAFE_OBJECT_SYNCHRONIZATION"]

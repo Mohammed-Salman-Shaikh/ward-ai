@@ -103,12 +103,13 @@ class JavaCompatibilityMatrixTest {
     );
 
     seed(project, buildTool, fixture);
-    final Map<String, String> seeded = statuses(report(project));
+    final String seededReport = report(project);
+    final Map<String, String> seeded = statuses(seededReport);
     seededGates(configured, fixture)
         .forEach(
             gate ->
                 assertThat(seeded.get(gate))
-                    .as("gate that runs nothing is caught: %s", gate)
+                    .as("gate that runs nothing is caught: %s\n%s", gate, seededReport)
                     .isEqualTo(FAILED)
         );
 

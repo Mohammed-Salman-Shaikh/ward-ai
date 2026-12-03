@@ -6,6 +6,7 @@ import java.util.List;
 /** Reads export statements, including the export forms the grammar reads as expressions. */
 final class ExportReader {
   private static final String DEFAULT = "default";
+  private static final String ASSIGN = "=";
   private static final String STAR = "*";
   private static final String SINGLE = "singleExpression";
   private static final int ASSIGNMENT_PARTS = 3;
@@ -30,6 +31,15 @@ final class ExportReader {
       TreeKit.parts(declaration).forEach(part -> reader.declaration(part, flags));
     } else if (isDefault) {
       defaultExpression(TreeKit.child(node, SINGLE), flags);
+    } else if (TreeKit.hasToken(node, ASSIGN)) {
+      assignment(TreeKit.child(node, SINGLE));
+    }
+  }
+
+  /** Reads the value of {@code export = x}, which the grammar parses as its own statement. */
+  private void assignment(final SyntaxNode value) {
+    if (value != null) {
+      sink.add(new FileDecls.Export(ASSIGN, TreeText.text(value), ""));
     }
   }
 

@@ -8,9 +8,9 @@ severity = "error"
 category = "security"
 presets = ["standard", "strict"]
 body = '''
-check = "forbidden-node"
+check = "aliased-text"
 kinds = ["atom_expr"]
-text = '^(?:\w+(?:\(\))?\.)+(?:execute|executemany|executescript|raw)\((?:[fF][rR]?(?:"[^"]*\{[^"]*"|\x27[^\x27]*\{[^\x27]*\x27)|(?:"[^"]*"|\x27[^\x27]*\x27)(?:%|\+|\.format\())'
+text = '^(?:\w+(?:\(\))?\.)+(?:execute|executemany|executescript|raw)\((?:[fF][rR]?(?:"[^"]*\{(?!(?:[\w.]*\.ops|schema_editor|[\w.]*\.schema_editor)\.quote_name\((?:[^()]|\([^()]*\))*\)\})[^"]*"|\x27[^\x27]*\{(?!(?:[\w.]*\.ops|schema_editor|[\w.]*\.schema_editor)\.quote_name\((?:[^()]|\([^()]*\))*\)\})[^\x27]*\x27)|(?:"[^"]*"|\x27[^\x27]*\x27)(?:%(?!(?:\((?:(?:[\w.]*\.ops|schema_editor|[\w.]*\.schema_editor)\.quote_name\((?:[^()]|\([^()]*\))*\)|"[^"]*"\.join\(\[(?:"%s"|\x27%s\x27)\]\*len\([^()]*\)\))(?:,(?:(?:[\w.]*\.ops|schema_editor|[\w.]*\.schema_editor)\.quote_name\((?:[^()]|\([^()]*\))*\)|"[^"]*"\.join\(\[(?:"%s"|\x27%s\x27)\]\*len\([^()]*\)\)))*,?\)|(?:(?:[\w.]*\.ops|schema_editor|[\w.]*\.schema_editor)\.quote_name\((?:[^()]|\([^()]*\))*\)|"[^"]*"\.join\(\[(?:"%s"|\x27%s\x27)\]\*len\([^()]*\)\))|\{(?:(?:"[^"]*"|\x27[^\x27]*\x27):(?:(?:[\w.]*\.ops|schema_editor|[\w.]*\.schema_editor)\.quote_name\((?:[^()]|\([^()]*\))*\)|(?:"[^"]*"|\x27[^\x27]*\x27)),?)+\})[,)])|\+(?!(?:(?:[\w.]*\.ops|schema_editor|[\w.]*\.schema_editor)\.quote_name\((?:[^()]|\([^()]*\))*\)|"[^"]*"\.join\(\[(?:"%s"|\x27%s\x27)\]\*len\([^()]*\)\))(?:\+(?:(?:(?:[\w.]*\.ops|schema_editor|[\w.]*\.schema_editor)\.quote_name\((?:[^()]|\([^()]*\))*\)|"[^"]*"\.join\(\[(?:"%s"|\x27%s\x27)\]\*len\([^()]*\)\))|"[^"]*"))*[,)])|\.format\((?!(?:(?:[\w.]*\.ops|schema_editor|[\w.]*\.schema_editor)\.quote_name\((?:[^()]|\([^()]*\))*\)|"[^"]*"\.join\(\[(?:"%s"|\x27%s\x27)\]\*len\([^()]*\)\))(?:,(?:(?:[\w.]*\.ops|schema_editor|[\w.]*\.schema_editor)\.quote_name\((?:[^()]|\([^()]*\))*\)|"[^"]*"\.join\(\[(?:"%s"|\x27%s\x27)\]\*len\([^()]*\)\)))*\))))'
 message = "the query text is built by formatting or concatenation; pass the values as parameters instead"
 '''
 

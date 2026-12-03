@@ -105,14 +105,18 @@ final class GradleLockSource {
   ) {
     final Path dir = dir(project.root(), module);
     final String scriptName = GradleModules.buildScript(dir);
-    final Set<String> declared =
-        scriptName == null ? Set.of() : declarations.declared(dir.resolve(scriptName));
-    final String script = scriptName == null ? "" : GradleModules.join(module, scriptName);
+    final Declared declared =
+        scriptName == null
+            ? new Declared(Set.of(), "")
+            : new Declared(
+                declarations.declared(dir.resolve(scriptName)),
+                GradleModules.join(module, scriptName)
+            );
     final ModuleBuilder builder = new ModuleBuilder(GradleLockfiles.source(dir, module), false);
     GradleLockfiles.read(project.root().toString(), dir)
         .forEach(
             (coordinate, configurations) ->
-                add(builder, coordinate, configurations, declared, script)
+                add(builder, coordinate, configurations, declared, dir)
         );
     return builder.build(module);
   }
@@ -121,15 +125,24 @@ final class GradleLockSource {
       final ModuleBuilder builder,
       final String coordinate,
       final Set<String> configurations,
-      final Set<String> declared,
-      final String script
+      final Declared declared,
+      final Path dir
   ) {
     final String[] parts = coordinate.split(":", 3);
     final PackageId id = new PackageId(Ecosystem.MAVEN, parts[0] + ":" + parts[1], parts[2]);
     final DependencyScope scope = GradleLockfiles.scope(configurations);
     builder.add(id, !id.version().endsWith("-SNAPSHOT")).scope(id, scope);
-    if (declared.contains(id.name()) && !script.isEmpty()) {
-      builder.direct(id, scope, script);
+    builder.line(id, GradleLockfiles.line(dir, coordinate));
+    configurations.forEach(configuration -> builder.configuration(id, configuration));
+    if (declared.declares(id.name())) {
+      builder.direct(id, scope, declared.script());
+    }
+  }
+
+  /** The names a build script declares, and the project-relative path of that script. */
+  private record Declared(Set<String> names, String script) {
+    boolean declares(final String name) {
+      return !script.isEmpty() && names.contains(name);
     }
   }
 

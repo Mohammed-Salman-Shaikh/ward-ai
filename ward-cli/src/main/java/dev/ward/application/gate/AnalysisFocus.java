@@ -5,6 +5,8 @@ import dev.ward.analysis.domain.ir.AnalysisFinding;
 import dev.ward.analysis.domain.rule.RuleDefinition;
 import java.util.List;
 import java.util.Set;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import java.util.stream.Collectors;
 
 /**
@@ -14,6 +16,8 @@ import java.util.stream.Collectors;
  * file still shows. Every kept finding is one the full run reports unchanged.
  */
 final class AnalysisFocus {
+  private static final Logger LOGGER = Logger.getLogger(AnalysisFocus.class.getName());
+
   private final Set<String> paths;
   private final Set<String> dependencyRules;
   private final DependencyGraph graph;
@@ -35,7 +39,19 @@ final class AnalysisFocus {
 
   /** Returns the findings that touch the changed paths, in their order. */
   List<AnalysisFinding> keep(final List<AnalysisFinding> findings) {
-    return findings.stream().filter(this::touches).toList();
+    final List<AnalysisFinding> kept = findings.stream().filter(this::touches).toList();
+    if (LOGGER.isLoggable(Level.FINE)) {
+      LOGGER.fine(
+          () ->
+              "event=ward-focus focus="
+                  + paths.size()
+                  + " findings="
+                  + findings.size()
+                  + " reported="
+                  + kept.size()
+      );
+    }
+    return kept;
   }
 
   private boolean touches(final AnalysisFinding finding) {

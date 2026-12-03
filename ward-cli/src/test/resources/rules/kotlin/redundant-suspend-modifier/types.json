@@ -1,4 +1,68 @@
 {
-  "4:5": {"call": {"declaring": {"name": "kotlinx.coroutines.DelayKt"}, "name": "delay", "params": [{"name": "long", "primitive": true}, {"name": "kotlin.coroutines.Continuation"}], "static": true}},
-  "6:5": {"call": {"declaring": {"name": "kotlin.io.ConsoleKt"}, "name": "println", "params": [{"name": "java.lang.Object"}], "static": true}}
+  "4:5": {
+    "call": {
+      "declaring": {
+        "name": "kotlinx.coroutines.DelayKt"
+      },
+      "name": "delay",
+      "params": [
+        {
+          "name": "long",
+          "primitive": true
+        },
+        {
+          "name": "kotlin.coroutines.Continuation"
+        }
+      ],
+      "static": true
+    }
+  },
+  "6:5": {
+    "call": {
+      "declaring": {
+        "name": "kotlin.io.ConsoleKt"
+      },
+      "name": "println",
+      "params": [
+        {
+          "name": "java.lang.Object"
+        }
+      ],
+      "static": true
+    }
+  },
+  "23:5": {
+    "call": {
+      "declaring": {
+        "name": "PassingKt"
+      },
+      "name": "inner",
+      "params": [],
+      "static": true
+    }
+  },
+  "13:5": {
+    "call": {
+      "declaring": {
+        "name": "ViolatingKt"
+      },
+      "name": "plain",
+      "params": [],
+      "static": true
+    }
+  },
+  "42:25": {
+    "call": {
+      "declaring": {
+        "name": "kotlinx.coroutines.CoroutineScopeKt"
+      },
+      "name": "currentCoroutineContext",
+      "params": [
+        {
+          "name": "kotlin.coroutines.Continuation"
+        }
+      ],
+      "static": true
+    }
+  }
 }

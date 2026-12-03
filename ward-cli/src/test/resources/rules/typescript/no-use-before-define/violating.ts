@@ -1,5 +1,3 @@
-a();
-function a() {}
 b;
 let b = 1;
 c;

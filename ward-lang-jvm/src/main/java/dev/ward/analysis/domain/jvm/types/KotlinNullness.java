@@ -34,11 +34,21 @@ final class KotlinNullness {
 
   private KotlinNullness() {}
 
-  /** Returns what a written type says of nullness: {@code T?} may be null, {@code T} is not. */
-  static Nullness writtenNullness(final Optional<SyntaxNode> written) {
-    return written
-        .map(node -> Syntax.text(node).endsWith("?") ? Nullness.NULLABLE : Nullness.NON_NULL)
-        .orElse(Nullness.UNKNOWN);
+  /**
+   * Returns what a written type says of nullness: {@code T?} may be null, and a class type is not.
+   * A type that does not resolve to a class is unknown: a type variable may be instantiated with a
+   * nullable type, and a type alias may expand to one.
+   */
+  static Nullness writtenNullness(final Optional<SyntaxNode> written, final Optional<JType> type) {
+    if (written.isEmpty()) {
+      return Nullness.UNKNOWN;
+    }
+    if (Syntax.text(written.get()).endsWith("?")) {
+      return Nullness.NULLABLE;
+    }
+    return type.filter(resolved -> !(resolved instanceof JType.TypeVariable)).isPresent()
+        ? Nullness.NON_NULL
+        : Nullness.UNKNOWN;
   }
 
   /**
@@ -48,10 +58,13 @@ final class KotlinNullness {
   static Nullness propertyNullness(
       final SyntaxNode property,
       final Optional<SyntaxNode> written,
+      final Optional<JType> type,
       final boolean literalInitializer
   ) {
     final Nullness declared =
-        written.isEmpty() && literalInitializer ? Nullness.NON_NULL : writtenNullness(written);
+        written.isEmpty() && literalInitializer
+            ? Nullness.NON_NULL
+            : writtenNullness(written, type);
     final boolean mutable =
         property.children().stream().anyMatch(child -> VAR_KEYWORD.equals(child.kind()));
     return mutable && declared == Nullness.NULLABLE ? Nullness.UNKNOWN : declared;

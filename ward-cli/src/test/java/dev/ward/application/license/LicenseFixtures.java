@@ -51,7 +51,9 @@ public final class LicenseFixtures {
         "package-lock.json",
         declaredIn,
         Set.of(),
-        Set.of()
+        Set.of(),
+        Set.of(),
+        0
     );
   }
 

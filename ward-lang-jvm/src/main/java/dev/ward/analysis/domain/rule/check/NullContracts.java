@@ -102,7 +102,7 @@ final class NullContracts {
       final NullModel.Method caller,
       final List<NullHit> hits
   ) {
-    final Set<String> guarded = NullFlow.guarded(caller);
+    final Set<String> guarded = NullGuards.guarded(caller);
     final Set<String> nullable = fieldNames(type, true);
     final Set<String> held = values(caller.notes(), REQUIRES);
     for (final SyntaxNode expression : NullSyntax.expressions(caller.body())) {

@@ -139,6 +139,9 @@ predefinedType
     | NullLiteral
     | Number
     | DecimalLiteral
+    | BigDecimalIntegerLiteral
+    | '-' DecimalLiteral
+    | '-' BigDecimalIntegerLiteral
     | Boolean
     | BooleanLiteral
     | String
@@ -504,6 +507,7 @@ exportStatement
     : Export Default interfaceDeclaration                # ExportDefaultInterface
     | Export typeOnlyModifier? Default? (exportFromBlock | declaration) eos # ExportDeclaration
     | Export Default singleExpression eos                 # ExportDefaultDeclaration
+    | Export '=' singleExpression eos                      # ExportAssignment
     ;
 
 exportFromBlock
@@ -646,7 +650,7 @@ debuggerStatement
     ;
 
 functionDeclaration
-    : Declare? Async? Function_ '*'? identifier callSignature (('{' functionBody '}') | SemiColon)
+    : Declare? Async? Function_ '*'? identifier callSignature (('{' functionBody '}') | eos)
     ;
 
 //Ovveride ECMA

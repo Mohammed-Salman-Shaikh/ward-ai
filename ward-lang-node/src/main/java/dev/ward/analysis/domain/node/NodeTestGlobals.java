@@ -97,6 +97,11 @@ final class NodeTestGlobals {
     return Set.copyOf(union());
   }
 
+  /** The globals of every supported test framework, for a project whose configs name one. */
+  static Set<String> all() {
+    return Set.copyOf(union());
+  }
+
   private static Set<String> union() {
     final Set<String> names = new HashSet<>(JEST);
     names.addAll(MOCHA);

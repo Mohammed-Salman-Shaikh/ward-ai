@@ -1,14 +1,24 @@
 package dev.ward.infrastructure.rule;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import dev.ward.analysis.domain.rule.ProjectFiles;
 import dev.ward.domain.FakeCommandExecutor;
 import dev.ward.domain.process.CommandResult;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
+import java.util.logging.Handler;
+import java.util.logging.Level;
+import java.util.logging.LogRecord;
+import java.util.logging.Logger;
+import java.util.logging.SimpleFormatter;
+import dev.ward.domain.config.WardException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -54,7 +64,7 @@ class FileSystemManifestsTest {
   @Test
   void keepsEveryManifestWhenGitFails() throws IOException {
     write(MANIFEST);
-    final FakeCommandExecutor git = new FakeCommandExecutor(128, "", "not a git repository");
+    final FakeCommandExecutor git = NonTextFixtures.notARepository();
 
     assertThat(FileSystemManifests.read(root, NAMES, git).paths()).containsExactly(MANIFEST);
   }
@@ -76,9 +86,75 @@ class FileSystemManifestsTest {
     assertThat(files.existingPaths()).contains("src/styles.css", "coverage/package.json", MANIFEST);
   }
 
+  @Test
+  void skipsAGlobMatchThatIsNotTextAndWarnsWithItsPath() throws IOException {
+    write(MANIFEST);
+    final Path binary = root.resolve("tests/file_png.txt");
+    Files.createDirectories(binary.getParent());
+    Files.write(binary, NonTextFixtures.pngSignature());
+    final List<String> warnings = new ArrayList<>();
+    final Logger logger = Logger.getLogger(FileSystemManifests.class.getName());
+    final Handler handler = new Capture(warnings);
+    logger.addHandler(handler);
+    try {
+      final ProjectFiles files =
+          FileSystemManifests.read(
+              root,
+              Set.of(MANIFEST, "*.txt"),
+              NonTextFixtures.notARepository()
+          );
+
+      assertThat(files.paths()).containsExactly(MANIFEST);
+    } finally {
+      logger.removeHandler(handler);
+    }
+    assertThat(warnings).hasSize(1);
+    assertThat(warnings.get(0)).contains("tests/file_png.txt").doesNotContain(root.toString());
+  }
+
+  @Test
+  void namesAnExactManifestThatIsNotValidText() throws IOException {
+    Files.write(root.resolve(MANIFEST), NonTextFixtures.brokenJson());
+
+    assertThatThrownBy(
+        () ->
+            FileSystemManifests.read(root, NAMES, NonTextFixtures.notARepository())
+    )
+        .isInstanceOf(WardException.class)
+        .hasMessageContaining(MANIFEST)
+        .hasMessageContaining(StandardCharsets.UTF_8.name());
+  }
+
   private void write(final String path) throws IOException {
     final Path file = root.resolve(path);
     Files.createDirectories(file.getParent());
     Files.writeString(file, "{}");
+  }
+
+  /** Collects the messages of the warnings it receives. */
+  private static final class Capture extends Handler {
+    private final List<String> messages;
+
+    Capture(final List<String> messages) {
+      super();
+      this.messages = messages;
+    }
+
+    @Override
+    public void publish(final LogRecord record) {
+      if (record.getLevel().intValue() >= Level.WARNING.intValue()) {
+        messages.add(new SimpleFormatter().formatMessage(record));
+      }
+    }
+
+    @Override
+    public void flush() {
+      // nothing is buffered
+    }
+
+    @Override
+    public void close() {
+      // nothing is held
+    }
   }
 }

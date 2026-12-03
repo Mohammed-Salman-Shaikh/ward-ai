@@ -23,7 +23,7 @@ final class NodeImportScan {
   private static final String IMPORTED_BINDING = "importedBinding";
   private static final String TYPE_ONLY = "typeOnlyModifier";
   private static final String STRING = "StringLiteral";
-  private static final String REQUIRE = "Require";
+  private static final String REQUIRE = "'require'";
   private static final String DEFAULT = "default";
   private static final String STAR = "*";
 

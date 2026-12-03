@@ -37,7 +37,20 @@ public final class GateFrontends {
   /** The manifests that the TypeScript and JavaScript project checks read. */
   private static final Set<String> NODE_MANIFESTS =
       Stream.concat(
-          Stream.of("package.json", "pnpm-workspace.yaml", "index.html"),
+          // Configs read as text for the globals they declare: no-undef knows them.
+          Stream.of(
+              "package.json",
+              "pnpm-workspace.yaml",
+              "index.html",
+              "biome.json",
+              "biome.jsonc",
+              ".eslintrc",
+              ".mocharc.json",
+              ".mocharc.js",
+              ".mocharc.cjs",
+              "vitest.workspace.ts",
+              "vitest.workspace.js"
+          ),
           NodeImplicitUse.configFileNames().stream()
       )
           .collect(Collectors.toUnmodifiableSet());

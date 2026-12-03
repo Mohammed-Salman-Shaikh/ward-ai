@@ -14,17 +14,22 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Reports a {@code suspend} function whose body has no suspension point: every call in it resolves
  * to a function without a {@code Continuation} parameter. A body with a call that is unresolved, or
- * that resolves to a suspend function, is never reported, because the call may suspend.
+ * that resolves to a suspend function, is never reported, because the call may suspend. Nor is a
+ * body that reads the {@code coroutineContext} property, which only a suspend function can read, or
+ * a member that another declaration may override: {@code override}, {@code open}, {@code abstract},
+ * {@code actual}, {@code expect}, and a non-private member of an interface, which is open without a
+ * keyword.
  */
 public final class KotlinRedundantSuspendCheck implements RuleCheck {
   private static final String FUNCTION = "functionDeclaration";
   private static final String BODY = "functionBody";
-  private static final String MODIFIER = "functionModifier";
-  private static final String SUSPEND = "suspend";
+  private static final Pattern CALLEE = Pattern.compile("(\\w+)$");
   private static final String POSTFIX = "postfixUnaryExpression";
   private static final String OPERATION = "postfixUnaryOperation";
   private static final String CALL_SUFFIX = "callSuffix";
@@ -60,36 +65,46 @@ public final class KotlinRedundantSuspendCheck implements RuleCheck {
       final UnitTypeFacts types,
       final SourceUnit unit
   ) {
+    final Set<String> suspending = KotlinSuspendModifiers.suspendingNames(root);
     return SyntaxWalk.visits(root, Set.of(FUNCTION)).stream()
-        .map(SyntaxWalk.Visit::node)
-        .flatMap(function -> redundant(function, types).stream())
+        .flatMap(visit -> redundant(visit, types, suspending).stream())
         .map(modifier -> CheckSupport.at(modifier.span(), message))
         .toList();
   }
 
   /** Returns the {@code suspend} modifier of {@code function} when its body cannot suspend. */
   private static Optional<SyntaxNode> redundant(
-      final SyntaxNode function,
-      final UnitTypeFacts types
+      final SyntaxWalk.Visit visit,
+      final UnitTypeFacts types,
+      final Set<String> suspending
   ) {
+    final SyntaxNode function = visit.node();
     final Optional<SyntaxNode> body =
         function.children().stream().filter(child -> BODY.equals(child.kind())).findFirst();
-    return suspendModifier(function)
-        .filter(modifier -> body.isPresent() && !maySuspend(body.get(), types));
+    return KotlinSuspendModifiers.suspendModifier(function)
+        .filter(modifier -> !KotlinSuspendModifiers.isOverridable(function))
+        .filter(modifier -> !KotlinSuspendModifiers.isInterfaceMember(function, visit.ancestors()))
+        .filter(modifier -> body.isPresent() && !maySuspend(body.get(), types, suspending));
   }
 
-  private static Optional<SyntaxNode> suspendModifier(final SyntaxNode function) {
-    return SyntaxWalk.visits(function, Set.of(MODIFIER)).stream()
-        .map(SyntaxWalk.Visit::node)
-        .filter(modifier -> SUSPEND.equals(SyntaxWalk.text(modifier)))
-        .findFirst();
+  private static boolean maySuspend(
+      final SyntaxNode body,
+      final UnitTypeFacts types,
+      final Set<String> suspending
+  ) {
+    return KotlinSuspendModifiers.readsCoroutineContext(body)
+        || SyntaxWalk.visits(body, Set.of(POSTFIX)).stream()
+            .map(SyntaxWalk.Visit::node)
+            .filter(KotlinRedundantSuspendCheck::isCall)
+            .anyMatch(call -> callsSuspending(call, suspending) || mayBeSuspending(call, types));
   }
 
-  private static boolean maySuspend(final SyntaxNode body, final UnitTypeFacts types) {
-    return SyntaxWalk.visits(body, Set.of(POSTFIX)).stream()
-        .map(SyntaxWalk.Visit::node)
-        .filter(KotlinRedundantSuspendCheck::isCall)
-        .anyMatch(call -> mayBeSuspending(call, types));
+  /** Returns whether the call names a {@code suspend} function declared in the same unit. */
+  private static boolean callsSuspending(final SyntaxNode call, final Set<String> suspending) {
+    final String text = SyntaxWalk.text(call);
+    final int open = text.indexOf('(');
+    final Matcher callee = CALLEE.matcher(open < 0 ? text : text.substring(0, open));
+    return callee.find() && suspending.contains(callee.group(1));
   }
 
   private static boolean isCall(final SyntaxNode postfix) {

@@ -25,6 +25,7 @@ public final class ConstructorCallsOverridableMethodCheck implements UnitCheck {
 
   private final String message;
   private final Set<String> methods;
+  private final Set<String> parameterTypes;
 
   /**
    * Creates the check for constructors.
@@ -43,8 +44,27 @@ public final class ConstructorCallsOverridableMethodCheck implements UnitCheck {
    *     constructors
    */
   public ConstructorCallsOverridableMethodCheck(final String message, final Set<String> methods) {
+    this(message, methods, Set.of());
+  }
+
+  /**
+   * Creates the check.
+   *
+   * @param message the message reported at the call; {@code {value}} is the method name
+   * @param methods the names of the methods to scan instead of the constructors; empty scans the
+   *     constructors
+   * @param parameterTypes when not empty, a scanned method must have exactly one parameter whose
+   *     type, written without annotations, is one of these, so a method that only shares the name
+   *     of a serialization hook is left alone
+   */
+  public ConstructorCallsOverridableMethodCheck(
+      final String message,
+      final Set<String> methods,
+      final Set<String> parameterTypes
+  ) {
     this.message = Objects.requireNonNull(message, "message");
     this.methods = Set.copyOf(methods);
+    this.parameterTypes = Set.copyOf(parameterTypes);
   }
 
   @Override
@@ -81,7 +101,16 @@ public final class ConstructorCallsOverridableMethodCheck implements UnitCheck {
     return methods.isEmpty()
         ? MemberDeclarations.CONSTRUCTOR.equals(declaration.kind())
         : MemberDeclarations.METHOD.equals(declaration.kind())
-            && methods.contains(MemberDeclarations.name(declaration));
+            && methods.contains(MemberDeclarations.name(declaration))
+            && hasParameters(declaration);
+  }
+
+  private boolean hasParameters(final SyntaxNode method) {
+    if (parameterTypes.isEmpty()) {
+      return true;
+    }
+    final List<String> types = TypeMethods.parameterTypes(method);
+    return types.size() == 1 && parameterTypes.contains(types.get(0));
   }
 
   private void collect(

@@ -8,7 +8,7 @@
 okio | files 313 | not analysed 0
 spring-petclinic-kotlin | files 38 | not analysed 0
 ktor-samples | files 151 | not analysed 0
-rules 168 | not run (need type facts) 10 | findings 6672
+rules 168 | not run (need type facts) 11 | findings 6670
 ward:kotlin/array-primitive | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:kotlin/avoid-referential-equality | not run
 ward:kotlin/backing-property-naming | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
@@ -58,7 +58,7 @@ ward:kotlin/hidden-field | findings 76 | labelled 3 | tp 3 | fp 0 | un 0
 ward:kotlin/ignored-return-value | not run
 ward:kotlin/illegal-catch | findings 46 | labelled 3 | tp 3 | fp 0 | un 0
 ward:kotlin/illegal-token-text | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
-ward:kotlin/implicit-default-locale | findings 1 | labelled 1 | tp 1 | fp 0 | un 0
+ward:kotlin/implicit-default-locale | not run
 ward:kotlin/inject-dispatcher | findings 12 | labelled 0 | tp 0 | fp 0 | un 0
 ward:kotlin/instance-of-check-for-exception | findings 1 | labelled 0 | tp 0 | fp 0 | un 0
 ward:kotlin/invalid-javadoc-position | findings 43 | labelled 3 | tp 3 | fp 0 | un 0
@@ -129,7 +129,7 @@ ward:kotlin/string-literal-duplication | findings 346 | labelled 3 | tp 3 | fp 0
 ward:kotlin/string-template | findings 1 | labelled 1 | tp 1 | fp 0 | un 0
 ward:kotlin/summary-javadoc | findings 48 | labelled 3 | tp 2 | fp 0 | un 1
 ward:kotlin/suspend-fun-with-coroutine-scope-receiver | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
-ward:kotlin/suspend-fun-with-flow-return-type | findings 1 | labelled 0 | tp 0 | fp 0 | un 0
+ward:kotlin/suspend-fun-with-flow-return-type | findings 0 | labelled 0 | tp 0 | fp 0 | un 0
 ward:kotlin/swallowed-exception | findings 28 | labelled 3 | tp 3 | fp 0 | un 0
 ward:kotlin/throwing-exception-from-finally | findings 1 | labelled 1 | tp 1 | fp 0 | un 0
 ward:kotlin/throwing-exceptions-without-message-or-cause | findings 2 | labelled 2 | tp 2 | fp 0 | un 0

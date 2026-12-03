@@ -22,48 +22,27 @@ final class NodeScopeTypeRefs {
   private static final Set<String> SIGNATURES =
       Set.of("callSignature", "functionType", "constructorType");
 
+  private static final Set<String> PARAMETER_KINDS =
+      Set.of("requiredParameter", "optionalParameter", "restParameter");
+
+  /** Reads the type names, which the walk also dispatches to. */
+  final NodeScopeTypeReads reads;
+
   private final NodeScopeExpressions walk;
 
   NodeScopeTypeRefs(final NodeScopeExpressions walk) {
     this.walk = walk;
-  }
-
-  /** Handles a type name: the first identifier, which is the type or the namespace, is read. */
-  void typeName(final SyntaxNode node) {
-    final SyntaxNode name = NodeScopeNames.nameOf(NodeFlowSyntax.parts(node).get(0));
-    if (name != null) {
-      walk.read(name);
-    }
-  }
-
-  /** Handles {@code typeof x} in a type position. */
-  void typeQuery(final SyntaxNode node) {
-    NodeLeaves.of(node).stream()
-        .filter(NodeScopeNames::isName)
-        .filter(leaf -> !"typeof".equals(NodeFlowSyntax.text(leaf)))
-        .findFirst()
-        .ifPresent(walk::read);
-  }
-
-  /**
-   * Handles a built-in type such as {@code any}, read wherever a type can appear, including a cast.
-   */
-  void predefinedType(final SyntaxNode node) {
-    NodeLeaves.of(node).stream()
-        .findFirst()
-        .filter(NodeScopeNames::isName)
-        .filter(leaf -> !"unique".equals(NodeFlowSyntax.text(leaf)))
-        .ifPresent(walk::read);
+    this.reads = new NodeScopeTypeReads(walk);
   }
 
   /** Reads the type references under a type position, declaring and visiting nothing else. */
   void types(final SyntaxNode node) {
     if (TYPE_NAME.equals(node.kind())) {
-      typeName(node);
+      reads.typeName(node);
     } else if (TYPE_QUERY.equals(node.kind())) {
-      typeQuery(node);
+      reads.typeQuery(node);
     } else if (PREDEFINED.equals(node.kind())) {
-      predefinedType(node);
+      reads.predefinedType(node);
     } else if (SIGNATURES.contains(node.kind())) {
       signature(node);
     } else if (INFER.equals(node.kind())) {
@@ -122,12 +101,39 @@ final class NodeScopeTypeRefs {
     walk.builder.close();
   }
 
-  /** A signature inside a type declares its own type parameters, which its types may name. */
+  /**
+   * A signature inside a type declares its own type parameters, which its types may name, and its
+   * parameter names, which a type predicate such as {@code token is T} names as its subject.
+   */
   private void signature(final SyntaxNode node) {
     walk.builder.open(ScopeKind.FUNCTION, node.span());
-    typeParameters(NodeFlowSyntax.parts(node));
+    final List<SyntaxNode> parts = NodeFlowSyntax.parts(node);
+    typeParameters(parts);
+    NodeFlowSyntax.allOf(parts, "parameterList").forEach(this::declareParameterNames);
     node.children().forEach(this::types);
     walk.builder.close();
+  }
+
+  /** Declares the plain parameter names of a {@code parameterList}, as type-only names. */
+  private void declareParameterNames(final SyntaxNode list) {
+    for (final SyntaxNode parameter : list.children()) {
+      if (PARAMETER_KINDS.contains(parameter.kind())) {
+        NodeLeaves.of(parameter).stream()
+            .findFirst()
+            .filter(NodeScopeNames::isName)
+            .ifPresent(
+                name ->
+                    walk.builder.declare(
+                        NodeFlowSyntax.text(name),
+                        BindingKind.TYPE,
+                        name.span(),
+                        Set.of(BindingFlag.TYPE_ONLY)
+                    )
+            );
+      } else {
+        declareParameterNames(parameter);
+      }
+    }
   }
 
   /** Declares the type parameters among {@code parts} in the current scope. */

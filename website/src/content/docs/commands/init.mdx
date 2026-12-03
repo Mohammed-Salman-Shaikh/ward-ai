@@ -87,10 +87,10 @@ Some gates need extra input:
   Only the `agent` preset enables it. Init offers it for every toolchain, writes it with
   `uses = "vulnerabilities"` in the `ci` profile, and asks no install question. See
   [vulnerabilities](/configuration/vulnerabilities/).
-- **`dependency-trust`**: a native check that fails on an npm or PyPI dependency that does not exist
+- **`dependency-trust`**: a native check that fails on a dependency that does not exist in the registry of its ecosystem
   or was published too recently. Only the `agent` preset enables it. Init offers it for every
-  toolchain and writes it with `uses = "dependency-trust"` in the `pre-push` and `ci` profiles; other
-  ecosystems are listed as not checked. See [dependency-trust](/configuration/dependency-trust/).
+  toolchain and writes it with `uses = "dependency-trust"` in the `pre-push` and `ci` profiles; a package
+  whose source gives no publication date is listed as not checked. See [dependency-trust](/configuration/dependency-trust/).
 
 ### The agent preset
 
@@ -691,7 +691,9 @@ error that names the generator.
   `.xcscheme` files in each `xcshareddata/xcschemes` folder. Schemes Xcode creates for each target
   are not counted. One shared scheme is used. With
   several, the wizard asks, or `--scheme <name>` chooses one; `--yes` without `--scheme` fails and
-  names the schemes. The test platform is `iOS Simulator`, or `macOS` when every target builds only
+  names the schemes. Ward lists them with `xcodebuild -list`, without package updates, and stops
+  waiting after 120 seconds with a message that asks for `--scheme`; with `--scheme <name>` it does
+  not run the listing and uses the name as given. The test platform is `iOS Simulator`, or `macOS` when every target builds only
   for macOS.
 - **Project files.** Ward never edits the project's `Package.swift` or `project.pbxproj`.
 - **Configs.** Init writes `.editorconfig` when the project has none. The `.editorconfig` indentation

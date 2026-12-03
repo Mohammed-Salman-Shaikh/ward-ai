@@ -28,6 +28,7 @@ final class NodeAccesses implements VariableAccesses {
       );
 
   private static final String VARIABLE_STATEMENT = "variableStatement";
+  private static final String USING_DECLARATION = "usingDeclaration";
   private static final String VARIABLE_LIST = "variableDeclarationList";
   private static final String SINGLE_VARIABLE = "singleVariableDeclaration";
   private static final String FOR_VARIABLE_LIST = "forVariableDeclarationList";
@@ -43,6 +44,7 @@ final class NodeAccesses implements VariableAccesses {
 
   /** The block scopes of the body, which a guard reads to find a declaration. */
   final NodeScopes scopes = new NodeScopes();
+  private final NodeBindingAccesses bindings = new NodeBindingAccesses(scopes);
   private final NodeDeclarations declarations = new NodeDeclarations(scopes, this::walk);
   private final NodeReferences references = new NodeReferences(scopes, this::walk, declarations);
   private final Set<SyntaxNode> skipped = Collections.newSetFromMap(new IdentityHashMap<>());
@@ -84,7 +86,7 @@ final class NodeAccesses implements VariableAccesses {
    * @return one parameter access per parameter, in source order
    */
   List<VariableAccess> parameters(final SyntaxNode function) {
-    return declarations.parameters(function);
+    return bindings.parameters(function);
   }
 
   /**
@@ -94,7 +96,7 @@ final class NodeAccesses implements VariableAccesses {
    * @return one write per bound name
    */
   List<VariableAccess> loopBinding(final SyntaxNode binding) {
-    return declarations.loopBinding(binding);
+    return bindings.loopBinding(binding);
   }
 
   /**
@@ -104,7 +106,7 @@ final class NodeAccesses implements VariableAccesses {
    * @return the declarations and the writes
    */
   List<VariableAccess> catchParameter(final SyntaxNode parameter) {
-    return declarations.catchParameter(parameter);
+    return bindings.catchParameter(parameter);
   }
 
   @Override
@@ -127,6 +129,7 @@ final class NodeAccesses implements VariableAccesses {
   private void dispatch(final SyntaxNode node, final List<VariableAccess> found) {
     switch (node.kind()) {
       case VARIABLE_STATEMENT -> declarations.variableStatement(node, found);
+      case USING_DECLARATION -> declarations.usingDeclaration(node, found);
       case VARIABLE_LIST, SINGLE_VARIABLE, FOR_VARIABLE_LIST ->
           declarations.declarationList(node, NodeSyntax.modifies(node), found);
       case SINGLE -> references.singleExpression(node, found);

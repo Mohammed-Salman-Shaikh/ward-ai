@@ -34,6 +34,10 @@ class Temp {
     return new File(System.getProperty("user.dir", "."), "data");
   }
 
+  File runtimeLibrary() {
+    return new File(System.getProperty("java.home"), "lib");
+  }
+
   File helper() {
     return new File(base(), "cache");
   }

@@ -16,6 +16,10 @@ import dev.ward.analysis.domain.rule.check.NamedExprWithoutContextCheck;
 import dev.ward.analysis.domain.rule.check.NonlocalCheck;
 import dev.ward.analysis.domain.rule.check.OverlappingExceptCheck;
 import dev.ward.analysis.domain.rule.check.SameModuleCallCheck;
+import dev.ward.analysis.domain.rule.check.SelfAssigningVariableCheck;
+import dev.ward.analysis.domain.rule.check.SelfClsAssignmentCheck;
+import dev.ward.analysis.domain.rule.check.SpecialMethodSignatureCheck;
+import dev.ward.analysis.domain.rule.check.StripCharactersCheck;
 import dev.ward.analysis.domain.rule.check.TryBodyLengthCheck;
 import dev.ward.analysis.domain.rule.check.RuleCheck;
 import java.util.Map;
@@ -38,6 +42,22 @@ final class PylintClassCallFactories {
         entry("class-override", PylintClassCallFactories::classOverride),
         entry("modified-iteration", PylintClassCallFactories::modifiedIteration),
         entry("nonlocal", PylintClassCallFactories::nonlocal),
+        entry(
+            "strip-characters",
+            toml -> new StripCharactersCheck(TomlValues.required(toml, MESSAGE))
+        ),
+        entry(
+            "special-method-signature",
+            toml -> new SpecialMethodSignatureCheck(TomlValues.required(toml, MESSAGE))
+        ),
+        entry(
+            "self-cls-assignment",
+            toml -> new SelfClsAssignmentCheck(TomlValues.required(toml, MESSAGE))
+        ),
+        entry(
+            "self-assigning-variable",
+            toml -> new SelfAssigningVariableCheck(TomlValues.required(toml, MESSAGE))
+        ),
         entry("format-index", toml -> new FormatIndexCheck(TomlValues.required(toml, MESSAGE))),
         entry(
             "keyword-arg-before-vararg",

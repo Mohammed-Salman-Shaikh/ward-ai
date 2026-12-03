@@ -9,4 +9,11 @@
       "name": "java.lang.Object"
     }
   }
+,
+  "15:19-15:22": {
+    "type": {
+      "name": "java.lang.String",
+      "array": 1
+    }
+  }
 }

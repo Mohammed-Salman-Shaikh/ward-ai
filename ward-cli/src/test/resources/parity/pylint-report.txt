@@ -12,6 +12,7 @@ debugger	forgotten-debug-statement	count-differs
 dict-iter-missing-items	dict-iter-missing-items	tool-silent
 duplicate-bases	duplicate-bases	tool-silent
 duplicate-code	duplicate-code	tool-silent
+duplicate-value	duplicate-value	count-differs
 empty-docstring	empty-docstring	anchor-differs
 file-length	too-many-lines	tool-silent
 format-string-without-interpolation	format-string-without-interpolation	tool-extra
@@ -37,14 +38,15 @@ kwarg-superseded-by-positional-arg	kwarg-superseded-by-positional-arg	tool-silen
 magic-number	magic-value-comparison	tool-extra
 method-hidden	method-hidden	tool-silent
 modified-iterating-dict	modified-iterating-dict	tool-silent
-modified-iterating-list	modified-iterating-list	anchor-differs
-modified-iterating-set	modified-iterating-set	anchor-differs
+modified-iterating-list	modified-iterating-list	count-differs,tool-extra
+modified-iterating-set	modified-iterating-set	count-differs,tool-extra
 nan-comparison	nan-comparison	tool-silent
 no-else-break	no-else-break	anchor-differs
 no-else-continue	no-else-continue	anchor-differs
 no-else-raise	no-else-raise	anchor-differs
 no-else-return	no-else-return	anchor-differs
 percent-format-positional-count-mismatch	too-many-format-args	tool-silent
+possibly-used-before-assignment	possibly-used-before-assignment	count-differs,tool-extra
 private-member-access	protected-access	tool-extra
 property-with-parameters	property-with-parameters	anchor-differs
 redefined-slots-in-subclass	redefined-slots-in-subclass	anchor-differs
@@ -56,9 +58,12 @@ single-string-used-for-slots	single-string-used-for-slots	tool-silent
 string-dot-format-missing-arguments	missing-format-argument-key	count-differs
 subprocess-popen-preexec-fn	subprocess-popen-preexec-fn	tool-silent
 super-without-brackets	super-without-brackets	tool-silent
+too-few-public-methods	too-few-public-methods	tool-extra
 too-many-nested-blocks	too-many-nested-blocks	tool-silent
+try-except-raise	try-except-raise	count-differs
 typevar-double-variance	typevar-double-variance	tool-silent
 typevar-name-mismatch	typevar-name-mismatch	tool-silent
+undefined-export	undefined-all-variable	tool-extra
 undocumented-param	missing-any-param-doc	tool-silent
 undocumented-param	missing-param-doc	anchor-differs
 unnecessary-collection-call	use-dict-literal	count-differs
@@ -69,6 +74,7 @@ unnecessary-dict-index-lookup	unnecessary-dict-index-lookup	tool-silent
 unnecessary-list-index-lookup	unnecessary-list-index-lookup	anchor-differs
 unspecified-encoding	unspecified-encoding	count-differs
 unused-import	unused-import	tool-extra
+use-implicit-booleaness-not-comparison	use-implicit-booleaness-not-comparison	count-differs
 useless-else-on-loop	useless-else-on-loop	anchor-differs
 useless-return	useless-return	anchor-differs
 useless-with-lock	useless-with-lock	tool-silent

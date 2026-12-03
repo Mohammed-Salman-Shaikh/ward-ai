@@ -1,6 +1,7 @@
 package dev.ward.application.buildpolicy;
 
 import dev.ward.application.dependency.DependencyInventoryService;
+import dev.ward.domain.FakeCommandExecutor;
 import dev.ward.domain.buildpolicy.BuildModelReader;
 import dev.ward.domain.buildpolicy.BuildRule;
 import dev.ward.domain.json.JsonCodec;
@@ -15,6 +16,8 @@ import dev.ward.infrastructure.buildpolicy.gradle.GradleBuildReader;
 import dev.ward.infrastructure.buildpolicy.maven.MavenBuildReader;
 import dev.ward.infrastructure.buildpolicy.node.NodeBuildReader;
 import dev.ward.infrastructure.buildpolicy.python.PythonBuildReader;
+import dev.ward.infrastructure.dependency.FileGraphCache;
+import dev.ward.infrastructure.dependency.gradle.GradleDependencySource;
 import dev.ward.infrastructure.json.ForyJsonCodec;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -43,12 +46,29 @@ final class BuildPolicyFixtures {
         );
     return new BuildPolicyService(
         new FileSystemBuildFiles(readers),
-        new DependencyInventoryService(Map.of())
+        new DependencyInventoryService(
+            Map.of(
+                BuildTool.GRADLE,
+                // the fixtures are locked, so the lockfile is read and no command runs
+                new GradleDependencySource(
+                    new FakeCommandExecutor(),
+                    new FileGraphCache(),
+                    codec,
+                    true
+                )
+            )
+        )
     );
   }
 
   static Project project(final Path root) {
-    return new Project(root, Language.JAVA, BuildTool.MAVEN, Framework.NONE);
+    final boolean gradle = root.toString().contains("build-policy/gradle/");
+    return new Project(
+        root,
+        Language.JAVA,
+        gradle ? BuildTool.GRADLE : BuildTool.MAVEN,
+        Framework.NONE
+    );
   }
 
   /** Returns the {@code path:line} of each finding of {@code rule} in {@code root}. */

@@ -17,11 +17,14 @@ import java.util.Set;
 /**
  * Reports {@code new T(...)} where {@code T} is a plain class with only static methods and static
  * fields, so that the instance carries nothing. It reports nothing when the members or the shape of
- * the class are unknown.
+ * the class are unknown, when the creation has a class body (an anonymous subclass), or when a
+ * supertype contributes an instance field or method.
  */
 public final class StaticClassInstantiationCheck extends FactsCheck {
   private static final String EXPRESSION = "expression";
   private static final String CREATOR = "creator";
+  private static final String CREATOR_REST = "classCreatorRest";
+  private static final String BODY = "classBody";
   private static final String OBJECT = "java.lang.Object";
   private static final FactNeed NEED =
       new FactNeed(Set.of(EXPRESSION), Set.of(FactKind.MEMBERS, FactKind.SHAPE));
@@ -43,12 +46,23 @@ public final class StaticClassInstantiationCheck extends FactsCheck {
     final List<RuleMatch> matches = new ArrayList<>();
     for (final SyntaxWalk.Visit visit : SyntaxWalk.visits(root, Set.of(EXPRESSION))) {
       final SyntaxNode node = visit.node();
-      if (node.children().stream().anyMatch(child -> CREATOR.equals(child.kind()))
+      if (node.children().stream().anyMatch(StaticClassInstantiationCheck::plainCreator)
           && staticOnly(node, types)) {
         matches.add(CheckSupport.at(node.span(), message));
       }
     }
     return List.copyOf(matches);
+  }
+
+  /** Tells whether {@code node} is a creator without a class body. */
+  private static boolean plainCreator(final SyntaxNode node) {
+    return CREATOR.equals(node.kind())
+        && node.children().stream()
+            .noneMatch(
+                rest ->
+                    CREATOR_REST.equals(rest.kind())
+                        && rest.children().stream().anyMatch(part -> BODY.equals(part.kind()))
+            );
   }
 
   private static boolean staticOnly(final SyntaxNode creation, final UnitTypeFacts types) {
@@ -70,6 +84,9 @@ public final class StaticClassInstantiationCheck extends FactsCheck {
     return !methods.isEmpty()
         && methods.stream().allMatch(CallTarget::isStatic)
         && members.fields().stream().allMatch(FieldRef::isStatic)
+        && members.inheritedFields().stream().allMatch(FieldRef::isStatic)
+        && members.inheritedMethods().stream()
+            .allMatch(method -> method.isStatic() || OBJECT.equals(method.declaringType().name()))
         && members.ancestors().stream().allMatch(ancestor -> OBJECT.equals(ancestor.name()));
   }
 }

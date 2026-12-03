@@ -26,6 +26,9 @@ public final class UnrelatedArgumentCheck implements RuleCheck {
   private static final String EXPRESSION = "expression";
   private static final String METHOD_CALL = "methodCall";
   private static final String JAVA_UTIL = "java.util.";
+  private static final String LIST = "java.util.List";
+  private static final String REMOVE = "remove";
+  private static final Set<String> INDEX_TYPES = Set.of("int", "short", "byte");
   private static final Set<String> BY_ELEMENT =
       Set.of("contains", "remove", "indexOf", "lastIndexOf");
   private static final Set<String> BY_KEY = Set.of("get", "containsKey", "remove");
@@ -105,10 +108,41 @@ public final class UnrelatedArgumentCheck implements RuleCheck {
     if (argument.isEmpty() || receiver.isEmpty() || !receiver.get().name().startsWith(JAVA_UTIL)) {
       return false;
     }
-    final boolean map = receiver.get().arguments().size() == 2;
-    final boolean collection = receiver.get().arguments().size() == 1;
-    final boolean asked = map ? BY_KEY.contains(method) : collection && BY_ELEMENT.contains(method);
-    return asked && excludes(receiver.get().arguments().get(0), argument.get(), types);
+    return asked(method, receiver.get())
+        && !removesByIndex(method, parts.get(0), receiver.get(), argument.get(), types)
+        && excludes(receiver.get().arguments().get(0), argument.get(), types);
+  }
+
+  /** Returns whether the method looks an element up by key (a map) or by value (a collection). */
+  private static boolean asked(final String method, final TypeRef receiver) {
+    final int arguments = receiver.arguments().size();
+    return arguments == 2
+        ? BY_KEY.contains(method)
+        : arguments == 1 && BY_ELEMENT.contains(method);
+  }
+
+  /**
+   * Returns whether {@code remove} with this argument is the {@code List.remove(int)} overload,
+   * which takes an index and not an element. A receiver whose supertypes are unknown is taken for a
+   * list.
+   */
+  private static boolean removesByIndex(
+      final String method,
+      final SyntaxNode receiverNode,
+      final TypeRef receiver,
+      final SyntaxNode argument,
+      final UnitTypeFacts types
+  ) {
+    final boolean indexArgument =
+        types.typeOf(argument.span()).filter(TypeRef::primitive).map(TypeRef::name).stream()
+            .anyMatch(INDEX_TYPES::contains);
+    return REMOVE.equals(method)
+        && indexArgument
+        && (LIST.equals(receiver.name())
+            || types
+                .membersOf(receiverNode.span())
+                .map(members -> members.ancestors().stream().anyMatch(a -> LIST.equals(a.name())))
+                .orElse(true));
   }
 
   /** Returns whether the argument can never be equal to a value of the element type. */

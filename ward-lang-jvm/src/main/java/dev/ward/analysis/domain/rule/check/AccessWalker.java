@@ -2,6 +2,7 @@ package dev.ward.analysis.domain.rule.check;
 
 import dev.ward.analysis.domain.ir.SyntaxNode;
 import java.util.ArrayList;
+import java.util.BitSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -48,12 +49,22 @@ final class AccessWalker {
     record(node, site, path);
     final List<SyntaxNode> below = new ArrayList<>(path);
     below.add(node);
-    final boolean sync = isSynchronized(node);
+    final BitSet locked = LockRegions.held(node, fields);
     for (int index = 0; index < node.children().size(); index++) {
-      final Site inner =
-          sync && index == SYNCHRONIZED_BLOCK ? site.under(held(site.lock(), node)) : site;
-      walk(node.children().get(index), inner, below);
+      walk(node.children().get(index), inner(node, index, site, locked), below);
     }
+  }
+
+  /** The site of child {@code index} of {@code node}: a lock may be held there. */
+  private Site inner(final SyntaxNode node, final int index, final Site site, final BitSet locked) {
+    if (isSynchronized(node) && index == SYNCHRONIZED_BLOCK) {
+      return site.under(held(site.lock(), node));
+    }
+    return locked.get(index) || LockRegions.tryLocks(node, index, fields)
+        ? site.under(
+            site.lock() == FieldAccessScan.Lock.THIS ? site.lock() : FieldAccessScan.Lock.OTHER
+        )
+        : site;
   }
 
   private static boolean isSynchronized(final SyntaxNode node) {

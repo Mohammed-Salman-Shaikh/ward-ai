@@ -4,7 +4,6 @@ import dev.ward.analysis.domain.rule.ProjectFiles;
 import dev.ward.domain.config.WardException;
 import dev.ward.domain.process.CommandExecutor;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -14,6 +13,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.logging.Logger;
 import java.util.stream.Stream;
 
 /**
@@ -23,6 +23,7 @@ import java.util.stream.Stream;
  */
 final class FileSystemManifests {
   private static final String NODE_MODULES = "node_modules";
+  private static final Logger LOGGER = Logger.getLogger(FileSystemManifests.class.getName());
   private static final String MANIFEST = "package.json";
 
   private FileSystemManifests() {}
@@ -99,10 +100,8 @@ final class FileSystemManifests {
   ) throws IOException {
     final Path manifest = directory.resolve(MANIFEST);
     if (Files.isRegularFile(manifest)) {
-      texts.put(
-          root.relativize(manifest).toString().replace('\\', '/'),
-          Files.readString(manifest, StandardCharsets.UTF_8)
-      );
+      final String path = root.relativize(manifest).toString().replace('\\', '/');
+      TextReads.readOrSkip(manifest, path, LOGGER).ifPresent(text -> texts.put(path, text));
     }
   }
 
@@ -154,9 +153,19 @@ final class FileSystemManifests {
       final String path = relative(file);
       existing.add(path);
       if (wanted(nameOf(file)) && !GitIgnoredFiles.covers(ignored, path)) {
-        texts.put(path, Files.readString(file, StandardCharsets.UTF_8));
+        final String text = readManifest(file, path);
+        if (text != null) {
+          texts.put(path, text);
+        }
       }
       return FileVisitResult.CONTINUE;
+    }
+
+    /** An exact manifest name must be text; a glob match that is not text is skipped. */
+    private String readManifest(final Path file, final String path) {
+      return names.contains(nameOf(file))
+          ? TextReads.readOrThrow(file, path)
+          : TextReads.readOrSkip(file, path, LOGGER).orElse(null);
     }
 
     private String relative(final Path file) {

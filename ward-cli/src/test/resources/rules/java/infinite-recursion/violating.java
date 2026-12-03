@@ -13,4 +13,12 @@ class Violating {
   int twice(long n) {
     return 2;
   }
+
+  String same(String first, String second) {
+    return same(first, second);
+  }
+
+  String same(String... parts) {
+    return String.join(",", parts);
+  }
 }

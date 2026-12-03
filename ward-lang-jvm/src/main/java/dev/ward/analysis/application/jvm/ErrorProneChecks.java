@@ -63,7 +63,8 @@ final class ErrorProneChecks {
             toml ->
                 new ConstructorCallsOverridableMethodCheck(
                     TomlValues.required(toml, MESSAGE),
-                    TomlValues.optionalStrings(toml, "methods")
+                    TomlValues.optionalStrings(toml, "methods"),
+                    TomlValues.optionalStrings(toml, "parameter-types")
                 )
         ),
         entry(

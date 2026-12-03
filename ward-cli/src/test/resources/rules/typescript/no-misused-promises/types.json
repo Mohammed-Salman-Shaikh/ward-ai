@@ -1,4 +1,12 @@
 {
+  "10:5-10:8": {
+    "type": {
+      "args": [],
+      "array": 0,
+      "name": "Promise<number> | Promise<string>",
+      "primitive": false
+    }
+  },
   "244:5-244:8": {
     "type": {
       "args": [],
@@ -53,11 +61,51 @@
       "primitive": true
     }
   },
+  "35:5-35:10": {
+    "type": {
+      "args": [],
+      "array": 0,
+      "name": "Promise<number> | null",
+      "primitive": false
+    }
+  },
+  "38:5-38:9": {
+    "type": {
+      "args": [],
+      "array": 0,
+      "name": "Promise<number> | undefined",
+      "primitive": false
+    }
+  },
+  "41:5-41:9": {
+    "type": {
+      "args": [],
+      "array": 0,
+      "name": "Promise<number> | number",
+      "primitive": false
+    }
+  },
+  "44:5-44:8": {
+    "type": {
+      "args": [],
+      "array": 0,
+      "name": "Promise<number> | null",
+      "primitive": false
+    }
+  },
   "4:5-4:8": {
     "type": {
       "args": [],
       "array": 0,
       "name": "Promise<boolean>",
+      "primitive": false
+    }
+  },
+  "7:5-7:10": {
+    "type": {
+      "args": [],
+      "array": 0,
+      "name": "Promise<number>",
       "primitive": false
     }
   }

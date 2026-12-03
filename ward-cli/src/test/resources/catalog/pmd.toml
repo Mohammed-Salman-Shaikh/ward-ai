@@ -342,6 +342,7 @@ name = "constructor-calls-overridable-method"
 presets = ["standard", "strict"]
 category = "correctness"
 pmd = ["ConstructorCallsOverridableMethod"]
+spotbugs = ["MC_OVERRIDABLE_METHOD_CALL_IN_CONSTRUCTOR"]
 
 [[rule]]
 name = "control-flow-in-test"

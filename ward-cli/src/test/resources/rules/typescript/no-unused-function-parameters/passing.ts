@@ -45,3 +45,22 @@ export class Props {
     @Inject() private dep: object,
   ) {}
 }
+
+const ifRead = (flag: boolean) => {
+  if (flag) {
+    return 1;
+  }
+};
+const nestedRead = (level: number) => {
+  return () => level;
+};
+const defaultRead = (seed: number) => {
+  const { value = seed } = {} as { value?: number };
+  return value;
+};
+const whileRead = (count: number) => {
+  while (count) {
+    count -= 1;
+  }
+};
+console.log(ifRead, nestedRead, defaultRead, whileRead);

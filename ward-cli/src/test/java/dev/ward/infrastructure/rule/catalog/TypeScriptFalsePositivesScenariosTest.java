@@ -18,7 +18,7 @@ class TypeScriptFalsePositivesScenariosTest {
         .orElseThrow();
   }
 
-  private static List<AnalysisFinding> run(final String id, final String text) {
+  static List<AnalysisFinding> run(final String id, final String text) {
     return new RuleFixtureRunner().run(
         rule(id),
         "sample.ts",

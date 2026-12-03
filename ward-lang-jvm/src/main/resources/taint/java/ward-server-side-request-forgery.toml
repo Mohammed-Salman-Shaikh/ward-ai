@@ -7,16 +7,11 @@ name = "<init>"
 receiver = "java.net.URL"
 arguments = [0]
 
+# Building a java.net.URI only parses a string, so it is not a sink; the request made from it is.
 [[sinks]]
 kind = "call"
-name = "<init>"
-receiver = "java.net.URI"
-arguments = [0]
-
-[[sinks]]
-kind = "call"
-name = "create"
-receiver = "java.net.URI"
+name = "newBuilder"
+receiver = "java.net.http.HttpRequest"
 arguments = [0]
 
 [[sinks]]

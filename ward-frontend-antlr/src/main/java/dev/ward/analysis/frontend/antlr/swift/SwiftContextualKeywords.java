@@ -47,4 +47,13 @@ final class SwiftContextualKeywords {
     final boolean spaced = ahead > 1;
     return spaced && (nameStart || next == '(' || next == '[') || next == '(' && ahead == 1;
   }
+
+  /**
+   * Whether a number that starts at the next character follows a member dot, as in {@code t.0.1}
+   * or {@code \.0.1}: its fraction is the next tuple index, not part of a floating-point literal.
+   * A dot that ends a range operator ({@code 1...0.5}) does not count.
+   */
+  static boolean isAfterMemberDot(final CharStream input) {
+    return input.LA(-1) == '.' && input.LA(-2) != '.';
+  }
 }

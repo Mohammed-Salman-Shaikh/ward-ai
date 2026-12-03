@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.ward.domain.buildpolicy.BuildFileException;
 import dev.ward.domain.buildpolicy.BuildModel;
+import dev.ward.domain.gate.FindingSeverity;
 import dev.ward.domain.gate.GateResult;
 import dev.ward.domain.gate.GateStatus;
 import java.util.Map;
@@ -42,16 +43,7 @@ class BuildPolicyGateTest {
   }
 
   @Test
-  void strictPresetSelectsNoConvergenceAndStandardSelectsNothing() {
-    assertThat(
-        GateFixtures.run(
-            GateFixtures.model(),
-            GateFixtures.file(GateFixtures.select("standard"), Map.of())
-        )
-            .findings()
-            .total()
-    )
-        .isZero();
+  void strictPresetSelectsNoConvergence() {
     assertThat(
         GateFixtures.run(
             GateFixtures.model(),
@@ -61,6 +53,29 @@ class BuildPolicyGateTest {
             .total()
     )
         .isEqualTo(1);
+  }
+
+  @Test
+  void aGateWithNoBuildRuleSelectedWarnsAndNamesTheRulesToInclude() {
+    final GateResult result =
+        GateFixtures.run(
+            GateFixtures.model(),
+            GateFixtures.file(GateFixtures.select("standard"), Map.of())
+        );
+
+    assertThat(result.status()).isEqualTo(GateStatus.PASSED);
+    assertThat(result.warnings()).isEqualTo(1);
+    assertThat(result.findings().items())
+        .singleElement()
+        .satisfies(
+            finding -> {
+              assertThat(finding.severity()).isEqualTo(FindingSeverity.WARNING);
+              assertThat(finding.message())
+                  .contains("checked nothing")
+                  .contains("build.no-dynamic-version")
+                  .contains("build.require-upper-bound");
+            }
+        );
   }
 
   @Test

@@ -38,6 +38,10 @@ class EcmaSyntaxFixturesTest {
   private static final Map<String, List<String>> TYPESCRIPT_KINDS =
       Map.ofEntries(
           Map.entry("accessor-field.ts", List.of("accessorModifier")),
+          Map.entry(
+              "trailing-comma-parameters.ts",
+              List.of("formalParameterList", "constructorDeclaration")
+          ),
           Map.entry("class-modifiers.ts", List.of("overrideModifier", "propertyMemberBase")),
           Map.entry("definite-assignment.ts", List.of("variableDeclaration", "'!'")),
           Map.entry("generator-forms.ts", List.of("yieldStatement", "typeParameters")),
@@ -54,6 +58,7 @@ class EcmaSyntaxFixturesTest {
               "type-parameter-defaults.ts",
               List.of("constraint", "callSignature", "tupleElementType")
           ),
+          Map.entry("bare-generic-call.ts", List.of("arguments", "typeArguments")),
           Map.entry("as-types.ts", List.of("asExpression", "tupleElementType")),
           Map.entry("call-in-arrow-block.ts", List.of("arrowFunctionBody", "functionBody")),
           Map.entry(
@@ -115,6 +120,9 @@ class EcmaSyntaxFixturesTest {
           Map.entry("type-alias.ts", List.of("typeAliasDeclaration")),
           Map.entry("type-only-specifiers.ts", List.of("typeOnlyModifier")),
           Map.entry("using.ts", List.of("usingDeclaration")),
+          Map.entry("using-scopes.ts", List.of("usingDeclaration")),
+          Map.entry("import-equals-forms.ts", List.of("importEqualsDeclaration")),
+          Map.entry("export-assignment.ts", List.of("exportStatement")),
           Map.entry("variance.ts", List.of("varianceModifier")),
           Map.entry("type-parameters-trailing-comma.ts", List.of("typeParameterList")),
           Map.entry("type-predicates.ts", List.of("primaryType", "callSignature")),
@@ -130,7 +138,12 @@ class EcmaSyntaxFixturesTest {
           Map.entry("empty-tuple-type.ts", List.of("tupleElementTypes", "typeParameters")),
           Map.entry("indexed-access-index-key.ts", List.of("indexSignature")),
           Map.entry("switch-case-identifier.ts", List.of("caseClause", "labelledStatement")),
-          Map.entry("parameter-properties.ts", List.of("formalParameterArg", "decorator"))
+          Map.entry("parameter-properties.ts", List.of("formalParameterArg", "decorator")),
+          Map.entry("negative-literal-types.ts", List.of("predefinedType", "tupleElementTypes")),
+          Map.entry(
+              "bodyless-function-asi.ts",
+              List.of("functionDeclaration", "namespaceDeclaration")
+          )
       );
 
   /** The node kinds each JavaScript fixture must produce; see {@link #TYPESCRIPT_KINDS}. */
@@ -140,6 +153,10 @@ class EcmaSyntaxFixturesTest {
           Map.entry("legacy-escapes.js", List.of("StringLiteral")),
           Map.entry("logical-assignment.js", List.of("assignmentOperator")),
           Map.entry("decorators.js", List.of("decorator")),
+          Map.entry(
+              "trailing-comma-parameters.js",
+              List.of("formalParameterList", "arrowFunctionParameters")
+          ),
           Map.entry("export-named.js", List.of("exportAliasName")),
           Map.entry("import-attributes.js", List.of("importAttributes")),
           Map.entry("import-meta.js", List.of("importMetaExpression")),

@@ -14,6 +14,10 @@ final class Hidden {
   public Hidden(int size) {
     this.size = size;
   }
+
+  public <T> T same(T value) {
+    return value;
+  }
 }
 
 record Pair(int left, int right) {

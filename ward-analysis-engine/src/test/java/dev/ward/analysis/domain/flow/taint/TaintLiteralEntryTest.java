@@ -39,6 +39,7 @@ class TaintLiteralEntryTest {
         List.of(),
         pattern,
         List.of(),
+        List.of(),
         List.of()
     );
   }

@@ -56,6 +56,7 @@ public final class JavaJodaToSelfCheck implements RuleCheck {
                         Set.of(),
                         false,
                         NO_ARGUMENTS,
+                        Pattern.compile(""),
                         false,
                         Set.of(),
                         Set.of(),

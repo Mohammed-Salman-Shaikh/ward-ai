@@ -69,13 +69,8 @@ severity = "error"
 category = "correctness"
 presets = ["standard", "strict"]
 body = '''
-check = "forbidden-node"
-kinds = ["expr_stmt"]
-inside = ["funcdef"]
-text = '^(?:self|cls)\s*=(?!=)'
-# A module-level function has no self or cls parameter: cls is a plain local name there.
-not-parent-path = "simple_stmt>simple_stmts>stmt>block>funcdef>compound_stmt>stmt>file_input"
-message = "assignment to self or cls in a method"
+check = "self-cls-assignment"
+message = "assignment to the first parameter of a method"
 '''
 
 [[rules]]
@@ -215,11 +210,8 @@ severity = "error"
 category = "correctness"
 presets = ["standard", "strict"]
 body = '''
-check = "forbidden-node"
-kinds = ["funcdef"]
-# shortcut: plain parameter lists only; defaults and parameter annotations are not read
-text = '^def(?:(?:__(?:len|bool|hash|str|repr|iter|next|index|bytes|enter|aiter|anext|await|reversed|length_hint|fspath)__)\((?!self\)(?:->[^:]*)?:)|(?:__(?:getitem|delitem|contains|eq|ne|lt|le|gt|ge|getattr|getattribute|delattr|format|delete|instancecheck|subclasscheck|class_getitem)__)\((?!\w+,\w+\)(?:->[^:]*)?:)|(?:__(?:setitem|setattr|set|get|set_name)__)\((?!\w+,\w+,\w+\)(?:->[^:]*)?:)|(?:__(?:exit|aexit)__)\((?!\w+,\w+,\w+,\w+\)(?:->[^:]*)?:))'
-message = "special method {value} has the wrong number of parameters"
+check = "special-method-signature"
+message = "special method {method} has the wrong number of parameters"
 '''
 
 [[rules]]
@@ -340,13 +332,14 @@ message = "conditional statement with a constant test"
 [[rules]]
 id = "ward:python/try-except-raise"
 language = "python"
-capability = "SYNTAX"
+capability = "SCOPES"
 severity = "error"
 category = "correctness"
 presets = ["standard", "strict"]
 body = '''
 check = "handler-body"
 body = "(?s)raise\\b.*"
+unless-later = true
 message = "the except handler raises immediately"
 '''
 

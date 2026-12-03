@@ -15,7 +15,8 @@ import java.util.Set;
 /**
  * Reports a class method or accessor whose name and static-ness repeat an earlier member, like
  * ESLint {@code no-dupe-class-members}. A getter and a setter of one name are a valid pair; any
- * other repetition is reported at the name of the later member.
+ * other repetition is reported at the name of the later member. TypeScript overload signatures
+ * are not counted.
  */
 public final class NodeDupeClassMembersCheck implements RuleCheck {
   private static final String CLASS_ELEMENT = "classElement";
@@ -25,6 +26,7 @@ public final class NodeDupeClassMembersCheck implements RuleCheck {
   private static final String SET_ACCESSOR = "setAccessor";
   private static final String PROPERTY_NAME = "propertyName";
   private static final String CALL_SIGNATURE = "callSignature";
+  private static final String OPEN_BRACE = "{";
   private static final int NAME_DEPTH = 3;
   private static final String GETTER = "getter";
   private static final String SETTER = "setter";
@@ -124,18 +126,24 @@ public final class NodeDupeClassMembersCheck implements RuleCheck {
   }
 
   /**
-   * A method or accessor: a method definition, or a TypeScript member with a signature or accessor.
+   * A method or accessor: a method definition, or a TypeScript accessor. An overload signature has
+   * no body and is not a member of its own.
    */
   private static boolean isMember(final SyntaxNode child) {
     return METHOD.equals(child.kind())
         || PROPERTY_MEMBER.equals(child.kind())
-        && child.children().stream().anyMatch(NodeDupeClassMembersCheck::isSignatureOrAccessor);
+        && (child.children().stream().anyMatch(NodeDupeClassMembersCheck::isAccessor)
+            || hasBody(child));
   }
 
-  private static boolean isSignatureOrAccessor(final SyntaxNode grand) {
-    return CALL_SIGNATURE.equals(grand.kind())
-        || GET_ACCESSOR.equals(grand.kind())
-        || SET_ACCESSOR.equals(grand.kind());
+  /** A method with a body: a call signature followed by an opening brace. */
+  private static boolean hasBody(final SyntaxNode member) {
+    return member.children().stream().anyMatch(grand -> CALL_SIGNATURE.equals(grand.kind()))
+        && member.children().stream().anyMatch(grand -> OPEN_BRACE.equals(LeafText.of(grand)));
+  }
+
+  private static boolean isAccessor(final SyntaxNode grand) {
+    return GET_ACCESSOR.equals(grand.kind()) || SET_ACCESSOR.equals(grand.kind());
   }
 
   private static boolean isStatic(final SyntaxNode node) {

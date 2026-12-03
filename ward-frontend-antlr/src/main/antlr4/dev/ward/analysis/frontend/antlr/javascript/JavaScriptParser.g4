@@ -265,6 +265,8 @@ debuggerStatement
 
 functionDeclaration
     : Async? Function_ '*'? identifier '(' formalParameterList? ')' functionBody
+    // Flow hook declaration: `hook` is a name elsewhere, so the predicate demands a name after it
+    | {this.hookDeclaration()}? Identifier identifier '(' formalParameterList? ')' functionBody
     ;
 
 classDeclaration
@@ -319,7 +321,7 @@ privateIdentifier
     ;
 
 formalParameterList
-    : formalParameterArg (',' formalParameterArg)* (',' lastFormalParameterArg)?
+    : formalParameterArg (',' formalParameterArg)* (',' lastFormalParameterArg?)?
     | lastFormalParameterArg
     ;
 
@@ -467,9 +469,11 @@ arrowFunctionParameters
     | '(' formalParameterList? ')'
     ;
 
+// `=> {` always opens a block (ECMAScript), so it is tried first: `{ if (x) {} }` also reads as an
+// object literal with a method named `if`
 arrowFunctionBody
-    : singleExpression
-    | functionBody
+    : functionBody
+    | singleExpression
     ;
 
 assignmentOperator

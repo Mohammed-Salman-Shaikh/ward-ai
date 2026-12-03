@@ -7,8 +7,8 @@ import dev.ward.analysis.domain.ir.FlowEdgeKind;
 import dev.ward.analysis.domain.ir.Span;
 import dev.ward.analysis.domain.ir.SyntaxNode;
 import dev.ward.analysis.domain.ir.VariableAccess;
+import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 /**
@@ -25,9 +25,10 @@ final class PythonBodyLowering {
   private final ControlFlowBuilder flow;
   private final PythonLoopLowering loops;
   private final PythonHandlerLowering handlers;
-  private final Map<String, String> imports;
+  private final PythonFileFacts facts;
   private final Set<String> collections;
   private final PythonGuardRegions regions;
+  private Set<String> bound = Set.of();
 
   /**
    * Starts the lowering of one body.
@@ -41,13 +42,16 @@ final class PythonBodyLowering {
       final boolean tracked,
       final PythonFileFacts facts
   ) {
-    this.imports = facts.imports();
+    this.facts = facts;
     this.collections = facts.collections();
     this.accesses = new PythonAccesses(excluded, tracked);
     final PythonValidatedSites validated =
-        new PythonValidatedSites(imports, facts.module(), facts.functions());
+        new PythonValidatedSites(facts.imports(), facts.module(), facts.functions());
     this.regions = new PythonGuardRegions(validated);
-    this.flow = new ControlFlowBuilder(accesses, new PythonFlowSites(imports, validated));
+    this.flow = new ControlFlowBuilder(
+        accesses,
+        new PythonFlowSites(facts.imports(), validated, facts.aliases())
+    );
     this.loops = new PythonLoopLowering(flow, accesses, this::statements);
     this.handlers = new PythonHandlerLowering(flow, this::statements);
   }
@@ -67,6 +71,9 @@ final class PythonBodyLowering {
       final PythonParameters parameters,
       final Span span
   ) {
+    final Set<String> names = new HashSet<>(PythonLiteralCollections.bindings(block).keySet());
+    parameters.accesses().forEach(access -> names.add(access.name()));
+    bound = names;
     accesses.declare(parameters.accesses());
     flow.record(parameters.accesses(), parameters.sites());
     flow.record(
@@ -102,7 +109,7 @@ final class PythonBodyLowering {
     switch (node.kind()) {
       case "break_stmt", "continue_stmt", "return_stmt", "raise_stmt" -> jump(node);
       default -> {
-        if (PythonNoReturnCalls.isNoReturn(node, imports)) {
+        if (PythonNoReturnCalls.isNoReturn(node, facts)) {
           simple(node, true);
           flow.tries().throwOut();
         } else {
@@ -187,10 +194,12 @@ final class PythonBodyLowering {
     flow.edge(flow.current(), after, FlowEdgeKind.NORMAL);
     flow.moveTo(after);
     if (conditions.size() == 1 && blocks.size() == 1) {
-      PythonMembershipGuards.past(conditions.get(0), blocks.get(0), imports, collections)
+      PythonMembershipGuards.past(conditions.get(0), blocks.get(0), facts, collections)
           .ifPresent(name -> clean(name, node));
-      if (PythonMembershipGuards.exits(blocks.get(0), imports)) {
+      if (PythonMembershipGuards.exits(blocks.get(0), facts)) {
         regions.carry(conditions.get(0));
+      } else {
+        regions.carryFallback(conditions.get(0), blocks.get(0), bound);
       }
     }
   }

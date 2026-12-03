@@ -6,11 +6,13 @@ import dev.ward.analysis.domain.ir.Span;
 import dev.ward.analysis.domain.ir.SyntaxNode;
 import dev.ward.analysis.domain.port.ControlFlowLowering;
 import dev.ward.analysis.domain.port.ControlFlowResult;
+import dev.ward.analysis.domain.port.ProjectContext;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 
 /**
  * Lowers the module and every function and class body of a Python file into a control-flow graph.
@@ -26,24 +28,60 @@ public final class PythonControlFlow implements ControlFlowLowering {
   private static final String NAME = "name";
   private static final String FUNCDEF = "funcdef";
   private static final String CLASSDEF = "classdef";
-  private static final String IMPORT_FROM = "import_from";
-  private static final String STAR = "*";
-  private static final String GLOBAL = "global";
-  private static final String NONLOCAL = "nonlocal";
-  private static final String IDENTIFIER = "[A-Za-z_]\\w*";
-  private static final Set<String> DECLARATIONS = Set.of("global_stmt", "nonlocal_stmt");
+  private static final Set<String> SELF_NEVER = Set.of("self.fail", "self.skipTest");
+
+  private final Set<String> projectNever;
+  private final Set<String> projectCases;
+
+  /** Creates the lowering that knows no function or class of another file. */
+  public PythonControlFlow() {
+    this(Set.of(), Set.of());
+  }
+
+  private PythonControlFlow(final Set<String> projectNever, final Set<String> projectCases) {
+    this.projectNever = Set.copyOf(projectNever);
+    this.projectCases = Set.copyOf(projectCases);
+  }
+
+  @Override
+  public ControlFlowLowering forProject(final ProjectContext project) {
+    return new PythonControlFlow(
+        PythonProjectNoReturn.of(project),
+        PythonProjectClassScan.testCases(project)
+    );
+  }
+
+  @Override
+  public String projectDigest() {
+    return String.join(",", new TreeSet<>(projectNever))
+        + "|"
+        + String.join(",", new TreeSet<>(projectCases));
+  }
 
   @Override
   public ControlFlowResult lower(final SourceUnit unit, final SyntaxNode tree) {
     final List<ControlFlowGraph> graphs = new ArrayList<>();
     final Map<String, String> imports = PythonImportAliases.of(tree);
+    final Map<String, String> projectImports = PythonImportAliases.of(tree, unit.path());
     final Set<String> collections = PythonLiteralCollections.of(tree);
     final String owner =
         ROOT.moduleOf(unit.path()).map(module -> module.name() + "#").orElse("");
     final PythonFileFacts facts =
-        new PythonFileFacts(imports, collections, owner, topLevelFunctions(tree));
+        new PythonFileFacts(
+            imports,
+            collections,
+            owner,
+            topLevelFunctions(tree),
+            new PythonNeverFacts(
+                PythonNoReturnCalls.declared(tree, projectImports),
+                projectNever,
+                PythonTestCases.of(tree, projectImports, projectCases),
+                projectImports
+            ),
+            PythonCalleeAliases.of(tree)
+        );
     graphs.add(body(MODULE, tree, PythonParameters.NONE, tree.span(), facts));
-    collectDefinitions(tree, graphs, facts, List.of());
+    collectDefinitions(tree, graphs, facts, List.of(), false);
     return new ControlFlowResult(graphs, List.of());
   }
 
@@ -52,16 +90,32 @@ public final class PythonControlFlow implements ControlFlowLowering {
       final SyntaxNode node,
       final List<ControlFlowGraph> out,
       final PythonFileFacts facts,
-      final List<SyntaxNode> decorators
+      final List<SyntaxNode> decorators,
+      final boolean testCase
   ) {
     final List<SyntaxNode> inherited =
         "decorated".equals(node.kind()) ? PythonParameters.decoratorsOf(node) : decorators;
     for (final SyntaxNode child : node.children()) {
+      final boolean inside = CLASSDEF.equals(child.kind()) ? isTestCase(child, facts) : testCase;
       if (FUNCDEF.equals(child.kind()) || CLASSDEF.equals(child.kind())) {
-        out.add(definition(child, facts, inherited));
+        out.add(definition(child, testCase ? facts.plusNever(SELF_NEVER) : facts, inherited));
       }
-      collectDefinitions(child, out, facts, FUNCDEF.equals(child.kind()) ? List.of() : inherited);
+      collectDefinitions(
+          child,
+          out,
+          facts,
+          FUNCDEF.equals(child.kind()) ? List.of() : inherited,
+          inside
+      );
     }
+  }
+
+  /** Whether the class derives from {@code unittest.TestCase}, so its {@code self.fail()} ends. */
+  private static boolean isTestCase(final SyntaxNode definition, final PythonFileFacts facts) {
+    return PythonSyntax.firstOfKind(definition, NAME)
+        .map(PythonControlFlow::text)
+        .filter(facts.never().testCases()::contains)
+        .isPresent();
   }
 
   private static ControlFlowGraph definition(
@@ -72,6 +126,7 @@ public final class PythonControlFlow implements ControlFlowLowering {
     final SyntaxNode block = PythonSyntax.children(definition, BLOCK).get(0);
     final PythonParameters parameters = PythonParameters.of(definition, decorators);
     final Set<String> usable = new HashSet<>(facts.collections());
+    final Map<String, String> aliases = PythonCalleeAliases.inner(definition, facts.aliases());
     parameters.accesses().forEach(access -> usable.remove(access.name()));
     final String name =
         PythonSyntax.firstOfKind(definition, NAME).map(PythonControlFlow::text).orElse(MODULE);
@@ -80,7 +135,7 @@ public final class PythonControlFlow implements ControlFlowLowering {
         block,
         parameters,
         definition.span(),
-        facts.with(usable)
+        facts.with(usable, aliases)
     );
   }
 
@@ -121,40 +176,12 @@ public final class PythonControlFlow implements ControlFlowLowering {
       final Span span,
       final PythonFileFacts facts
   ) {
-    return new PythonBodyLowering(declaredNames(block), !hasStarImport(block), facts)
+    return new PythonBodyLowering(
+        PythonBodyDeclarations.declaredNames(block),
+        !PythonBodyDeclarations.hasStarImport(block),
+        facts
+    )
         .lower(name, block, parameters, span);
-  }
-
-  /** The names a body declares {@code global} or {@code nonlocal}, which are not its own locals. */
-  private static Set<String> declaredNames(final SyntaxNode node) {
-    final Set<String> names = new HashSet<>();
-    collectDeclared(node, names);
-    return names;
-  }
-
-  private static void collectDeclared(final SyntaxNode node, final Set<String> names) {
-    if (FUNCDEF.equals(node.kind()) || CLASSDEF.equals(node.kind())) {
-      return;
-    }
-    if (DECLARATIONS.contains(node.kind())) {
-      for (final SyntaxNode token : PythonSyntax.tokens(node)) {
-        final String text = PythonSyntax.text(token);
-        if (text.matches(IDENTIFIER) && !GLOBAL.equals(text) && !NONLOCAL.equals(text)) {
-          names.add(text);
-        }
-      }
-      return;
-    }
-    for (final SyntaxNode child : node.children()) {
-      collectDeclared(child, names);
-    }
-  }
-
-  /** Reports whether a star import appears under {@code node}, which makes its names unknown. */
-  private static boolean hasStarImport(final SyntaxNode node) {
-    return IMPORT_FROM.equals(node.kind())
-        && node.children().stream().anyMatch(child -> STAR.equals(PythonSyntax.text(child)))
-        || node.children().stream().anyMatch(PythonControlFlow::hasStarImport);
   }
 
   private static String text(final SyntaxNode name) {

@@ -8,3 +8,9 @@ class A {
   get y() {}
   get y() {}
 }
+
+class Overloaded {
+  f(x: string): void;
+  f(x: string | number) {}
+  f(x: number) {}
+}

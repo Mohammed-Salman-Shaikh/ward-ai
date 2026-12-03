@@ -38,7 +38,9 @@ final class NamedGateMembers {
     if (options.gates().isEmpty()) {
       return run.apply(options);
     }
-    final Project project = detector.detect(directory).orElseThrow(ProjectNotFoundException::new);
+    final Project project = detector.detect(directory).orElseThrow(
+        () -> new ProjectNotFoundException(directory)
+    );
     final Set<String> defined =
         configurationReader.read(project.root().resolve(WardConfiguration.FILE_NAME))
             .checks()

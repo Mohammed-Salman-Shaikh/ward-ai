@@ -125,6 +125,7 @@ final class ArchitectureBoundarySupport {
                   "dev.ward.application.vulnerability.ScanResult",
                   "dev.ward.application.vulnerability.ScanResult$Located",
                   "dev.ward.application.vulnerability.ScanResult$Unmatchable",
+                  "dev.ward.application.vulnerability.ScanResult$NotScanned",
                   "dev.ward.application.vulnerability.VulnerabilityRunMode",
                   "dev.ward.application.vulnerability.VulnerabilityScan",
                   "dev.ward.application.trust.DependencyTrustScan",
@@ -181,6 +182,8 @@ final class ArchitectureBoundarySupport {
                   "dev.ward.application.gate.AnalysisRuleSource",
                   "dev.ward.application.gate.RuleConfigFile",
                   "dev.ward.application.gate.RuleConfigFile$Select",
+                  "dev.ward.application.gate.buildpolicy.BuildPolicySelection",
+                  "dev.ward.application.gate.buildpolicy.BuildPolicySelection$Result",
                   "dev.ward.application.gate.RuleSelection",
                   "dev.ward.application.gate.RuleSelection$Result"
               )

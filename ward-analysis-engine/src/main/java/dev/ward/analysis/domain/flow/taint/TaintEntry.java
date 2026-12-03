@@ -33,6 +33,10 @@ import java.util.regex.Pattern;
  * @param pattern the literal-text pattern of a string entry, matched with {@code find}
  * @param exceptCalls for a sink: the calls, written {@code Qualifier.name}, whose result is a safe
  *     value when it is the whole guarded argument, such as {@code JSON.stringify}
+ * @param textCalls for a sink: when not empty, taint reaches a guarded argument only as text, so a
+ *     value that is the argument, or a part of a string built by an operator, an f-string or one of
+ *     these calls, counts, and a value inside any other call (its arguments, its receiver or its
+ *     result) does not; empty keeps the plain rule that any tainted read in the argument counts
  * @param assumptions for an entry that the analysis derived from a method body: the steps of that
  *     body's flow that it assumed rather than proved; empty for the entries of a specification file
  */
@@ -44,6 +48,7 @@ public record TaintEntry(
     List<Integer> arguments,
     Optional<Pattern> pattern,
     List<String> exceptCalls,
+    List<String> textCalls,
     List<String> assumptions
 ) {
   private static final String ANY_PREFIX = "*";
@@ -71,7 +76,17 @@ public record TaintEntry(
       final Optional<String> qualifier,
       final List<Integer> arguments
   ) {
-    this(kind, name, receiver, qualifier, arguments, Optional.empty(), List.of(), List.of());
+    this(
+        kind,
+        name,
+        receiver,
+        qualifier,
+        arguments,
+        Optional.empty(),
+        List.of(),
+        List.of(),
+        List.of()
+    );
   }
 
   /**
@@ -89,6 +104,7 @@ public record TaintEntry(
         arguments,
         pattern,
         exceptCalls,
+        textCalls,
         assumed
     );
   }
@@ -106,6 +122,7 @@ public record TaintEntry(
     Objects.requireNonNull(pattern, "pattern");
     arguments = List.copyOf(Objects.requireNonNull(arguments, "arguments"));
     exceptCalls = List.copyOf(Objects.requireNonNull(exceptCalls, "exceptCalls"));
+    textCalls = List.copyOf(Objects.requireNonNull(textCalls, "textCalls"));
     assumptions = List.copyOf(Objects.requireNonNull(assumptions, "assumptions"));
   }
 

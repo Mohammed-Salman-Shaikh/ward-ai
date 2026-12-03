@@ -19,6 +19,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /**
  * An argument that a sink guards, and the spans inside it that hold no taint.
@@ -60,6 +61,9 @@ record GuardedArgument(BasicBlock block, Span span, List<Span> clean) {
     if (entry.safeInTextResponse() && typedText(state.graph(), block, sink)) {
       return new GuardedArgument(block, span, List.of(span));
     }
+    if (!entry.textCalls().isEmpty()) {
+      return new GuardedArgument(block, span, otherCalls(block, span, entry.textCalls()));
+    }
     if (entry.exceptCalls().isEmpty() || !typedBefore(state.graph(), block, sink, JSON)) {
       return plain(block, span);
     }
@@ -74,6 +78,23 @@ record GuardedArgument(BasicBlock block, Span span, List<Span> clean) {
         span,
         longest != null && entry.exempts(longest) ? longest.arguments() : List.of()
     );
+  }
+
+  /**
+   * The spans of the calls in the argument that are not one of {@code textCalls}: what is inside
+   * such a call, its receiver included, is not text that the argument is built from.
+   */
+  private static List<Span> otherCalls(
+      final BasicBlock block,
+      final Span span,
+      final List<String> textCalls
+  ) {
+    return block.sites().stream()
+        .filter(site -> site.kind() == FlowSiteKind.CALL)
+        .filter(site -> TaintSpans.contains(span, site.span()))
+        .filter(site -> !textCalls.contains(site.name()))
+        .flatMap(site -> Stream.concat(Stream.of(site.span()), site.arguments().stream()))
+        .toList();
   }
 
   /**

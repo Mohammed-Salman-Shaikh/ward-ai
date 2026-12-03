@@ -9,12 +9,9 @@ import dev.ward.domain.config.WardException;
 import dev.ward.domain.gate.MutationReport;
 import dev.ward.domain.gate.QualityGate;
 import dev.ward.domain.gate.ReportDirectories;
-import dev.ward.domain.gate.SkippedQualityGate;
 import dev.ward.domain.gate.SupportedQualityGates;
 import dev.ward.domain.process.CommandExecutor;
-import dev.ward.domain.project.BuildTool;
 import dev.ward.domain.project.Project;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -159,12 +156,12 @@ public class QualityGateFactory {
     return configuration.checks().values().stream()
         .<QualityGate> map(
             check ->
-                check.enabled()
+                check.enabled() && !BuildGateSupport.needsMissingBuild(check, project)
                     ? TypedQualityGate.of(
                         check,
                         createGate(check, project, focus.getOrDefault(check.name(), List.of()))
                     )
-                    : new TypedQualityGate(check.type(), new SkippedQualityGate(check.name()))
+                    : new TypedQualityGate(check.type(), BuildGateSupport.skipped(check, project))
         )
         .toList();
   }
@@ -194,7 +191,7 @@ public class QualityGateFactory {
       return inProcessGate(check, focus);
     }
     if (MavenTestGate.NAME.equals(type)) {
-      return new MavenTestGate(executor, testsCommand(check.command(), project));
+      return new MavenTestGate(executor, BuildGateSupport.testsCommand(check.command(), project));
     }
     if (SupportedQualityGates.openApiIds().contains(type)) {
       return openApiGate(name, check, project);
@@ -297,20 +294,5 @@ public class QualityGateFactory {
       throw new WardException("OpenAPI gate dependencies are unavailable.");
     }
     return extensions.openApi().create(name, check, project);
-  }
-
-  private static List<String> testsCommand(final List<String> configured, final Project project) {
-    if (project != null
-        && !project.wrapperAvailable()
-        && !configured.isEmpty()
-        && ("./mvnw".equals(configured.getFirst())
-            || "mvnw".equals(configured.getFirst())
-            || "./gradlew".equals(configured.getFirst())
-            || "gradlew".equals(configured.getFirst()))) {
-      final List<String> fallback = new ArrayList<>(configured);
-      fallback.set(0, project.buildTool() == BuildTool.GRADLE ? "gradle" : "mvn");
-      return fallback;
-    }
-    return configured;
   }
 }

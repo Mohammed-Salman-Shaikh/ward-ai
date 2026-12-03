@@ -3,6 +3,7 @@ package dev.ward.infrastructure.cli;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -147,7 +148,10 @@ class SharedGitHooksScenariosTest extends WardCliIntegrationSupport {
     command.addAll(List.of(args));
     final Process process =
         new ProcessBuilder(command).directory(project.toFile()).redirectErrorStream(true).start();
-    final String output = new String(process.getInputStream().readAllBytes()).strip();
+    final String output = new String(
+        process.getInputStream().readAllBytes(),
+        StandardCharsets.UTF_8
+    ).strip();
     process.waitFor();
     return output;
   }

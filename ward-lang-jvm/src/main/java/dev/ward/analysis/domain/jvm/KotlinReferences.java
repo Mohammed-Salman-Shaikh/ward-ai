@@ -27,6 +27,11 @@ final class KotlinReferences {
     this.references = references;
   }
 
+  /** The name of a template reference: the text after its run of dollars. */
+  static String templateName(final String text) {
+    return text.substring(text.lastIndexOf('$') + 1);
+  }
+
   /** Adds the references of {@code node} and of everything under it. */
   void visit(final SyntaxNode node) {
     if (POSTFIX.equals(node.kind())) {
@@ -47,7 +52,7 @@ final class KotlinReferences {
       case UNESCAPED_ANNOTATION -> unescaped(node);
       case ANNOTATION -> annotation(node);
       case LINE_STRING_REF, MULTI_LINE_STRING_REF ->
-          addName(node, JavaSyntax.textOf(node).substring(1));
+          addName(node, templateName(JavaSyntax.textOf(node)));
       default -> {
         // Other nodes name nothing themselves.
       }

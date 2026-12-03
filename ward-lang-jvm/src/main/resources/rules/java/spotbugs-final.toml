@@ -280,17 +280,6 @@ message = "the class lists {value}, which its superclass already implements"
 '''
 
 [[rules]]
-id = "ward:java/mc-overridable-method-call-in-constructor"
-language = "java"
-capability = "SYNTAX"
-severity = "error"
-category = "security"
-body = '''
-check = "constructor-calls-overridable-method"
-message = "constructor calls the overridable method {value}; make it private, static or final"
-'''
-
-[[rules]]
 id = "ward:java/mc-overridable-method-call-in-clone"
 language = "java"
 capability = "SYNTAX"
@@ -313,6 +302,7 @@ presets = ["standard", "strict"]
 body = '''
 check = "constructor-calls-overridable-method"
 methods = ["readObject"]
+parameter-types = ["ObjectInputStream", "java.io.ObjectInputStream"]
 message = "readObject() calls the overridable method {value}; make it private, static or final"
 '''
 

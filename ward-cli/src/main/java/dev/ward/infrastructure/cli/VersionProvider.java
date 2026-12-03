@@ -15,6 +15,7 @@ public class VersionProvider implements IVersionProvider {
   private static final String RESOURCE = "version.properties";
   private static final String FALLBACK = "dev";
   private static final String KEY = "version=";
+  private static final String BUILD_KEY = "build=";
 
   private final String version;
 
@@ -34,26 +35,41 @@ public class VersionProvider implements IVersionProvider {
     return read(VersionProvider.class.getResourceAsStream(RESOURCE));
   }
 
+  /**
+   * Names the analyzer for the analysis cache: the version, plus the build time when the build
+   * recorded one, so two builds of the same version never share cached results.
+   */
+  public static String engine() {
+    final String build = value(VersionProvider.class.getResourceAsStream(RESOURCE), BUILD_KEY);
+    return build.isEmpty() ? current() : current() + "+" + build;
+  }
+
   static String read(final InputStream resource) {
+    final String version = value(resource, KEY);
+    return version.isEmpty() ? FALLBACK : version;
+  }
+
+  /** The value of {@code key} in the resource, or empty when it is missing or unfiltered. */
+  static String value(final InputStream resource, final String key) {
     if (resource == null) {
       LOGGER.log(Level.FINE, "event=version-resource-missing fallback=dev");
-      return FALLBACK;
+      return "";
     }
     final String content;
     try (InputStream stream = resource) {
       content = new String(stream.readAllBytes(), StandardCharsets.UTF_8);
     } catch (final IOException exception) {
       LOGGER.log(Level.FINE, "event=version-resource-unreadable fallback=dev");
-      return FALLBACK;
+      return "";
     }
-    final String version =
+    final String value =
         content
             .lines()
-            .filter(line -> line.startsWith(KEY))
-            .map(line -> line.substring(KEY.length()).strip())
+            .filter(line -> line.startsWith(key))
+            .map(line -> line.substring(key.length()).strip())
             .findFirst()
             .orElse("");
-    return version.isEmpty() || version.startsWith("${") ? FALLBACK : version;
+    return value.startsWith("${") ? "" : value;
   }
 
   @Override

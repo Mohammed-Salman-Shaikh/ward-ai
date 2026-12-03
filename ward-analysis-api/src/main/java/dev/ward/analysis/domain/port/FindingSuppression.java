@@ -1,8 +1,11 @@
 package dev.ward.analysis.domain.port;
 
+import dev.ward.analysis.domain.ir.AnalysisFinding;
 import dev.ward.analysis.domain.ir.SourceUnit;
 import dev.ward.analysis.domain.ir.Span;
 import dev.ward.analysis.domain.ir.SyntaxNode;
+import java.util.List;
+import java.util.function.Predicate;
 
 /**
  * Reads what the source of one language declares acceptable, such as an attribute that allows a
@@ -22,6 +25,18 @@ public interface FindingSuppression {
    * @return what the unit declares acceptable
    */
   Declared read(SourceUnit unit, SyntaxNode tree);
+
+  /**
+   * Reads what the files of the whole run declare about each other, such as a parent module that
+   * declares a file as test code, which no per-file run sees. The engine applies the result to the
+   * findings of every file, also those that a cache supplied.
+   *
+   * @param units every unit of the run in this language
+   * @return true for a finding that the project declares acceptable
+   */
+  default Predicate<AnalysisFinding> project(final List<SourceUnit> units) {
+    return finding -> false;
+  }
 
   /** The declarations of one unit. */
   @FunctionalInterface

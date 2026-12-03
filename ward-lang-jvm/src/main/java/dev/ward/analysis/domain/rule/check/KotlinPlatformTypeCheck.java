@@ -21,7 +21,10 @@ import java.util.Set;
  * Reports a public or protected property or function without a written type whose value is the
  * result of a call to a {@code java.*} member that returns an unannotated reference type. Such a
  * result is a platform type, which the declaration then exposes. A Kotlin callee, a private or
- * internal declaration, a primitive result, or any unknown fact is no finding.
+ * internal declaration, an override, a local declaration, a member of an anonymous object, a
+ * primitive result, or any unknown fact is no finding. A file in a source set without Java (see
+ * {@link KotlinSourceSets}, for example {@code commonMain}) is never reported, since no platform
+ * type exists there.
  */
 public final class KotlinPlatformTypeCheck implements RuleCheck {
   private static final String PROPERTY = "propertyDeclaration";
@@ -34,6 +37,12 @@ public final class KotlinPlatformTypeCheck implements RuleCheck {
   private static final String MODIFIER_LIST = "modifierList";
   private static final String FUNCTION_MODIFIER_LIST = "functionModifierList";
   private static final String VISIBILITY = "visibilityModifier";
+  private static final String STATEMENTS = "statements";
+  private static final String CLASS_BODY = "classBody";
+  private static final String ENUM_BODY = "enumClassBody";
+  private static final String OBJECT_LITERAL = "objectLiteral";
+  private static final String OVERRIDE = "override";
+  private static final String MEMBER_MODIFIER = "memberModifier";
   private static final String PRIVATE = "private";
   private static final String INTERNAL = "internal";
   private static final String JAVA_PACKAGE = "java.";
@@ -69,15 +78,40 @@ public final class KotlinPlatformTypeCheck implements RuleCheck {
       final UnitTypeFacts types,
       final SourceUnit unit
   ) {
+    if (unit != null && !KotlinSourceSets.mayUseJava(unit.path())) {
+      return List.of();
+    }
     return SyntaxWalk.visits(root, Set.of(PROPERTY, FUNCTION)).stream()
+        .filter(visit -> !isOutsidePublicApi(visit.ancestors()))
         .map(SyntaxWalk.Visit::node)
         .filter(declaration -> isPlatform(declaration, types))
         .map(declaration -> CheckSupport.at(declaration.span(), message))
         .toList();
   }
 
+  /**
+   * Returns whether the declaration is local, or a member of an anonymous object: the nearest
+   * enclosing statement list, or class body of an object literal, is not part of any public API.
+   */
+  private static boolean isOutsidePublicApi(final List<SyntaxNode> ancestors) {
+    for (int index = ancestors.size() - 1; index >= 0; index--) {
+      final String kind = ancestors.get(index).kind();
+      if (STATEMENTS.equals(kind)) {
+        return true;
+      }
+      if (CLASS_BODY.equals(kind)) {
+        return index > 0 && OBJECT_LITERAL.equals(ancestors.get(index - 1).kind());
+      }
+      if (ENUM_BODY.equals(kind)) {
+        return false;
+      }
+    }
+    return false;
+  }
+
   private static boolean isPlatform(final SyntaxNode declaration, final UnitTypeFacts types) {
     return isExposed(declaration)
+        && !isOverride(declaration)
         && !hasWrittenType(declaration)
         && initializer(declaration)
             .filter(value -> SyntaxWalk.text(value).endsWith(CALL_END))
@@ -89,16 +123,29 @@ public final class KotlinPlatformTypeCheck implements RuleCheck {
   /** Returns whether the declaration is public or protected, which is the default. */
   private static boolean isExposed(final SyntaxNode declaration) {
     final Optional<String> visibility =
-        declaration.children().stream()
-            .filter(
-                child ->
-                    MODIFIER_LIST.equals(child.kind())
-                        || FUNCTION_MODIFIER_LIST.equals(child.kind())
-            )
-            .findFirst()
+        modifierList(declaration)
             .flatMap(list -> SyntaxWalk.visits(list, Set.of(VISIBILITY)).stream().findFirst())
             .map(visit -> SyntaxWalk.text(visit.node()));
     return visibility.map(text -> !PRIVATE.equals(text) && !INTERNAL.equals(text)).orElse(true);
+  }
+
+  /** Returns whether the declaration overrides a member, whose type its supertype fixes. */
+  private static boolean isOverride(final SyntaxNode declaration) {
+    return modifierList(declaration)
+        .map(list -> SyntaxWalk.visits(list, Set.of(MEMBER_MODIFIER)))
+        .orElse(List.of())
+        .stream()
+        .anyMatch(visit -> OVERRIDE.equals(SyntaxWalk.text(visit.node())));
+  }
+
+  private static Optional<SyntaxNode> modifierList(final SyntaxNode declaration) {
+    return declaration.children().stream()
+        .filter(
+            child ->
+                MODIFIER_LIST.equals(child.kind())
+                    || FUNCTION_MODIFIER_LIST.equals(child.kind())
+        )
+        .findFirst();
   }
 
   /** Returns whether a property names its type in its variable, or a function in its header. */

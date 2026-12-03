@@ -42,7 +42,6 @@ ward:kotlin/function-name | okio/okio/src/zlibTest/kotlin/okio/GzipSourceTest.kt
 ward:kotlin/hidden-field | okio/okio/src/hashFunctions/kotlin/okio/internal/Md5.kt:88 | tp | a parameter or local value has the name of a property of the class
 ward:kotlin/hidden-field | okio/okio-testing-support/src/commonMain/kotlin/okio/AbstractFileSystemTest.kt:238 | tp | a parameter or local value has the name of a property of the class
 ward:kotlin/hidden-field | okio/okio/src/hashFunctions/kotlin/okio/internal/Sha512.kt:106 | tp | a parameter or local value has the name of a property of the class
-ward:kotlin/implicit-default-locale | okio/okio/src/jvmTest/kotlin/okio/BufferedSinkTest.kt:371 | tp | a format call without a locale
 ward:kotlin/invalid-javadoc-position | okio/okio-nodefilesystem/src/commonMain/kotlin/okio/FsJs.kt:17 | tp | a KDoc comment at the top of the file, before file annotations or imports; it documents no declaration
 ward:kotlin/invalid-javadoc-position | okio/okio/src/commonMain/kotlin/okio/Okio.kt:17 | tp | a KDoc comment at the top of the file, before file annotations or imports; it documents no declaration
 ward:kotlin/invalid-javadoc-position | okio/okio/src/commonMain/kotlin/okio/Utf8.kt:17 | tp | a KDoc comment at the top of the file, before file annotations or imports; it documents no declaration

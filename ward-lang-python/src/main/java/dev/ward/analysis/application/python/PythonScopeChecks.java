@@ -153,6 +153,7 @@ final class PythonScopeChecks {
     return new HandlerBodyCheck(
         Pattern.compile(TomlValues.required(toml, "body")),
         Boolean.TRUE.equals(toml.getBoolean("sole")),
+        Boolean.TRUE.equals(toml.getBoolean("unless-later")),
         TomlValues.required(toml, MESSAGE)
     );
   }

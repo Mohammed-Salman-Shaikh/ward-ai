@@ -4,6 +4,7 @@ import dev.ward.analysis.domain.python.PythonTokens.Call;
 import dev.ward.analysis.domain.python.PythonTokens.Range;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -14,10 +15,45 @@ import java.util.Optional;
  *
  * <p>shortcut: the positional arguments before the first keyword or star argument, and only a
  * condition that is a plain chain of {@code and}, or of {@code or}; upgrade when a project guards
- * with a mix of them.
+ * with a mix of them. A keyword argument is the argument of a parameter only for the validators
+ * of {@code KEYWORDS}, the ones whose parameter names the library documents.
  */
 final class PythonValidatedGuards {
+  /** The parameters, in order, of the validators that a library documents and a call may name. */
+  private static final Map<String, List<String>> KEYWORDS =
+      Map.of("url_has_allowed_host_and_scheme", List.of("url", "allowed_hosts"));
+
   private PythonValidatedGuards() {}
+
+  /** An argument of a guard call: the position of its parameter and where its value is. */
+  record Argument(int index, Range value) {}
+
+  /**
+   * The argument at {@code position} of a guard call: a positional one stands for the parameter at
+   * its position, and a keyword one for the parameter it names when the library documents it.
+   */
+  static Optional<Argument> argument(
+      final List<String> tokens,
+      final Call call,
+      final int position,
+      final int positional
+  ) {
+    final Range written = call.arguments().get(position);
+    if (position < positional) {
+      return Optional.of(new Argument(position, written));
+    }
+    final List<String> parameters =
+        KEYWORDS.getOrDefault(
+            call.callee().substring(call.callee().lastIndexOf('.') + 1),
+            List.of()
+        );
+    final boolean keyword =
+        written.to() - written.from() > 2 && "=".equals(tokens.get(written.from() + 1));
+    final int index = keyword ? parameters.indexOf(tokens.get(written.from())) : -1;
+    return index < 0
+        ? Optional.empty()
+        : Optional.of(new Argument(index, new Range(written.from() + 2, written.to())));
+  }
 
   /** The calls that are true inside the branch the condition guards. */
   static List<Call> inside(final List<String> tokens) {

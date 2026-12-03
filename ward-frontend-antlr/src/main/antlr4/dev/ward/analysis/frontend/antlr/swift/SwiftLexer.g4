@@ -525,7 +525,8 @@ fragment Hexadecimal_literal_characters
 // GRAMMAR OF A FLOATING_POINT LITERAL
 
 Floating_point_literal
-    : Decimal_literal Decimal_fraction? Decimal_exponent?
+    : {!dev.ward.analysis.frontend.antlr.swift.SwiftContextualKeywords.isAfterMemberDot(_input)}?
+      Decimal_literal Decimal_fraction? Decimal_exponent?
     | Hexadecimal_literal Hexadecimal_fraction? Hexadecimal_exponent
     ;
 

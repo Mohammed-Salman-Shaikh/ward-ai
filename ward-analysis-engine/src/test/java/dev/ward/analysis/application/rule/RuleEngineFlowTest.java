@@ -80,10 +80,8 @@ class RuleEngineFlowTest {
 
     assertThat(result.findings())
         .extracting(AnalysisFinding::message)
-        .containsExactly("graph fine");
-    assertThat(result.executionErrors()).hasSize(1);
-    assertThat(result.executionErrors().get(0).reason())
-        .contains("control flow not lowered for broken");
+        .containsExactlyInAnyOrder("graph fine", "control flow not lowered for broken");
+    assertThat(result.executionErrors()).isEmpty();
   }
 
   /** Scenario: the taint check sees the graphs only for a rule that declares data flow. */

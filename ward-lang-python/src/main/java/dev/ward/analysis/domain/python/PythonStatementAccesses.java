@@ -61,7 +61,7 @@ final class PythonStatementAccesses {
     switch (node.kind()) {
       case "except_clause" -> handler(node, out);
       case "with_item" -> withItem(node, out);
-      case "patterns" -> names.writeNames(node, out);
+      case "patterns" -> new PythonPatternNames(names).accesses(node, out);
       default -> {
         return false;
       }

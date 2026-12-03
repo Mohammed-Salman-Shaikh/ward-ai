@@ -18,6 +18,9 @@ final class TypeMethods {
   private static final String PARAMETERS = "formalParameters";
   private static final String PARAMETER = "formalParameter";
   private static final String TYPE = "typeType";
+  private static final String ANNOTATION = "annotation";
+  private static final String VARARGS = "...";
+  private static final String VARARGS_TOKEN = "'...'";
   private static final Set<String> OBJECT = Set.of("Object", "java.lang.Object");
   private static final Set<String> MEMBER_CONTAINERS =
       Set.of("classBody", "classBodyDeclaration", "memberDeclaration", "enumBodyDeclarations");
@@ -47,18 +50,45 @@ final class TypeMethods {
     return identifier(method).map(SyntaxWalk::text).orElse("");
   }
 
-  /** Returns the declared type of each parameter of {@code method}, as written. */
+  /**
+   * Returns the declared type of each parameter of {@code method}, as written without annotations,
+   * so {@code @Nullable Object} and {@code java.lang.@Nullable Object} read as {@code Object} and
+   * {@code java.lang.Object}. A variable-arity parameter ends with {@code ...}.
+   */
   static List<String> parameterTypes(final SyntaxNode method) {
     final List<String> types = new ArrayList<>();
     child(method, PARAMETERS)
         .ifPresent(
             list -> {
               for (final SyntaxWalk.Visit visit : SyntaxWalk.visits(list, Set.of(PARAMETER))) {
-                child(visit.node(), TYPE).map(SyntaxWalk::text).ifPresent(types::add);
+                child(visit.node(), TYPE)
+                    .map(type -> typeText(type) + (isVarargs(visit.node()) ? VARARGS : ""))
+                    .ifPresent(types::add);
               }
             }
         );
     return types;
+  }
+
+  /** Returns the text of a type node without the annotations written inside it. */
+  static String typeText(final SyntaxNode type) {
+    final StringBuilder text = new StringBuilder();
+    appendWithoutAnnotations(type, text);
+    return text.toString();
+  }
+
+  private static void appendWithoutAnnotations(final SyntaxNode node, final StringBuilder text) {
+    if (ANNOTATION.equals(node.kind())) {
+      return;
+    }
+    if (node.children().isEmpty()) {
+      text.append(node.fields().get("text"));
+    }
+    node.children().forEach(child -> appendWithoutAnnotations(child, text));
+  }
+
+  private static boolean isVarargs(final SyntaxNode parameter) {
+    return parameter.children().stream().anyMatch(part -> VARARGS_TOKEN.equals(part.kind()));
   }
 
   /** Tells whether a parameter type is {@code Object}, written with or without its package. */

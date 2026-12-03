@@ -21,20 +21,20 @@ class DependencyTrustGateScopeTest {
   void aNameListedAsInternalIsNotReportedAndNeverAsked() {
     final GateResult result =
         gate.run(
-            gate.options(TWO_DAYS, TYPO, "@company/*"),
-            gate.direct(TYPO, FIRST_VERSION),
-            gate.direct("@company/ui", "3.0.0")
+            TrustPackages.options(TWO_DAYS, TYPO, "@company/*"),
+            TrustPackages.direct(TYPO, FIRST_VERSION),
+            TrustPackages.direct("@company/ui", "3.0.0")
         );
     assertThat(result.status()).isEqualTo(GateStatus.PASSED);
     assertThat(gate.npm().asked()).isEmpty();
   }
 
   @Test
-  void aGitOrPathDependencyIsNotAskedAboutTheRegistry() {
+  void aGitOrPathDependencyIsNotAskedAboutTheRegistryAndIsReportedAsNotChecked() {
     final GateResult result =
         gate.run(
-            gate.options(TWO_DAYS),
-            gate.dependency(
+            TrustPackages.options(TWO_DAYS),
+            TrustPackages.dependency(
                 Ecosystem.NPM,
                 "from-git",
                 FIRST_VERSION,
@@ -43,13 +43,18 @@ class DependencyTrustGateScopeTest {
             )
         );
     assertThat(result.status()).isEqualTo(GateStatus.PASSED);
+    assertThat(result.summary())
+        .contains("0 packages checked", "not checked", "from-git", "Git, URL, path or snapshot");
     assertThat(gate.npm().asked()).isEmpty();
   }
 
   @Test
   void withoutNetworkTheGateSaysItCouldNotVerifyAndNamesNoPackage() {
     gate.mode().useOffline(true);
-    final GateResult result = gate.run(gate.options(TWO_DAYS), gate.direct(TYPO, FIRST_VERSION));
+    final GateResult result = gate.run(
+        TrustPackages.options(TWO_DAYS),
+        TrustPackages.direct(TYPO, FIRST_VERSION)
+    );
     assertThat(result.status()).isEqualTo(GateStatus.SKIPPED);
     assertThat(result.summary()).contains(NOT_VERIFIED).doesNotContain(TYPO);
     assertThat(result.findings().items()).isEmpty();
@@ -59,20 +64,81 @@ class DependencyTrustGateScopeTest {
   @Test
   void anUnreachableRegistryIsReportedAsNotVerifiedNotAsAFinding() {
     gate.npm().goDown();
-    final GateResult result = gate.run(gate.options(TWO_DAYS), gate.direct(TYPO, FIRST_VERSION));
+    final GateResult result = gate.run(
+        TrustPackages.options(TWO_DAYS),
+        TrustPackages.direct(TYPO, FIRST_VERSION)
+    );
     assertThat(result.status()).isEqualTo(GateStatus.SKIPPED);
     assertThat(result.summary()).contains(NOT_VERIFIED).doesNotContain(TYPO);
     assertThat(result.findings().items()).isEmpty();
   }
 
   @Test
-  void anEcosystemWithoutARegistryIsSkippedAndSaidSo() {
+  void aPackageThatTheRegistryGivesNoPublicationDateForIsNotCheckedAndNeverTrusted() {
+    gate.registry(Ecosystem.MAVEN).publishWithoutDate("org.acme:lib", "1.0");
     final GateResult result =
         gate.run(
-            gate.options(TWO_DAYS),
-            gate.dependency(Ecosystem.MAVEN, "org.acme:lib", "1.0", DependencyRelation.DIRECT, true)
+            TrustPackages.options(TWO_DAYS),
+            TrustPackages.dependency(
+                Ecosystem.MAVEN,
+                "org.acme:lib",
+                "1.0",
+                DependencyRelation.DIRECT,
+                true
+            )
         );
     assertThat(result.status()).isEqualTo(GateStatus.PASSED);
-    assertThat(result.summary()).contains("not checked", "Maven");
+    assertThat(result.summary())
+        .contains("not checked", "Maven org.acme:lib 1.0", "no publication date")
+        .doesNotContain("all trusted");
+  }
+
+  @Test
+  void aSourceTheRegistryCannotAnswerForIsNotCheckedAndNamesTheReason() {
+    gate.registry(Ecosystem.SWIFT_URL).refuse("gitlab.com/acme/lib", "only github.com is read");
+    final GateResult result =
+        gate.run(
+            TrustPackages.options(TWO_DAYS),
+            TrustPackages.dependency(
+                Ecosystem.SWIFT_URL,
+                "gitlab.com/acme/lib",
+                "1.0.0",
+                DependencyRelation.DIRECT,
+                true
+            )
+        );
+    assertThat(result.status()).isEqualTo(GateStatus.PASSED);
+    assertThat(result.summary()).contains("not checked", "gitlab.com/acme/lib", "only github.com");
+    assertThat(gate.registry(Ecosystem.SWIFT_URL).asked()).isEmpty();
+  }
+
+  @Test
+  void aTransitiveNameTheRegistryDoesNotKnowIsSaidToBeNotChecked() {
+    final GateResult result =
+        gate.run(TrustPackages.options(TWO_DAYS), TrustPackages.transitive("ghost", FIRST_VERSION));
+    assertThat(result.status()).isEqualTo(GateStatus.PASSED);
+    assertThat(result.summary()).contains("not checked", "ghost", "not known");
+  }
+
+  @Test
+  void aNestedProjectIsCheckedWithTheRootProject() {
+    gate.npm().publish("website-dep", "1.0.0", "2026-11-29T00:00:00Z");
+    final GateResult result =
+        gate.runWithNested(
+            TrustPackages.options(TWO_DAYS),
+            java.util.List.of(TrustPackages.direct("website-dep", "1.0.0"))
+        );
+    assertThat(result.status()).isEqualTo(GateStatus.FAILED);
+    assertThat(result.findings().items().get(0).message()).contains("website-dep");
+  }
+
+  @Test
+  void aNestedProjectThatCannotBeResolvedIsSaidToBeNotChecked() {
+    final GateResult result =
+        gate.runWithUnresolvableNested(
+            TrustPackages.options(TWO_DAYS),
+            TrustPackages.direct(TYPO, FIRST_VERSION)
+        );
+    assertThat(result.summary()).contains("not checked", "website", "lockfile is stale");
   }
 }

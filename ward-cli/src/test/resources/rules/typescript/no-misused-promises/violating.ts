@@ -3,3 +3,9 @@ async function ok(): Promise<boolean> {
 }
 if (ok()) {
 }
+declare const always: Promise<number>;
+if (always) {
+}
+declare const both: Promise<number> | Promise<string>;
+if (both) {
+}

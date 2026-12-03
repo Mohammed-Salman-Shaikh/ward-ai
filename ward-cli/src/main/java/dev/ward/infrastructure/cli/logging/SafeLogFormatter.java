@@ -16,7 +16,7 @@ public final class SafeLogFormatter extends Formatter {
             + "] "
             + escape(record.getLoggerName())
             + ": "
-            + escape(record.getMessage());
+            + escape(formatMessage(record));
     if (record.getThrown() != null) {
       result += formatThrowable(record.getThrown());
     }

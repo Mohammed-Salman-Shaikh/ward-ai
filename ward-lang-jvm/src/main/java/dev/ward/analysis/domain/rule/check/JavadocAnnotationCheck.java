@@ -25,6 +25,7 @@ public final class JavadocAnnotationCheck implements UnitCheck {
   private static final String COMMENT_OPEN = "/*";
   private static final String BLOCK_TAG_MARK = "@";
   private static final String JAVADOC_CLOSE = "*/";
+  private static final String ARGUMENTS_OPEN = "(";
 
   private final Pattern tag;
   private final String annotation;
@@ -81,7 +82,9 @@ public final class JavadocAnnotationCheck implements UnitCheck {
   }
 
   private boolean hasAnnotation(final SyntaxNode child) {
-    return SyntaxWalk.text(child).trim().equals(annotation);
+    final String text = SyntaxWalk.text(child).trim();
+    return text.equals(annotation)
+        || text.startsWith(annotation + ARGUMENTS_OPEN);
   }
 
   private static boolean isMethod(final SyntaxNode member) {

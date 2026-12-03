@@ -185,6 +185,14 @@ Unknown rule ids, unknown options, wrong types, values out of range, unknown enu
 invalid globs or regular expressions are all errors. The `ward` gate then fails with an execution
 error and runs no rule, and [`ward doctor`](/commands/doctor/) reports the same problems.
 
+## Files that are not text
+
+The `ward` gate reads source files and manifests as UTF-8. A file whose bytes are not valid UTF-8,
+such as an image named `tests/data.txt`, is skipped, and Ward prints one warning on stderr that
+names it by its project-relative path. The other files are analyzed and the gate runs. A manifest
+that Ward must read by its exact name, such as `package.json`, and that is not valid UTF-8 stops
+the run with an error that names the file.
+
 ## No suppressions
 
 Ward has no inline ignore comment, no annotation and no suppression file. `@SuppressWarnings`,
@@ -198,7 +206,8 @@ on an item that carries `#[allow(...)]` or `#[expect(...)]` for that lint, nor i
 file whose inner attribute `#![allow(...)]` names it. The rules `unwrap-used`, `expect-used`,
 `panic`, `dbg-macro`, `print-stdout`, `print-stderr`, `indexing-slicing` and `wildcard-imports` also
 report nothing in test code: `#[cfg(test)]` items (also `#[cfg(all(test, ...))]`), `#[test]`
-functions, `tests.rs` files and files under a `tests` directory.
+functions, `tests.rs` files, files under a `tests` directory, and files that their parent module
+declares as `#[cfg(test)] mod x;` (also with `#[path = "..."]`).
 
 C# is the other exception, because `#pragma warning` belongs to the language. A C# rule that has
 counterpart analyzer ids in the rule catalog (`attribute-list-split` follows StyleCop `SA1133`,

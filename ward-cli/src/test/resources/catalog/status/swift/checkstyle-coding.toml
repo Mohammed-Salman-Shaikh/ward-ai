@@ -10,10 +10,12 @@ default-comes-last = { status = "planned", issue = "#298" }
 empty-statement = { status = "planned", issue = "#298" }
 equals-avoid-null = "not-applicable"
 equals-hash-code = "not-applicable"
+exception-throw-should-use-context = "not-applicable"
 explicit-initialization = { status = "planned", issue = "#298" }
 expression-over-block-lambda = { status = "planned", issue = "#298" }
 fall-through = "not-applicable"
 final-local-variable = { status = "planned", issue = "#298" }
+final-pattern-variable = "not-applicable"
 hidden-field = "implemented"
 illegal-catch = "not-applicable"
 illegal-instantiation = "not-applicable"
@@ -34,6 +36,7 @@ nested-for-depth = { status = "planned", issue = "#298" }
 nested-if-depth = { status = "planned", issue = "#298" }
 nested-try-depth = { status = "planned", issue = "#298" }
 no-array-trailing-comma = { status = "planned", issue = "#298" }
+no-cause-get-message-in-exception-constructor = "not-applicable"
 no-clone = "not-applicable"
 no-enum-trailing-comma = { status = "planned", issue = "#298" }
 no-finalizer = "not-applicable"

@@ -59,6 +59,7 @@ binder-identity-restored-dangerously = { status = "planned", issue = "#319" }
 binding-to-unqualified-common-type = { status = "planned", issue = "#319" }
 boolean-literal = { status = "planned", issue = "#319" }
 boolean-parameter = { status = "planned", issue = "#319" }
+bootclasspath-shadowing = { status = "planned", issue = "#932" }
 boxed-primitive-constructor = { status = "planned", issue = "#319" }
 boxed-primitive-equality = "implemented"
 boxing-comparator = { status = "planned", issue = "#319" }
@@ -121,6 +122,7 @@ dereference-with-null-branch = "implemented"
 different-name-but-same = { status = "planned", issue = "#319" }
 direct-invocation-on-mock = { status = "planned", issue = "#319" }
 discarded-postfix-expression = "implemented"
+discouraged-hash-key = { status = "planned", issue = "#932" }
 distinct-varargs-checker = { status = "planned", issue = "#319" }
 do-not-call = "implemented"
 do-not-call-suggester = { status = "planned", issue = "#319" }
@@ -502,6 +504,7 @@ short-circuit-boolean = { status = "planned", issue = "#319" }
 should-have-even-args = "implemented"
 simplify-test-parameter = { status = "planned", issue = "#319" }
 single-test-parameter = { status = "planned", issue = "#319" }
+single-value-test-parameter = { status = "planned", issue = "#932" }
 size-greater-than-or-equals-zero = "implemented"
 statement-switch-to-expression-switch = { status = "planned", issue = "#319" }
 static-assignment-in-constructor = { status = "planned", issue = "#319" }

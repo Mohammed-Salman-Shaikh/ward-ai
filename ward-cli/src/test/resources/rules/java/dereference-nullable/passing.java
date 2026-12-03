@@ -25,3 +25,33 @@ class Deref {
     return found == null ? 0 : found.length();
   }
 }
+
+@NullMarked
+class Shadow {
+  private @Nullable String name;
+
+  int fromLocal(@Nullable String other) {
+    String name = other != null ? other : "x";
+    return name.length();
+  }
+}
+
+@NullMarked
+class Guarded {
+  private @Nullable String text;
+
+  int length() {
+    if (StringUtils.hasText(text)) {
+      return text.length();
+    }
+    return 0;
+  }
+}
+
+final class StringUtils {
+  private StringUtils() {}
+
+  static boolean hasText(@Nullable String value) {
+    return value != null && !value.isBlank();
+  }
+}

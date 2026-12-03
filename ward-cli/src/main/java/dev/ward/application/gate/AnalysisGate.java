@@ -2,12 +2,12 @@ package dev.ward.application.gate;
 
 import dev.ward.analysis.application.rule.FrontendSupport;
 import dev.ward.analysis.application.rule.RuleEngine;
-import dev.ward.analysis.application.rule.TypeFactsRun;
 import dev.ward.analysis.domain.ir.AnalysisFinding;
 import dev.ward.analysis.domain.ir.AnalysisLanguage;
 import dev.ward.analysis.domain.ir.SourceUnit;
 import dev.ward.analysis.domain.port.AnalysisCache;
 import dev.ward.analysis.domain.port.WorkLimit;
+import dev.ward.analysis.domain.rule.ProjectFiles;
 import dev.ward.analysis.domain.rule.RuleCapability;
 import dev.ward.analysis.domain.rule.RuleDefinition;
 import dev.ward.analysis.domain.rule.RuleRunResult;
@@ -18,8 +18,6 @@ import dev.ward.domain.project.Project;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import java.util.stream.Collectors;
 
 /**
@@ -27,8 +25,6 @@ import java.util.stream.Collectors;
  * findings and execution errors become the gate result that the other gates report beside.
  */
 public final class AnalysisGate implements QualityGate {
-  private static final Logger LOGGER = Logger.getLogger(AnalysisGate.class.getName());
-
   private final String name;
   private final RuleSetup setup;
   private final AnalysisPorts ports;
@@ -111,8 +107,25 @@ public final class AnalysisGate implements QualityGate {
       final GateProgress progress,
       final WorkLimit limit
   ) {
+    final StageLog log = StageLog.forRun();
+    log.watch();
+    try {
+      return run(project, progress, limit, log);
+    } finally {
+      log.finish();
+    }
+  }
+
+  private GateResult run(
+      final Project project,
+      final GateProgress progress,
+      final WorkLimit limit,
+      final StageLog log
+  ) {
     progress.step("loading rules");
+    final long rulesStarted = System.nanoTime();
     final RuleSet set = setup.resolve(project.root(), JavaRelease.of(project));
+    log.stage("loading rules", rulesStarted);
     if (!set.problems().isEmpty()) {
       return AnalysisGateResults.configurationError(name, set.problems());
     }
@@ -123,40 +136,28 @@ public final class AnalysisGate implements QualityGate {
             .map(FrontendSupport::language)
             .collect(Collectors.toUnmodifiableSet());
     progress.step("reading sources");
+    final long sourcesStarted = System.nanoTime();
     final List<SourceUnit> units = ports.sources().read(project.root(), languages);
+    log.stage("reading sources", sourcesStarted);
     final AnalysisCache cache = ports.caches().open(project.root());
-    final TypeFactsRun types =
-        new TypeFactsRun(
-            ports
-                .nativeTypeFacts()
-                .apply(
-                    project.root(),
-                    Optional.ofNullable(javaClasspath).map(project.root()::resolve)
-                )
-        );
+    final List<FrontendSupport> typed = ports.typedFrontends(project.root(), javaClasspath);
+    final Set<String> manifests =
+        typed.stream()
+            .flatMap(frontend -> frontend.manifests().stream())
+            .collect(Collectors.toUnmodifiableSet());
+    final ProjectFiles files = ports.sources().manifests(project.root(), manifests);
+    final List<FrontendSupport> frontends = ProjectScopes.of(typed, units, files);
     final UnitResultCache results =
         new UnitResultCache(
-            new RuleEngine(ports.matcher(), limit),
+            new RuleEngine(ports.matcher(), limit, log.fileWork()),
             ports.codec(),
-            ports.engineVersion(),
+            ProjectScopes.version(ports.engineVersion(), frontends),
             ports
                 .dependencies()
                 .forProject(project.root(), units, Optional.ofNullable(javaClasspath)),
             progress
-        );
-    final List<FrontendSupport> frontends = types.withTypes(ports.frontends());
-    final Set<String> manifests =
-        frontends.stream()
-            .flatMap(frontend -> frontend.manifests().stream())
-            .collect(Collectors.toUnmodifiableSet());
-    final UnitResultCache.CachedRun run =
-        results.analyze(
-            cache,
-            units,
-            frontends,
-            rules,
-            ports.sources().manifests(project.root(), manifests)
-        );
+        ).logging(log);
+    final UnitResultCache.CachedRun run = results.analyze(cache, units, frontends, rules, files);
     return AnalysisGateResults.result(name, focused(ExcludedFindings.drop(run, set), rules), rules);
   }
 
@@ -174,17 +175,6 @@ public final class AnalysisGate implements QualityGate {
     }
     final List<AnalysisFinding> kept =
         new AnalysisFocus(focus, rules, cached.graph()).keep(run.findings());
-    if (LOGGER.isLoggable(Level.FINE)) {
-      LOGGER.fine(
-          () ->
-              "event=ward-focus focus="
-                  + focus.size()
-                  + " findings="
-                  + run.findings().size()
-                  + " reported="
-                  + kept.size()
-      );
-    }
     return new RuleRunResult(kept, run.executionErrors(), run.notRun());
   }
 }

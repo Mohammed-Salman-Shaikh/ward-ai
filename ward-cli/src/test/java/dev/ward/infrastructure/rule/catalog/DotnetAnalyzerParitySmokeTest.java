@@ -19,8 +19,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIf;
 
 /**
- * Runs the real .NET analyzers (Microsoft.CodeAnalysis.NetAnalyzers 9.0.0 and CodeStyle 4.14.0) and
- * StyleCop.Analyzers 1.2.0.556 through {@code dotnet build} on the fixtures of every implemented
+ * Runs the real .NET analyzers (Microsoft.CodeAnalysis.NetAnalyzers 11.0.100 and CodeStyle 5.9.0) and
+ * StyleCop.Analyzers 1.3.180 through {@code dotnet build} on the fixtures of every implemented
  * C# row, with only the row's counterpart rule on, and compares the lines it reports with {@code
  * expected.txt}. The result is {@code parity/dotnet-report.txt}, one line per row, tool id and
  * outcome: {@code agree}, or {@code approximation} with the reason of {@code
@@ -29,6 +29,9 @@ import org.junit.jupiter.api.condition.EnabledIf;
  * -Dward.parity.write=true} rewrites the report.
  */
 final class DotnetAnalyzerParitySmokeTest {
+  static final String NET_ANALYZERS_VERSION = "11.0.100";
+  static final String CODE_STYLE_VERSION = "5.9.0";
+  static final String STYLECOP_VERSION = "1.3.180";
   private static final String PROPERTY = "ward.parity.dotnet";
   private static final String AGREE = "agree";
   private static final int REASON_PARTS = 3;
@@ -52,23 +55,30 @@ final class DotnetAnalyzerParitySmokeTest {
       """
       <Project Sdk="Microsoft.NET.Sdk">
         <PropertyGroup>
-          <TargetFramework>net9.0</TargetFramework>
+          <TargetFramework>net10.0</TargetFramework>
           <OutputType>Library</OutputType>
           <Nullable>disable</Nullable>
           <ImplicitUsings>disable</ImplicitUsings>
           <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
-          <AnalysisLevel>9.0-all</AnalysisLevel>
+          <AnalysisLevel>10.0-all</AnalysisLevel>
           <GenerateDocumentationFile>false</GenerateDocumentationFile>
         </PropertyGroup>
         <ItemGroup>
           <AdditionalFiles Include="stylecop.json" />
           <AdditionalFiles Include="CodeMetricsConfig.txt" />
-          <PackageReference Include="Microsoft.CodeAnalysis.NetAnalyzers" Version="9.0.0" PrivateAssets="all" />
-          <PackageReference Include="Microsoft.CodeAnalysis.CSharp.CodeStyle" Version="4.14.0" PrivateAssets="all" />
-          <PackageReference Include="StyleCop.Analyzers" Version="1.2.0-beta.556" PrivateAssets="all" />
+          <PackageReference Include="Microsoft.CodeAnalysis.NetAnalyzers" Version="@NET@" PrivateAssets="all" />
+          <PackageReference Include="Microsoft.CodeAnalysis.CSharp.CodeStyle" Version="@CODESTYLE@" PrivateAssets="all" />
+          <PackageReference Include="StyleCop.Analyzers" Version="@STYLECOP@" PrivateAssets="all" />
         </ItemGroup>
       </Project>
       """;
+
+  private static String project() {
+    return PROJECT
+        .replace("@NET@", NET_ANALYZERS_VERSION)
+        .replace("@CODESTYLE@", CODE_STYLE_VERSION)
+        .replace("@STYLECOP@", STYLECOP_VERSION);
+  }
 
   /** Whether the opt-in property names a dotnet executable. */
   static boolean dotnetConfigured() {
@@ -128,7 +138,7 @@ final class DotnetAnalyzerParitySmokeTest {
   private static List<Integer> reported(final String dotnet, final String id, final Path fixture)
       throws IOException, InterruptedException {
     final Path project = Files.createTempDirectory("ward-dotnet-parity-");
-    Files.writeString(project.resolve("Parity.csproj"), PROJECT, StandardCharsets.UTF_8);
+    Files.writeString(project.resolve("Parity.csproj"), project(), StandardCharsets.UTF_8);
     Files.writeString(
         project.resolve(".editorconfig"),
         "root = true\n[*.cs]\ndotnet_analyzer_diagnostic.severity = none\ndotnet_diagnostic."

@@ -11,4 +11,16 @@ class Sample {
   public boolean equals(final Object other) {
     return this == other;
   }
+
+  boolean console(java.io.InputStream in) {
+    return in == System.in;
+  }
+
+  boolean ownerThread(Thread owner) {
+    return Thread.currentThread() == owner;
+  }
+
+  boolean sameThread(Thread first, Thread second) {
+    return first != second;
+  }
 }
