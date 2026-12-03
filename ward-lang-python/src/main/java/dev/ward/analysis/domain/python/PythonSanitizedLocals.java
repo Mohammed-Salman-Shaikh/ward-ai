@@ -67,11 +67,12 @@ final class PythonSanitizedLocals {
     final Reading reading = new Reading(aliases, imports, editor);
     final Predicate<String> bindsOnce =
         name -> bound.getOrDefault(name, 0) == 1 && !parameters.contains(name);
-    int before;
-    do {
-      before = found.size();
+    boolean grew = true;
+    while (grew) {
+      final int known = found.size();
       collect(scope, found, reading, bindsOnce, words);
-    } while (found.size() != before);
+      grew = found.size() != known;
+    }
     return found;
   }
 
